@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "eventId": "20000000-0000-4000-8000-000000000041",
+    "eventType": "TrainingEvidenceInvalidated",
+    "eventVersion": 1,
+    "occurredAt": "2026-11-15T16:00:00Z",
+    "producer": "learning",
+    "correlationId": "corr-2026-11-15-001",
+    "aggregateId": "10000000-0000-4000-8000-000000000002",
+    "aggregateVersion": 7
+  },
+  "payload": {
+    "schoolId": "10000000-0000-4000-8000-000000000001",
+    "enrollmentId": "10000000-0000-4000-8000-000000000002",
+    "dependencyRevision": 7,
+    "reason": "PRACTICAL_FACT_VERSION_CHANGED"
+  }
+}

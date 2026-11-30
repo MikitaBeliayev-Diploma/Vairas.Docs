@@ -2,9 +2,10 @@ asyncapi: 3.0.0
 info:
   title: Vairas — Learning Tracking Integration Events
   version: 0.1.0
-  description: PROPOSED AsyncAPI 3.0.0 contract for Learning Tracking. Events are reliable at-least-once messages;
-    see README for exact publishing, ordering, privacy and recovery semantics. This is a proposed inter-service
-    payload, not a claim of implemented integration.
+  description: 'AsyncAPI 3.0.0 contract of Learning Tracking, matching the implementation. Events are reliable at-least-once
+    messages written through a transactional outbox; consumers deduplicate by eventId. Channel addresses are logical
+    event names: the service publishes all its events to the Service Bus topic `vairas.learning.events.v1` and subscribers
+    filter by the eventType application property.'
 defaultContentType: application/json
 channels:
   assessmentFailed:
@@ -63,14 +64,33 @@ channels:
     messages:
       StudentEnrollmentStarted:
         $ref: '#/components/messages/StudentEnrollmentStarted'
-operations:
-  publishAssessmentFailed:
-    action: send
-    title: Publish AssessmentFailed
-    channel:
-      $ref: '#/channels/assessmentFailed'
+  assessmentResultRevised:
+    address: vairas.learning.assessment-result-revised.v1
+    title: AssessmentResultRevised v1
+    description: Logical integration event channel.
     messages:
-    - $ref: '#/channels/assessmentFailed/messages/AssessmentFailed'
+      AssessmentResultRevised:
+        $ref: '#/components/messages/AssessmentResultRevised'
+  trainingEvidenceInvalidated:
+    address: vairas.learning.training-evidence-invalidated.v1
+    title: TrainingEvidenceInvalidated v1
+    description: Logical integration event channel.
+    messages:
+      TrainingEvidenceInvalidated:
+        $ref: '#/components/messages/TrainingEvidenceInvalidated'
+  lessonParticipantsChanged:
+    address: vairas.scheduling.lesson-participants-changed.v1
+    messages:
+      LessonParticipantsChanged:
+        $ref: '#/components/messages/LessonParticipantsChanged'
+  schoolLearningAuthorityChanged:
+    address: vairas.school.learning-authority-changed.v1
+    title: SchoolLearningAuthorityChanged v1
+    description: Logical integration event channel.
+    messages:
+      SchoolLearningAuthorityChanged:
+        $ref: '#/components/messages/SchoolLearningAuthorityChanged'
+operations:
   publishAssessmentPassed:
     action: send
     title: Publish AssessmentPassed
@@ -78,13 +98,27 @@ operations:
       $ref: '#/channels/assessmentPassed'
     messages:
     - $ref: '#/channels/assessmentPassed/messages/AssessmentPassed'
-  consumeLessonCompleted:
-    action: receive
-    title: Consume LessonCompleted
+  publishAssessmentFailed:
+    action: send
+    title: Publish AssessmentFailed
     channel:
-      $ref: '#/channels/lessonCompleted'
+      $ref: '#/channels/assessmentFailed'
     messages:
-    - $ref: '#/channels/lessonCompleted/messages/LessonCompleted'
+    - $ref: '#/channels/assessmentFailed/messages/AssessmentFailed'
+  publishAssessmentResultRevised:
+    action: send
+    title: Publish AssessmentResultRevised
+    channel:
+      $ref: '#/channels/assessmentResultRevised'
+    messages:
+    - $ref: '#/channels/assessmentResultRevised/messages/AssessmentResultRevised'
+  publishTrainingEvidenceInvalidated:
+    action: send
+    title: Publish TrainingEvidenceInvalidated
+    channel:
+      $ref: '#/channels/trainingEvidenceInvalidated'
+    messages:
+    - $ref: '#/channels/trainingEvidenceInvalidated/messages/TrainingEvidenceInvalidated'
   publishPracticalRecordConfirmed:
     action: send
     title: Publish PracticalRecordConfirmed
@@ -99,6 +133,27 @@ operations:
       $ref: '#/channels/practicalRecordRevised'
     messages:
     - $ref: '#/channels/practicalRecordRevised/messages/PracticalRecordRevised'
+  consumeLessonCompleted:
+    action: receive
+    title: Consume LessonCompleted
+    channel:
+      $ref: '#/channels/lessonCompleted'
+    messages:
+    - $ref: '#/channels/lessonCompleted/messages/LessonCompleted'
+  consumeLessonParticipantsChanged:
+    action: receive
+    title: Consume LessonParticipantsChanged
+    channel:
+      $ref: '#/channels/lessonParticipantsChanged'
+    messages:
+    - $ref: '#/channels/lessonParticipantsChanged/messages/LessonParticipantsChanged'
+  consumeStudentEnrollmentStarted:
+    action: receive
+    title: Consume StudentEnrollmentStarted
+    channel:
+      $ref: '#/channels/studentEnrollmentStarted'
+    messages:
+    - $ref: '#/channels/studentEnrollmentStarted/messages/StudentEnrollmentStarted'
   consumeStudentEnrollmentCompleted:
     action: receive
     title: Consume StudentEnrollmentCompleted
@@ -113,13 +168,13 @@ operations:
       $ref: '#/channels/studentEnrollmentEnded'
     messages:
     - $ref: '#/channels/studentEnrollmentEnded/messages/StudentEnrollmentEnded'
-  consumeStudentEnrollmentStarted:
+  consumeSchoolLearningAuthorityChanged:
     action: receive
-    title: Consume StudentEnrollmentStarted
+    title: Consume SchoolLearningAuthorityChanged
     channel:
-      $ref: '#/channels/studentEnrollmentStarted'
+      $ref: '#/channels/schoolLearningAuthorityChanged'
     messages:
-    - $ref: '#/channels/studentEnrollmentStarted/messages/StudentEnrollmentStarted'
+    - $ref: '#/channels/schoolLearningAuthorityChanged/messages/SchoolLearningAuthorityChanged'
 components:
   schemas:
     IntegrationHeaders:
@@ -204,7 +259,9 @@ components:
           format: date-time
     LessonCompletedPayload:
       type: object
-      description: Scheduling completed lifecycle, also emitted at a new aggregateVersion after an actual-interval correction. Fetch current training-source for actual bounds and identity; planned startsAt/endsAt are not actuals. Never grants credit. Theory additionally requires verified attendance and confirmation.
+      description: Scheduling completed lifecycle, also emitted at a new aggregateVersion after an actual-interval
+        correction. Fetch current training-source for actual bounds and identity; planned startsAt/endsAt are not
+        actuals. Never grants credit. Theory additionally requires verified attendance and confirmation.
       additionalProperties: false
       required:
       - schoolId
@@ -366,6 +423,116 @@ components:
           type: string
           minLength: 1
         startedAt:
+          type: string
+          format: date-time
+    AssessmentResultRevisedPayload:
+      type: object
+      description: 'A recorded assessment result was revised: corrected, sent to review or annulled. Carries the
+        new version and status only, no marks or comments.'
+      additionalProperties: false
+      required:
+      - schoolId
+      - enrollmentId
+      - assessmentId
+      - version
+      - status
+      properties:
+        schoolId: &id013
+          type: string
+          format: uuid
+        enrollmentId: *id013
+        assessmentId: *id013
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - Recorded
+          - ReviewRequired
+          - Annulled
+    TrainingEvidenceInvalidatedPayload:
+      type: object
+      description: The training evidence of an enrollment changed, so anything derived from the older state (prepared
+        documents, readiness approvals) is stale. The reason is a system code.
+      additionalProperties: false
+      required:
+      - schoolId
+      - enrollmentId
+      - dependencyRevision
+      - reason
+      properties:
+        schoolId: &id014
+          type: string
+          format: uuid
+        enrollmentId: *id014
+        dependencyRevision:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          description: System code, for example ASSESSMENT_RESULT_RECORDED, PRACTICAL_FACT_VERSION_CHANGED or ENROLLMENT_SOURCE_CHANGED.
+    LessonParticipantsChangedPayload:
+      type: object
+      required:
+      - schoolId
+      - lessonId
+      - lessonKind
+      - teacherId
+      - groupId
+      - groupMembershipRevision
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonKind:
+          type: string
+          enum:
+          - Theory
+        teacherId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupMembershipRevision:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    SchoolLearningAuthorityChangedPayload:
+      type: object
+      description: A coordinated School change that affects who may act on learning data took effect (membership
+        ended, permission granted or revoked, school or branch status, teacher or group assignment). Consumers raise
+        their known School revision.
+      additionalProperties: false
+      required:
+      - schoolId
+      - schoolRevision
+      - changeKind
+      - effectiveAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        schoolRevision:
+          type: integer
+          minimum: 1
+        changeKind:
+          type: string
+          enum:
+          - EndMembership
+          - GrantPermission
+          - RevokePermission
+          - SchoolStatus
+          - BranchStatus
+          - AssignTeacher
+          - AssignGroup
+          - RemoveGroup
+        effectiveAt:
           type: string
           format: date-time
   messages:
@@ -610,3 +777,99 @@ components:
           drivingLicenseCategory: B
           startedAt: '2026-11-15T08:00:00Z'
       x-contract-status: Base DDD event; integration payload proposed
+    AssessmentResultRevised:
+      name: AssessmentResultRevised
+      title: AssessmentResultRevised v1
+      summary: 'A recorded assessment result was revised: corrected, sent to review or annulled. Carries the new
+        version and status only, no marks or comments.'
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/AssessmentResultRevisedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleAssessmentResultRevised
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000040
+          eventType: AssessmentResultRevised
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: learning
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000013
+          aggregateVersion: 4
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          assessmentId: 10000000-0000-4000-8000-000000000013
+          version: 2
+          status: Annulled
+    TrainingEvidenceInvalidated:
+      name: TrainingEvidenceInvalidated
+      title: TrainingEvidenceInvalidated v1
+      summary: The training evidence of an enrollment changed, so anything derived from the older state (prepared
+        documents, readiness approvals) is stale. The reason is a system code.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/TrainingEvidenceInvalidatedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleTrainingEvidenceInvalidated
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000041
+          eventType: TrainingEvidenceInvalidated
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: learning
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000002
+          aggregateVersion: 7
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          dependencyRevision: 7
+          reason: PRACTICAL_FACT_VERSION_CHANGED
+    LessonParticipantsChanged:
+      name: LessonParticipantsChanged
+      title: LessonParticipantsChanged v1
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/LessonParticipantsChangedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+    SchoolLearningAuthorityChanged:
+      name: SchoolLearningAuthorityChanged
+      title: SchoolLearningAuthorityChanged v1
+      summary: A coordinated School change that affects who may act on learning data took effect (membership ended,
+        permission granted or revoked, school or branch status, teacher or group assignment). Consumers raise their
+        known School revision.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/SchoolLearningAuthorityChangedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleSchoolLearningAuthorityChanged
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000042
+          eventType: SchoolLearningAuthorityChanged
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: school
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000001
+          aggregateVersion: 12
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          schoolRevision: 12
+          changeKind: GrantPermission
+          effectiveAt: '2026-11-15T12:00:00Z'

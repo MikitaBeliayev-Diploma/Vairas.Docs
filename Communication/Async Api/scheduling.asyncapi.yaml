@@ -2,8 +2,10 @@ asyncapi: 3.0.0
 info:
   title: Vairas — Scheduling Integration Events
   version: 0.1.0
-  description: Implemented Scheduling event sender and UserDeactivated consumer. School and Vehicle eligibility coordination uses synchronous owner APIs. Local broker
-    verification is recorded separately from production deployment.
+  description: 'AsyncAPI 3.0.0 contract of Scheduling, matching the implementation. Events are reliable at-least-once
+    messages written through a transactional outbox; consumers deduplicate by eventId. Channel addresses are logical
+    event names: the service publishes all its events to the Service Bus topic `vairas.scheduling.events.v1` and
+    subscribers filter by the eventType application property.'
 defaultContentType: application/json
 channels:
   lessonCancelled:
@@ -47,6 +49,20 @@ channels:
       LessonParticipantsChanged:
         $ref: '#/components/messages/LessonParticipantsChanged'
 operations:
+  publishLessonScheduled:
+    action: send
+    title: Publish LessonScheduled
+    channel:
+      $ref: '#/channels/lessonScheduled'
+    messages:
+    - $ref: '#/channels/lessonScheduled/messages/LessonScheduled'
+  publishLessonRescheduled:
+    action: send
+    title: Publish LessonRescheduled
+    channel:
+      $ref: '#/channels/lessonRescheduled'
+    messages:
+    - $ref: '#/channels/lessonRescheduled/messages/LessonRescheduled'
   publishLessonCancelled:
     action: send
     title: Publish LessonCancelled
@@ -61,20 +77,13 @@ operations:
       $ref: '#/channels/lessonCompleted'
     messages:
     - $ref: '#/channels/lessonCompleted/messages/LessonCompleted'
-  publishLessonRescheduled:
+  publishLessonParticipantsChanged:
     action: send
-    title: Publish LessonRescheduled
+    title: Publish LessonParticipantsChanged
     channel:
-      $ref: '#/channels/lessonRescheduled'
+      $ref: '#/channels/lessonParticipantsChanged'
     messages:
-    - $ref: '#/channels/lessonRescheduled/messages/LessonRescheduled'
-  publishLessonScheduled:
-    action: send
-    title: Publish LessonScheduled
-    channel:
-      $ref: '#/channels/lessonScheduled'
-    messages:
-    - $ref: '#/channels/lessonScheduled/messages/LessonScheduled'
+    - $ref: '#/channels/lessonParticipantsChanged/messages/LessonParticipantsChanged'
   consumeUserDeactivated:
     action: receive
     title: Consume UserDeactivated
@@ -82,12 +91,6 @@ operations:
       $ref: '#/channels/userDeactivated'
     messages:
     - $ref: '#/channels/userDeactivated/messages/UserDeactivated'
-  sendLessonParticipantsChanged:
-    action: send
-    channel:
-      $ref: '#/channels/lessonParticipantsChanged'
-    messages:
-    - $ref: '#/channels/lessonParticipantsChanged/messages/LessonParticipantsChanged'
 components:
   schemas:
     IntegrationHeaders:
@@ -143,7 +146,8 @@ components:
           minLength: 1
     LessonCancelledPayload:
       type: object
-      description: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may still be sent.
+      description: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages
+        may still be sent.
       additionalProperties: false
       required:
       - schoolId
@@ -194,8 +198,9 @@ components:
           - groupId
     LessonCompletedPayload:
       type: object
-      description: Scheduling completed lifecycle, also emitted at a new aggregateVersion after an actual-interval correction. Fetch current training-source for actual
-        bounds and identity; planned startsAt/endsAt are not actuals. Never grants credit. Theory additionally requires verified attendance and confirmation.
+      description: Scheduling completed lifecycle, also emitted at a new aggregateVersion after an actual-interval
+        correction. Fetch current training-source for actual bounds and identity; planned startsAt/endsAt are not
+        actuals. Never grants credit. Theory additionally requires verified attendance and confirmation.
       additionalProperties: false
       required:
       - schoolId
@@ -254,7 +259,8 @@ components:
           - groupId
     LessonRescheduledPayload:
       type: object
-      description: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events may be ignored.
+      description: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events
+        may be ignored.
       additionalProperties: false
       required:
       - schoolId
@@ -372,7 +378,8 @@ components:
           - groupId
     SchoolMembershipEndedPayload:
       type: object
-      description: 'User lost school membership. Event-driven caches are advisory: sensitive writes still require authoritative permission checks.'
+      description: 'User lost school membership. Event-driven caches are advisory: sensitive writes still require
+        authoritative permission checks.'
       additionalProperties: false
       required:
       - schoolId
@@ -441,7 +448,8 @@ components:
           format: date-time
     StudentEnrollmentEndedPayload:
       type: object
-      description: An enrollment has ended as withdrawn/transferred/cancelled; affected future lessons require review, not silent deletion.
+      description: An enrollment has ended as withdrawn/transferred/cancelled; affected future lessons require review,
+        not silent deletion.
       additionalProperties: false
       required:
       - schoolId
@@ -466,7 +474,8 @@ components:
           format: date-time
     StudentEnrollmentStartedPayload:
       type: object
-      description: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh eligibility projection.
+      description: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh
+        eligibility projection.
       additionalProperties: false
       required:
       - schoolId
@@ -492,7 +501,8 @@ components:
           format: date-time
     StudentRemovedFromGroupPayload:
       type: object
-      description: An enrollment ceased to belong to a group; consumers must not infer past attendance from current membership.
+      description: An enrollment ceased to belong to a group; consumers must not infer past attendance from current
+        membership.
       additionalProperties: false
       required:
       - schoolId
@@ -536,7 +546,8 @@ components:
           format: date-time
     UserDeactivatedPayload:
       type: object
-      description: User account business status deactivated globally. Does not by itself revoke already-valid sessions; enforce authoritative security gates.
+      description: User account business status deactivated globally. Does not by itself revoke already-valid sessions;
+        enforce authoritative security gates.
       additionalProperties: false
       required:
       - userId
@@ -550,7 +561,8 @@ components:
           format: date-time
     VehicleActivatedPayload:
       type: object
-      description: Vehicle operational state is Active, but Scheduling must not release its booking gate merely because this event was received.
+      description: Vehicle operational state is Active, but Scheduling must not release its booking gate merely
+        because this event was received.
       additionalProperties: false
       required:
       - schoolId
@@ -572,7 +584,8 @@ components:
           format: date-time
     VehicleDeactivatedPayload:
       type: object
-      description: Vehicle became operationally Inactive. Emergency deactivation is authoritative in Vehicle; an event alone is not an atomic booking fence.
+      description: Vehicle became operationally Inactive. Emergency deactivation is authoritative in Vehicle; an
+        event alone is not an atomic booking fence.
       additionalProperties: false
       required:
       - schoolId
@@ -630,7 +643,8 @@ components:
     LessonCancelled:
       name: LessonCancelled
       title: LessonCancelled v1
-      summary: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may still be sent.
+      summary: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may
+        still be sent.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -661,8 +675,8 @@ components:
     LessonCompleted:
       name: LessonCompleted
       title: LessonCompleted v1
-      summary: Scheduling lesson lifecycle completed. NOT proof of confirmed practical hours. Theory credit additionally requires the verified full roster and current-version
-        assigned-teacher confirmation.
+      summary: Scheduling lesson lifecycle completed. NOT proof of confirmed practical hours. Theory credit additionally
+        requires the verified full roster and current-version assigned-teacher confirmation.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -695,7 +709,8 @@ components:
     LessonRescheduled:
       name: LessonRescheduled
       title: LessonRescheduled v1
-      summary: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events may be ignored.
+      summary: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events
+        may be ignored.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -761,7 +776,8 @@ components:
     SchoolMembershipEnded:
       name: SchoolMembershipEnded
       title: SchoolMembershipEnded v1
-      summary: 'User lost school membership. Event-driven caches are advisory: sensitive writes still require authoritative permission checks.'
+      summary: 'User lost school membership. Event-driven caches are advisory: sensitive writes still require authoritative
+        permission checks.'
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -845,7 +861,8 @@ components:
     StudentEnrollmentEnded:
       name: StudentEnrollmentEnded
       title: StudentEnrollmentEnded v1
-      summary: An enrollment has ended as withdrawn/transferred/cancelled; affected future lessons require review, not silent deletion.
+      summary: An enrollment has ended as withdrawn/transferred/cancelled; affected future lessons require review,
+        not silent deletion.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -873,7 +890,8 @@ components:
     StudentEnrollmentStarted:
       name: StudentEnrollmentStarted
       title: StudentEnrollmentStarted v1
-      summary: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh eligibility projection.
+      summary: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh
+        eligibility projection.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -902,7 +920,8 @@ components:
     StudentRemovedFromGroup:
       name: StudentRemovedFromGroup
       title: StudentRemovedFromGroup v1
-      summary: An enrollment ceased to belong to a group; consumers must not infer past attendance from current membership.
+      summary: An enrollment ceased to belong to a group; consumers must not infer past attendance from current
+        membership.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -958,7 +977,8 @@ components:
     UserDeactivated:
       name: UserDeactivated
       title: UserDeactivated v1
-      summary: User account business status deactivated globally. Does not by itself revoke already-valid sessions; enforce authoritative security gates.
+      summary: User account business status deactivated globally. Does not by itself revoke already-valid sessions;
+        enforce authoritative security gates.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -980,11 +1000,13 @@ components:
         payload:
           userId: 10000000-0000-4000-8000-000000000007
           deactivatedAt: '2026-11-15T12:00:00Z'
-      x-contract-status: Implemented User Management sender; subscriber implementations and live broker interoperability not verified.
+      x-contract-status: Implemented User Management sender; subscriber implementations and live broker interoperability
+        not verified.
     VehicleActivated:
       name: VehicleActivated
       title: VehicleActivated v1
-      summary: Vehicle operational state is Active, but Scheduling must not release its booking gate merely because this event was received.
+      summary: Vehicle operational state is Active, but Scheduling must not release its booking gate merely because
+        this event was received.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -1012,7 +1034,8 @@ components:
     VehicleDeactivated:
       name: VehicleDeactivated
       title: VehicleDeactivated v1
-      summary: Vehicle became operationally Inactive. Emergency deactivation is authoritative in Vehicle; an event alone is not an atomic booking fence.
+      summary: Vehicle became operationally Inactive. Emergency deactivation is authoritative in Vehicle; an event
+        alone is not an atomic booking fence.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'

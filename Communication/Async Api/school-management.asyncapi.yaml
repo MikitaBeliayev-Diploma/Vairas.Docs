@@ -2,9 +2,10 @@ asyncapi: 3.0.0
 info:
   title: Vairas — School Management Integration Events
   version: 0.1.0
-  description: PROPOSED AsyncAPI 3.0.0 contract for School Management. Events are reliable at-least-once messages;
-    see README for exact publishing, ordering, privacy and recovery semantics. This is a proposed inter-service
-    payload, not a claim of implemented integration.
+  description: 'AsyncAPI 3.0.0 contract of School Management, matching the implementation. Events are reliable at-least-once
+    messages written through a transactional outbox; consumers deduplicate by eventId. Channel addresses are logical
+    event names: the service publishes all its events to the Service Bus topic `vairas.school.events.v1` and subscribers
+    filter by the eventType application property.'
 defaultContentType: application/json
 channels:
   schoolMembershipEnded:
@@ -63,21 +64,21 @@ channels:
     messages:
       UserDeactivated:
         $ref: '#/components/messages/UserDeactivated'
+  schoolLearningAuthorityChanged:
+    address: vairas.school.learning-authority-changed.v1
+    title: SchoolLearningAuthorityChanged v1
+    description: Logical integration event channel.
+    messages:
+      SchoolLearningAuthorityChanged:
+        $ref: '#/components/messages/SchoolLearningAuthorityChanged'
 operations:
-  publishSchoolMembershipEnded:
+  publishStudentEnrollmentStarted:
     action: send
-    title: Publish SchoolMembershipEnded
+    title: Publish StudentEnrollmentStarted
     channel:
-      $ref: '#/channels/schoolMembershipEnded'
+      $ref: '#/channels/studentEnrollmentStarted'
     messages:
-    - $ref: '#/channels/schoolMembershipEnded/messages/SchoolMembershipEnded'
-  publishStudentAssignedToGroup:
-    action: send
-    title: Publish StudentAssignedToGroup
-    channel:
-      $ref: '#/channels/studentAssignedToGroup'
-    messages:
-    - $ref: '#/channels/studentAssignedToGroup/messages/StudentAssignedToGroup'
+    - $ref: '#/channels/studentEnrollmentStarted/messages/StudentEnrollmentStarted'
   publishStudentEnrollmentCompleted:
     action: send
     title: Publish StudentEnrollmentCompleted
@@ -92,13 +93,13 @@ operations:
       $ref: '#/channels/studentEnrollmentEnded'
     messages:
     - $ref: '#/channels/studentEnrollmentEnded/messages/StudentEnrollmentEnded'
-  publishStudentEnrollmentStarted:
+  publishStudentAssignedToGroup:
     action: send
-    title: Publish StudentEnrollmentStarted
+    title: Publish StudentAssignedToGroup
     channel:
-      $ref: '#/channels/studentEnrollmentStarted'
+      $ref: '#/channels/studentAssignedToGroup'
     messages:
-    - $ref: '#/channels/studentEnrollmentStarted/messages/StudentEnrollmentStarted'
+    - $ref: '#/channels/studentAssignedToGroup/messages/StudentAssignedToGroup'
   publishStudentRemovedFromGroup:
     action: send
     title: Publish StudentRemovedFromGroup
@@ -113,6 +114,20 @@ operations:
       $ref: '#/channels/teacherAssignedToGroup'
     messages:
     - $ref: '#/channels/teacherAssignedToGroup/messages/TeacherAssignedToGroup'
+  publishSchoolMembershipEnded:
+    action: send
+    title: Publish SchoolMembershipEnded
+    channel:
+      $ref: '#/channels/schoolMembershipEnded'
+    messages:
+    - $ref: '#/channels/schoolMembershipEnded/messages/SchoolMembershipEnded'
+  publishSchoolLearningAuthorityChanged:
+    action: send
+    title: Publish SchoolLearningAuthorityChanged
+    channel:
+      $ref: '#/channels/schoolLearningAuthorityChanged'
+    messages:
+    - $ref: '#/channels/schoolLearningAuthorityChanged/messages/SchoolLearningAuthorityChanged'
   consumeUserDeactivated:
     action: receive
     title: Consume UserDeactivated
@@ -322,6 +337,38 @@ components:
           type: string
           format: uuid
         deactivatedAt:
+          type: string
+          format: date-time
+    SchoolLearningAuthorityChangedPayload:
+      type: object
+      description: A coordinated School change that affects who may act on learning data took effect (membership
+        ended, permission granted or revoked, school or branch status, teacher or group assignment). Consumers raise
+        their known School revision.
+      additionalProperties: false
+      required:
+      - schoolId
+      - schoolRevision
+      - changeKind
+      - effectiveAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        schoolRevision:
+          type: integer
+          minimum: 1
+        changeKind:
+          type: string
+          enum:
+          - EndMembership
+          - GrantPermission
+          - RevokePermission
+          - SchoolStatus
+          - BranchStatus
+          - AssignTeacher
+          - AssignGroup
+          - RemoveGroup
+        effectiveAt:
           type: string
           format: date-time
   messages:
@@ -554,3 +601,32 @@ components:
           deactivatedAt: '2026-11-15T12:00:00Z'
       x-contract-status: Implemented User Management sender; subscriber implementations and live broker interoperability
         not verified.
+    SchoolLearningAuthorityChanged:
+      name: SchoolLearningAuthorityChanged
+      title: SchoolLearningAuthorityChanged v1
+      summary: A coordinated School change that affects who may act on learning data took effect (membership ended,
+        permission granted or revoked, school or branch status, teacher or group assignment). Consumers raise their
+        known School revision.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/SchoolLearningAuthorityChangedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleSchoolLearningAuthorityChanged
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000042
+          eventType: SchoolLearningAuthorityChanged
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: school
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000001
+          aggregateVersion: 12
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          schoolRevision: 12
+          changeKind: GrantPermission
+          effectiveAt: '2026-11-15T12:00:00Z'

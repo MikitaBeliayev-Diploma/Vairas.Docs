@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "eventId": "20000000-0000-4000-8000-000000000042",
+    "eventType": "SchoolLearningAuthorityChanged",
+    "eventVersion": 1,
+    "occurredAt": "2026-11-15T16:00:00Z",
+    "producer": "school",
+    "correlationId": "corr-2026-11-15-001",
+    "aggregateId": "10000000-0000-4000-8000-000000000001",
+    "aggregateVersion": 12
+  },
+  "payload": {
+    "schoolId": "10000000-0000-4000-8000-000000000001",
+    "schoolRevision": 12,
+    "changeKind": "GrantPermission",
+    "effectiveAt": "2026-11-15T12:00:00Z"
+  }
+}
