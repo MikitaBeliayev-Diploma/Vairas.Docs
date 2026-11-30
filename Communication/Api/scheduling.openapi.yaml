@@ -2496,7 +2496,7 @@ paths:
         '404':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed. `REQUEST_NOT_SUBMITTED` when the request revision is still an unsubmitted draft.
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2562,7 +2562,7 @@ paths:
         '404':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed. `REQUEST_NOT_SUBMITTED` when the request revision is still an unsubmitted draft.
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2629,7 +2629,7 @@ paths:
         '404':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed. `REQUEST_NOT_SUBMITTED` when the request revision is still an unsubmitted draft.
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -3904,6 +3904,13 @@ components:
           type: array
           items:
             type: string
+        unmetPreferences:
+          type:
+          - 'null'
+          - array
+          items:
+            type: string
+          description: Soft school preferences a Ready proposal could not satisfy; empty when all are satisfied, null when not evaluated.
     RecurrenceFrequency:
       enum:
       - Daily
