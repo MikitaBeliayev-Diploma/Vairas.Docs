@@ -137,6 +137,8 @@ erDiagram
     timestamptz lease_until
     timestamptz published_at
     int4 attempts
+    varchar correlation_id
+    varchar trace_parent
   }
   public_recurring_lesson_series {
     uuid id
@@ -307,13 +309,13 @@ erDiagram
   public_lesson ||--o{ public_lesson_change : "FK_lesson_change_lesson_lesson_id_school_id"
   public_assessment_appointment o|--o{ public_reservation_claim : "FK_reservation_claim_assessment_appointment_assessment_appoint~"
   public_lesson o|--o{ public_reservation_claim : "FK_reservation_claim_lesson_lesson_id_school_id"
+  public_scheduling_request ||--o{ public_scheduling_request_group : "FK_scheduling_request_group_scheduling_request_request_id_requ~"
   public_assessment_appointment o|--o{ public_scheduling_operation : "FK_scheduling_operation_assessment_appointment_result_appointm~"
   public_assessment_appointment o|--o{ public_scheduling_operation : "FK_scheduling_operation_assessment_appointment_target_appointm~"
   public_lesson o|--o{ public_scheduling_operation : "FK_scheduling_operation_lesson_result_lesson_id_school_id"
   public_lesson o|--o{ public_scheduling_operation : "FK_scheduling_operation_lesson_target_lesson_id_school_id"
   public_scheduling_operation ||--o{ public_scheduling_operation_rule : "FK_scheduling_operation_rule_scheduling_operation_operation_id"
   public_scheduling_rule_version ||--o{ public_scheduling_operation_rule : "FK_scheduling_operation_rule_scheduling_rule_version_rule_vers~"
-  public_scheduling_request ||--o{ public_scheduling_request_group : "FK_scheduling_request_group_scheduling_request_request_id_requ~"
   public_scheduling_operation o|--o{ public_scheduling_request : "FK_scheduling_request_scheduling_operation_confirmed_operation~"
   public_scheduling_request ||--o{ public_scheduling_request_enrollment : "FK_scheduling_request_enrollment_scheduling_request_request_id~"
   public_scheduling_request ||--o{ public_scheduling_request_resource : "FK_scheduling_request_resource_scheduling_request_request_id_r~"

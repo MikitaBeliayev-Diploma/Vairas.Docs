@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict mneWWRTDF3LcgSFfwYWjnLphgqLgGCQXKpuKQkaPJz4tgEFux9voiNx0b4Lo1rT
+\restrict CQGGwKWEFBLjkjjzEtlm1c2W0sHrDofCBAnLo0cNjeGWPqWfjb05JoCz1pN8Hj0
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -1443,5 +1443,5 @@ ALTER TABLE public.training_group ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict mneWWRTDF3LcgSFfwYWjnLphgqLgGCQXKpuKQkaPJz4tgEFux9voiNx0b4Lo1rT
+\unrestrict CQGGwKWEFBLjkjjzEtlm1c2W0sHrDofCBAnLo0cNjeGWPqWfjb05JoCz1pN8Hj0
 

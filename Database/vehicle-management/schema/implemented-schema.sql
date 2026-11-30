@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict SBJWA2ElspG91PYSCfmYwPH4tr0w3CnRbXe7cHIHLSdzAa20ZbgHz5UiZoHjNXv
+\restrict QPDMfaDG5fzVTnUFx7WCz2hacuwkYVvkMKQoqonXzbjGTwkh2hOHt1kCCTqtKez
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -754,5 +754,5 @@ ALTER TABLE public.vehicle_teacher_assignment ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict SBJWA2ElspG91PYSCfmYwPH4tr0w3CnRbXe7cHIHLSdzAa20ZbgHz5UiZoHjNXv
+\unrestrict QPDMfaDG5fzVTnUFx7WCz2hacuwkYVvkMKQoqonXzbjGTwkh2hOHt1kCCTqtKez
 

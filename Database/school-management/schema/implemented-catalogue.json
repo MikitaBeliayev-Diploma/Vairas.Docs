@@ -2868,19 +2868,7 @@
   "policies": [
     {
       "schemaname": "public",
-      "tablename": "membership_permission_grant",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "student_enrollment",
+      "tablename": "membership_review",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -2940,6 +2928,30 @@
     },
     {
       "schemaname": "public",
+      "tablename": "membership_permission_grant",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "student_enrollment",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
       "tablename": "enrollment_status_history",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
@@ -2965,18 +2977,6 @@
     {
       "schemaname": "public",
       "tablename": "student_group_membership",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "membership_review",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -3080,20 +3080,14 @@
     },
     {
       "schema_name": "public",
-      "table_name": "membership_permission_grant",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "student_enrollment",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
       "table_name": "integration_inbox",
       "enabled": false,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "membership_review",
+      "enabled": true,
       "forced": false
     },
     {
@@ -3122,6 +3116,18 @@
     },
     {
       "schema_name": "public",
+      "table_name": "membership_permission_grant",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "student_enrollment",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
       "table_name": "enrollment_status_history",
       "enabled": true,
       "forced": false
@@ -3135,12 +3141,6 @@
     {
       "schema_name": "public",
       "table_name": "student_group_membership",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "membership_review",
       "enabled": true,
       "forced": false
     },

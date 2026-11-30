@@ -1,0 +1,161 @@
+// Chat Backend — logical model. Physical source: Vairas.ChatBackend.Persistance migrations.
+Project vairas_chat {
+  database_type: 'PostgreSQL'
+  Note: 'Conversations of the AI assistant, tool calls, prepared changes and explicit confirmations.'
+}
+
+Enum conversation_status { Open
+  Archived }
+Enum message_role { User
+  Assistant }
+Enum run_status { Queued
+  Running
+  AwaitingConfirmation
+  Completed
+  Failed
+  Cancelled }
+Enum tool_effect { Read
+  Write }
+Enum invocation_status { Prepared
+  AwaitingConfirmation
+  Confirmed
+  Executing
+  Succeeded
+  Rejected
+  Failed
+  Unknown
+  Expired
+  Cancelled }
+
+Table ai_model_deployment {
+  id uuid [pk]
+  provider varchar(80) [not null]
+  model_name varchar(160) [not null]
+  model_version varchar(100)
+  deployment_name varchar(160) [not null]
+  region varchar(80) [not null]
+  endpoint_config_key varchar(200) [not null, note: 'Name of a configuration key, never an endpoint']
+  credential_secret_ref varchar(240) [not null, note: 'Name of a secret reference, never a credential']
+  configuration_version int [not null]
+  enabled boolean [not null, default: false]
+  created_at timestamptz [not null]
+}
+
+Table conversation {
+  school_id uuid [not null]
+  id uuid [not null]
+  owner_user_id uuid [not null]
+  title varchar(200)
+  status conversation_status [not null]
+  revision bigint [not null, default: 1]
+  created_at timestamptz [not null]
+  archived_at timestamptz
+  creation_request_id uuid [not null]
+  access_stamp varchar(64) [not null]
+  archive_expected_revision bigint
+  archive_request_id uuid
+  execution_profile varchar(32) [not null, default: 'PreviewOnlyV1']
+  indexes {
+    (school_id, id) [pk]
+    (owner_user_id, creation_request_id) [unique]
+    (owner_user_id, archive_request_id) [unique]
+    (school_id, owner_user_id, created_at)
+  }
+}
+
+Table chat_message {
+  school_id uuid [not null]
+  conversation_id uuid [not null]
+  id uuid [not null]
+  sequence_no bigint [not null]
+  role message_role [not null]
+  content text [not null]
+  client_request_id uuid
+  created_at timestamptz [not null]
+  indexes {
+    (school_id, conversation_id, id) [pk]
+    (school_id, conversation_id, sequence_no) [unique]
+    (school_id, conversation_id, client_request_id) [unique]
+  }
+}
+
+Table assistant_run {
+  school_id uuid [not null]
+  conversation_id uuid [not null]
+  id uuid [not null]
+  trigger_message_id uuid [not null]
+  response_message_id uuid
+  attempt_no int [not null]
+  model_deployment_id uuid [not null]
+  prompt_version varchar(100) [not null]
+  status run_status [not null]
+  revision bigint [not null, default: 1]
+  input_tokens bigint
+  output_tokens bigint
+  error_code varchar(80)
+  created_at timestamptz [not null]
+  started_at timestamptz
+  finished_at timestamptz
+  execution_profile varchar(32) [not null]
+  deadline_at timestamptz [not null]
+  indexes {
+    (school_id, conversation_id, id) [pk]
+    (school_id, conversation_id) [unique, name: 'one_active_run', note: 'partial: active statuses only']
+  }
+}
+
+Table tool_invocation {
+  school_id uuid [not null]
+  conversation_id uuid [not null]
+  id uuid [not null]
+  run_id uuid [not null]
+  sequence_no int [not null]
+  tool_name varchar(120) [not null]
+  tool_contract_version varchar(80) [not null]
+  effect tool_effect [not null]
+  target_context varchar(80) [not null]
+  canonical_arguments jsonb [not null]
+  preview jsonb
+  expected_source_revisions jsonb
+  action_digest char(64)
+  expires_at timestamptz
+  operation_id uuid [not null]
+  status invocation_status [not null]
+  revision bigint [not null, default: 1]
+  result_reference varchar(240)
+  result_summary jsonb
+  error_code varchar(80)
+  created_at timestamptz [not null]
+  started_at timestamptz
+  finished_at timestamptz
+  recovery_after timestamptz
+  indexes {
+    (school_id, conversation_id, id) [pk]
+    (school_id, id) [unique, name: 'invocation_public_id']
+    (school_id, operation_id) [unique]
+    (school_id, conversation_id, run_id, sequence_no) [unique]
+    (school_id, conversation_id) [unique, name: 'one_active_preview', note: 'partial: AwaitingConfirmation, Confirmed']
+    (recovery_after, started_at) [name: 'pending_lesson_recovery', note: 'partial: writes Executing or Unknown']
+    (status, created_at)
+  }
+}
+
+Table action_confirmation {
+  school_id uuid [not null]
+  conversation_id uuid [not null]
+  invocation_id uuid [not null]
+  confirmed_by_user_id uuid [not null]
+  confirmed_digest char(64) [not null]
+  confirmed_at timestamptz [not null]
+  indexes {
+    (school_id, conversation_id, invocation_id) [pk]
+  }
+}
+
+Ref: chat_message.(school_id, conversation_id) > conversation.(school_id, id)
+Ref: assistant_run.(school_id, conversation_id) > conversation.(school_id, id)
+Ref: assistant_run.(school_id, conversation_id, trigger_message_id) > chat_message.(school_id, conversation_id, id)
+Ref: assistant_run.(school_id, conversation_id, response_message_id) > chat_message.(school_id, conversation_id, id)
+Ref: assistant_run.model_deployment_id > ai_model_deployment.id
+Ref: tool_invocation.(school_id, conversation_id, run_id) > assistant_run.(school_id, conversation_id, id)
+Ref: action_confirmation.(school_id, conversation_id, invocation_id) - tool_invocation.(school_id, conversation_id, id)

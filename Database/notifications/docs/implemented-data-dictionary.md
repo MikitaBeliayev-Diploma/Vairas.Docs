@@ -172,10 +172,10 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | notifications.notification_template | True | True |
 | notifications.schema_history | False | False |
 | notifications.notification_operation | True | True |
+| notifications.notification_retention_run | False | False |
 | notifications.notification | True | True |
 | notifications.notification_work | False | False |
-| notifications.notification_retention_run | False | False |
-| notifications.notification_delivery_attempt | True | True |
 | notifications.notification_inbox | True | True |
+| notifications.notification_delivery_attempt | True | True |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

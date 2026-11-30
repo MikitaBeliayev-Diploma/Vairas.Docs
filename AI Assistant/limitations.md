@@ -1,0 +1,30 @@
+# Vairas assistant — limitations and what is not verified
+
+## Functional limits
+
+| Limitation | Reason |
+|---|---|
+| The assistant prepares bookings and moves only; it cannot cancel a lesson | The business analysis (US-019) asks for creating and rescheduling through MCP; cancelling stays on the Schedule page |
+| No recording of attendance, driving facts, assessments or documents | These need the instructor's or assessor's own confirmation in the web UI |
+| One prepared change per message, four tool calls per message | Bounded cost and a bounded blast radius of a misunderstood request |
+| At most 50 lessons per answer and 31 days per query | Bounded answers; larger views belong to the Schedule page |
+| Only the last 10 user messages are sent as context; earlier answers are not replayed | Owner facts must be fresh; a stale time must never be quoted from history |
+| Answers are not streamed | The reply is validated and stored before it is shown |
+| A failed request ends with a generic error, not a model-written explanation | Server refusals fail the run so that a refusal can never be reworded into a success |
+
+## Model and data
+
+| Limitation | Detail |
+|---|---|
+| Only an Azure OpenAI chat-completions deployment is supported | `Integrations/AzureModelAdapter.cs`; no fallback model |
+| Real personal data may not be sent to a model | `Model:RealPersonalDataEnabled=true` stops the service at start-up; `Model:AllowSyntheticCloud` must be set explicitly. Lifting this needs the privacy documents listed in the readiness report |
+| No retries of a model call | A retry could repeat a tool call; the user repeats the message instead |
+| Model answers can be wrong | The system prompt and the UI say so; changes are protected by the confirmation step, reads by owner authorisation |
+
+## Not verified
+
+| Item | State |
+|---|---|
+| Behaviour with a real model (quality of answers, Lithuanian and Russian, latency under 10 s, 10 parallel users) | **Not run** — no model deployment was available. The protocol, the dialogue set and the script are ready: [evaluation.md](evaluation.md) |
+| Prompt-injection resistance of a real model | Not run. The server-side guarantees in [prompt-engineering.md](prompt-engineering.md) section 6 do not depend on it |
+| Everything else in this folder | Verified with a deterministic model double: tool loop, MCP delegation, previews, exact confirmation, execution, audit (`Backend/local/scenarios.py`, service and unit tests) |

@@ -1174,6 +1174,26 @@
     },
     {
       "table_schema": "public",
+      "table_name": "outbox_message",
+      "ordinal_position": 13,
+      "column_name": "correlation_id",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": 128
+    },
+    {
+      "table_schema": "public",
+      "table_name": "outbox_message",
+      "ordinal_position": 14,
+      "column_name": "trace_parent",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": 64
+    },
+    {
+      "table_schema": "public",
       "table_name": "recurring_lesson_series",
       "ordinal_position": 1,
       "column_name": "id",
@@ -4165,43 +4185,7 @@
     },
     {
       "schema_name": "public",
-      "table_name": "school_transition",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "scheduling_request_rule",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "scheduling_operation_rule",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson_participant",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "scheduling_operation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "reservation_claim",
+      "table_name": "school_barrier",
       "enabled": true,
       "forced": false
     },
@@ -4237,6 +4221,36 @@
     },
     {
       "schema_name": "public",
+      "table_name": "scheduling_request_rule",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "scheduling_operation_rule",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_participant",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "scheduling_operation",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "reservation_claim",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
       "table_name": "lesson_change",
       "enabled": true,
       "forced": false
@@ -4244,18 +4258,6 @@
     {
       "schema_name": "public",
       "table_name": "assessment_appointment",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "integration_inbox",
-      "enabled": false,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson_review",
       "enabled": true,
       "forced": false
     },
@@ -4285,7 +4287,25 @@
     },
     {
       "schema_name": "public",
-      "table_name": "school_barrier",
+      "table_name": "school_transition",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "integration_inbox",
+      "enabled": false,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_review",
       "enabled": true,
       "forced": false
     }
@@ -4378,6 +4398,17 @@
     },
     {
       "child_schema": "public",
+      "child_table": "scheduling_request_group",
+      "parent_schema": "public",
+      "parent_table": "scheduling_request",
+      "conname": "FK_scheduling_request_group_scheduling_request_request_id_requ~",
+      "child_columns": [
+        "request_id",
+        "request_revision"
+      ]
+    },
+    {
+      "child_schema": "public",
       "child_table": "scheduling_operation",
       "parent_schema": "public",
       "parent_table": "assessment_appointment",
@@ -4438,17 +4469,6 @@
       "conname": "FK_scheduling_operation_rule_scheduling_rule_version_rule_vers~",
       "child_columns": [
         "rule_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "scheduling_request_group",
-      "parent_schema": "public",
-      "parent_table": "scheduling_request",
-      "conname": "FK_scheduling_request_group_scheduling_request_request_id_requ~",
-      "child_columns": [
-        "request_id",
-        "request_revision"
       ]
     },
     {

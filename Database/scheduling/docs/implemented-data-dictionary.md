@@ -123,6 +123,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | outbox_message | lease_until | timestamptz | YES |  |  |
 | public | outbox_message | published_at | timestamptz | YES |  |  |
 | public | outbox_message | attempts | int4 | NO |  |  |
+| public | outbox_message | correlation_id | varchar | YES |  | 128 |
+| public | outbox_message | trace_parent | varchar | YES |  | 64 |
 | public | recurring_lesson_series | id | uuid | NO |  |  |
 | public | recurring_lesson_series | school_id | uuid | NO |  |  |
 | public | recurring_lesson_series | kind | lesson_kind | NO |  |  |
@@ -459,26 +461,26 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.__EFMigrationsHistory | False | False |
 | public.recurring_lesson_series | True | False |
 | public.outbox_message | True | False |
-| public.school_transition | True | False |
-| public.scheduling_request_rule | True | False |
-| public.scheduling_operation_rule | True | False |
-| public.lesson | True | False |
-| public.lesson_participant | True | False |
-| public.scheduling_operation | True | False |
-| public.reservation_claim | True | False |
+| public.school_barrier | True | False |
 | public.scheduling_request | True | False |
 | public.scheduling_request_enrollment | True | False |
 | public.scheduling_request_group | True | False |
 | public.scheduling_request_resource | True | False |
 | public.scheduling_request_window | True | False |
+| public.scheduling_request_rule | True | False |
+| public.scheduling_operation_rule | True | False |
+| public.lesson_participant | True | False |
+| public.scheduling_operation | True | False |
+| public.reservation_claim | True | False |
 | public.lesson_change | True | False |
 | public.assessment_appointment | True | False |
-| public.integration_inbox | False | False |
-| public.lesson_review | True | False |
 | public.scheduling_rule_version | True | False |
 | public.vehicle_guard | True | False |
 | public.vehicle_block | True | False |
 | public.gate_command | True | False |
-| public.school_barrier | True | False |
+| public.school_transition | True | False |
+| public.lesson | True | False |
+| public.integration_inbox | False | False |
+| public.lesson_review | True | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

@@ -351,17 +351,17 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | Schema / table | Enabled | Forced |
 |---|---|---|
 | public.__EFMigrationsHistory | False | False |
-| public.membership_permission_grant | True | False |
-| public.student_enrollment | True | False |
 | public.integration_inbox | False | False |
+| public.membership_review | True | False |
 | public.school | True | False |
 | public.school_operation | True | False |
 | public.branch | True | False |
 | public.school_membership | True | False |
+| public.membership_permission_grant | True | False |
+| public.student_enrollment | True | False |
 | public.enrollment_status_history | True | False |
 | public.training_group | True | False |
 | public.student_group_membership | True | False |
-| public.membership_review | True | False |
 | public.teacher_group_assignment | True | False |
 | public.group_roster_revision | True | False |
 | public.group_roster_member | True | False |

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict jKfIKb14JFeY0G8UeDUeEgg0PEG3daqzTyXwh8FHWbvS3SiPda3aAeAVbLwUHf3
+\restrict ePx9VuwarTlF5Et3eRA6QbKdhtVYsjemC4chVURCayh4biYvRO1LXiz2UOX0fmH
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -561,5 +561,5 @@ CREATE POLICY tenant ON notifications.notification_template USING ((school_id = 
 -- PostgreSQL database dump complete
 --
 
-\unrestrict jKfIKb14JFeY0G8UeDUeEgg0PEG3daqzTyXwh8FHWbvS3SiPda3aAeAVbLwUHf3
+\unrestrict ePx9VuwarTlF5Et3eRA6QbKdhtVYsjemC4chVURCayh4biYvRO1LXiz2UOX0fmH
 

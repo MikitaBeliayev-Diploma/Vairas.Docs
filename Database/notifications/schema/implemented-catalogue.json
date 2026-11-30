@@ -1340,7 +1340,7 @@
     },
     {
       "schemaname": "notifications",
-      "tablename": "notification_delivery_attempt",
+      "tablename": "notification_inbox",
       "policyname": "tenant",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -1352,7 +1352,7 @@
     },
     {
       "schemaname": "notifications",
-      "tablename": "notification_inbox",
+      "tablename": "notification_delivery_attempt",
       "policyname": "tenant",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -1384,6 +1384,12 @@
     },
     {
       "schema_name": "notifications",
+      "table_name": "notification_retention_run",
+      "enabled": false,
+      "forced": false
+    },
+    {
+      "schema_name": "notifications",
       "table_name": "notification",
       "enabled": true,
       "forced": true
@@ -1396,19 +1402,13 @@
     },
     {
       "schema_name": "notifications",
-      "table_name": "notification_retention_run",
-      "enabled": false,
-      "forced": false
-    },
-    {
-      "schema_name": "notifications",
-      "table_name": "notification_delivery_attempt",
+      "table_name": "notification_inbox",
       "enabled": true,
       "forced": true
     },
     {
       "schema_name": "notifications",
-      "table_name": "notification_inbox",
+      "table_name": "notification_delivery_attempt",
       "enabled": true,
       "forced": true
     }

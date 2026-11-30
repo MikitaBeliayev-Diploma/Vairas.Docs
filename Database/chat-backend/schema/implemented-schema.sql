@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict PP8dL2irj3eeOr0Km3FLmclvp0YolMcLJ6TYeBBmKAxIcn4PqjwaUL5iaXajgOs
+\restrict otUm9rctZVD4ak48fmu3Vd87I4NeHMAO8EmgwIabbHXHhcdW8bFVxsGMuBOhh1e
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -118,12 +118,12 @@ CREATE FUNCTION public.ai_confirmation_final() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-BEGIN
- IF EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND id=NEW.invocation_id AND status='AwaitingConfirmation') THEN
-   RAISE EXCEPTION 'confirmation and status transition must commit together';
- END IF;
- RETURN NULL;
-END $$;
+    BEGIN
+     IF EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND id=NEW.invocation_id AND status='AwaitingConfirmation') THEN
+       RAISE EXCEPTION 'confirmation and status transition must commit together';
+     END IF;
+     RETURN NULL;
+    END $$;
 
 
 --
@@ -236,12 +236,15 @@ END $$;
 -- Name: chat_audit(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.chat_audit(request_school uuid, request_limit integer) RETURNS TABLE(operation_id uuid, tool text, outcome text, recorded_at timestamp with time zone)
+CREATE FUNCTION public.chat_audit(request_school uuid, request_limit integer) RETURNS TABLE(operation_id uuid, tool text, outcome text, recorded_at timestamp with time zone, actor_user_id uuid, channel text, request_digest text, requested_at timestamp with time zone, confirmed_by_user_id uuid, confirmed_at timestamp with time zone, error_code text)
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$
- SELECT i.operation_id,i.tool_name::text,i.status::text,COALESCE(c.confirmed_at,i.created_at)
- FROM public.tool_invocation i LEFT JOIN public.action_confirmation c ON (c.school_id,c.conversation_id,c.invocation_id)=(i.school_id,i.conversation_id,i.id)
+ SELECT i.operation_id,i.tool_name::text,i.status::text,COALESCE(c.confirmed_at,i.created_at),v.owner_user_id,'MCP'::text,i.action_digest::text,
+        i.created_at,c.confirmed_by_user_id,c.confirmed_at,i.error_code::text
+ FROM public.tool_invocation i
+ JOIN public.conversation v ON (v.school_id,v.id)=(i.school_id,i.conversation_id)
+ LEFT JOIN public.action_confirmation c ON (c.school_id,c.conversation_id,c.invocation_id)=(i.school_id,i.conversation_id,i.id)
  WHERE i.school_id=request_school AND i.effect='Write'
  ORDER BY i.created_at DESC,i.id DESC LIMIT greatest(0,least(request_limit,100))
 $$;
@@ -255,14 +258,14 @@ CREATE FUNCTION public.chat_confirmation(request_school uuid, request_conversati
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$
- SELECT a.confirmed_at,i.expires_at FROM public.action_confirmation a
- JOIN public.tool_invocation i ON (i.school_id,i.conversation_id,i.id)=(a.school_id,a.conversation_id,a.invocation_id)
- JOIN public.conversation c ON (c.school_id,c.id)=(i.school_id,i.conversation_id)
- WHERE (i.school_id,i.conversation_id,i.id)=(request_school,request_conversation,request_invocation)
- AND c.status='Open' AND i.status='Confirmed' AND i.expires_at>clock_timestamp()
- AND i.operation_id=request_operation AND i.action_digest=request_digest AND a.confirmed_digest=i.action_digest AND a.confirmed_by_user_id=c.owner_user_id
- AND i.preview->>'actorIdentityId'=request_identity::text
-$$;
+     SELECT a.confirmed_at,i.expires_at FROM public.action_confirmation a
+     JOIN public.tool_invocation i ON (i.school_id,i.conversation_id,i.id)=(a.school_id,a.conversation_id,a.invocation_id)
+     JOIN public.conversation c ON (c.school_id,c.id)=(i.school_id,i.conversation_id)
+     WHERE (i.school_id,i.conversation_id,i.id)=(request_school,request_conversation,request_invocation)
+     AND c.status='Open' AND i.status='Confirmed' AND i.expires_at>clock_timestamp()
+     AND i.operation_id=request_operation AND i.action_digest=request_digest AND a.confirmed_digest=i.action_digest AND a.confirmed_by_user_id=c.owner_user_id
+     AND i.preview->>'actorIdentityId'=request_identity::text
+    $$;
 
 
 --
@@ -970,5 +973,5 @@ ALTER TABLE public.tool_invocation ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PP8dL2irj3eeOr0Km3FLmclvp0YolMcLJ6TYeBBmKAxIcn4PqjwaUL5iaXajgOs
+\unrestrict otUm9rctZVD4ak48fmu3Vd87I4NeHMAO8EmgwIabbHXHhcdW8bFVxsGMuBOhh1e
 
