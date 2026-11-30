@@ -2,7 +2,7 @@
 
 School-scoped scheduling, atomic reservations, physical lifecycle and durable owner coordination. Learning credit and vehicle lifecycle belong to their owners.
 
-Generated from `Communication/Api/scheduling.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 54 operations.
+Generated from `Communication/Api/scheduling.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 49 operations.
 
 Server: `https://localhost:7300` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -10,10 +10,10 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 
 | Method | Path | Operation | Summary |
 |---|---|---|---|
-| POST | `/api/v1/practical-lessons/booking-previews` | [previewPracticalBooking](#previewpracticalbooking) | Validate an exact practical booking without reserving or writing facts. |
-| POST | `/api/v1/practical-lessons/{lessonId}/rescheduling-previews` | [previewPracticalRescheduling](#previewpracticalrescheduling) | Validate a move while excluding the lesson's existing reservations. |
-| POST | `/api/v1/practical-lessons/confirmed-bookings` | [executeConfirmedLessonBooking](#executeconfirmedlessonbooking) | Execute exactly one human-confirmed practical lesson booking. |
-| POST | `/api/v1/practical-lessons/confirmed-reschedulings` | [executeConfirmedLessonRescheduling](#executeconfirmedlessonrescheduling) | Move exactly one human-confirmed practical lesson with optimistic version checking. |
+| POST | `/api/v1/lessons/booking-previews` | [previewLessonBooking](#previewlessonbooking) | Validate an exact practical booking without reserving or writing facts. |
+| POST | `/api/v1/lessons/{lessonId}/rescheduling-previews` | [previewLessonRescheduling](#previewlessonrescheduling) | Validate a move while excluding the lesson's existing reservations. |
+| POST | `/api/v1/lessons/confirmed-bookings` | [executeConfirmedLessonBooking](#executeconfirmedlessonbooking) | Execute exactly one human-confirmed practical lesson booking. |
+| POST | `/api/v1/lessons/confirmed-reschedulings` | [executeConfirmedLessonRescheduling](#executeconfirmedlessonrescheduling) | Move exactly one human-confirmed practical lesson with optimistic version checking. |
 | POST | `/internal/v1/lesson-actions/resolve` | [resolveLessonAction](#resolvelessonaction) | Recover an existing command or durably fence its late execution; never dispatch a new command. |
 | GET | `/internal/v1/lessons/{lessonId}/training-source` | [getLessonTrainingSource](#getlessontrainingsource) | Return one consistent physical source revision to the authorized Learning workload. |
 | POST | `/internal/v1/vehicle-blocks` | [createVehicleBookingBlock](#createvehiclebookingblock) | Acquire an immediate durable vehicle booking block. |
@@ -28,17 +28,13 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/schools/{schoolId}/lesson-reviews` | [listLessonReviews](#listlessonreviews) | List bookings an administrator must review because a participant's account was deactivated. |
 | POST | `/api/v1/schools/{schoolId}/lesson-reviews/{reviewId}/resolution` | [resolveLessonReview](#resolvelessonreview) | Record the administrator's decision once; cancel or reschedule the booking through its own command first. |
 | POST | `/api/v1/practical-lessons` | [createPracticalLesson](#createpracticallesson) | Atomically reserve a practical lesson and all its resources. |
-| POST | `/internal/v1/delegated/practical-lessons` | [createPracticalLessonDelegated](#createpracticallessondelegated) | Atomically reserve a practical lesson and all its resources. |
 | POST | `/api/v1/theory-lessons` | [createTheoryLesson](#createtheorylesson) | Reserve a theory group, teacher and the exact participant roster. |
-| POST | `/internal/v1/delegated/theory-lessons` | [createTheoryLessonDelegated](#createtheorylessondelegated) | Reserve a theory group, teacher and the exact participant roster. |
 | GET | `/api/v1/practical-lessons/{lessonId}` | [getPracticalLesson](#getpracticallesson) | Read an authorized practical or theory lesson. |
 | GET | `/api/v1/theory-lessons/{lessonId}` | [getTheoryLesson](#gettheorylesson) | Read an authorized practical or theory lesson. |
 | POST | `/api/v1/practical-lessons/{lessonId}/rescheduling` | [reschedulePracticalLesson](#reschedulepracticallesson) | Replace the slot atomically; conflicts retain the original allocation. |
 | POST | `/api/v1/theory-lessons/{lessonId}/rescheduling` | [rescheduleTheoryLesson](#rescheduletheorylesson) | Replace the slot atomically; conflicts retain the original allocation. |
-| POST | `/internal/v1/delegated/lessons/{lessonId}/rescheduling` | [rescheduleLessonDelegated](#reschedulelessondelegated) | Replace the slot atomically; conflicts retain the original allocation. |
 | POST | `/api/v1/practical-lessons/{lessonId}/cancellation` | [cancelPracticalLesson](#cancelpracticallesson) | Cancel a scheduled lesson and release reservations with retained history. |
 | POST | `/api/v1/theory-lessons/{lessonId}/cancellation` | [cancelTheoryLesson](#canceltheorylesson) | Cancel a scheduled lesson and release reservations with retained history. |
-| POST | `/internal/v1/delegated/lessons/{lessonId}/cancellation` | [cancelLessonDelegated](#cancellessondelegated) | Cancel a scheduled lesson and release reservations with retained history. |
 | POST | `/api/v1/practical-lessons/{lessonId}/completion` | [completePracticalLesson](#completepracticallesson) | Assigned teacher records physical completion, without awarding learning credit. |
 | POST | `/api/v1/theory-lessons/{lessonId}/completion` | [completeTheoryLesson](#completetheorylesson) | Assigned teacher records physical completion, without awarding learning credit. |
 | PATCH | `/api/v1/lessons/{lessonId}/actual-interval` | [correctLessonActualInterval](#correctlessonactualinterval) | Correct a completed physical interval with explicit School correction authority and reason. |
@@ -56,7 +52,6 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 | POST | `/api/v1/scheduling-requests/{requestId}/submissions` | [submitSchedulingRequest](#submitschedulingrequest) | Validate authoritative inputs and freeze the exact request revision. |
 | POST | `/api/v1/scheduling-requests/{requestId}/proposals` | [generateScheduleProposal](#generatescheduleproposal) | Generate an unconfirmed proposal or prove infeasibility within the bounded input space. |
 | POST | `/api/v1/scheduling-requests/{requestId}/confirmations` | [confirmScheduleProposal](#confirmscheduleproposal) | Revalidate and atomically reserve every lesson in an exact proposal. |
-| POST | `/internal/v1/delegated/scheduling-requests/{requestId}/confirmations` | [confirmScheduleProposalDelegated](#confirmscheduleproposaldelegated) | Revalidate and atomically reserve every lesson in an exact proposal. |
 | POST | `/api/v1/schools/{schoolId}/scheduling-rule-versions` | [createSchoolRuleVersion](#createschoolruleversion) | Publish a new immutable School rule without weakening verified law. |
 | GET | `/api/v1/schools/{schoolId}/scheduling-rule-versions` | [listSchoolRuleVersions](#listschoolruleversions) | List the School rule history and applicable legal baseline; effectiveOnly returns the rules in force now. |
 | GET | `/api/v1/schools/{schoolId}/scheduling-rule-versions/{ruleVersionId}` | [getSchoolRuleVersion](#getschoolruleversion) | Read the identity, revision and verification state of an authorized School rule version. |
@@ -69,9 +64,9 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 
 Advisory previews of a booking or a move prepared for the assistant; nothing is reserved.
 
-### previewPracticalBooking
+### previewLessonBooking
 
-`POST /api/v1/practical-lessons/booking-previews`
+`POST /api/v1/lessons/booking-previews`
 
 Validate an exact practical booking without reserving or writing facts.
 
@@ -111,15 +106,15 @@ Response 409
   "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "2c4d38e9-5f2c-5468-8591-193cb7243d63"
+  "correlationId": "fc743af2-c23b-5567-b03d-2a4fbbe976a5"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-### previewPracticalRescheduling
+### previewLessonRescheduling
 
-`POST /api/v1/practical-lessons/{lessonId}/rescheduling-previews`
+`POST /api/v1/lessons/{lessonId}/rescheduling-previews`
 
 Validate a move while excluding the lesson's existing reservations.
 
@@ -159,7 +154,7 @@ Response 409
   "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "2287eed0-ae92-50f8-857b-565c765a8941"
+  "correlationId": "c114d9ce-b4cb-5638-9bc8-1986ce94b97c"
 }
 ```
 
@@ -172,7 +167,7 @@ Execution of a lesson change that a person confirmed in the assistant.
 
 ### executeConfirmedLessonBooking
 
-`POST /api/v1/practical-lessons/confirmed-bookings`
+`POST /api/v1/lessons/confirmed-bookings`
 
 Execute exactly one human-confirmed practical lesson booking.
 
@@ -227,7 +222,7 @@ Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
 ### executeConfirmedLessonRescheduling
 
-`POST /api/v1/practical-lessons/confirmed-reschedulings`
+`POST /api/v1/lessons/confirmed-reschedulings`
 
 Move exactly one human-confirmed practical lesson with optimistic version checking.
 
@@ -971,73 +966,6 @@ Response 409
 
 Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-### createPracticalLessonDelegated
-
-`POST /internal/v1/delegated/practical-lessons`
-
-Atomically reserve a practical lesson and all its resources.
-
-Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `Idempotency-Key` | header | yes | string (uuid) |
-
-Request
-
-```json
-{
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "category": "B",
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
-  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 201
-
-```json
-{
-  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "Practical",
-  "status": "Scheduled",
-  "version": 1,
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "actualStart": "2026-12-01T10:00:00Z",
-  "actualEnd": "2026-12-01T10:45:00Z",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
-  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "groupMembershipRevision": 1,
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "b8e71e99-a135-5de9-9dbc-581e4dcbd665"
-}
-```
-
-Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
 ### createTheoryLesson
 
 `POST /api/v1/theory-lessons`
@@ -1094,73 +1022,6 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "0c0efc6a-1473-5d21-a499-c6a6029bf0e2"
-}
-```
-
-Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
-### createTheoryLessonDelegated
-
-`POST /internal/v1/delegated/theory-lessons`
-
-Reserve a theory group, teacher and the exact participant roster.
-
-Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `Idempotency-Key` | header | yes | string (uuid) |
-
-Request
-
-```json
-{
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "category": "B",
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
-  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 201
-
-```json
-{
-  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "Practical",
-  "status": "Scheduled",
-  "version": 1,
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "actualStart": "2026-12-01T10:00:00Z",
-  "actualEnd": "2026-12-01T10:45:00Z",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
-  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "groupMembershipRevision": 1,
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "f25fb766-6a58-5edd-96f0-0481fbf0faa4"
 }
 ```
 
@@ -1382,68 +1243,6 @@ Response 409
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-### rescheduleLessonDelegated
-
-`POST /internal/v1/delegated/lessons/{lessonId}/rescheduling`
-
-Replace the slot atomically; conflicts retain the original allocation.
-
-Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `lessonId` | path | yes | string (uuid) |
-| `schoolId` | query | no | string (uuid) |
-| `Idempotency-Key` | header | yes | string (uuid) |
-
-Request
-
-```json
-{
-  "expectedVersion": 1,
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 200
-
-```json
-{
-  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "Practical",
-  "status": "Scheduled",
-  "version": 1,
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "actualStart": "2026-12-01T10:00:00Z",
-  "actualEnd": "2026-12-01T10:45:00Z",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
-  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "groupMembershipRevision": 1,
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "45997bb1-3758-5c04-b762-651e1de008ae"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
 ### cancelPracticalLesson
 
 `POST /api/v1/practical-lessons/{lessonId}/cancellation`
@@ -1555,66 +1354,6 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "5bd5531a-5ce2-53df-b957-05203a47c281"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
-### cancelLessonDelegated
-
-`POST /internal/v1/delegated/lessons/{lessonId}/cancellation`
-
-Cancel a scheduled lesson and release reservations with retained history.
-
-Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `lessonId` | path | yes | string (uuid) |
-| `schoolId` | query | no | string (uuid) |
-| `Idempotency-Key` | header | yes | string (uuid) |
-
-Request
-
-```json
-{
-  "expectedVersion": 1,
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 200
-
-```json
-{
-  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "Practical",
-  "status": "Scheduled",
-  "version": 1,
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "actualStart": "2026-12-01T10:00:00Z",
-  "actualEnd": "2026-12-01T10:45:00Z",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
-  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "groupMembershipRevision": 1,
-  "reason": "Agreed with the learner."
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "cdeb6100-e213-53b8-b8d4-b117c71bea47"
 }
 ```
 
@@ -2597,55 +2336,6 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "55679f42-df77-5d23-be0e-1317e26c4555"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
-### confirmScheduleProposalDelegated
-
-`POST /internal/v1/delegated/scheduling-requests/{requestId}/confirmations`
-
-Revalidate and atomically reserve every lesson in an exact proposal.
-
-Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `requestId` | path | yes | string (uuid) |
-| `schoolId` | query | no | string (uuid) |
-| `Idempotency-Key` | header | yes | string (uuid) |
-
-Request
-
-```json
-{
-  "expectedRevision": 1
-}
-```
-
-Response 200
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "status": "Pending",
-  "lessonIds": [
-    "bc47dd24-95b5-5473-a75b-2d9119b80423"
-  ],
-  "code": "EXAMPLE_CODE"
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "d489f703-eb7d-5bca-a174-797e6521831f"
 }
 ```
 

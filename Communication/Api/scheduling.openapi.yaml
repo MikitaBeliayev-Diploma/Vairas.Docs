@@ -11,12 +11,12 @@ servers:
 - url: https://localhost:7300
   description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
 paths:
-  /api/v1/practical-lessons/booking-previews:
+  /api/v1/lessons/booking-previews:
     post:
       tags:
       - AssistantPreviews
       summary: Validate an exact practical booking without reserving or writing facts.
-      operationId: previewPracticalBooking
+      operationId: previewLessonBooking
       requestBody:
         content:
           application/json:
@@ -75,19 +75,19 @@ paths:
                 title: The operation conflicts with the current state.
                 status: 409
                 code: REVISION_CONFLICT
-                correlationId: 2c4d38e9-5f2c-5468-8591-193cb7243d63
+                correlationId: fc743af2-c23b-5567-b03d-2a4fbbe976a5
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /api/v1/practical-lessons/{lessonId}/rescheduling-previews:
+  /api/v1/lessons/{lessonId}/rescheduling-previews:
     post:
       tags:
       - AssistantPreviews
       summary: Validate a move while excluding the lesson's existing reservations.
-      operationId: previewPracticalRescheduling
+      operationId: previewLessonRescheduling
       parameters:
       - name: lessonId
         in: path
@@ -153,14 +153,14 @@ paths:
                 title: The operation conflicts with the current state.
                 status: 409
                 code: REVISION_CONFLICT
-                correlationId: 2287eed0-ae92-50f8-857b-565c765a8941
+                correlationId: c114d9ce-b4cb-5638-9bc8-1986ce94b97c
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /api/v1/practical-lessons/confirmed-bookings:
+  /api/v1/lessons/confirmed-bookings:
     post:
       tags:
       - ConfirmedLessons
@@ -245,7 +245,7 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /api/v1/practical-lessons/confirmed-reschedulings:
+  /api/v1/lessons/confirmed-reschedulings:
     post:
       tags:
       - ConfirmedLessons
@@ -1359,99 +1359,6 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /internal/v1/delegated/practical-lessons:
-    post:
-      tags:
-      - Lessons
-      summary: Atomically reserve a practical lesson and all its resources.
-      description: ' Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.'
-      operationId: createPracticalLessonDelegated
-      parameters:
-      - name: Idempotency-Key
-        in: header
-        description: Stable nonempty UUID; retry the exact command under the same identity.
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateLessonRequest'
-            example:
-              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-              branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
-              teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-              category: B
-              startsAt: '2026-12-01T10:00:00Z'
-              endsAt: '2026-12-01T10:45:00Z'
-              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-              studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
-              vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-              groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/CreateLessonRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/CreateLessonRequest'
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-              example:
-                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: Practical
-                status: Scheduled
-                version: 1
-                startsAt: '2026-12-01T10:00:00Z'
-                endsAt: '2026-12-01T10:45:00Z'
-                actualStart: '2026-12-01T10:00:00Z'
-                actualEnd: '2026-12-01T10:45:00Z'
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-                groupMembershipRevision: 1
-                reason: Agreed with the learner.
-            text/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: b8e71e99-a135-5de9-9dbc-581e4dcbd665
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
   /api/v1/theory-lessons:
     post:
       tags:
@@ -1540,99 +1447,6 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /internal/v1/delegated/theory-lessons:
-    post:
-      tags:
-      - Lessons
-      summary: Reserve a theory group, teacher and the exact participant roster.
-      description: ' Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.'
-      operationId: createTheoryLessonDelegated
-      parameters:
-      - name: Idempotency-Key
-        in: header
-        description: Stable nonempty UUID; retry the exact command under the same identity.
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateLessonRequest'
-            example:
-              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-              branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
-              teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-              category: B
-              startsAt: '2026-12-01T10:00:00Z'
-              endsAt: '2026-12-01T10:45:00Z'
-              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-              studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
-              vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-              groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/CreateLessonRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/CreateLessonRequest'
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-              example:
-                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: Practical
-                status: Scheduled
-                version: 1
-                startsAt: '2026-12-01T10:00:00Z'
-                endsAt: '2026-12-01T10:45:00Z'
-                actualStart: '2026-12-01T10:00:00Z'
-                actualEnd: '2026-12-01T10:45:00Z'
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-                groupMembershipRevision: 1
-                reason: Agreed with the learner.
-            text/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: f25fb766-6a58-5edd-96f0-0481fbf0faa4
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
   /api/v1/practical-lessons/{lessonId}:
     get:
       tags:
@@ -1969,103 +1783,6 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /internal/v1/delegated/lessons/{lessonId}/rescheduling:
-    post:
-      tags:
-      - Lessons
-      summary: Replace the slot atomically; conflicts retain the original allocation.
-      description: ' Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.'
-      operationId: rescheduleLessonDelegated
-      parameters:
-      - name: lessonId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        description: Stable nonempty UUID; retry the exact command under the same identity.
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RescheduleLessonRequest'
-            example:
-              expectedVersion: 1
-              startsAt: '2026-12-01T10:00:00Z'
-              endsAt: '2026-12-01T10:45:00Z'
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/RescheduleLessonRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/RescheduleLessonRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-              example:
-                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: Practical
-                status: Scheduled
-                version: 1
-                startsAt: '2026-12-01T10:00:00Z'
-                endsAt: '2026-12-01T10:45:00Z'
-                actualStart: '2026-12-01T10:00:00Z'
-                actualEnd: '2026-12-01T10:45:00Z'
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-                groupMembershipRevision: 1
-                reason: Agreed with the learner.
-            text/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 45997bb1-3758-5c04-b762-651e1de008ae
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
   /api/v1/practical-lessons/{lessonId}/cancellation:
     post:
       tags:
@@ -2254,101 +1971,6 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /internal/v1/delegated/lessons/{lessonId}/cancellation:
-    post:
-      tags:
-      - Lessons
-      summary: Cancel a scheduled lesson and release reservations with retained history.
-      description: ' Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.'
-      operationId: cancelLessonDelegated
-      parameters:
-      - name: lessonId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        description: Stable nonempty UUID; retry the exact command under the same identity.
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CancelLessonRequest'
-            example:
-              expectedVersion: 1
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/CancelLessonRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/CancelLessonRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-              example:
-                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: Practical
-                status: Scheduled
-                version: 1
-                startsAt: '2026-12-01T10:00:00Z'
-                endsAt: '2026-12-01T10:45:00Z'
-                actualStart: '2026-12-01T10:00:00Z'
-                actualEnd: '2026-12-01T10:45:00Z'
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-                groupMembershipRevision: 1
-                reason: Agreed with the learner.
-            text/json:
-              schema:
-                $ref: '#/components/schemas/LessonResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: cdeb6100-e213-53b8-b8d4-b117c71bea47
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
   /api/v1/practical-lessons/{lessonId}/completion:
     post:
       tags:
@@ -3816,89 +3438,6 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
-  /internal/v1/delegated/scheduling-requests/{requestId}/confirmations:
-    post:
-      tags:
-      - Planning
-      summary: Revalidate and atomically reserve every lesson in an exact proposal.
-      description: ' Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.'
-      operationId: confirmScheduleProposalDelegated
-      parameters:
-      - name: requestId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        description: Stable nonempty UUID; retry the exact command under the same identity.
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RevisionRequest'
-            example:
-              expectedRevision: 1
-          text/json:
-            schema:
-              $ref: '#/components/schemas/RevisionRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/RevisionRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/OperationResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OperationResponse'
-              example:
-                operationId: 18118013-b684-5539-8c48-36a3f33aba57
-                status: Pending
-                lessonIds:
-                - bc47dd24-95b5-5473-a75b-2d9119b80423
-                code: EXAMPLE_CODE
-            text/json:
-              schema:
-                $ref: '#/components/schemas/OperationResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: d489f703-eb7d-5bca-a174-797e6521831f
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
   /api/v1/schools/{schoolId}/scheduling-rule-versions:
     post:
       tags:

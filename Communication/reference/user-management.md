@@ -2,7 +2,7 @@
 
 Global profiles and idempotent commands. Internal operations require a workload JWT. Delegated and platform mutations additionally require a user JWT in X-User-Authorization. Mutations return operation receipts; fetch current resource state separately.
 
-Generated from `Communication/Api/user-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 19 operations.
+Generated from `Communication/Api/user-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 14 operations.
 
 Server: `https://localhost:7001` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -22,13 +22,8 @@ Server: `https://localhost:7001` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/users/me` | [getMyProfile](#getmyprofile) | Read the current user's global profile and role bindings. |
 | POST | `/api/v1/users/me` | [createMyProfile](#createmyprofile) | Create a profile bound to the authenticated identity. |
 | PUT | `/api/v1/users/me` | [replaceMyProfile](#replacemyprofile) | Replace personal information using the expected resource revision. |
-| GET | `/internal/v1/delegated/users/me` | [getMyProfileDelegated](#getmyprofiledelegated) | Read the current user's global profile and role bindings. |
-| POST | `/internal/v1/delegated/users/me` | [createMyProfileDelegated](#createmyprofiledelegated) | Create a profile bound to the authenticated identity. |
-| PUT | `/internal/v1/delegated/users/me` | [replaceMyProfileDelegated](#replacemyprofiledelegated) | Replace personal information using the expected resource revision. |
 | GET | `/api/v1/users/me/{role}-profile` | [getMyRoleProfile](#getmyroleprofile) | Read a role profile; it does not establish school membership. |
 | POST | `/api/v1/users/me/{role}-profile` | [createMyRoleProfile](#createmyroleprofile) | Create or reuse a stable role profile after current authorization checks. |
-| GET | `/internal/v1/delegated/users/me/{role}-profile` | [getMyRoleProfileDelegated](#getmyroleprofiledelegated) | Read a role profile; it does not establish school membership. |
-| POST | `/internal/v1/delegated/users/me/{role}-profile` | [createMyRoleProfileDelegated](#createmyroleprofiledelegated) | Create or reuse a stable role profile after current authorization checks. |
 
 ## AssistantActor
 
@@ -464,8 +459,7 @@ Request
   "lastName": "Jonaitis",
   "emailAddress": "learner@example.test",
   "phoneNumber": "+37060000000",
-  "expectedRevision": 1,
-  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+  "expectedRevision": 1
 }
 ```
 
@@ -514,8 +508,7 @@ Request
   "lastName": "Jonaitis",
   "emailAddress": "learner@example.test",
   "phoneNumber": "+37060000000",
-  "expectedRevision": 1,
-  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+  "expectedRevision": 1
 }
 ```
 
@@ -545,150 +538,6 @@ Response 409
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
-
-### getMyProfileDelegated
-
-`GET /internal/v1/delegated/users/me`
-
-Read the current user's global profile and role bindings.
-
-Required workload scope and local client allowlist: profiles.mcp.write.
-
-Response 200
-
-```json
-{
-  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
-  "emailAddress": "learner@example.test",
-  "phoneNumber": "+37060000000",
-  "status": "Active",
-  "revision": 1,
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z",
-  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
-}
-```
-
-Response 404
-
-```json
-{
-  "title": "The resource was not found.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
-}
-```
-
-Statuses: `200`, `401`, `403`, `404`, `500`, `503`
-
-### createMyProfileDelegated
-
-`POST /internal/v1/delegated/users/me`
-
-Create a profile bound to the authenticated identity.
-
-Required workload scope and local client allowlist: profiles.mcp.write.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `Idempotency-Key` | header | no | string (uuid) |
-
-Request
-
-```json
-{
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
-  "emailAddress": "learner@example.test",
-  "phoneNumber": "+37060000000",
-  "expectedRevision": 1,
-  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
-}
-```
-
-Response 201
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "outcome": "Applied",
-  "code": "EXAMPLE_CODE",
-  "targetKind": "example",
-  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
-}
-```
-
-Statuses: `201`, `400`, `401`, `403`, `409`, `415`, `422`, `500`, `503`
-
-### replaceMyProfileDelegated
-
-`PUT /internal/v1/delegated/users/me`
-
-Replace personal information using the expected resource revision.
-
-Required workload scope and local client allowlist: profiles.mcp.write.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `Idempotency-Key` | header | no | string (uuid) |
-
-Request
-
-```json
-{
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
-  "emailAddress": "learner@example.test",
-  "phoneNumber": "+37060000000",
-  "expectedRevision": 1,
-  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
-}
-```
-
-Response 200
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "outcome": "Applied",
-  "code": "EXAMPLE_CODE",
-  "targetKind": "example",
-  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `422`, `500`, `503`
 
 ### getMyRoleProfile
 
@@ -740,8 +589,7 @@ Request
 ```json
 {
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
-  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663"
 }
 ```
 
@@ -771,89 +619,3 @@ Response 409
 ```
 
 Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
-
-### getMyRoleProfileDelegated
-
-`GET /internal/v1/delegated/users/me/{role}-profile`
-
-Read a role profile; it does not establish school membership.
-
-Required workload scope and local client allowlist: profiles.mcp.write.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `role` | path | yes | string |
-
-Response 200
-
-```json
-{
-  "kind": "Student",
-  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
-  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "active": true
-}
-```
-
-Response 404
-
-```json
-{
-  "title": "The resource was not found.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "eb61c9c9-ba25-5cc6-a2f7-dfecfcda3417"
-}
-```
-
-Statuses: `200`, `401`, `403`, `404`, `500`, `503`
-
-### createMyRoleProfileDelegated
-
-`POST /internal/v1/delegated/users/me/{role}-profile`
-
-Create or reuse a stable role profile after current authorization checks.
-
-Required workload scope and local client allowlist: profiles.mcp.write.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `role` | path | yes | string |
-| `Idempotency-Key` | header | no | string (uuid) |
-
-Request
-
-```json
-{
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
-  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
-}
-```
-
-Response 200
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "outcome": "Applied",
-  "code": "EXAMPLE_CODE",
-  "targetKind": "example",
-  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "eb61c9c9-ba25-5cc6-a2f7-dfecfcda3417"
-}
-```
-
-Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`

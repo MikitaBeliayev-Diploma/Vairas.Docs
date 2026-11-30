@@ -8,7 +8,6 @@
 |---|---|---|
 | `/api/v1/users/me` | Authenticated Web client | User JWT and current-session admission |
 | `/internal/v1/users/{userId}/contact` | Allowed Notifications or Document Management workload | Workload JWT, separate audience, `profiles.contact.read` and local client allowlist |
-| `/internal/v1/delegated/users/me` | MCP adapter acting for a user | Workload JWT plus independent user JWT; exact human confirmation for mutations |
 | Internal deactivation/bootstrap commands | Allowed platform workload acting for a platform operator | Workload JWT plus independent user JWT and operation-specific authority checks |
 
 The word `internal` is a routing convention, not an access control. Configure gateway/network ingress so internal paths are reachable only by intended workloads; the service must still verify tokens, scopes and authorization on every call. It does not mean an unauthenticated endpoint, an administrator-only API or a direct database interface. Frontend clients use the public routes; an MCP adapter uses the delegated routes because both the calling service and the represented user must be verified.

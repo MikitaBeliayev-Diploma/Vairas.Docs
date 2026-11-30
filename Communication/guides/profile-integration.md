@@ -108,7 +108,7 @@ Expect 201 on creation, or 200 `ALREADY_EXISTS` for an existing role. Student cr
 
 ## 6. Understand the delegated variant
 
-`/internal/v1/delegated/users/me` is the assistant channel: it requires a permitted workload JWT and an independently validated `X-User-Authorization: Bearer ...`. It serves the profile **read** used by the assistant. Mutations on this route are refused with 422 `ASSISTANT_WRITE_NOT_SUPPORTED`: the assistant has no tool that changes a profile, so profile changes go through `/api/v1/users/me` only.
+There is no separate delegated profile route. The assistant reads the profile through `GET /api/v1/users/me` with a token delegated for the signed-in user (and Scheduling reads the actor through `POST /internal/v1/profiles/assistant-actor`). The assistant has no tool that changes a profile; the former `/internal/v1/delegated/users/me` routes were removed on 2026-11-30.
 
 Read the [security guide](security.md) and the [dependency reference](../reference/user-management-dependencies.md) before building that adapter. Deployment of Chat/Auth/School providers and live integration remains separate work.
 

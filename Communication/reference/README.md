@@ -11,11 +11,11 @@ Every operation lists its parameters, a request example, response examples and t
 | [learning-tracking](learning-tracking.md) | 45 |
 | [notifications](notifications.md) | 7 |
 | [operations](operations.md) | 2 |
-| [scheduling](scheduling.md) | 54 |
-| [scheduling-internal](scheduling-internal.md) | 17 |
+| [scheduling](scheduling.md) | 49 |
+| [scheduling-internal](scheduling-internal.md) | 12 |
 | [school-management](school-management.md) | 50 |
-| [user-management](user-management.md) | 19 |
+| [user-management](user-management.md) | 14 |
 | [user-management-dependencies](user-management-dependencies.md) | 3 |
 | [vehicle-management](vehicle-management.md) | 11 |
 
-243 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.
+233 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.
