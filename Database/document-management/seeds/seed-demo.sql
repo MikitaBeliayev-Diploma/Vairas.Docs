@@ -33,19 +33,19 @@ BEGIN
    INSERT INTO document_template(template_id,school_id,kind,name,revision) VALUES(t,s,kind,'Synthetic '||kind,1);
    event_no:=event_no+1;
    INSERT INTO state_event(event_id,school_id,template_id,action,sequence_no,from_state,to_state,actor_id,occurred_at,reason,command_id)
-   VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,t,'TemplateCreated',1,NULL,'NoActiveVersion',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
+   VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,t,'Created',1,NULL,'NoActiveVersion',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
    INSERT INTO template_version(template_version_id,school_id,template_id,version_no,status,file_id,created_by,created_at)
    VALUES(v,s,t,1,'Draft',files[k],actor,'2026-01-01T00:00:00Z');
    PERFORM dm_activate_template(s,t,v,1);
    event_no:=event_no+1;
    INSERT INTO state_event(event_id,school_id,template_id,template_version_id,action,sequence_no,from_state,to_state,actor_id,occurred_at,reason,command_id)
-   VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,t,v,'TemplateActivated',2,'NoActiveVersion','Active',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
+   VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,t,v,'VersionActivated',2,'NoActiveVersion','Active',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
   END LOOP;
   INSERT INTO training_contract(contract_id,school_id,enrollment_id,student_id,template_version_id,generated_file_id,basis_file_id,basis_schema_version,status,generated_by,generated_at,revision)
   VALUES(contract,s,enrollment,student,versions[1],files[3],files[4],'demo-1','Generated',actor,'2026-01-01T00:00:00Z',1);
   event_no:=event_no+1;
   INSERT INTO state_event(event_id,school_id,contract_id,action,sequence_no,from_state,to_state,actor_id,occurred_at,reason,command_id)
-  VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,contract,'ContractGenerated',1,NULL,'Generated',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
+  VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,contract,'Generated',1,NULL,'Generated',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
   IF n=1 THEN
    INSERT INTO contract_signed_copy(signed_copy_id,school_id,contract_id,copy_no,file_id,is_current,declared_signed_at,recorded_at,recorded_by,basis)
    VALUES(signed_copy,s,contract,1,files[7],true,'2026-01-01T00:00:00Z','2026-01-01T00:01:00Z',actor,'Synthetic external copy; legal validity not verified');
@@ -65,12 +65,12 @@ BEGIN
   VALUES(dv,s,document,enrollment,1,versions[2],('db000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,5,CASE WHEN n=1 THEN 'Ready' ELSE 'Incomplete' END,files[5],files[6],'demo-1','demo-1','Prepared',1,actor,'2026-01-01T00:00:00Z');
   event_no:=event_no+1;
   INSERT INTO state_event(event_id,school_id,document_version_id,action,sequence_no,from_state,to_state,actor_id,occurred_at,reason,command_id)
-  VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,dv,'VersionPrepared',1,NULL,'Prepared',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
+  VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,dv,'Prepared',1,NULL,'Prepared',actor,'2026-01-01T00:00:00Z','Synthetic fixture',cmd);
   IF n=1 THEN
    UPDATE document_version SET state='PublishedReady',revision=2 WHERE document_version_id=dv;
    event_no:=event_no+1;
    INSERT INTO state_event(event_id,school_id,document_version_id,action,sequence_no,from_state,to_state,actor_id,occurred_at,reason,command_id)
-   VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,dv,'VersionPublished',2,'Prepared','PublishedReady',actor,'2026-01-01T00:01:00Z','Synthetic fixture',cmd);
+   VALUES(('df000000-0000-0000-0000-'||lpad((100*n+event_no)::text,12,'0'))::uuid,s,dv,'PublishedReady',2,'Prepared','PublishedReady',actor,'2026-01-01T00:01:00Z','Synthetic fixture',cmd);
    UPDATE training_document SET current_version_id=dv,revision=2 WHERE document_id=document;
    event_no:=event_no+1;
    INSERT INTO state_event(event_id,school_id,document_id,action,sequence_no,from_state,to_state,actor_id,occurred_at,reason,command_id)
