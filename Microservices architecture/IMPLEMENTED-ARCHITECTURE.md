@@ -120,3 +120,14 @@ Document states distinguish Prepared, human-reviewed, PublishedReview and Publis
 The isolated local runtime contains PostgreSQL 17, Service Bus Emulator plus SQL dependency, Azurite, ClamAV, all APIs, HTTPS and synthetic mail/model doubles. Generated Compose, broker settings, credentials, certificates and volumes remain outside repositories. Service READMEs describe their runtime dependencies and configuration.
 
 Synthetic local evidence does not establish production availability, GDPR/legal approvals, real-model quality or cloud deployment. Historical Azure/Foundry/fleet-maintenance diagrams remain proposals where they differ from this document. All measurable NFRs and governance gates require separate evidence.
+
+## Implemented since 2026-11-30
+
+- **Assistant.** The system prompt is loaded from versioned template files; the model can read the school schedule for an administrator and prepare bookings and moves of practical and theory lessons; the school audit names requester, channel and confirmer. Architecture and sequence: diagrams 10 and 11.
+- **Vehicle deactivation Saga.** A deactivation refused for good after its block was acquired gives the block back (`CompensateFailedTransition`) and ends `Rejected`. Diagram 09.
+- **Events.** School Management publishes `StudentAssignedToGroup`, `StudentRemovedFromGroup`, `TeacherAssignedToGroup` and `SchoolMembershipEnded`. Scheduling events carry the caller's correlation ID and trace context through the outbox (diagram 06 now holds for Scheduling as drawn).
+- **Observability.** All eleven services export OpenTelemetry traces and metrics over OTLP, including Service Bus publish and process spans. The local stack runs a collector with the Jaeger UI on `http://localhost:16686`; Azure Monitor is the target after deployment (diagram 07).
+- **Mandatory rules** are imported from a versioned catalogue by the schema owner.
+- **Capacity of the assistant path.** Authentication remembers a verified workload secret for ten minutes; the Gateway does not count the platform's own workloads against the per-address limit (`Gateway:WorkloadAddresses`).
+
+Design choice worth knowing: Scheduling serializes every write transaction with one advisory lock (`pg_advisory_xact_lock` in `SchedulingStore`). It makes cross-school conflict checks trivially consistent and removes whole classes of races; the price is that write throughput of Scheduling is bounded by one transaction at a time. Reads are not affected.

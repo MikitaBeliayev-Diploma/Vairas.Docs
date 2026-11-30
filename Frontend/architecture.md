@@ -34,7 +34,7 @@ Enrollment configuration checks School's association and Learning's pinned progr
 
 ## UI, accessibility and errors
 
-Aura supplies light/dark component styles; ThemeStore restores the user's preference. Representative browser checks use 1440x900, 768x1024 and 390x844. The mobile menu is closed after successful navigation. Mobile header metadata no longer forces horizontal overflow. A keyboard skip link explicitly focuses the main region; it does not rely on the base-URL fragment behavior of a routed SPA.
+Aura supplies light/dark component styles; ThemeStore restores the user's preference. The layout switches at 640, 900, 1200 and 1600 px (`styles/responsive.css`); representative browser checks use 1440x900, 768x1024 and 390x844. The mobile menu is closed after successful navigation. Mobile header metadata no longer forces horizontal overflow. A keyboard skip link explicitly focuses the main region; it does not rely on the base-URL fragment behavior of a routed SPA.
 
 Global feedback contains safe client text, machine codes and correlation references where appropriate. Successful navigation clears obsolete page messages. HTTP 401 may trigger the controlled refresh path; 403 does not elevate permissions, 404 does not disclose foreign records, 409 requires reload/review, and 202 never implies completion. Unexpected failures retain explicit error/loading/empty states.
 

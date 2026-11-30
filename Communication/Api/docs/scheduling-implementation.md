@@ -16,3 +16,11 @@ The archived YAML under `api/source` preserves the reviewed proposed input. The 
 - Delegated mutations are explicitly documented under `/internal/v1/delegated`; the workload must have `scheduling.mcp.write` and an allowlist entry. User admission and exact Chat confirmation remain mandatory. No MCP/Chat implementation is included here.
 
 The shared Documentation update explicitly records these amendments and migration 003, preserving the frozen initial/G-01 SQL. Local exports and this record identify the implemented surface independently of deployment.
+
+## Decisions recorded on 2026-11-30
+
+- **Validation of a School rule (BA US-025, AC-069).** A School rule version stores its source (`sourceReference`), applicability (`scopeKind`, `scopeResourceId`, effective period) and the validation decision (`verificationStatus`, `decidedAt`, `decidedByUserId`, `decisionReason`). Only an administrator who holds the `SchoolRuleOwner` permission may publish a rule, and that permission is granted by the platform operator. Publication by the rule owner *is* the validation decision, so a published version is `Verified` at once; there is no separate review step and no `Pending` School rule. A rule that names a resource (learner, group, instructor, vehicle, branch) is accepted only after School Management confirms the resource belongs to the school.
+- **Mandatory (legal) rules** are not typed in by a school. The schema owner imports a versioned catalogue with `scheduling_import_legal_rules`; see `Backend/Vairas.Scheduling/database/legal-rules/README.md`.
+- **Soft preferences (US-007, AC-017)** are School rules with severity `Preference`. A draft has no free-text preference field; a proposal reports the preferences it could not meet in `unmetPreferences`.
+- **Assistant previews and confirmed actions** accept a practical lesson (learner, vehicle) or a theory lesson (group) on the same routes; the route names keep the `practical-lessons` segment for compatibility with the delegation policy.
+- **Correlation.** Every event written to the outbox carries the correlation ID of the request or message that caused it and its W3C trace context; subscribers receive both as message properties.
