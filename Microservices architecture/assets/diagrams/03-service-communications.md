@@ -27,7 +27,7 @@ flowchart TB
     GW -->|Authorized API routing| SCHOOL & USER & AUTH & SCHED & VEH & LEARN & DOC & NOTIF
     USER -->|JWKS, workload tokens, current session validation| AUTH
     USER -->|Invitation and bootstrap authority validation| SCHOOL
-    USER -->|Exact MCP confirmation validation| CHAT
+    SCHED -->|Was this exact lesson action confirmed?| CHAT
     SCHOOL -->|Profile existence| USER
     SCHED -->|Enrollment permission| SCHOOL
     SCHED -->|Vehicle eligibility| VEH
@@ -38,7 +38,7 @@ flowchart TB
     DOC -->|Confirmed training facts| LEARN
     NOTIF -->|Recipient contacts| USER
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Publish domain events| SB
-    SB -.->|Filtered subscriptions| SCHED & LEARN & DOC & NOTIF
+    SB -.->|Filtered subscriptions| SCHOOL & SCHED & LEARN & DOC & NOTIF
 ```
 
 [Back to architecture overview](../../README.md)

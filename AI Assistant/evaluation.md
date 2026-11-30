@@ -31,7 +31,7 @@ judged by reading the recorded answers against the expectations in [dialogues.md
 ## How to run it
 
 1. Start the local stack and create the scenario dataset (`Backend/local/README.md`).
-2. Give the Chat service a model deployment. Put the three values into a local file that is **not** in git, for example
+2. Give the Chat service a model deployment. Put the values below into a local file that is **not** in git, for example
    `Backend/local/.state/chat-model.env`, and pass them to the Chat container as environment variables:
 
    ```

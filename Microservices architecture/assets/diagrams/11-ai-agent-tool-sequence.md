@@ -36,7 +36,9 @@ sequenceDiagram
         Chat-->>Web: Answer + confirmation card
         User->>Web: Tick the box and confirm
         Web->>Chat: POST action-previews/{id}/executions (operationId, fingerprint, approved)
-        Chat->>Chat: Record confirmation: owner, same digest, before expiry
+        Chat->>MCP: Repeat the preview with the stored arguments
+        MCP-->>Chat: Fresh preview
+        Chat->>Chat: Same result? otherwise 409 PREVIEW_STALE. Record confirmation: owner, same digest, before expiry
         Chat->>MCP: Confirmed action (execution-scoped token)
         MCP->>Owner: Confirmed booking or rescheduling
         Owner->>Chat: Was this exact action confirmed by this user?
@@ -46,13 +48,15 @@ sequenceDiagram
         Chat-->>Web: Outcome shown on the card
     end
 
-    opt Preview expired or changed
-        Web->>Chat: Execution after expiry or with another fingerprint
-        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE, no call to the owner
+    opt Preview cannot be executed
+        Web->>Chat: Execution after expiry, or with another fingerprint
+        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE (expired) or CONFIRMATION_MISMATCH (other fingerprint), no call to the owner
     end
 
     Note over Chat: Every prepared change is in the school audit — requester, channel, digest, confirmer, outcome
 ```
+
+Execution of confirmed actions is switched by `Chat:ConfirmedLessonActionsEnabled`; it is off by default (503 `LESSON_ACTIONS_DISABLED`) and turned on by the local stack. After an ambiguous outcome Chat asks Scheduling for the result of the operation through the server-side tool `resolve_lesson_action`.
 
 Code: `ChatService.Run.cs` (run and tool loop), `ChatService.Confirmation.cs` (preview and approval), `ChatService.LessonExecutionService.cs` (execution and recovery), `McpOwners.cs` (owner calls). The same flow is checked end to end by the local scenarios (US-018, US-019, US-020).
 

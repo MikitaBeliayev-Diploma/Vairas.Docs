@@ -27,7 +27,7 @@ This repository contains documentation. The existing User Management solution is
 ```powershell
 dotnet restore Vairas.UserManagement.slnx
 dotnet build Vairas.UserManagement.slnx --no-restore
-dotnet run --project Vairas.UserManagement --launch-profile http
+dotnet run --project Vairas.UserManagement --launch-profile https
 ```
 
 The User Management launch profile above is separate from the complete isolated HTTPS stack. Follow the service READMEs for runtime configuration and [Getting Started](Communication/guides/getting-started.md) for contracts. Historical proposed specifications do not themselves establish runtime functionality.

@@ -1,6 +1,6 @@
 # AI Assistant and MCP Architecture
 
-The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server reaches the owning services through the Gateway with a token delegated for exactly that user, session, school and tool. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
+The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server sends business calls to the owning services through the Gateway with a token delegated for exactly that user, session, school and tool; its admission checks (session validation in Authentication, assistant access in School Management) and the recovery lookup in Scheduling are direct service-to-service calls. The Chat Backend checks assistant access in School Management directly as well. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
 
 ## Diagram
 
@@ -45,7 +45,7 @@ flowchart LR
 | Model adapter | One chat-completions call per step, no retries, 20 s limit | `Integrations/AzureModelAdapter.cs` |
 | MCP Server | Tool catalogue identical to Chat's, fresh admission before and after every call, delegated tokens per owner | `Vairas.McpServer.Business/ToolExecutor.cs`, `Integrations/McpOwners.cs` |
 | Confirmed actions | Execution of an approved booking or move, bound to the exact preview | `Vairas.McpServer/Integrations/ConfirmedLessonTransport.cs`, `Vairas.Scheduling.Business/SchedulingService.ConfirmedLessonService.cs` |
-| Delegation policy | Which route a delegated token may call, for which school | `Security/ReadPreviewDelegation.cs`, `Security/LessonActions.cs` (identical copies in each service) |
+| Delegation policy | Which route a delegated token may call, for which school | `ReadPreviewDelegation.cs` (identical copies in Authentication, Gateway, MCP Server, Scheduling, School Management, User Management, Learning Tracking) and `LessonActions.cs` (the same services and Chat) |
 
 **Considered alternative.** An earlier design placed the tool loop in Microsoft Foundry Agent Service, with the agent calling the MCP Server through a protected `/mcp` route of the Gateway. It was not adopted: keeping the loop in the Chat Backend lets the service enforce the tool limits, bind every tool call to the user's own session and school, persist each run and tool call for the audit, and gate execution on a confirmation stored in its own database — none of which an externally hosted agent runtime can guarantee. The MCP Server is therefore reachable only from the Chat Backend and is not routed through the Gateway.
 

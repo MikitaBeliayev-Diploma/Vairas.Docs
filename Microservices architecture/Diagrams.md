@@ -80,7 +80,7 @@ flowchart TB
     VEH -->|REST deactivation Saga| SCHED
     SCHED -->|REST enrollment permission| SCHOOL
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Domain events| ASB
-    ASB -.->|Subscriptions| SCHED & LEARN & DOC & NOTIF
+    ASB -.->|Subscriptions| SCHOOL & SCHED & LEARN & DOC & NOTIF
     USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF -->|Each service only its own DB| DB
     DOC -->|File objects| BLOB
     GW & CHAT & MCP & AUTH & USER & SCHOOL & SCHED & VEH & LEARN & DOC & NOTIF -.->|Traces, logs, metrics| OBS
@@ -117,7 +117,7 @@ flowchart TB
     GW -->|Authorized API routing| SCHOOL & USER & AUTH & SCHED & VEH & LEARN & DOC & NOTIF
     USER -->|JWKS, workload tokens, current session validation| AUTH
     USER -->|Invitation and bootstrap authority validation| SCHOOL
-    USER -->|Exact MCP confirmation validation| CHAT
+    SCHED -->|Was this exact lesson action confirmed?| CHAT
     SCHOOL -->|Profile existence| USER
     SCHED -->|Enrollment permission| SCHOOL
     SCHED -->|Vehicle eligibility| VEH
@@ -128,7 +128,7 @@ flowchart TB
     DOC -->|Confirmed training facts| LEARN
     NOTIF -->|Recipient contacts| USER
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Publish domain events| SB
-    SB -.->|Filtered subscriptions| SCHED & LEARN & DOC & NOTIF
+    SB -.->|Filtered subscriptions| SCHOOL & SCHED & LEARN & DOC & NOTIF
 ```
 
 ## 04. Azure Deployment
@@ -405,7 +405,7 @@ sequenceDiagram
 
 ## 10. AI Assistant and MCP Architecture
 
-The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server reaches the owning services through the Gateway with a token delegated for exactly that user, session, school and tool. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
+The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server sends business calls to the owning services through the Gateway with a token delegated for exactly that user, session, school and tool; its admission checks (session validation in Authentication, assistant access in School Management) and the recovery lookup in Scheduling are direct service-to-service calls. The Chat Backend checks assistant access in School Management directly as well. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
 
 [Detailed document](assets/diagrams/10-ai-agent-mcp-architecture.md)
 
@@ -481,7 +481,9 @@ sequenceDiagram
         Chat-->>Web: Answer + confirmation card
         User->>Web: Tick the box and confirm
         Web->>Chat: POST action-previews/{id}/executions (operationId, fingerprint, approved)
-        Chat->>Chat: Record confirmation: owner, same digest, before expiry
+        Chat->>MCP: Repeat the preview with the stored arguments
+        MCP-->>Chat: Fresh preview
+        Chat->>Chat: Same result? otherwise 409 PREVIEW_STALE. Record confirmation: owner, same digest, before expiry
         Chat->>MCP: Confirmed action (execution-scoped token)
         MCP->>Owner: Confirmed booking or rescheduling
         Owner->>Chat: Was this exact action confirmed by this user?
@@ -491,9 +493,9 @@ sequenceDiagram
         Chat-->>Web: Outcome shown on the card
     end
 
-    opt Preview expired or changed
-        Web->>Chat: Execution after expiry or with another fingerprint
-        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE, no call to the owner
+    opt Preview cannot be executed
+        Web->>Chat: Execution after expiry, or with another fingerprint
+        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE (expired) or CONFIRMATION_MISMATCH (other fingerprint), no call to the owner
     end
 
     Note over Chat: Every prepared change is in the school audit — requester, channel, digest, confirmer, outcome

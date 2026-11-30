@@ -37,7 +37,7 @@ flowchart TB
     VEH -->|REST deactivation Saga| SCHED
     SCHED -->|REST enrollment permission| SCHOOL
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Domain events| ASB
-    ASB -.->|Subscriptions| SCHED & LEARN & DOC & NOTIF
+    ASB -.->|Subscriptions| SCHOOL & SCHED & LEARN & DOC & NOTIF
     USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF -->|Each service only its own DB| DB
     DOC -->|File objects| BLOB
     GW & CHAT & MCP & AUTH & USER & SCHOOL & SCHED & VEH & LEARN & DOC & NOTIF -.->|Traces, logs, metrics| OBS

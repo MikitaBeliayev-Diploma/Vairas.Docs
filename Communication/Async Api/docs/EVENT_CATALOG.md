@@ -9,7 +9,7 @@ This catalog defines integration event payloads, channels, producers and consume
 | Event | Publisher | Subscribers | Logical address | Service Bus topic | Meaning |
 |---|---|---|---|---|---|
 | `UserDeactivated` | User Management | School Management, Scheduling | `vairas.user.deactivated.v1` | `vairas.user.deactivated.v1` | User account business status deactivated globally |
-| `StudentEnrollmentStarted` | School Management | Learning Tracking, Document Management | `vairas.school.enrollment-started.v1` | `vairas.school.events.v1` | Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh eligibility projection |
+| `StudentEnrollmentStarted` | School Management | Learning Tracking, Document Management | `vairas.school.enrollment-started.v1` | `vairas.school.events.v1` | Enrollment is created and active; Learning Tracking initializes the training record |
 | `StudentEnrollmentCompleted` | School Management | Learning Tracking, Document Management | `vairas.school.enrollment-completed.v1` | `vairas.school.events.v1` | An enrollment has reached Completed, which differs from an early/exceptional end |
 | `StudentEnrollmentEnded` | School Management | Learning Tracking, Document Management | `vairas.school.enrollment-ended.v1` | `vairas.school.events.v1` | An enrollment has ended as withdrawn/transferred/cancelled; affected future lessons require review, not silent deletion |
 | `StudentAssignedToGroup` | School Management | none (published fact, no subscriber) | `vairas.school.student-assigned-to-group.v1` | `vairas.school.events.v1` | An enrollment joined a group |
@@ -38,6 +38,7 @@ School and Vehicle admission, status changes and booking gates use synchronous o
 
 ## Notes
 
+- **UserDeactivated envelope:** Wire format differs from the other publishers: User Management sends the headers and the payload together in the message body as {"headers": {...}, "payload": {...}}; only eventType, eventVersion and traceparent are application properties, and eventId is the message id.
 - **Producer/consumer semantics:** `send` = service publishes, `receive` = service consumes. Topic ACLs, retention and routing policies govern production message delivery.
 - **School scope:** almost all events include `schoolId` in payload. `UserDeactivated` is global and intentionally has no schoolId; distribute only to trusted, narrowly authorized consumers.
 - **Identity:** `EnrollmentId` distinguishes enrollment histories for a student across schools. Do not use `StudentId` as a substitute for enrollment on training credit or journal queries.

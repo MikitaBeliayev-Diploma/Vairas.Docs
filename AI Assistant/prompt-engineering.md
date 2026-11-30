@@ -105,7 +105,7 @@ The prompt shapes behaviour; it is not a security boundary. Every rule that matt
 ## 7. Context sent to the model
 
 - the system message;
-- the last 10 **user** messages of the conversation, newest first, within a 16 KiB budget;
+- the 10 most recent earlier **user** messages of the conversation that fit a 16 KiB budget, sent in chronological order, followed by the current message;
 - tool calls and tool results of the current run only.
 
 Earlier assistant replies and earlier tool results are deliberately not replayed: owner facts are fresh for each run, so

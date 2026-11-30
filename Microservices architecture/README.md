@@ -47,7 +47,7 @@ Boundaries follow business responsibilities and data ownership. They allow chang
 
 The Angular assistant page enters through YARP. The Chat Backend owns conversations and runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for. The model never calls Vairas APIs itself and never receives a tool that writes.
 
-The Vairas MCP Server exposes the controlled business tools and forwards each call through YARP to the ordinary REST APIs with a token delegated for exactly that user, session, school and tool. It is a supporting integration, not a business bounded context, and holds no business data. It is reachable only from the Chat Backend; the Gateway has no `/mcp` route.
+The Vairas MCP Server exposes the controlled business tools and forwards each business call through YARP to the ordinary REST APIs with a token delegated for exactly that user, session, school and tool; its admission checks in Authentication and School Management are direct calls. It is a supporting integration, not a business bounded context, and holds no business data. It is reachable only from the Chat Backend; the Gateway has no `/mcp` route.
 
 ### Authorization and confirmation
 
@@ -68,7 +68,7 @@ The Vairas MCP Server exposes the controlled business tools and forwards each ca
 | `preview_lesson_booking` | Advisory preview of a practical or a theory lesson booking |
 | `preview_lesson_rescheduling` | Advisory preview of moving a practical or a theory lesson |
 
-`create_lesson_booking` and `reschedule_lesson_booking` exist only as server-side confirmed actions; they are never offered to the model.
+`create_lesson_booking`, `reschedule_lesson_booking` and the recovery lookup `resolve_lesson_action` exist only as server-side tools for the Chat Backend; they are never offered to the model.
 
 A managed agent runtime (Microsoft Foundry Agent Service calling the MCP Server through a `/mcp` Gateway route) was considered and not adopted; the reasons are given with [diagram 10](assets/diagrams/10-ai-agent-mcp-architecture.md). Prompt, reference dialogues and limits are in the [AI Assistant documentation](../AI%20Assistant/prompt-engineering.md). Predictive exam-pass ML is outside this release scope.
 

@@ -31,7 +31,7 @@ A preview reserves nothing and expires after 5 minutes. If the schedule changed 
 refused and you request a new preview.
 
 Every prepared change is recorded for the school: who asked, when, who confirmed and how it ended. Administrators see
-this under **Administration → Audit**.
+this under **Administration → Reviews & audit**.
 
 ## What the assistant does not do
 

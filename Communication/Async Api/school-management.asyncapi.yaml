@@ -266,8 +266,7 @@ components:
           format: date-time
     StudentEnrollmentStartedPayload:
       type: object
-      description: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh
-        eligibility projection.
+      description: Enrollment is created and active; Learning Tracking initializes the training record.
       additionalProperties: false
       required:
       - schoolId
@@ -489,8 +488,7 @@ components:
     StudentEnrollmentStarted:
       name: StudentEnrollmentStarted
       title: StudentEnrollmentStarted v1
-      summary: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh
-        eligibility projection.
+      summary: Enrollment is created and active; Learning Tracking initializes the training record.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -601,6 +599,9 @@ components:
           deactivatedAt: '2026-11-15T12:00:00Z'
       x-contract-status: Implemented User Management sender; subscriber implementations and live broker interoperability
         not verified.
+      description: 'Wire format differs from the other publishers: User Management sends the headers and the payload
+        together in the message body as {"headers": {...}, "payload": {...}}; only eventType, eventVersion and traceparent
+        are application properties, and eventId is the message id.'
     SchoolLearningAuthorityChanged:
       name: SchoolLearningAuthorityChanged
       title: SchoolLearningAuthorityChanged v1

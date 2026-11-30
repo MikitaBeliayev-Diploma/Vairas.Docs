@@ -112,3 +112,6 @@ components:
           deactivatedAt: '2026-11-15T12:00:00Z'
       x-contract-status: Implemented User Management sender; subscriber implementations and live broker interoperability
         not verified.
+      description: 'Wire format differs from the other publishers: User Management sends the headers and the payload
+        together in the message body as {"headers": {...}, "payload": {...}}; only eventType, eventVersion and traceparent
+        are application properties, and eventId is the message id.'

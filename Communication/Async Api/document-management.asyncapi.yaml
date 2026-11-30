@@ -218,8 +218,7 @@ components:
           description: System code, for example ASSESSMENT_RESULT_RECORDED, PRACTICAL_FACT_VERSION_CHANGED or ENROLLMENT_SOURCE_CHANGED.
     StudentEnrollmentStartedPayload:
       type: object
-      description: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh
-        eligibility projection.
+      description: Enrollment is created and active; Learning Tracking initializes the training record.
       additionalProperties: false
       required:
       - schoolId
@@ -375,8 +374,7 @@ components:
     StudentEnrollmentStarted:
       name: StudentEnrollmentStarted
       title: StudentEnrollmentStarted v1
-      summary: Enrollment is created and active; Learning may initialize StudentTraining, Scheduling may refresh
-        eligibility projection.
+      summary: Enrollment is created and active; Learning Tracking initializes the training record.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
