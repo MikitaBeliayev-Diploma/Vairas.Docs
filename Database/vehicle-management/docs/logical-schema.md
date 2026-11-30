@@ -1,6 +1,6 @@
 # Vehicle Management — Logical relational schema
 
-Authority: Current reviewed proposed model, not deployed service. [Canonical DBML](../schema/schema.dbml).
+Authority: Implemented model. [Canonical DBML](../schema/schema.dbml).
 
 The [Mermaid diagram](../schema/database-erd.md) shows keys/FKs and representative attributes; full attributes/defaults/classification are in data-dictionary.md. 
 
@@ -54,3 +54,13 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - vehicle_supported_category.vm_category_shape: `CHECK (((length(TRIM(BOTH FROM category_code)) > 0) AND ((category_code)::text = upper(TRIM(BOTH FROM category_code)))))`.
 - vehicle_teacher_assignment.vehicle_teacher_assignment_pkey: `PRIMARY KEY (vehicle_id, school_id, teacher_id)`.
 - vehicle_teacher_assignment.vehicle_teacher_assignment_vehicle_id_school_id_fkey: `FOREIGN KEY (vehicle_id, school_id) REFERENCES vehicle(vehicle_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `command_request` | Idempotency record of one API command: the same user repeating the same command with the same idempotency key gets the stored response. | (vehicle_id, school_id) → vehicle(vehicle_id, school_id) |
+| `outbox_message` | Transactional outbox: one vehicle event to publish, VehicleActivated or VehicleDeactivated. | (vehicle_id, school_id) → vehicle(vehicle_id, school_id) |
+| `vehicle_state_change_operation` | The vehicle deactivation or reactivation Saga. | (vehicle_id, school_id) → vehicle(vehicle_id, school_id) |

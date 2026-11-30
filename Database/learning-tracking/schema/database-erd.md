@@ -338,3 +338,63 @@ erDiagram
 ```
 
 [DBML source](schema.dbml)
+
+## Tables added during implementation
+
+```mermaid
+erDiagram
+    document_release_decision {
+        uuid id
+        uuid school_id
+        uuid enrollment_id
+        uuid actor_id
+        text fingerprint
+        text status
+    }
+    enrollment_source_state {
+        uuid id
+        uuid school_id
+        bigint revision
+        text status
+        timestamptz verified_at
+    }
+    inbox_message {
+        uuid id
+        uuid school_id
+        text producer
+        text event_type
+        uuid aggregate_id
+        bigint aggregate_version
+    }
+    learning_operation {
+        uuid id
+        uuid school_id
+        uuid actor_id
+        text fingerprint
+        text command
+        text result_json
+    }
+    training_program_version ||--o{ lesson_planning_policy : "program_version_id, school_id"
+    outbox_message {
+        uuid id
+        uuid school_id
+        uuid aggregate_id
+        bigint aggregate_version
+        text event_type
+        text payload
+    }
+    policy_attestation {
+        uuid id
+        uuid school_id
+        text checksum
+        timestamptz attested_at
+    }
+    school_source_state {
+        uuid id
+        uuid school_id
+        bigint revision
+        timestamptz last_verified_at
+    }
+```
+
+Standalone tables show their first columns; the full column lists are in the [data dictionary](../docs/data-dictionary.md).

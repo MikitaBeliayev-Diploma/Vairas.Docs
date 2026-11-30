@@ -153,3 +153,12 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 ## G-01 amendment
 
 The installation includes [migration 002](../ddl/002-actual-interval.sql). `lesson.actual_start/actual_end` store the physical interval; `lesson_change.previous_actual_start/previous_actual_end` retain its OLD state. `lesson_actual_interval` and `history_actual_interval` enforce paired increasing bounds. `lesson_completed_requires_actuals` requires actuals for Completed; legacy NOT VALID handling is described in [the lifecycle contract](actual-interval.md). No credit total is stored.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `integration_inbox` | Record of one processed external event; today only UserDeactivated from User Management. | No foreign key: standalone, or refers to external identifiers only |
+| `lesson_review` | Work item for the administrator: a future scheduled lesson or assessment appointment has a participant whose account was deactivated. | No foreign key: standalone, or refers to external identifiers only |

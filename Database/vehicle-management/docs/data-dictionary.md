@@ -1,8 +1,8 @@
 # Vehicle Management — Data Dictionary
 
-Current source: [vehicle-management.dbml](../schema/schema.dbml), SHA-256 `b7586af9ca126a51d30c08638debf5e1a0f523707a72b98b6c6c39f1baa634c6`. Current reviewed proposed model, not deployed service.
+Current source: [vehicle-management.dbml](../schema/schema.dbml), SHA-256 `e50a570e6487f4984819b65d54a1515753f437b0e13072b28df531a902410f49`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-5 tables / 51 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+8 tables / 96 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -101,6 +101,8 @@ Immutable design attributes: `current assignment identity; replace/remove only b
 
 ## maintenance
 
+> **Reserved, unused.** The business analysis excludes fleet maintenance; no command writes this table and no vehicle reaches `UnderMaintenance`. It is kept so the migrated schema and this document stay identical.
+
 Operational maintenance record with planned instant and actual lifecycle times.
 
 Source model note: Maintenance root. Scheduled->InProgress->Completed; Scheduled->Cancelled. No cancellation after start. Start atomically sets Vehicle UnderMaintenance; finish sets Inactive. Lock vehicle first, maintenance second, check both expected revisions and no other InProgress record, then commit both roots and receipt together. Companion partial unique index enforces single InProgress row; it does not enforce matching vehicle status or allowed transitions. ScheduledAt is not a downtime interval.
@@ -193,3 +195,126 @@ Immutable design attributes: `all successful receipt fields`.
 - `vm_channel`: Web, MCP, Internal.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## command_request
+
+Idempotency record of one API command: the same user repeating the same command with the same idempotency key gets the stored response.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| request_id | uuid | NOT NULL; default none | PK(request_id) | Request id; for a state change it equals the Saga operation id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | UNIQUE(school_id,actor_user_id,command_name,idempotency_key); local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_user_id | uuid | NOT NULL; default none | UNIQUE(school_id,actor_user_id,command_name,idempotency_key) | User who sent the command. | Technical identifier or metadata; linkable to a person only through other tables |
+| idempotency_key | varchar(128) | NOT NULL; default none | UNIQUE(school_id,actor_user_id,command_name,idempotency_key) | Client-supplied key, 8-128 characters. | Technical identifier or metadata; linkable to a person only through other tables |
+| command_name | varchar(80) | NOT NULL; default none | UNIQUE(school_id,actor_user_id,command_name,idempotency_key) | CreateVehicle, UpdateVehicle, ReplaceCategories, ReplaceTeacherAssignments or StateChange. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | varchar(64) | NOT NULL; default none | Non-key attribute | SHA-256 of the canonical command. | Technical identifier or metadata; linkable to a person only through other tables |
+| vehicle_id | uuid | NOT NULL; default none | local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Vehicle the command targets. | Technical identifier or metadata; linkable to a person only through other tables |
+| response_json | text | NULL; default none | Non-key attribute | Serialized response; NULL for a state change, whose result is the Saga row. | Technical identifier or metadata; linkable to a person only through other tables |
+| created_at | timestamptz | NOT NULL; default none | Non-key attribute | When the command was accepted. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(request_id)`.
+- UNIQUE `(school_id, actor_user_id, command_name, idempotency_key)`.
+- FK `(vehicle_id, school_id)` → `vehicle(vehicle_id, school_id)` ON DELETE RESTRICT.
+
+**Row CHECKs:**
+
+- `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — command_request_fingerprint_check.
+- `((length((idempotency_key)::text) >= 8) AND (length((idempotency_key)::text) <= 128))` — command_request_idempotency_key_check.
+
+**Lifecycle / immutable / audit:** Immutable (trigger vm_request_immutable). Written by VehicleService.Complete and StartStateChange; Replay returns the stored response, or IDEMPOTENCY_MISMATCH when the fingerprint differs.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).
+
+## outbox_message
+
+Transactional outbox: one vehicle event to publish, VehicleActivated or VehicleDeactivated.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| message_id | uuid | NOT NULL; default none | PK(message_id) | Event id; becomes the message id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| vehicle_id | uuid | NOT NULL; default none | local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Vehicle the event is about. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_version | bigint | NOT NULL; default none | Non-key attribute | Vehicle revision after the change. | Technical identifier or metadata; linkable to a person only through other tables |
+| event_type | varchar(80) | NOT NULL; default none | Non-key attribute | VehicleActivated or VehicleDeactivated. | Technical identifier or metadata; linkable to a person only through other tables |
+| payload_json | text | NOT NULL; default none | Non-key attribute | Event body as JSON; VehicleDeactivated repeats the administrator's reason. | Personal data: free text typed by a person; restricted |
+| correlation_id | varchar(128) | NOT NULL; default none | Non-key attribute | Correlation id of the request that started the state change. | Technical identifier or metadata; linkable to a person only through other tables |
+| occurred_at | timestamptz | NOT NULL; default none | Non-key attribute | Instant the status changed. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next attempt. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_token | uuid | NULL; default none | Non-key attribute | Token of the dispatcher holding the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_until | timestamptz | NULL; default none | Non-key attribute | End of that lease; after it another worker may claim the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of delivery or processing attempts so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| published_at | timestamptz | NULL; default none | Non-key attribute | When the broker accepted it; NULL while pending. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(message_id)`.
+- INDEX `vm_outbox_due` `(next_attempt_at, lease_until)` WHERE `(published_at IS NULL)`.
+- FK `(vehicle_id, school_id)` → `vehicle(vehicle_id, school_id)` ON DELETE RESTRICT.
+
+**Row CHECKs:**
+
+- `(aggregate_version > 0)` — outbox_message_aggregate_version_check.
+- `(attempts >= 0)` — outbox_message_attempts_check.
+- `((lease_token IS NULL) = (lease_until IS NULL))` — outbox_message_check.
+- `((published_at IS NULL) OR (published_at >= occurred_at))` — outbox_message_check1.
+- `((event_type)::text = ANY ((ARRAY['VehicleActivated'::character varying, 'VehicleDeactivated'::character varying])::text[]))` — outbox_message_event_type_check.
+
+**Lifecycle / immutable / audit:** Content is immutable and the row is frozen once published (trigger vm_outbox_guard); only lease, attempt and published_at columns may be updated. Written by StateChangeProcessor in the transaction that changes the vehicle status.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).
+
+## vehicle_state_change_operation
+
+The vehicle deactivation or reactivation Saga. Deactivation first acquires a block in Scheduling, so that no new lesson can take the vehicle, and only then changes the status; reactivation changes the status and releases the block.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| operation_id | uuid | NOT NULL; default none | PK(operation_id) | Saga id; returned to the caller for polling. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| vehicle_id | uuid | NOT NULL; default none | local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Vehicle being changed. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_user_id | uuid | NOT NULL; default none | Non-key attribute | Administrator who asked. | Technical identifier or metadata; linkable to a person only through other tables |
+| branch_id | uuid | NOT NULL; default none | Non-key attribute | Branch of the vehicle at request time (external). | Technical identifier or metadata; linkable to a person only through other tables |
+| operation_type | varchar(32) | NOT NULL; default none | Non-key attribute | Deactivate or Reactivate. | Technical identifier or metadata; linkable to a person only through other tables |
+| status | varchar(32) | NOT NULL; default none | Non-key attribute | Pending, Blocking, SchedulingBlocked, ApplyingVehicleState, ReleasingBlock, NeedsRecovery, Completed or Rejected. | Technical identifier or metadata; linkable to a person only through other tables |
+| resume_status | varchar(32) | NOT NULL; default none | Non-key attribute | Step to resume after NeedsRecovery. | Technical identifier or metadata; linkable to a person only through other tables |
+| expected_vehicle_revision | bigint | NOT NULL; default none | Non-key attribute | Vehicle revision the administrator saw. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | varchar(64) | NOT NULL; default none | Non-key attribute | SHA-256 of the canonical command. | Technical identifier or metadata; linkable to a person only through other tables |
+| reason | varchar(1000) | NOT NULL; default none | Non-key attribute | Administrator's reason, up to 1000 characters. | Personal data: free text typed by a person; restricted |
+| correlation_id | varchar(128) | NOT NULL; default none | Non-key attribute | Correlation id of the request. | Technical identifier or metadata; linkable to a person only through other tables |
+| block_id | uuid | NULL; default none | Non-key attribute | Scheduling block held for the vehicle. | Technical identifier or metadata; linkable to a person only through other tables |
+| block_operation_id | uuid | NULL; default none | Non-key attribute | Idempotency id of the block request to Scheduling. | Technical identifier or metadata; linkable to a person only through other tables |
+| release_operation_id | uuid | NOT NULL; default none | Non-key attribute | Idempotency id of the release request to Scheduling. | Technical identifier or metadata; linkable to a person only through other tables |
+| result_vehicle_status | vm_vehicle_status | NULL; default none | Non-key attribute | Vehicle status the Saga produced. | Technical identifier or metadata; linkable to a person only through other tables |
+| error_code | varchar(120) | NULL; default none | Non-key attribute | Machine code of the refusal or last failure. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of delivery or processing attempts so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next attempt. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_token | uuid | NULL; default none | Non-key attribute | Token of the processor holding the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_until | timestamptz | NULL; default none | Non-key attribute | End of that lease; after it another worker may claim the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| created_at | timestamptz | NOT NULL; default none | Non-key attribute | When the Saga was requested. | Technical identifier or metadata; linkable to a person only through other tables |
+| updated_at | timestamptz | NOT NULL; default none | Non-key attribute | Last step time. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(operation_id)`.
+- UNIQUE INDEX `vm_one_live_state_change` `(school_id, vehicle_id)` WHERE `((status)::text <> ALL ((ARRAY['Completed'::character varying, 'Rejected'::character varying])::text[]))`.
+- INDEX `vm_saga_due` `(next_attempt_at, lease_until)` WHERE `((status)::text <> ALL ((ARRAY['Completed'::character varying, 'Rejected'::character varying])::text[]))`.
+- FK `(vehicle_id, school_id)` → `vehicle(vehicle_id, school_id)` ON DELETE RESTRICT.
+
+**Row CHECKs:**
+
+- `(attempts >= 0)` — vehicle_state_change_operation_attempts_check.
+- `(updated_at >= created_at)` — vehicle_state_change_operation_check.
+- `((lease_token IS NULL) = (lease_until IS NULL))` — vehicle_state_change_operation_check1.
+- `((block_id IS NULL) = (block_operation_id IS NULL))` — vehicle_state_change_operation_check2.
+- `(expected_vehicle_revision > 0)` — vehicle_state_change_operation_expected_vehicle_revision_check.
+- `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — vehicle_state_change_operation_fingerprint_check.
+- `((operation_type)::text = ANY ((ARRAY['Deactivate'::character varying, 'Reactivate'::character varying])::text[]))` — vehicle_state_change_operation_operation_type_check.
+- `(length(TRIM(BOTH FROM reason)) > 0)` — vehicle_state_change_operation_reason_check.
+- `((resume_status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` — vehicle_state_change_operation_resume_status_check.
+- `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` — vehicle_state_change_operation_status_check.
+
+**Lifecycle / immutable / audit:** Deactivate: Pending -> Blocking -> SchedulingBlocked -> ApplyingVehicleState -> Completed; Blocking -> Rejected when Scheduling refuses. Reactivate: Pending -> ApplyingVehicleState -> ReleasingBlock -> Completed. Compensation: a deactivation refused for good while applying, with its block already held, goes to ReleasingBlock (reason CompensateFailedTransition) and ends Rejected. Any other error -> NeedsRecovery with resume_status naming the step to retry (backoff). Trigger vm_saga_guard keeps the intent columns immutable and freezes Completed and Rejected rows; a unique partial index allows one live Saga per vehicle. Created by VehicleService.StartStateChange, driven by StateChangeProcessor.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).

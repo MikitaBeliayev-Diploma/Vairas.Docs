@@ -1,6 +1,6 @@
 Project Vairas_Scheduling_RuleBased {
   database_type: 'PostgreSQL'
-  Note: 'D-044 business baseline plus G-01 actual interval and explicit 2026-11-24 reliability implementation. 23 tables; no cross-service database FKs. UTC instants; Europe/Vilnius calendar. See implementation.md for storage and authority boundaries.'
+  Note: 'D-044 business baseline plus G-01 actual interval and explicit 2026-11-24 reliability implementation. 23 tables; no cross-service database FKs. UTC instants; Europe/Vilnius calendar. See implementation.md for storage and authority boundaries. Implemented; extended 2026-11-30 with the tables added during implementation: integration_inbox, lesson_review.'
 }
 
 Enum request_status {
@@ -304,6 +304,7 @@ Table lesson {
   source_candidate_id uuid [unique, note: 'At most one committed lesson from a candidate. Manual lessons may have no candidate source']
   created_at timestamptz [not null]
   category_code varchar(16) [not null]
+  reason varchar(500) [note: 'Reason for an additional practical lesson (US-010), up to 500 characters; allowed only for practical lessons.']
   indexes {
     (id, school_id) [unique]
     (school_id, starts_at)
@@ -466,6 +467,46 @@ Table assessment_appointment {
 }
 
 
+Table integration_inbox {
+  event_id uuid [pk, not null, note: 'Event id.']
+  producer varchar(32) [not null, note: 'Publishing service.']
+  event_type varchar(64) [not null, note: 'Event name.']
+  fingerprint varchar(64) [not null, note: 'SHA-256 of the message.']
+  outcome varchar(32) [not null, note: 'What processing concluded: UserActive, NoRoleProfiles, ReviewsRaised or NoFutureBookings.']
+  reviews_raised int [not null, note: 'Number of lesson_review rows created.']
+  processed_at timestamptz [not null, note: 'When it was processed.']
+  checks {
+    `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` [name: 'integration_inbox_fingerprint']
+    `(reviews_raised >= 0)` [name: 'integration_inbox_reviews']
+  }
+  Note: 'Record of one processed external event; today only UserDeactivated from User Management. Global, so a redelivery is recognized whichever school it concerns. Append-only (trigger integration_inbox_guard; UPDATE and DELETE revoked). Written by LessonReviewService.ConsumeUserDeactivatedAsync together with the reviews it raised.'
+}
+
+Table lesson_review {
+  id uuid [pk, not null, note: 'Review id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  target_kind varchar(32) [not null, note: 'Lesson or assessment appointment.']
+  target_id uuid [not null, note: 'The booking under review.']
+  reason_code varchar(64) [not null, note: 'ParticipantDeactivated.']
+  subject_role varchar(16) [not null, note: 'Teacher or Student.']
+  subject_user_id uuid [not null, note: 'The deactivated participant.']
+  source_event_id uuid [not null, note: 'UserDeactivated event that raised it; unique with the target, so a redelivery raises nothing new.']
+  raised_at timestamptz [not null, note: 'When it was raised.']
+  resolved_at timestamptz [note: 'When the administrator closed it.']
+  resolved_by_user_id uuid [note: 'Administrator who closed it.']
+  resolution_note varchar(500) [note: 'Administrator\'s note, 1-500 characters.']
+  indexes {
+    (school_id, resolved_at) [name: 'IX_lesson_review_school_id_resolved_at']
+    (source_event_id, target_kind, target_id) [unique, name: 'IX_lesson_review_source_event_id_target_kind_target_id']
+  }
+  checks {
+    `(((resolved_at IS NULL) = (resolved_by_user_id IS NULL)) AND ((resolved_at IS NULL) = (resolution_note IS NULL)) AND ((resolved_at IS NULL) OR (resolved_at >= raised_at)))` [name: 'lesson_review_resolution']
+    `((subject_role)::text = ANY ((ARRAY['Teacher'::character varying, 'Student'::character varying])::text[]))` [name: 'lesson_review_role']
+    `((target_kind)::text = ANY ((ARRAY['Lesson'::character varying, 'AssessmentAppointment'::character varying])::text[]))` [name: 'lesson_review_target']
+  }
+  Note: 'Work item for the administrator: a future scheduled lesson or assessment appointment has a participant whose account was deactivated. The booking itself is not changed; the administrator decides to cancel, move or keep it. Open (resolved_at NULL) -> resolved once, with a note. Trigger lesson_review_guard forbids deletion, a second resolution and any change of identity columns. Raised by the UserDeactivated consumer for bookings up to five years ahead; resolved through the lesson-reviews API by an administrator.'
+}
+
 Ref: scheduling_request_enrollment.(request_id, request_revision) > scheduling_request.(id, revision)
 Ref: scheduling_request_group.(request_id, request_revision) > scheduling_request.(id, revision)
 Ref: scheduling_request_resource.(request_id, request_revision) > scheduling_request.(id, revision)
@@ -515,6 +556,8 @@ Table outbox_message {
   lease_until timestamptz
   published_at timestamptz
   attempts integer [not null]
+  correlation_id varchar(128) [note: 'Correlation id of the request or message that caused the event; sent as the message correlation id.']
+  trace_parent varchar(64) [note: 'W3C trace context of the causing request; sent as traceparent so the trace continues in subscribers.']
 }
 
 Table school_barrier {

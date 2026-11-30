@@ -19,3 +19,12 @@ Scheduling global exclusions still see all claims under PostgreSQL integrity enf
 Classifications are in data-dictionary.md. Use encrypted storage/backups and TLS/mTLS; secret references only; no bearer/API secrets in fixtures/logs. Synthetic demo data is the chosen demonstration masking method; no misleading general-purpose anonymization view was added. Numeric retention, controller/processor roles and erasure exceptions require policy approval. Triggers/append-only rules do not imply permanent retention or legal certification.
 
 RLS/grants supplement the existing application authorization; native database tests cannot validate external session/School APIs. Security overlays are new tested implementation proposals, not retroactive proof of previously deployed services.
+
+## Tables added during implementation
+
+| Table | Isolation |
+|---|---|
+| `integration_inbox` | No row-level security: global table without a tenant column. |
+| `lesson_review` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_scheduling_runtime). |
+
+Columns classified as personal or secret in these tables are listed in the [data dictionary](data-dictionary.md); every other column holds identifiers, instants or codes.

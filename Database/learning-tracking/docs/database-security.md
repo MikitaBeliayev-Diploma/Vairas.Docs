@@ -16,3 +16,18 @@ Begin a short transaction and `SET LOCAL vairas.school_id = '<owner-authorized S
 Classifications are in data-dictionary.md. Use encrypted storage/backups and TLS/mTLS; secret references only; no bearer/API secrets in fixtures/logs. Synthetic demo data is the chosen demonstration masking method; no misleading general-purpose anonymization view was added. Numeric retention, controller/processor roles and erasure exceptions require policy approval. Triggers/append-only rules do not imply permanent retention or legal certification.
 
 RLS/grants supplement the existing application authorization; native database tests cannot validate external session/School APIs. Security overlays are new tested implementation proposals, not retroactive proof of previously deployed services.
+
+## Tables added during implementation
+
+| Table | Isolation |
+|---|---|
+| `document_release_decision` | Row-level security forced; policies: `document_release_scope` (ALL, roles public). |
+| `enrollment_source_state` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime). |
+| `inbox_message` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime). |
+| `learning_operation` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime). |
+| `lesson_planning_policy` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime). |
+| `outbox_message` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime), `delivery_scope` (ALL, roles v_learning_tracking_delivery). |
+| `policy_attestation` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime). |
+| `school_source_state` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime). |
+
+Columns classified as personal or secret in these tables are listed in the [data dictionary](data-dictionary.md); every other column holds identifiers, instants or codes.

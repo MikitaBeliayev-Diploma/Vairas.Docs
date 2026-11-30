@@ -31,3 +31,13 @@ Supplement: `Database/vehicle-management/ddl/vehicle-management-postgresql-const
 EXPLAIN JSON for a representative local query is stored in native evidence. Tiny fixtures may correctly choose sequential scan. No speedup/throughput claim or speculative extra index is made. Any future index needs a real predicate/cardinality/workload measurement.
 
 Reference data: Not Applicable as a global fixed-table seed for this context. Existing enum/status domains are installed by DDL; school-owned templates/programmes/rules are business configuration, not invented global lookup rows. Demo configurations are explicitly synthetic and must not be promoted to legal/category authority.
+
+## Tables added during implementation
+
+| Table | Index | Purpose |
+|---|---|---|
+| `outbox_message` | `vm_outbox_due` `(next_attempt_at, lease_until)` WHERE `(published_at IS NULL)` | Lookup of due or related rows restricted to live rows |
+| `vehicle_state_change_operation` | `vm_one_live_state_change` `(school_id, vehicle_id)` WHERE `((status)::text <> ALL ((ARRAY['Completed'::character varying, 'Rejected'::character varying])::text[]))` | Uniqueness rule restricted to live rows |
+| `vehicle_state_change_operation` | `vm_saga_due` `(next_attempt_at, lease_until)` WHERE `((status)::text <> ALL ((ARRAY['Completed'::character varying, 'Rejected'::character varying])::text[]))` | Lookup of due or related rows restricted to live rows |
+
+No measurements were taken for these indexes; they follow the queries of the workers and services that own the tables.

@@ -51,3 +51,13 @@ Supplement: `Database/document-management/ddl/postgresql-constraints.sql`.
 EXPLAIN JSON for a representative local query is stored in native evidence. Tiny fixtures may correctly choose sequential scan. No speedup/throughput claim or speculative extra index is made. Any future index needs a real predicate/cardinality/workload measurement.
 
 Reference data: Not Applicable as a global fixed-table seed for this context. Existing enum/status domains are installed by DDL; school-owned templates/programmes/rules are business configuration, not invented global lookup rows. Demo configurations are explicitly synthetic and must not be promoted to legal/category authority.
+
+## Tables added during implementation
+
+| Table | Index | Purpose |
+|---|---|---|
+| `document_job` | `dm_due_jobs` `(next_attempt_at)` WHERE `(status = ANY (ARRAY['Pending'::text, 'Generating'::text]))` | Lookup of due or related rows restricted to live rows |
+| `rendered_artifact` | `dm_contract_format` `(school_id, contract_id, format)` WHERE `(contract_id IS NOT NULL)` | Uniqueness rule restricted to live rows |
+| `rendered_artifact` | `dm_version_format` `(school_id, document_version_id, format)` WHERE `(document_version_id IS NOT NULL)` | Uniqueness rule restricted to live rows |
+
+No measurements were taken for these indexes; they follow the queries of the workers and services that own the tables.

@@ -146,3 +146,14 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - training_group.training_group_last_operation_id_school_id_fkey: `FOREIGN KEY (last_operation_id, school_id) REFERENCES school_operation(operation_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - training_group.training_group_pkey: `PRIMARY KEY (group_id, school_id)`.
 - training_group.training_group_school_id_fkey: `FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE`.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `integration_inbox` | Record of one processed external event; today only UserDeactivated from User Management. | No foreign key: standalone, or refers to external identifiers only |
+| `membership_review` | Work item for the administrator: a current membership or an active enrollment belongs to a user whose account was deactivated. | No foreign key: standalone, or refers to external identifiers only |
+| `school_coordination` | Durable state of one School change that Scheduling must agree to before it takes effect (accepting an invitation, ending a membership, group and teacher assignments, creating or ending an enrollment, permissions, school and branch status). | No foreign key: standalone, or refers to external identifiers only |
+| `school_learning_outbox` | Transactional outbox of School Management: one integration event to publish (StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, StudentAssignedToGroup, StudentRemovedFromGroup, TeacherAssignedToGroup, SchoolMembershipEnded, SchoolLearningAuthorityChanged). | No foreign key: standalone, or refers to external identifiers only |

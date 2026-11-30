@@ -61,3 +61,12 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - notification_template.nt_revision_time: `CHECK (((revision > 0) AND (updated_at >= created_at)))`.
 - notification_template.nt_status: `CHECK (((status)::text = ANY ((ARRAY['Active'::character varying, 'Archived'::character varying])::text[])))`.
 - notification_template.nt_type: `CHECK (((notification_type)::text = ANY ((ARRAY['LessonScheduled'::character varying, 'LessonRescheduled'::character varying, 'LessonCancelled'::character varying, 'LessonReminder'::character varying, 'AssessmentPassed'::character varying, 'AssessmentFailed'::character varying])::text[])))`.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `notification_retention_run` | Audit record of one applied content-retention run: which notifications older than the cutoff had their subject, body and address overwritten. | No foreign key: standalone, or refers to external identifiers only |
+| `notification_work` | Delivery queue index: one row per notification that still needs delivery work, with the instant it becomes due. | (school_id, notification_id) → notification(school_id, notification_id) |

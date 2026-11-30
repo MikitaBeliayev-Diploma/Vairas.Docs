@@ -1,8 +1,8 @@
 # Notifications — Data Dictionary
 
-Current source: [notifications.dbml](../schema/schema.dbml), SHA-256 `2d0ea67416892a26bcf2484a4fd0005b497abfabe939e47461778674c0f22e8f`. Current proposed notification/delivery model.
+Current source: [notifications.dbml](../schema/schema.dbml), SHA-256 `8d39a617cf352df13f62c0e2f04e0fe0b82ef3cbbad298315acf42febe18507c`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-5 tables / 69 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+7 tables / 83 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -73,6 +73,8 @@ Source model note: Aggregate root, one recipient/channel. Sent means provider ac
 | failure_code | varchar(80) | NULL; default none | Non-key attribute | Failure code belonging to notification; Authorized Scheduling/LT event and trusted contact adapter. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for notification; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | updated_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded updated instant for notification; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
+| correlation_id | varchar(128) | NOT NULL; default legacy | Non-key attribute | Correlation id of the integration message that caused the notification; re-applied to the delivery trace. Tracing only. | Technical identifier or metadata; linkable to a person only through other tables |
+| content_purged_at | timestamptz | NULL; default none | Non-key attribute | When a retention run overwrote subject, body and destination address; NULL while the content is present. | Technical identifier or metadata; linkable to a person only through other tables |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
 
@@ -195,6 +197,7 @@ Source model note: Local human-command receipt. Applied outcome and mutation ato
 | outcome_code | varchar(80) | NOT NULL; default none | Non-key attribute | Outcome code belonging to notification_operation; Authorized Notification command handlers. | Operational/configuration metadata; restricted if linked to a person |
 | resulting_revision | bigint | NULL; default none | Non-key attribute | Exact retained resulting_revision of referenced source/configuration; records provenance, not a permanent authorization permit. | Operational/configuration metadata; restricted if linked to a person |
 | recorded_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded recorded instant for notification_operation; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
+| response_json | jsonb | NULL; default none | Non-key attribute | Serialized response of an applied administrative command, replayed for a repeat even after the template changed; required when the outcome is Applied. | Serialized response; may repeat names or reasons from the command; restricted |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
 
@@ -217,3 +220,51 @@ Immutable design attributes: `all attributes after committed terminal receipt`.
 Native enums absent; status vocabularies are in exact CHECKs and current context contract.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## notification_retention_run
+
+Audit record of one applied content-retention run: which notifications older than the cutoff had their subject, body and address overwritten.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| run_id | uuid | NOT NULL; default none | PK(run_id) | Run id. | Technical identifier or metadata; linkable to a person only through other tables |
+| cutoff | timestamptz | NOT NULL; default none | Non-key attribute | Terminal notifications last updated before this instant were purged. | Technical identifier or metadata; linkable to a person only through other tables |
+| affected | int | NOT NULL; default none | Non-key attribute | Number of notifications purged. | Technical identifier or metadata; linkable to a person only through other tables |
+| executed_at | timestamptz | NOT NULL; default none | Non-key attribute | When the run was applied. | Technical identifier or metadata; linkable to a person only through other tables |
+| executed_by | text | NOT NULL; default none | Non-key attribute | Database login that ran it. | Technical identifier or metadata; linkable to a person only through other tables |
+| reason | varchar(500) | NOT NULL; default none | Non-key attribute | Operator's stated reason. | Personal data: free text typed by a person; restricted |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(run_id)`.
+
+**Row CHECKs:**
+
+- `(affected >= 0)` — notification_retention_run_affected_check.
+- `(length(TRIM(BOTH FROM reason)) > 0)` — notification_retention_run_reason_check.
+
+**Lifecycle / immutable / audit:** Insert-only. Written by ContentRetention.RunAsync in the same transaction as the purge, only when the operator runs the purge command with --apply under the schema-owner login. Global table.
+
+**Isolation:** No row-level security: global table without a tenant column.
+
+## notification_work
+
+Delivery queue index: one row per notification that still needs delivery work, with the instant it becomes due. Holds identifiers and timing only, so the delivery worker can find work across schools without reading notification content.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| school_id | uuid | NOT NULL; default none | PK(school_id,notification_id); local FK (school_id,notification_id) → notification(school_id,notification_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| notification_id | uuid | NOT NULL; default none | PK(school_id,notification_id); local FK (school_id,notification_id) → notification(school_id,notification_id) | Notification awaiting work. | Technical identifier or metadata; linkable to a person only through other tables |
+| status | varchar(20) | NOT NULL; default none | Non-key attribute | Copy of the notification status: Pending, Sending or DeliveryUnknown. | Technical identifier or metadata; linkable to a person only through other tables |
+| available_at | timestamptz | NOT NULL; default none | Non-key attribute | Instant the work becomes due. | Technical identifier or metadata; linkable to a person only through other tables |
+| created_at | timestamptz | NOT NULL; default none | Non-key attribute | When the row entered the queue. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(school_id, notification_id)`.
+- INDEX `nw_due` `(available_at, school_id, notification_id)`.
+- FK `(school_id, notification_id)` → `notification(school_id, notification_id)` ON DELETE CASCADE.
+
+**Lifecycle / immutable / audit:** Maintained only by the trigger notification_queue on notification: upserted while the notification is Pending, Sending or DeliveryUnknown, deleted when it becomes terminal. The worker role may only move available_at forward. No row-level security by design; revoked from PUBLIC.
+
+**Isolation:** No row-level security: identifiers only, read across schools by the delivery worker; access is limited by grants.

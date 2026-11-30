@@ -1,6 +1,6 @@
 # Authentication — Logical relational schema
 
-Authority: Current tactical proposal; no deployed handlers inferred. [Canonical DBML](../schema/schema.dbml).
+Authority: implemented model; the migrated structure is recorded in `schema/implemented-catalogue.json`. [Canonical DBML](../schema/schema.dbml).
 
 The [Mermaid diagram](../schema/database-erd.md) shows keys/FKs and representative attributes; full attributes/defaults/classification are in data-dictionary.md. 
 
@@ -80,3 +80,12 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - security_event.security_event_identity_id_fkey: `FOREIGN KEY (identity_id) REFERENCES identity(identity_id) DEFERRABLE`.
 - security_event.security_event_pkey: `PRIMARY KEY (event_id)`.
 - security_event.security_event_session_id_identity_id_fkey: `FOREIGN KEY (session_id, identity_id) REFERENCES auth_session(session_id, identity_id) DEFERRABLE`.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `auth_operation` | Idempotency record of one session-revocation request. | (source_session_id, identity_id) → auth_session(session_id, identity_id) |
+| `challenge_delivery` | Outbound e-mail job for one account challenge (e-mail verification or password reset). | (challenge_id) → account_challenge(challenge_id) |

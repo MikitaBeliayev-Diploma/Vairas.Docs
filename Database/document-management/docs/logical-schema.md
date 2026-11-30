@@ -1,6 +1,6 @@
 # Document Management — Logical relational schema
 
-Authority: Current reviewed proposed model; LT owns evidence, DM files/publication. [Canonical DBML](../schema/schema.dbml).
+Authority: implemented model; Learning Tracking owns evidence, Document Management owns files and publication. [Canonical DBML](../schema/schema.dbml).
 
 The [Mermaid diagram](../schema/database-erd.md) shows keys/FKs and representative attributes; full attributes/defaults/classification are in data-dictionary.md. 
 
@@ -136,3 +136,17 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - training_document.training_document_pkey: `PRIMARY KEY (document_id)`.
 - training_document.training_document_revision_check: `CHECK ((revision > 0))`.
 - training_document.training_document_school_id_document_id_current_version_id_fkey: `FOREIGN KEY (school_id, document_id, current_version_id) REFERENCES document_version(school_id, document_id, document_version_id) DEFERRABLE`.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `document_job` | One asynchronous rendering job started by a generate command (contract, journal or completion report). | (school_id, result_version_id) → document_version(school_id, document_version_id); (school_id, id) → operation_receipt(school_id, command_id); (school_id, template_version_id) → template_version(school_id, template_version_id) |
+| `document_review` | An administrator's recorded review of one prepared document version. | (school_id, document_version_id) → document_version(school_id, document_version_id) |
+| `download_grant` | Short-lived (60 s) permission for one user to fetch one exact file: a rendered artifact or a signed copy. | (school_id, signed_copy_id) → contract_signed_copy(school_id, signed_copy_id); (school_id, version_id) → document_version(school_id, document_version_id); (school_id, file_id) → file_object(school_id, file_id) |
+| `inbox_message` | Deduplication record of one consumed integration event (TrainingEvidenceInvalidated, PracticalRecordConfirmed, PracticalRecordRevised from Learning Tracking; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded from School Management). | No foreign key: standalone, or refers to external identifiers only |
+| `operation_outcome` | Frozen API response of one idempotent command, so that a repeat with the same idempotency key returns exactly what the first call returned. | (school_id, id) → operation_receipt(school_id, command_id) |
+| `publication_decision` | Request to publish one document version as Ready and its outcome. | (school_id, document_version_id) → document_version(school_id, document_version_id); (school_id, id) → operation_receipt(school_id, command_id) |
+| `rendered_artifact` | Link between a contract or a document version and one rendered file in one format (pdf or docx). | (school_id, contract_id) → training_contract(school_id, contract_id); (school_id, document_version_id) → document_version(school_id, document_version_id); (school_id, file_id) → file_object(school_id, file_id) |

@@ -36,3 +36,11 @@
 EXPLAIN JSON for a representative local query is stored in native evidence. Tiny fixtures may correctly choose sequential scan. No speedup/throughput claim or speculative extra index is made. Any future index needs a real predicate/cardinality/workload measurement.
 
 Reference data: Not Applicable as a global fixed-table seed for this context. Existing enum/status domains are installed by DDL; school-owned templates/programmes/rules are business configuration, not invented global lookup rows. Demo configurations are explicitly synthetic and must not be promoted to legal/category authority.
+
+## Tables added during implementation
+
+| Table | Index | Purpose |
+|---|---|---|
+| `challenge_delivery` | `ix_delivery_pending` `(next_attempt_at)` WHERE `((status)::text = 'Pending'::text)` | Lookup of due or related rows restricted to live rows |
+
+No measurements were taken for these indexes; they follow the queries of the workers and services that own the tables.

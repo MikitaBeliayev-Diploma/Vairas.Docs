@@ -45,3 +45,14 @@ erDiagram
 ```
 
 [DBML source](schema.dbml)
+
+## Tables added during implementation
+
+```mermaid
+erDiagram
+    vehicle ||--o{ command_request : "vehicle_id, school_id"
+    vehicle ||--o{ outbox_message : "vehicle_id, school_id"
+    vehicle ||--o{ vehicle_state_change_operation : "vehicle_id, school_id"
+```
+
+Standalone tables show their first columns; the full column lists are in the [data dictionary](../docs/data-dictionary.md).

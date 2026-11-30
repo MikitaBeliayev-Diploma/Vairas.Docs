@@ -150,3 +150,43 @@ erDiagram
 ```
 
 [DBML source](schema.dbml)
+
+## Tables added during implementation
+
+```mermaid
+erDiagram
+    integration_inbox {
+        uuid event_id
+        varchar producer
+        varchar event_type
+        varchar fingerprint
+        varchar outcome
+        int reviews_raised
+    }
+    membership_review {
+        uuid review_id
+        uuid school_id
+        varchar target_kind
+        uuid target_id
+        varchar reason_code
+        varchar subject_role
+    }
+    school_coordination {
+        uuid operation_id
+        uuid school_id
+        text fingerprint
+        text command_json
+        text transition_json
+        text payload_hash
+    }
+    school_learning_outbox {
+        uuid id
+        uuid school_id
+        uuid aggregate_id
+        bigint aggregate_version
+        text event_type
+        text payload
+    }
+```
+
+Standalone tables show their first columns; the full column lists are in the [data dictionary](../docs/data-dictionary.md).

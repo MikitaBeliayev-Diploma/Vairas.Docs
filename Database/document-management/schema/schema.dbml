@@ -1,6 +1,6 @@
 Project document_management {
  database_type: 'PostgreSQL'
- Note: 'Reviewed PROPOSED design. Apply schema.sql then postgresql-constraints.sql in one private service schema. No remote FKs. Partial indexes/triggers are SQL companions, not DBML syntax.'
+ Note: 'Design baseline Apply schema.sql then postgresql-constraints.sql in one private service schema. No remote FKs. Partial indexes/triggers are SQL companions, not DBML syntax. Implemented; extended 2026-11-30 with the tables added during implementation: document_job, document_review, download_grant, inbox_message, operation_outcome, publication_decision, rendered_artifact.'
 }
 
 Table document_template {
@@ -242,6 +242,119 @@ Table evidence_checkpoint {
     `dependency_revision >= 0`
   }
 }
+Table document_job {
+  id uuid [pk, not null, note: 'Job id; equals operation_receipt id of the generate command.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  enrollment_id uuid [not null, note: 'External School Management enrollment the document is about.']
+  actor_id uuid [not null, note: 'User who asked for the document.']
+  identity_id uuid [not null, note: 'Identity of that user, kept to re-admit the actor when the worker runs.']
+  session_id uuid [not null, note: 'Session of that user, kept for the same re-admission.']
+  template_version_id uuid [not null, note: 'Template version to render.']
+  snapshot_id uuid [note: 'Evidence snapshot the document is rendered from, once resolved.']
+  replaces_contract_id uuid [note: 'Contract this job replaces, when a contract is regenerated.']
+  source_snapshot_version text [not null, note: 'Version label of the source data taken at request time.']
+  kind text [not null, note: 'What is generated: contract, journal or completion report.']
+  status text [not null, note: 'Pending, Generating, Completed or Failed.']
+  document_id uuid [note: 'Resulting document root, when completed.']
+  error_code text [note: 'Machine code of the final failure.']
+  attempts int [not null, note: 'Number of claims so far.']
+  next_attempt_at timestamptz [not null, note: 'Earliest instant of the next claim.']
+  lease_until timestamptz [note: 'End of the worker lease.']
+  lease_id uuid [note: 'Token of the worker holding the job.']
+  created_at timestamptz [not null, note: 'When the job was requested.']
+  missing_items_json text [not null, default: `[]`, note: 'System-generated list of missing prerequisites found by the readiness check; not user text.']
+  result_version_id uuid [note: 'Document version produced by the job.']
+  indexes {
+    (school_id, id) [unique]
+    (next_attempt_at) [name: 'dm_due_jobs', note: 'partial: (status = ANY (ARRAY[\'Pending\'::text, \'Generating\'::text]))']
+  }
+  checks {
+    `(attempts >= 0)` [name: 'document_job_attempts_check']
+    `(kind = ANY (ARRAY['TrainingContract'::text, 'PracticalJournal'::text, 'CompletionReport'::text]))` [name: 'document_job_kind_check']
+    `(status = ANY (ARRAY['Pending'::text, 'Generating'::text, 'Completed'::text, 'Failed'::text]))` [name: 'document_job_status_check']
+  }
+  Note: 'One asynchronous rendering job started by a generate command (contract, journal or completion report). Its id is the id of the command receipt. Pending -> Generating (5-minute lease) -> Completed; a transient error returns it to Pending while attempts < 5, otherwise -> Failed. Inserted by DocumentService.GenerateContractAsync / GenerateAsync, processed by DocumentWorker through dm_pending_jobs(). The runtime role may update only status, result and lease columns.'
+}
+
+Table document_review {
+  id uuid [pk, not null, note: 'Review id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  document_version_id uuid [not null, note: 'Reviewed document version.']
+  actor_id uuid [not null, note: 'Administrator who reviewed.']
+  reviewed_at timestamptz [not null, note: 'When the review was recorded.']
+  reason text [not null, note: 'Reviewer\'s note, 1-1000 characters.']
+  Note: 'An administrator\'s recorded review of one prepared document version. Publication as Ready requires such a review. Immutable (trigger dm_review_immutable). Written by the review action of DocumentService.VersionCommandAsync; read by PublishAsync, which refuses with REVIEWED_PREPARED_VERSION_REQUIRED when it is missing.'
+}
+
+Table download_grant {
+  id uuid [pk, not null, note: 'Grant id; part of the download address.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  actor_id uuid [not null, note: 'The only user who may use the grant.']
+  document_id uuid [not null, note: 'Document the file belongs to.']
+  file_id uuid [not null, note: 'Exact stored file.']
+  version_id uuid [note: 'Document version the file renders, if any.']
+  historical boolean [not null, note: 'True when the grant is for a version that is no longer current; rights are checked against history.']
+  expires_at timestamptz [not null, note: 'End of validity.']
+  signed_copy_id uuid [note: 'Signed copy being downloaded, if any.']
+  Note: 'Short-lived (60 s) permission for one user to fetch one exact file: a rendered artifact or a signed copy. Immutable (trigger dm_grant_immutable); expiry is logical through expires_at. Written by DocumentService.DownloadAsync; ContentAsync checks owner and expiry, re-checks the user\'s rights and only then streams the file.'
+}
+
+Table inbox_message {
+  id uuid [pk, not null, note: 'Event id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  fingerprint text [not null, note: 'SHA-256 of the message.']
+  processed_at timestamptz [not null, note: 'When the event was applied.']
+  Note: 'Deduplication record of one consumed integration event (TrainingEvidenceInvalidated, PracticalRecordConfirmed, PracticalRecordRevised from Learning Tracking; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded from School Management). Immutable (trigger dm_inbox_immutable). Written by DocumentService.ConsumeAsync in the same transaction as the effect of the event; a known id with another fingerprint is refused as EVENT_ID_REUSED, an exact repeat is skipped.'
+}
+
+Table operation_outcome {
+  id uuid [not null, note: 'Operation id; FK to operation_receipt.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  response_json text [not null, note: 'Serialized response of the command.']
+  indexes {
+    (school_id, id) [pk]
+  }
+  Note: 'Frozen API response of one idempotent command, so that a repeat with the same idempotency key returns exactly what the first call returned. Immutable (trigger dm_outcome_immutable). Written by DocumentService.Command together with the receipt; read by Replay.'
+}
+
+Table publication_decision {
+  id uuid [pk, not null, note: 'Decision id; equals the operation id of the publish command.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  document_version_id uuid [not null, note: 'Version to publish.']
+  actor_id uuid [not null, note: 'Administrator who asked.']
+  identity_id uuid [not null, note: 'Identity of that administrator, kept to re-admit the actor when the worker runs.']
+  session_id uuid [not null, note: 'Session kept for the same purpose.']
+  expected_revision bigint [not null, note: 'Document revision the administrator saw.']
+  expected_version_revision bigint [not null, note: 'Version revision the administrator saw.']
+  artifact_digest text [not null, note: 'SHA-256 over the rendered artifacts; binds the decision to the exact files.']
+  status text [not null, note: 'Pending, Accepted, Rejected or Stale.']
+  reason text [not null, note: 'Reason given by the administrator.']
+  created_at timestamptz [not null, note: 'When publication was requested.']
+  decided_at timestamptz [note: 'When the outcome was recorded.']
+  checks {
+    `(status = ANY (ARRAY['Pending'::text, 'Accepted'::text, 'Rejected'::text, 'Stale'::text]))` [name: 'publication_decision_status_check']
+  }
+  Note: 'Request to publish one document version as Ready and its outcome. Publication needs the consent of Learning Tracking, which owns the training evidence; the row waits for that answer. Pending -> Accepted | Rejected | Stale. Inserted by DocumentService.PublishAsync (mode Ready); DocumentWorker picks it up through dm_pending_publications() and ProcessPublicationAsync asks Learning Tracking for a release decision. Stale when the version was withdrawn or its evidence changed meanwhile. The runtime role may update only status and decided_at.'
+}
+
+Table rendered_artifact {
+  id uuid [pk, not null, note: 'Artifact id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  contract_id uuid [note: 'Owning contract, or NULL.']
+  document_version_id uuid [note: 'Owning document version, or NULL.']
+  file_id uuid [not null, note: 'Stored rendered file.']
+  format text [not null, note: 'pdf or docx.']
+  indexes {
+    (school_id, contract_id, format) [unique, name: 'dm_contract_format', note: 'partial: (contract_id IS NOT NULL)']
+    (school_id, document_version_id, format) [unique, name: 'dm_version_format', note: 'partial: (document_version_id IS NOT NULL)']
+  }
+  checks {
+    `(num_nonnulls(contract_id, document_version_id) = 1)` [name: 'rendered_artifact_check']
+    `(format = ANY (ARRAY['pdf'::text, 'docx'::text]))` [name: 'rendered_artifact_format_check']
+  }
+  Note: 'Link between a contract or a document version and one rendered file in one format (pdf or docx). Immutable (trigger dm_artifact_immutable). Written by the rendering job. Exactly one owner (contract or version), one file per owner and format; an insert trigger requires a rendered file whose media type matches the format.'
+}
+
 Ref: template_version.(school_id, template_id) > document_template.(school_id, template_id)
 Ref: document_template.(school_id, template_id, active_version_id) > template_version.(school_id, template_id, template_version_id)
 Ref: template_version.(school_id, file_id) > file_object.(school_id, file_id)
@@ -269,3 +382,16 @@ Ref: operation_receipt.(school_id, template_id) > document_template.(school_id, 
 Ref: operation_receipt.(school_id, template_id, template_version_id) > template_version.(school_id, template_id, template_version_id)
 Ref: state_event.(school_id, document_id) > training_document.(school_id, document_id)
 Ref: operation_receipt.(school_id, document_id) > training_document.(school_id, document_id)
+Ref: document_job.(school_id, result_version_id) > document_version.(school_id, document_version_id)
+Ref: document_job.(school_id, id) > operation_receipt.(school_id, command_id)
+Ref: document_job.(school_id, template_version_id) > template_version.(school_id, template_version_id)
+Ref: document_review.(school_id, document_version_id) > document_version.(school_id, document_version_id)
+Ref: download_grant.(school_id, signed_copy_id) > contract_signed_copy.(school_id, signed_copy_id)
+Ref: download_grant.(school_id, version_id) > document_version.(school_id, document_version_id)
+Ref: download_grant.(school_id, file_id) > file_object.(school_id, file_id)
+Ref: operation_outcome.(school_id, id) > operation_receipt.(school_id, command_id)
+Ref: publication_decision.(school_id, document_version_id) > document_version.(school_id, document_version_id)
+Ref: publication_decision.(school_id, id) > operation_receipt.(school_id, command_id)
+Ref: rendered_artifact.(school_id, contract_id) > training_contract.(school_id, contract_id)
+Ref: rendered_artifact.(school_id, document_version_id) > document_version.(school_id, document_version_id)
+Ref: rendered_artifact.(school_id, file_id) > file_object.(school_id, file_id)

@@ -1,8 +1,8 @@
 # Learning Tracking — Data Dictionary
 
-Current source: [learning-tracking-reviewed.dbml](../schema/schema.dbml), SHA-256 `38fb0d056882fe28948227a555f21be90631a9c40d65a4d137c9bd43b73da437`. Owner-adopted D-042, no ledger or programme transfer.
+Current source: [learning-tracking-reviewed.dbml](../schema/schema.dbml), SHA-256 `2c31956a7383b14984d0b256698a1f1825e778942d91c8acd43003a4a55239a9`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-31 tables / 312 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+39 tables / 370 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -1125,3 +1125,212 @@ Immutable design attributes: `id`, `school_id`.
 - `lt_channel`: Web, MCP, Integration, System.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## document_release_decision
+
+Learning Tracking's verdict on whether Document Management may publish a document version now: the training evidence it was rendered from is still current and complete.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Decision id; equals the Document Management operation id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| enrollment_id | uuid | NOT NULL; default none | Non-key attribute | Enrollment whose evidence was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | Administrator on whose behalf the decision was asked. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the request. | Technical identifier or metadata; linkable to a person only through other tables |
+| status | text | NOT NULL; default none | Non-key attribute | Accepted or Rejected. | Technical identifier or metadata; linkable to a person only through other tables |
+| evaluated_revision | bigint | NOT NULL; default none | Non-key attribute | Evidence dependency revision that was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
+| decided_at | timestamptz | NOT NULL; default none | Non-key attribute | When the verdict was made. | Technical identifier or metadata; linkable to a person only through other tables |
+| reason | text | NOT NULL; default none | Non-key attribute | Fixed system sentence explaining the verdict; not user text. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+
+**Row CHECKs:**
+
+- `(evaluated_revision >= 0)` — document_release_decision_evaluated_revision_check.
+- `(status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))` — document_release_decision_status_check.
+
+**Lifecycle / immutable / audit:** Immutable (trigger document_release_immutable). Written by LearningService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.
+
+**Isolation:** Row-level security forced; policies: `document_release_scope` (ALL, roles public).
+
+## enrollment_source_state
+
+Last School Management revision and status of one enrollment that Learning Tracking has verified. A change invalidates readiness approvals built on the older state.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Enrollment id (external, School Management). | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| revision | bigint | NOT NULL; default none | Non-key attribute | Enrollment revision last verified. | Technical identifier or metadata; linkable to a person only through other tables |
+| status | text | NOT NULL; default none | Non-key attribute | Enrollment status copied from School Management (Active, Completed, ...). | Technical identifier or metadata; linkable to a person only through other tables |
+| verified_at | timestamptz | NOT NULL; default none | Non-key attribute | When it was last verified. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+
+**Row CHECKs:**
+
+- `(revision > 0)` — enrollment_source_state_revision_check.
+
+**Lifecycle / immutable / audit:** One mutable row per enrollment, upserted by LearningService.ReconcileEnrollment and ObserveEnrollment. A new revision or status triggers ENROLLMENT_SOURCE_CHANGED and the TrainingEvidenceInvalidated event.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).
+
+## inbox_message
+
+Deduplication record of one consumed integration event (LessonCompleted, LessonParticipantsChanged from Scheduling; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, SchoolLearningAuthorityChanged from School Management).
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Event id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| producer | text | NOT NULL; default none | Non-key attribute | Publishing service. | Technical identifier or metadata; linkable to a person only through other tables |
+| event_type | text | NOT NULL; default none | Non-key attribute | Event name. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_id | uuid | NOT NULL; default none | Non-key attribute | Lesson, enrollment or school the event is about. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_version | bigint | NOT NULL; default none | Non-key attribute | Revision of that aggregate carried by the event. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the message. | Technical identifier or metadata; linkable to a person only through other tables |
+| processed_at | timestamptz | NOT NULL; default none | Non-key attribute | When the event was applied. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+
+**Row CHECKs:**
+
+- `(aggregate_version > 0)` — inbox_message_aggregate_version_check.
+
+**Lifecycle / immutable / audit:** Append-only by grants (SELECT, INSERT). Written in the same transaction as the effect of the event; a known id with another fingerprint is refused as EVENT_ID_REUSED.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).
+
+## learning_operation
+
+Idempotency record and frozen result of one Learning Tracking command.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(school_id,id) | Operation id supplied by the caller; primary key together with school_id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | PK(school_id,id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | User who ran the command. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the canonical command. | Technical identifier or metadata; linkable to a person only through other tables |
+| command | text | NOT NULL; default none | Non-key attribute | Technical command name. | Technical identifier or metadata; linkable to a person only through other tables |
+| result_json | text | NOT NULL; default none | Non-key attribute | Serialized response of the command. | Serialized response; may repeat names or reasons from the command; restricted |
+| result_id | uuid | NOT NULL; default none | Non-key attribute | Identifier of the resource the command produced or changed. | Technical identifier or metadata; linkable to a person only through other tables |
+| applied_at | timestamptz | NOT NULL; default none | Non-key attribute | When the command was applied. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(school_id, id)`.
+
+**Lifecycle / immutable / audit:** Append-only by grants. Written by LearningService.Command in the transaction of the command; a repeat returns result_json, a repeat with another fingerprint is refused as IDEMPOTENCY_KEY_REUSED.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).
+
+## lesson_planning_policy
+
+Per programme version and training kind: the standard lesson length and whether the last lesson may be shorter. Scheduling plans the remaining hours with it.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Policy row id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | UNIQUE(school_id,program_version_id,kind); local FK (program_version_id,school_id) → training_program_version(id,school_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| program_version_id | uuid | NOT NULL; default none | UNIQUE(school_id,program_version_id,kind); local FK (program_version_id,school_id) → training_program_version(id,school_id) | Programme version the policy belongs to. | Technical identifier or metadata; linkable to a person only through other tables |
+| kind | lt_training_kind | NOT NULL; default none | UNIQUE(school_id,program_version_id,kind) | Training kind (theory or practice). | Technical identifier or metadata; linkable to a person only through other tables |
+| lesson_minutes | int | NOT NULL; default none | Non-key attribute | Standard lesson length in minutes. | Technical identifier or metadata; linkable to a person only through other tables |
+| allow_short_final_lesson | boolean | NOT NULL; default none | Non-key attribute | Whether the final lesson may be shorter than the standard. | Technical identifier or metadata; linkable to a person only through other tables |
+| minimum_final_lesson_minutes | int | NOT NULL; default none | Non-key attribute | Shortest allowed final lesson. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- UNIQUE `(school_id, program_version_id, kind)`.
+- FK `(program_version_id, school_id)` → `training_program_version(id, school_id)`.
+
+**Row CHECKs:**
+
+- `((minimum_final_lesson_minutes > 0) AND (minimum_final_lesson_minutes <= lesson_minutes))` — lesson_planning_policy_check.
+- `(lesson_minutes > 0)` — lesson_planning_policy_lesson_minutes_check.
+
+**Lifecycle / immutable / audit:** Editable only while the programme version is a draft (triggers lt_frozen_curriculum / lt_draft_content_guard); replaced as a set on every draft save. Publication of a version and lesson planning fail with PLANNING_POLICY_REQUIRED when it is missing.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).
+
+## outbox_message
+
+Transactional outbox: one integration event to publish (TrainingEvidenceInvalidated, AssessmentPassed, AssessmentFailed, AssessmentResultRevised, PracticalRecordConfirmed, PracticalRecordRevised).
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Event id; becomes the message id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_id | uuid | NOT NULL; default none | Non-key attribute | Enrollment, record or assessment the event is about. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_version | bigint | NOT NULL; default none | Non-key attribute | Revision of that aggregate. | Technical identifier or metadata; linkable to a person only through other tables |
+| event_type | text | NOT NULL; default none | Non-key attribute | Event name. | Technical identifier or metadata; linkable to a person only through other tables |
+| payload | text | NOT NULL; default none | Non-key attribute | Event body as JSON: identifiers, instants, minutes and reason codes. | Technical identifier or metadata; linkable to a person only through other tables |
+| correlation_id | text | NOT NULL; default none | Non-key attribute | Correlation id of the request that caused the event. | Technical identifier or metadata; linkable to a person only through other tables |
+| occurred_at | timestamptz | NOT NULL; default none | Non-key attribute | Business time of the event. | Technical identifier or metadata; linkable to a person only through other tables |
+| sent_at | timestamptz | NULL; default none | Non-key attribute | When the broker accepted it; NULL while pending. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_id | uuid | NULL; default none | Non-key attribute | Token of the worker that currently holds the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_until | timestamptz | NULL; default none | Non-key attribute | End of that lease; after it another worker may claim the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of delivery or processing attempts so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next attempt. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- INDEX `ix_outbox_message_sent_at_next_attempt_at` `(sent_at, next_attempt_at)`.
+
+**Row CHECKs:**
+
+- `(aggregate_version > 0)` — outbox_message_aggregate_version_check.
+- `(attempts >= 0)` — outbox_message_attempts_check.
+- `((lease_id IS NULL) = (lease_until IS NULL))` — outbox_message_check.
+
+**Lifecycle / immutable / audit:** Pending while sent_at is NULL. Written by LearningService.Event in the transaction of the change; OutboxWorker claims it with a 30-second lease, publishes to the topic and sets sent_at, or backs off (up to 300 s).
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime), `delivery_scope` (ALL, roles v_learning_tracking_delivery).
+
+## policy_attestation
+
+Checksum of a journal checklist policy version taken when a programme version using it was first published. Later use compares the content with it.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(school_id,id) | Checklist policy version id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | PK(school_id,id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| checksum | text | NOT NULL; default none | Non-key attribute | SHA-256 of the policy content. | Technical identifier or metadata; linkable to a person only through other tables |
+| attested_at | timestamptz | NOT NULL; default none | Non-key attribute | When it was recorded. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(school_id, id)`.
+
+**Lifecycle / immutable / audit:** Append-only by grants. Written by programme publication; a different checksum later is refused as CHECKLIST_VERSION_CONTENT_CHANGED and makes the programme not applicable.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).
+
+## school_source_state
+
+Highest School Management authority revision Learning Tracking has seen for one school. Commands that carry an older revision are refused.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Equals school_id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| revision | bigint | NOT NULL; default none | Non-key attribute | Highest authority revision observed. | Technical identifier or metadata; linkable to a person only through other tables |
+| last_verified_at | timestamptz | NOT NULL; default none | Non-key attribute | When it was last raised or confirmed. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+
+**Row CHECKs:**
+
+- `((id = school_id) AND (revision > 0))` — school_source_identity.
+
+**Lifecycle / immutable / audit:** One mutable row per school; raised by the SchoolLearningAuthorityChanged event, never lowered. LearningService.ObserveAuthority refuses stale callers with SCHOOL_REVISION_STALE.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).

@@ -1,8 +1,8 @@
 # Document Management — Data Dictionary
 
-Current source: [document-management.dbml](../schema/schema.dbml), SHA-256 `e25e4eddf9edb9f42513095f53438470807b4397765f3c4ac9736823797b6d18`. Current reviewed proposed model; LT owns evidence, DM files/publication.
+Current source: [document-management.dbml](../schema/schema.dbml), SHA-256 `3c3f5b0b4bf0c762915a135432ab25a67daf64c2d37ed5f59d8a7870e414feaf`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-10 tables / 105 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+17 tables / 167 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -360,3 +360,202 @@ Immutable design attributes: `school_id`, `enrollment_id`.
 Native enums absent; status vocabularies are in exact CHECKs and current context contract.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## document_job
+
+One asynchronous rendering job started by a generate command (contract, journal or completion report). Its id is the id of the command receipt.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id); UNIQUE(school_id,id); local FK (school_id,id) → operation_receipt(school_id,command_id) | Job id; equals operation_receipt id of the generate command. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | UNIQUE(school_id,id); local FK (school_id,result_version_id) → document_version(school_id,document_version_id); local FK (school_id,id) → operation_receipt(school_id,command_id); local FK (school_id,template_version_id) → template_version(school_id,template_version_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| enrollment_id | uuid | NOT NULL; default none | Non-key attribute | External School Management enrollment the document is about. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | User who asked for the document. | Technical identifier or metadata; linkable to a person only through other tables |
+| identity_id | uuid | NOT NULL; default none | Non-key attribute | Identity of that user, kept to re-admit the actor when the worker runs. | Technical identifier or metadata; linkable to a person only through other tables |
+| session_id | uuid | NOT NULL; default none | Non-key attribute | Session of that user, kept for the same re-admission. | Technical identifier or metadata; linkable to a person only through other tables |
+| template_version_id | uuid | NOT NULL; default none | local FK (school_id,template_version_id) → template_version(school_id,template_version_id) | Template version to render. | Technical identifier or metadata; linkable to a person only through other tables |
+| snapshot_id | uuid | NULL; default none | Non-key attribute | Evidence snapshot the document is rendered from, once resolved. | Technical identifier or metadata; linkable to a person only through other tables |
+| replaces_contract_id | uuid | NULL; default none | Non-key attribute | Contract this job replaces, when a contract is regenerated. | Technical identifier or metadata; linkable to a person only through other tables |
+| source_snapshot_version | text | NOT NULL; default none | Non-key attribute | Version label of the source data taken at request time. | Technical identifier or metadata; linkable to a person only through other tables |
+| kind | text | NOT NULL; default none | Non-key attribute | What is generated: contract, journal or completion report. | Technical identifier or metadata; linkable to a person only through other tables |
+| status | text | NOT NULL; default none | Non-key attribute | Pending, Generating, Completed or Failed. | Technical identifier or metadata; linkable to a person only through other tables |
+| document_id | uuid | NULL; default none | Non-key attribute | Resulting document root, when completed. | Technical identifier or metadata; linkable to a person only through other tables |
+| error_code | text | NULL; default none | Non-key attribute | Machine code of the final failure. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of claims so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next claim. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_until | timestamptz | NULL; default none | Non-key attribute | End of the worker lease. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_id | uuid | NULL; default none | Non-key attribute | Token of the worker holding the job. | Technical identifier or metadata; linkable to a person only through other tables |
+| created_at | timestamptz | NOT NULL; default none | Non-key attribute | When the job was requested. | Technical identifier or metadata; linkable to a person only through other tables |
+| missing_items_json | text | NOT NULL; default [] | Non-key attribute | System-generated list of missing prerequisites found by the readiness check; not user text. | Technical identifier or metadata; linkable to a person only through other tables |
+| result_version_id | uuid | NULL; default none | local FK (school_id,result_version_id) → document_version(school_id,document_version_id) | Document version produced by the job. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- UNIQUE `(school_id, id)`.
+- INDEX `dm_due_jobs` `(next_attempt_at)` WHERE `(status = ANY (ARRAY['Pending'::text, 'Generating'::text]))`.
+- FK `(school_id, result_version_id)` → `document_version(school_id, document_version_id)`.
+- FK `(school_id, id)` → `operation_receipt(school_id, command_id)`.
+- FK `(school_id, template_version_id)` → `template_version(school_id, template_version_id)`.
+
+**Row CHECKs:**
+
+- `(attempts >= 0)` — document_job_attempts_check.
+- `(kind = ANY (ARRAY['TrainingContract'::text, 'PracticalJournal'::text, 'CompletionReport'::text]))` — document_job_kind_check.
+- `(status = ANY (ARRAY['Pending'::text, 'Generating'::text, 'Completed'::text, 'Failed'::text]))` — document_job_status_check.
+
+**Lifecycle / immutable / audit:** Pending -> Generating (5-minute lease) -> Completed; a transient error returns it to Pending while attempts < 5, otherwise -> Failed. Inserted by DocumentService.GenerateContractAsync / GenerateAsync, processed by DocumentWorker through dm_pending_jobs(). The runtime role may update only status, result and lease columns.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
+
+## document_review
+
+An administrator's recorded review of one prepared document version. Publication as Ready requires such a review.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Review id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | local FK (school_id,document_version_id) → document_version(school_id,document_version_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| document_version_id | uuid | NOT NULL; default none | local FK (school_id,document_version_id) → document_version(school_id,document_version_id) | Reviewed document version. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | Administrator who reviewed. | Technical identifier or metadata; linkable to a person only through other tables |
+| reviewed_at | timestamptz | NOT NULL; default none | Non-key attribute | When the review was recorded. | Technical identifier or metadata; linkable to a person only through other tables |
+| reason | text | NOT NULL; default none | Non-key attribute | Reviewer's note, 1-1000 characters. | Personal data: free text typed by a person; restricted |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- FK `(school_id, document_version_id)` → `document_version(school_id, document_version_id)`.
+
+**Lifecycle / immutable / audit:** Immutable (trigger dm_review_immutable). Written by the review action of DocumentService.VersionCommandAsync; read by PublishAsync, which refuses with REVIEWED_PREPARED_VERSION_REQUIRED when it is missing.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
+
+## download_grant
+
+Short-lived (60 s) permission for one user to fetch one exact file: a rendered artifact or a signed copy.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Grant id; part of the download address. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | local FK (school_id,signed_copy_id) → contract_signed_copy(school_id,signed_copy_id); local FK (school_id,version_id) → document_version(school_id,document_version_id); local FK (school_id,file_id) → file_object(school_id,file_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | The only user who may use the grant. | Technical identifier or metadata; linkable to a person only through other tables |
+| document_id | uuid | NOT NULL; default none | Non-key attribute | Document the file belongs to. | Technical identifier or metadata; linkable to a person only through other tables |
+| file_id | uuid | NOT NULL; default none | local FK (school_id,file_id) → file_object(school_id,file_id) | Exact stored file. | Technical identifier or metadata; linkable to a person only through other tables |
+| version_id | uuid | NULL; default none | local FK (school_id,version_id) → document_version(school_id,document_version_id) | Document version the file renders, if any. | Technical identifier or metadata; linkable to a person only through other tables |
+| historical | boolean | NOT NULL; default none | Non-key attribute | True when the grant is for a version that is no longer current; rights are checked against history. | Technical identifier or metadata; linkable to a person only through other tables |
+| expires_at | timestamptz | NOT NULL; default none | Non-key attribute | End of validity. | Technical identifier or metadata; linkable to a person only through other tables |
+| signed_copy_id | uuid | NULL; default none | local FK (school_id,signed_copy_id) → contract_signed_copy(school_id,signed_copy_id) | Signed copy being downloaded, if any. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- FK `(school_id, signed_copy_id)` → `contract_signed_copy(school_id, signed_copy_id)`.
+- FK `(school_id, version_id)` → `document_version(school_id, document_version_id)`.
+- FK `(school_id, file_id)` → `file_object(school_id, file_id)`.
+
+**Lifecycle / immutable / audit:** Immutable (trigger dm_grant_immutable); expiry is logical through expires_at. Written by DocumentService.DownloadAsync; ContentAsync checks owner and expiry, re-checks the user's rights and only then streams the file.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
+
+## inbox_message
+
+Deduplication record of one consumed integration event (TrainingEvidenceInvalidated, PracticalRecordConfirmed, PracticalRecordRevised from Learning Tracking; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded from School Management).
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Event id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the message. | Technical identifier or metadata; linkable to a person only through other tables |
+| processed_at | timestamptz | NOT NULL; default none | Non-key attribute | When the event was applied. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+
+**Lifecycle / immutable / audit:** Immutable (trigger dm_inbox_immutable). Written by DocumentService.ConsumeAsync in the same transaction as the effect of the event; a known id with another fingerprint is refused as EVENT_ID_REUSED, an exact repeat is skipped.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
+
+## operation_outcome
+
+Frozen API response of one idempotent command, so that a repeat with the same idempotency key returns exactly what the first call returned.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(school_id,id); local FK (school_id,id) → operation_receipt(school_id,command_id) | Operation id; FK to operation_receipt. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | PK(school_id,id); local FK (school_id,id) → operation_receipt(school_id,command_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| response_json | text | NOT NULL; default none | Non-key attribute | Serialized response of the command. | Serialized response; may repeat names or reasons from the command; restricted |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(school_id, id)`.
+- FK `(school_id, id)` → `operation_receipt(school_id, command_id)`.
+
+**Lifecycle / immutable / audit:** Immutable (trigger dm_outcome_immutable). Written by DocumentService.Command together with the receipt; read by Replay.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
+
+## publication_decision
+
+Request to publish one document version as Ready and its outcome. Publication needs the consent of Learning Tracking, which owns the training evidence; the row waits for that answer.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id); local FK (school_id,id) → operation_receipt(school_id,command_id) | Decision id; equals the operation id of the publish command. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | local FK (school_id,document_version_id) → document_version(school_id,document_version_id); local FK (school_id,id) → operation_receipt(school_id,command_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| document_version_id | uuid | NOT NULL; default none | local FK (school_id,document_version_id) → document_version(school_id,document_version_id) | Version to publish. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | Administrator who asked. | Technical identifier or metadata; linkable to a person only through other tables |
+| identity_id | uuid | NOT NULL; default none | Non-key attribute | Identity of that administrator, kept to re-admit the actor when the worker runs. | Technical identifier or metadata; linkable to a person only through other tables |
+| session_id | uuid | NOT NULL; default none | Non-key attribute | Session kept for the same purpose. | Technical identifier or metadata; linkable to a person only through other tables |
+| expected_revision | bigint | NOT NULL; default none | Non-key attribute | Document revision the administrator saw. | Technical identifier or metadata; linkable to a person only through other tables |
+| expected_version_revision | bigint | NOT NULL; default none | Non-key attribute | Version revision the administrator saw. | Technical identifier or metadata; linkable to a person only through other tables |
+| artifact_digest | text | NOT NULL; default none | Non-key attribute | SHA-256 over the rendered artifacts; binds the decision to the exact files. | Technical identifier or metadata; linkable to a person only through other tables |
+| status | text | NOT NULL; default none | Non-key attribute | Pending, Accepted, Rejected or Stale. | Technical identifier or metadata; linkable to a person only through other tables |
+| reason | text | NOT NULL; default none | Non-key attribute | Reason given by the administrator. | Personal data: free text typed by a person; restricted |
+| created_at | timestamptz | NOT NULL; default none | Non-key attribute | When publication was requested. | Technical identifier or metadata; linkable to a person only through other tables |
+| decided_at | timestamptz | NULL; default none | Non-key attribute | When the outcome was recorded. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- FK `(school_id, document_version_id)` → `document_version(school_id, document_version_id)`.
+- FK `(school_id, id)` → `operation_receipt(school_id, command_id)`.
+
+**Row CHECKs:**
+
+- `(status = ANY (ARRAY['Pending'::text, 'Accepted'::text, 'Rejected'::text, 'Stale'::text]))` — publication_decision_status_check.
+
+**Lifecycle / immutable / audit:** Pending -> Accepted | Rejected | Stale. Inserted by DocumentService.PublishAsync (mode Ready); DocumentWorker picks it up through dm_pending_publications() and ProcessPublicationAsync asks Learning Tracking for a release decision. Stale when the version was withdrawn or its evidence changed meanwhile. The runtime role may update only status and decided_at.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
+
+## rendered_artifact
+
+Link between a contract or a document version and one rendered file in one format (pdf or docx).
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Artifact id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | local FK (school_id,contract_id) → training_contract(school_id,contract_id); local FK (school_id,document_version_id) → document_version(school_id,document_version_id); local FK (school_id,file_id) → file_object(school_id,file_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| contract_id | uuid | NULL; default none | local FK (school_id,contract_id) → training_contract(school_id,contract_id) | Owning contract, or NULL. | Technical identifier or metadata; linkable to a person only through other tables |
+| document_version_id | uuid | NULL; default none | local FK (school_id,document_version_id) → document_version(school_id,document_version_id) | Owning document version, or NULL. | Technical identifier or metadata; linkable to a person only through other tables |
+| file_id | uuid | NOT NULL; default none | local FK (school_id,file_id) → file_object(school_id,file_id) | Stored rendered file. | Technical identifier or metadata; linkable to a person only through other tables |
+| format | text | NOT NULL; default none | Non-key attribute | pdf or docx. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- UNIQUE INDEX `dm_contract_format` `(school_id, contract_id, format)` WHERE `(contract_id IS NOT NULL)`.
+- UNIQUE INDEX `dm_version_format` `(school_id, document_version_id, format)` WHERE `(document_version_id IS NOT NULL)`.
+- FK `(school_id, contract_id)` → `training_contract(school_id, contract_id)`.
+- FK `(school_id, document_version_id)` → `document_version(school_id, document_version_id)`.
+- FK `(school_id, file_id)` → `file_object(school_id, file_id)`.
+
+**Row CHECKs:**
+
+- `(num_nonnulls(contract_id, document_version_id) = 1)` — rendered_artifact_check.
+- `(format = ANY (ARRAY['pdf'::text, 'docx'::text]))` — rendered_artifact_format_check.
+
+**Lifecycle / immutable / audit:** Immutable (trigger dm_artifact_immutable). Written by the rendering job. Exactly one owner (contract or version), one file per owner and format; an insert trigger requires a rendered file whose media type matches the format.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).

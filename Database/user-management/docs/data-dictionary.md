@@ -1,8 +1,8 @@
 # User Management — Data Dictionary
 
-Current source: [user-management.dbml](../schema/schema.dbml), SHA-256 `1eced6a31d159393db9c06dcbd3a3987e62cfc17de2a26094bde7d81f9598699`. D-043 / D-045 global profiles.
+Current source: [user-management.dbml](../schema/schema.dbml), SHA-256 `94ee09e97ac2fcacbdc6b4a1c6674d4eaba951b2813667a9ef84fab2c5ed131e`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-5 tables / 37 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+6 tables / 51 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -191,3 +191,38 @@ Runtime can select/insert rows and update only delivery fields. No automatic cle
 - `um_channel`: Web, MCP, Internal.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## outbox_message
+
+Transactional outbox of User Management. It carries one event type, UserDeactivated, written in the transaction that deactivates a profile.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| event_id | uuid | NOT NULL; default none | PK(event_id) | Event id; becomes the message id. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_id | uuid | NOT NULL; default none | Non-key attribute | The deactivated user. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_version | bigint | NOT NULL; default none | Non-key attribute | Profile revision after deactivation. | Technical identifier or metadata; linkable to a person only through other tables |
+| event_type | varchar(80) | NOT NULL; default none | Non-key attribute | UserDeactivated. | Technical identifier or metadata; linkable to a person only through other tables |
+| body | jsonb | NOT NULL; default none | Non-key attribute | Event envelope as JSON: headers and a payload with the user id and the deactivation instant; no names. | Technical identifier or metadata; linkable to a person only through other tables |
+| correlation_id | varchar(128) | NOT NULL; default none | Non-key attribute | Correlation id of the request. | Technical identifier or metadata; linkable to a person only through other tables |
+| trace_parent | varchar(128) | NULL; default none | Non-key attribute | W3C trace context of the request. | Technical identifier or metadata; linkable to a person only through other tables |
+| occurred_at | timestamptz | NOT NULL; default none | Non-key attribute | Deactivation instant. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next attempt. | Technical identifier or metadata; linkable to a person only through other tables |
+| published_at | timestamptz | NULL; default none | Non-key attribute | When the broker accepted it; NULL while pending. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_id | uuid | NULL; default none | Non-key attribute | Token of the worker that currently holds the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| leased_until | timestamptz | NULL; default none | Non-key attribute | End of the worker lease. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of delivery or processing attempts so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| last_error_code | varchar(80) | NULL; default none | Non-key attribute | Code of the last publish failure; cleared on success. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(event_id)`.
+- INDEX `IX_outbox_message_next_attempt_at_occurred_at` `(next_attempt_at, occurred_at)` WHERE `(published_at IS NULL)`.
+
+**Row CHECKs:**
+
+- `((lease_id IS NULL) = (leased_until IS NULL))` — outbox_lease.
+- `((aggregate_version > 0) AND (attempts >= 0))` — outbox_version.
+
+**Lifecycle / immutable / audit:** Inserted once; afterwards only the delivery columns change. OutboxWorker claims rows with a two-minute lease, publishes them and sets published_at, or records PUBLISH_FAILED and backs off (up to 300 s). Global table: the event has no school.
+
+**Isolation:** No row-level security: global table without a tenant column.

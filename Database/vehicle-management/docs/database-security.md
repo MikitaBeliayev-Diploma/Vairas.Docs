@@ -15,3 +15,13 @@ Begin a short transaction and `SET LOCAL vairas.school_id = '<owner-authorized S
 Classifications are in data-dictionary.md. Use encrypted storage/backups and TLS/mTLS; secret references only; no bearer/API secrets in fixtures/logs. Synthetic demo data is the chosen demonstration masking method; no misleading general-purpose anonymization view was added. Numeric retention, controller/processor roles and erasure exceptions require policy approval. Triggers/append-only rules do not imply permanent retention or legal certification.
 
 RLS/grants supplement the existing application authorization; native database tests cannot validate external session/School APIs. Security overlays are new tested implementation proposals, not retroactive proof of previously deployed services.
+
+## Tables added during implementation
+
+| Table | Isolation |
+|---|---|
+| `command_request` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime). |
+| `outbox_message` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime). |
+| `vehicle_state_change_operation` | Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime). |
+
+Columns classified as personal or secret in these tables are listed in the [data dictionary](data-dictionary.md); every other column holds identifiers, instants or codes.

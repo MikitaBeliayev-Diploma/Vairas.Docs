@@ -1,6 +1,6 @@
 Project Vairas_Vehicle_Management {
   database_type: 'PostgreSQL'
-  Note: 'PROPOSED MVP schema refined 2026-11-15. Two roots: Vehicle and Maintenance; five tables, local FKs only. Scheduling owns reservations and rescheduling. Maintenance is an operational record, not a calendar reservation. Apply the companion PostgreSQL partial unique index for at most one InProgress maintenance per vehicle. Authorization, external validation, lifecycle, CAS, append-only audit and cross-service ordering require handlers; no deployed implementation is claimed.'
+  Note: 'Design baseline refined 2026-11-15. Vehicle root with its children; local FKs only. The maintenance table, the vm_maintenance_* enums and the UnderMaintenance status are RESERVED and unused: the business analysis excludes fleet maintenance, so no command writes them. Scheduling owns reservations and rescheduling. Maintenance is an operational record, not a calendar reservation. Apply the companion PostgreSQL partial unique index for at most one InProgress maintenance per vehicle. Authorization, external validation, lifecycle, CAS, append-only audit and cross-service ordering require handlers; no deployed implementation is claimed. Implemented; extended 2026-11-30 with the tables added during implementation: command_request, outbox_message, vehicle_state_change_operation.'
 }
 
 Enum vm_vehicle_status {
@@ -146,8 +146,101 @@ Table vehicle_operation {
   Note: 'Retained MVP successful-command receipt, not a domain root, event store, inbox, outbox or full before/after history. Mutation and immutable receipt commit together. Fingerprint covers versioned canonical command, all targets/changes, both expected revisions and source/confirmation basis. Compare fingerprint plus actor/service/school/channel/command/target and reauthorize retries before returning original result; never rerun against newer state. Serialize operation-ID claims; reject mismatched reuse. AddVehicle and new Maintenance have NULL expected revision for the created root; handlers enforce exact command shape. Maintenance-only planning may leave VehicleRevision unchanged. Rejected commands use security logs. Authentic exact MCP consent and audit immutability require handlers/privileges, not non-null fields.'
 }
 
+Table command_request {
+  request_id uuid [pk, not null, note: 'Request id; for a state change it equals the Saga operation id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  actor_user_id uuid [not null, note: 'User who sent the command.']
+  idempotency_key varchar(128) [not null, note: 'Client-supplied key, 8-128 characters.']
+  command_name varchar(80) [not null, note: 'CreateVehicle, UpdateVehicle, ReplaceCategories, ReplaceTeacherAssignments or StateChange.']
+  fingerprint varchar(64) [not null, note: 'SHA-256 of the canonical command.']
+  vehicle_id uuid [not null, note: 'Vehicle the command targets.']
+  response_json text [note: 'Serialized response; NULL for a state change, whose result is the Saga row.']
+  created_at timestamptz [not null, note: 'When the command was accepted.']
+  indexes {
+    (school_id, actor_user_id, command_name, idempotency_key) [unique]
+  }
+  checks {
+    `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` [name: 'command_request_fingerprint_check']
+    `((length((idempotency_key)::text) >= 8) AND (length((idempotency_key)::text) <= 128))` [name: 'command_request_idempotency_key_check']
+  }
+  Note: 'Idempotency record of one API command: the same user repeating the same command with the same idempotency key gets the stored response. Immutable (trigger vm_request_immutable). Written by VehicleService.Complete and StartStateChange; Replay returns the stored response, or IDEMPOTENCY_MISMATCH when the fingerprint differs.'
+}
+
+Table outbox_message {
+  message_id uuid [pk, not null, note: 'Event id; becomes the message id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  vehicle_id uuid [not null, note: 'Vehicle the event is about.']
+  aggregate_version bigint [not null, note: 'Vehicle revision after the change.']
+  event_type varchar(80) [not null, note: 'VehicleActivated or VehicleDeactivated.']
+  payload_json text [not null, note: 'Event body as JSON; VehicleDeactivated repeats the administrator\'s reason.']
+  correlation_id varchar(128) [not null, note: 'Correlation id of the request that started the state change.']
+  occurred_at timestamptz [not null, note: 'Instant the status changed.']
+  next_attempt_at timestamptz [not null, note: 'Earliest instant of the next attempt.']
+  lease_token uuid [note: 'Token of the dispatcher holding the row.']
+  lease_until timestamptz [note: 'End of that lease; after it another worker may claim the row.']
+  attempts int [not null, note: 'Number of delivery or processing attempts so far.']
+  published_at timestamptz [note: 'When the broker accepted it; NULL while pending.']
+  indexes {
+    (next_attempt_at, lease_until) [name: 'vm_outbox_due', note: 'partial: (published_at IS NULL)']
+  }
+  checks {
+    `(aggregate_version > 0)` [name: 'outbox_message_aggregate_version_check']
+    `(attempts >= 0)` [name: 'outbox_message_attempts_check']
+    `((lease_token IS NULL) = (lease_until IS NULL))` [name: 'outbox_message_check']
+    `((published_at IS NULL) OR (published_at >= occurred_at))` [name: 'outbox_message_check1']
+    `((event_type)::text = ANY ((ARRAY['VehicleActivated'::character varying, 'VehicleDeactivated'::character varying])::text[]))` [name: 'outbox_message_event_type_check']
+  }
+  Note: 'Transactional outbox: one vehicle event to publish, VehicleActivated or VehicleDeactivated. Content is immutable and the row is frozen once published (trigger vm_outbox_guard); only lease, attempt and published_at columns may be updated. Written by StateChangeProcessor in the transaction that changes the vehicle status.'
+}
+
+Table vehicle_state_change_operation {
+  operation_id uuid [pk, not null, note: 'Saga id; returned to the caller for polling.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  vehicle_id uuid [not null, note: 'Vehicle being changed.']
+  actor_user_id uuid [not null, note: 'Administrator who asked.']
+  branch_id uuid [not null, note: 'Branch of the vehicle at request time (external).']
+  operation_type varchar(32) [not null, note: 'Deactivate or Reactivate.']
+  status varchar(32) [not null, note: 'Pending, Blocking, SchedulingBlocked, ApplyingVehicleState, ReleasingBlock, NeedsRecovery, Completed or Rejected.']
+  resume_status varchar(32) [not null, note: 'Step to resume after NeedsRecovery.']
+  expected_vehicle_revision bigint [not null, note: 'Vehicle revision the administrator saw.']
+  fingerprint varchar(64) [not null, note: 'SHA-256 of the canonical command.']
+  reason varchar(1000) [not null, note: 'Administrator\'s reason, up to 1000 characters.']
+  correlation_id varchar(128) [not null, note: 'Correlation id of the request.']
+  block_id uuid [note: 'Scheduling block held for the vehicle.']
+  block_operation_id uuid [note: 'Idempotency id of the block request to Scheduling.']
+  release_operation_id uuid [not null, note: 'Idempotency id of the release request to Scheduling.']
+  result_vehicle_status vm_vehicle_status [note: 'Vehicle status the Saga produced.']
+  error_code varchar(120) [note: 'Machine code of the refusal or last failure.']
+  attempts int [not null, note: 'Number of delivery or processing attempts so far.']
+  next_attempt_at timestamptz [not null, note: 'Earliest instant of the next attempt.']
+  lease_token uuid [note: 'Token of the processor holding the row.']
+  lease_until timestamptz [note: 'End of that lease; after it another worker may claim the row.']
+  created_at timestamptz [not null, note: 'When the Saga was requested.']
+  updated_at timestamptz [not null, note: 'Last step time.']
+  indexes {
+    (school_id, vehicle_id) [unique, name: 'vm_one_live_state_change', note: 'partial: ((status)::text <> ALL ((ARRAY[\'Completed\'::character varying, \'Rejected\'::character varying])::text[]))']
+    (next_attempt_at, lease_until) [name: 'vm_saga_due', note: 'partial: ((status)::text <> ALL ((ARRAY[\'Completed\'::character varying, \'Rejected\'::character varying])::text[]))']
+  }
+  checks {
+    `(attempts >= 0)` [name: 'vehicle_state_change_operation_attempts_check']
+    `(updated_at >= created_at)` [name: 'vehicle_state_change_operation_check']
+    `((lease_token IS NULL) = (lease_until IS NULL))` [name: 'vehicle_state_change_operation_check1']
+    `((block_id IS NULL) = (block_operation_id IS NULL))` [name: 'vehicle_state_change_operation_check2']
+    `(expected_vehicle_revision > 0)` [name: 'vehicle_state_change_operation_expected_vehicle_revision_check']
+    `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` [name: 'vehicle_state_change_operation_fingerprint_check']
+    `((operation_type)::text = ANY ((ARRAY['Deactivate'::character varying, 'Reactivate'::character varying])::text[]))` [name: 'vehicle_state_change_operation_operation_type_check']
+    `(length(TRIM(BOTH FROM reason)) > 0)` [name: 'vehicle_state_change_operation_reason_check']
+    `((resume_status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` [name: 'vehicle_state_change_operation_resume_status_check']
+    `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` [name: 'vehicle_state_change_operation_status_check']
+  }
+  Note: 'The vehicle deactivation or reactivation Saga. Deactivation first acquires a block in Scheduling, so that no new lesson can take the vehicle, and only then changes the status; reactivation changes the status and releases the block. Deactivate: Pending -> Blocking -> SchedulingBlocked -> ApplyingVehicleState -> Completed; Blocking -> Rejected when Scheduling refuses. Reactivate: Pending -> ApplyingVehicleState -> ReleasingBlock -> Completed. Compensation: a deactivation refused for good while applying, with its block already held, goes to ReleasingBlock (reason CompensateFailedTransition) and ends Rejected. Any other error -> NeedsRecovery with resume_status naming the step to retry (backoff). Trigger vm_saga_guard keeps the intent columns immutable and freezes Completed and Rejected rows; a unique partial index allows one live Saga per vehicle. Created by VehicleService.StartStateChange, driven by StateChangeProcessor.'
+}
+
 Ref: vehicle_supported_category.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]
 Ref: vehicle_teacher_assignment.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]
 Ref: maintenance.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]
 Ref: vehicle_operation.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]
 Ref: vehicle_operation.(maintenance_id, vehicle_id, school_id) > maintenance.(maintenance_id, vehicle_id, school_id) [delete: restrict]
+Ref: command_request.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]
+Ref: outbox_message.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]
+Ref: vehicle_state_change_operation.(vehicle_id, school_id) > vehicle.(vehicle_id, school_id) [delete: restrict]

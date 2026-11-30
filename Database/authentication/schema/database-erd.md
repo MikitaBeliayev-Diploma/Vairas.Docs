@@ -70,3 +70,13 @@ erDiagram
 ```
 
 [DBML source](schema.dbml)
+
+## Tables added during implementation
+
+```mermaid
+erDiagram
+    auth_session ||--o{ auth_operation : "source_session_id, identity_id"
+    account_challenge ||--o{ challenge_delivery : "challenge_id"
+```
+
+Standalone tables show their first columns; the full column lists are in the [data dictionary](../docs/data-dictionary.md).

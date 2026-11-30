@@ -1,5 +1,6 @@
 Project authentication {
   database_type: 'PostgreSQL'
+  Note: 'Implemented. Extended 2026-11-30 with the tables added during implementation: auth_operation, challenge_delivery.'
 }
 
 Table identity {
@@ -103,6 +104,48 @@ Table security_event {
   }
 }
 
+Table auth_operation {
+  operation_id uuid [pk, not null, note: 'The Idempotency-Key header of the revocation request.']
+  identity_id uuid [not null, note: 'Identity that asked for the revocation.']
+  source_session_id uuid [not null, note: 'Session the request was made from; FK together with identity_id.']
+  target_session_id uuid [not null, note: 'Session whose refresh family was to be revoked.']
+  fingerprint varchar(64) [not null, note: 'SHA-256 of v1:RevokeSession:{identity}:{target}; a hash of identifiers, not a secret.']
+  recorded_at timestamptz [not null, note: 'When the outcome was stored.']
+  outcome_status int [not null, note: 'HTTP status replayed to a repeat: 200 revoked, 404 target missing or not owned.']
+  checks {
+    `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` [name: 'auth_operation_fingerprint_check']
+    `(outcome_status = ANY (ARRAY[200, 404]))` [name: 'auth_operation_outcome_status_check']
+  }
+  Note: 'Idempotency record of one session-revocation request. A repeated request with the same Idempotency-Key gets the stored outcome instead of being executed again. Append-only: the runtime role may only SELECT and INSERT. Written by AuthenticationService.RevokeAsync; a repeat with another fingerprint answers 409. Global table, no tenant column.'
+}
+
+Table challenge_delivery {
+  delivery_id uuid [pk, not null, note: 'Identifier of the delivery job.']
+  challenge_id uuid [not null, note: 'The account challenge being delivered; unique.']
+  protected_payload text [note: 'Data Protection-encrypted JSON with the recipient address, the purpose and the one-time challenge token; NULL once the job is terminal.']
+  status varchar(16) [not null, note: 'Pending, Sending, Sent, Failed, Unknown, Superseded or Expired.']
+  attempts int [not null, note: 'Number of claims so far.']
+  created_at timestamptz [not null, note: 'When the job was queued.']
+  expires_at timestamptz [not null, note: 'After this instant the challenge is useless and the job expires.']
+  next_attempt_at timestamptz [not null, note: 'Earliest instant of the next claim.']
+  lease_id uuid [note: 'Token of the worker that holds the job; set only while Sending.']
+  leased_until timestamptz [note: 'End of that lease.']
+  last_error_code varchar(80) [note: 'Technical code of the last failure, for example LEASE_EXPIRED.']
+  indexes {
+    (challenge_id) [unique]
+    (next_attempt_at) [name: 'ix_delivery_pending', note: 'partial: ((status)::text = \'Pending\'::text)']
+  }
+  checks {
+    `(attempts >= 0)` [name: 'challenge_delivery_attempts_check']
+    `(expires_at > created_at)` [name: 'challenge_delivery_check']
+    `((lease_id IS NULL) = (leased_until IS NULL))` [name: 'challenge_delivery_check1']
+    `(((status)::text = 'Sending'::text) = (lease_id IS NOT NULL))` [name: 'challenge_delivery_check2']
+    `(((status)::text <> ALL ((ARRAY['Pending'::character varying, 'Sending'::character varying])::text[])) OR (protected_payload IS NOT NULL))` [name: 'challenge_delivery_check3']
+    `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Sending'::character varying, 'Sent'::character varying, 'Failed'::character varying, 'Unknown'::character varying, 'Superseded'::character varying, 'Expired'::character varying])::text[]))` [name: 'challenge_delivery_status_check']
+  }
+  Note: 'Outbound e-mail job for one account challenge (e-mail verification or password reset). One row per challenge. Pending -> Sending (claim, 2-minute lease) -> Sent | Failed | Unknown | Superseded, or back to Pending for a retry (up to 8 attempts, backoff up to 300 s). Pending -> Superseded when a newer challenge replaces it, Pending -> Expired after expires_at, Sending -> Unknown when the lease runs out. Written by AuthenticationService.NewChallengeAsync, driven by ChallengeDeliveryWorker. The payload is erased in every terminal state. No DELETE grant.'
+}
+
 Ref: password_credential.identity_id > identity.identity_id
 Ref: external_identity.identity_id > identity.identity_id
 Ref: auth_session.identity_id > identity.identity_id
@@ -112,3 +155,5 @@ Ref: account_challenge.identity_id > identity.identity_id
 Ref: oidc_request.(link_session_id, link_identity_id) > auth_session.(session_id, identity_id)
 Ref: security_event.identity_id > identity.identity_id
 Ref: security_event.(session_id, identity_id) > auth_session.(session_id, identity_id)
+Ref: auth_operation.(source_session_id, identity_id) > auth_session.(session_id, identity_id)
+Ref: challenge_delivery.challenge_id > account_challenge.challenge_id

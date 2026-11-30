@@ -53,3 +53,12 @@
 EXPLAIN JSON for a representative local query is stored in native evidence. Tiny fixtures may correctly choose sequential scan. No speedup/throughput claim or speculative extra index is made. Any future index needs a real predicate/cardinality/workload measurement.
 
 Reference data: Not Applicable as a global fixed-table seed for this context. Existing enum/status domains are installed by DDL; school-owned templates/programmes/rules are business configuration, not invented global lookup rows. Demo configurations are explicitly synthetic and must not be promoted to legal/category authority.
+
+## Tables added during implementation
+
+| Table | Index | Purpose |
+|---|---|---|
+| `lesson_review` | `IX_lesson_review_school_id_resolved_at` `(school_id, resolved_at)` | Lookup of due or related rows |
+| `lesson_review` | `IX_lesson_review_source_event_id_target_kind_target_id` `(source_event_id, target_kind, target_id)` | Uniqueness rule |
+
+No measurements were taken for these indexes; they follow the queries of the workers and services that own the tables.

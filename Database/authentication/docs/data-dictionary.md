@@ -1,8 +1,8 @@
 # Authentication — Data Dictionary
 
-Current source: [authentication.dbml](../schema/schema.dbml), SHA-256 `4d03807e055927b1ce2cac1faee1ad0bfdf7d01444a5b3fc5780d4643a1f3401`. Current tactical proposal; no deployed handlers inferred.
+Current source: [authentication.dbml](../schema/schema.dbml), SHA-256 `3c4307f2fde9d98fd8dec268a29e0d18466abfca531c6ddc2c6f657fb8d0eb80`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-8 tables / 59 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+10 tables / 77 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -234,3 +234,69 @@ Immutable design attributes: `event_id`, `identity_id`, `session_id`, `event_typ
 Native enums absent; status vocabularies are in exact CHECKs and current context contract.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## auth_operation
+
+Idempotency record of one session-revocation request. A repeated request with the same Idempotency-Key gets the stored outcome instead of being executed again.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| operation_id | uuid | NOT NULL; default none | PK(operation_id) | The Idempotency-Key header of the revocation request. | Technical identifier or metadata; linkable to a person only through other tables |
+| identity_id | uuid | NOT NULL; default none | local FK (source_session_id,identity_id) → auth_session(session_id,identity_id) | Identity that asked for the revocation. | Technical identifier or metadata; linkable to a person only through other tables |
+| source_session_id | uuid | NOT NULL; default none | local FK (source_session_id,identity_id) → auth_session(session_id,identity_id) | Session the request was made from; FK together with identity_id. | Technical identifier or metadata; linkable to a person only through other tables |
+| target_session_id | uuid | NOT NULL; default none | Non-key attribute | Session whose refresh family was to be revoked. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | varchar(64) | NOT NULL; default none | Non-key attribute | SHA-256 of v1:RevokeSession:{identity}:{target}; a hash of identifiers, not a secret. | Technical identifier or metadata; linkable to a person only through other tables |
+| recorded_at | timestamptz | NOT NULL; default none | Non-key attribute | When the outcome was stored. | Technical identifier or metadata; linkable to a person only through other tables |
+| outcome_status | int | NOT NULL; default none | Non-key attribute | HTTP status replayed to a repeat: 200 revoked, 404 target missing or not owned. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(operation_id)`.
+- FK `(source_session_id, identity_id)` → `auth_session(session_id, identity_id)`.
+
+**Row CHECKs:**
+
+- `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — auth_operation_fingerprint_check.
+- `(outcome_status = ANY (ARRAY[200, 404]))` — auth_operation_outcome_status_check.
+
+**Lifecycle / immutable / audit:** Append-only: the runtime role may only SELECT and INSERT. Written by AuthenticationService.RevokeAsync; a repeat with another fingerprint answers 409. Global table, no tenant column.
+
+**Isolation:** No row-level security: global table without a tenant column.
+
+## challenge_delivery
+
+Outbound e-mail job for one account challenge (e-mail verification or password reset). One row per challenge.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| delivery_id | uuid | NOT NULL; default none | PK(delivery_id) | Identifier of the delivery job. | Technical identifier or metadata; linkable to a person only through other tables |
+| challenge_id | uuid | NOT NULL; default none | UNIQUE(challenge_id); local FK (challenge_id) → account_challenge(challenge_id) | The account challenge being delivered; unique. | Technical identifier or metadata; linkable to a person only through other tables |
+| protected_payload | text | NULL; default none | Non-key attribute | Data Protection-encrypted JSON with the recipient address, the purpose and the one-time challenge token; NULL once the job is terminal. | Secret and personal data, encrypted at rest; restricted |
+| status | varchar(16) | NOT NULL; default none | Non-key attribute | Pending, Sending, Sent, Failed, Unknown, Superseded or Expired. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of claims so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| created_at | timestamptz | NOT NULL; default none | Non-key attribute | When the job was queued. | Technical identifier or metadata; linkable to a person only through other tables |
+| expires_at | timestamptz | NOT NULL; default none | Non-key attribute | After this instant the challenge is useless and the job expires. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next claim. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_id | uuid | NULL; default none | Non-key attribute | Token of the worker that holds the job; set only while Sending. | Technical identifier or metadata; linkable to a person only through other tables |
+| leased_until | timestamptz | NULL; default none | Non-key attribute | End of that lease. | Technical identifier or metadata; linkable to a person only through other tables |
+| last_error_code | varchar(80) | NULL; default none | Non-key attribute | Technical code of the last failure, for example LEASE_EXPIRED. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(delivery_id)`.
+- UNIQUE `(challenge_id)`.
+- INDEX `ix_delivery_pending` `(next_attempt_at)` WHERE `((status)::text = 'Pending'::text)`.
+- FK `(challenge_id)` → `account_challenge(challenge_id)`.
+
+**Row CHECKs:**
+
+- `(attempts >= 0)` — challenge_delivery_attempts_check.
+- `(expires_at > created_at)` — challenge_delivery_check.
+- `((lease_id IS NULL) = (leased_until IS NULL))` — challenge_delivery_check1.
+- `(((status)::text = 'Sending'::text) = (lease_id IS NOT NULL))` — challenge_delivery_check2.
+- `(((status)::text <> ALL ((ARRAY['Pending'::character varying, 'Sending'::character varying])::text[])) OR (protected_payload IS NOT NULL))` — challenge_delivery_check3.
+- `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Sending'::character varying, 'Sent'::character varying, 'Failed'::character varying, 'Unknown'::character varying, 'Superseded'::character varying, 'Expired'::character varying])::text[]))` — challenge_delivery_status_check.
+
+**Lifecycle / immutable / audit:** Pending -> Sending (claim, 2-minute lease) -> Sent | Failed | Unknown | Superseded, or back to Pending for a retry (up to 8 attempts, backoff up to 300 s). Pending -> Superseded when a newer challenge replaces it, Pending -> Expired after expires_at, Sending -> Unknown when the lease runs out. Written by AuthenticationService.NewChallengeAsync, driven by ChallengeDeliveryWorker. The payload is erased in every terminal state. No DELETE grant.
+
+**Isolation:** No row-level security: global table without a tenant column.

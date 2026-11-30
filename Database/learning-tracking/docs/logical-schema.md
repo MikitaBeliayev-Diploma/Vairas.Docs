@@ -218,3 +218,18 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - training_program_version.training_program_version_program_id_school_id_fkey: `FOREIGN KEY (program_id, school_id) REFERENCES training_program(id, school_id) DEFERRABLE`.
 - training_topic.training_topic_pkey: `PRIMARY KEY (id)`.
 - training_topic.training_topic_program_version_id_school_id_fkey: `FOREIGN KEY (program_version_id, school_id) REFERENCES training_program_version(id, school_id) DEFERRABLE`.
+
+## Tables added during implementation
+
+Described column by column in the [data dictionary](data-dictionary.md).
+
+| Table | Role | Relationships |
+|---|---|---|
+| `document_release_decision` | Learning Tracking's verdict on whether Document Management may publish a document version now: the training evidence it was rendered from is still current and complete. | No foreign key: standalone, or refers to external identifiers only |
+| `enrollment_source_state` | Last School Management revision and status of one enrollment that Learning Tracking has verified. | No foreign key: standalone, or refers to external identifiers only |
+| `inbox_message` | Deduplication record of one consumed integration event (LessonCompleted, LessonParticipantsChanged from Scheduling; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, SchoolLearningAuthorityChanged from School Management). | No foreign key: standalone, or refers to external identifiers only |
+| `learning_operation` | Idempotency record and frozen result of one Learning Tracking command. | No foreign key: standalone, or refers to external identifiers only |
+| `lesson_planning_policy` | Per programme version and training kind: the standard lesson length and whether the last lesson may be shorter. | (program_version_id, school_id) → training_program_version(id, school_id) |
+| `outbox_message` | Transactional outbox: one integration event to publish (TrainingEvidenceInvalidated, AssessmentPassed, AssessmentFailed, AssessmentResultRevised, PracticalRecordConfirmed, PracticalRecordRevised). | No foreign key: standalone, or refers to external identifiers only |
+| `policy_attestation` | Checksum of a journal checklist policy version taken when a programme version using it was first published. | No foreign key: standalone, or refers to external identifiers only |
+| `school_source_state` | Highest School Management authority revision Learning Tracking has seen for one school. | No foreign key: standalone, or refers to external identifiers only |

@@ -1,6 +1,6 @@
 Project Vairas_School_Management {
   database_type: 'PostgreSQL'
-  Note: 'PROPOSED design, 2026-11-15. Seven domain roots, 13 tables including the D-045 School-owned invitation child. Source: latest BA verified identical to workspace copy; see school-management-business-requirements-ru.md. Cross-context IDs are logical references. CHECKs/FKs are local integrity only: authorization, temporal containment, lifecycle, external freshness, immutable evidence, concurrent revision checks and AC-101 activation require handlers/protocols. Native exclusion constraints are specified in school-management-postgresql-constraints.sql; they must accompany generated DDL. No deployed migration, transport, RLS or implementation is asserted.'
+  Note: 'Design baseline 2026-11-15. Seven domain roots, 13 tables including the D-045 School-owned invitation child. Source: latest BA verified identical to workspace copy; see school-management-business-requirements-ru.md. Cross-context IDs are logical references. CHECKs/FKs are local integrity only: authorization, temporal containment, lifecycle, external freshness, immutable evidence, concurrent revision checks and AC-101 activation require handlers/protocols. Native exclusion constraints are specified in school-management-postgresql-constraints.sql; they must accompany generated DDL. No deployed migration, transport, RLS or implementation is asserted. Implemented; extended 2026-11-30 with the tables added during implementation: integration_inbox, membership_review, school_coordination, school_learning_outbox.'
 }
 
 Enum sm_status {
@@ -333,6 +333,87 @@ Table school_invitation {
     `revoked_at IS NULL OR (isfinite(revoked_at) AND revoked_at >= created_at)` [name: 'invitation_revoke_time']
   }
   Note: 'D-045: one necessary School-owned onboarding entity, child of School, not a new root/service. InvitationId is not a bearer secret; only the authenticated target may accept. Status Pending with now >= expires_at is derived Expired/unusable. Immutable target/role/category/issuer/expiry; reissue a new invitation instead of editing them. Issuer actor comes from issued_operation. Application checks exact target, current issuer authority/status, category, result binding and state transitions. Accepted plus resulting rows and operation local result commit together; specified eligibility gate, once actually supported, may keep that result Pending/ReconciliationPending with no operational success until final acknowledgment. New enrollment/effective membership needs coordination; unchanged staff membership reuse is local. OPEN-GATE-01 is not implemented by this table; no fake202/ack is allowed. Reject/revoke races serialize under School then invitation row lock. SQL CHECKs do not implement access policy, expiry-at-now, outcome recovery or global status admission.'
+}
+
+Table integration_inbox {
+  event_id uuid [pk, not null, note: 'Event id.']
+  producer varchar(32) [not null, note: 'Publishing service.']
+  event_type varchar(64) [not null, note: 'Event name.']
+  fingerprint varchar(64) [not null, note: 'SHA-256 of the message.']
+  outcome varchar(32) [not null, note: 'What processing concluded: UserActive, ReviewsRaised or NoActiveRelationships.']
+  reviews_raised int [not null, note: 'Number of membership_review rows created.']
+  processed_at timestamptz [not null, note: 'When it was processed.']
+  checks {
+    `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` [name: 'integration_inbox_fingerprint']
+    `(reviews_raised >= 0)` [name: 'integration_inbox_reviews']
+  }
+  Note: 'Record of one processed external event; today only UserDeactivated from User Management. Global, so a redelivery is recognized whichever school it concerns. Append-only (trigger; UPDATE and DELETE revoked). Written by SchoolService.ConsumeUserDeactivatedAsync together with the reviews it raised.'
+}
+
+Table membership_review {
+  review_id uuid [pk, not null, note: 'Review id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  target_kind varchar(32) [not null, note: 'Membership or enrollment.']
+  target_id uuid [not null, note: 'The relationship under review.']
+  reason_code varchar(64) [not null, note: 'MemberDeactivated.']
+  subject_role varchar(16) [not null, note: 'Student, Teacher or Administrator.']
+  subject_user_id uuid [not null, note: 'The deactivated user.']
+  source_event_id uuid [not null, note: 'UserDeactivated event that raised it.']
+  raised_at timestamptz [not null, note: 'When it was raised.']
+  resolved_at timestamptz [note: 'When the administrator closed it.']
+  resolved_by_user_id uuid [note: 'Administrator who closed it.']
+  resolution_note varchar(500) [note: 'Administrator\'s note, 1-500 characters.']
+  indexes {
+    (school_id, resolved_at) [name: 'IX_membership_review_school_id_resolved_at']
+    (source_event_id, target_kind, target_id) [unique, name: 'IX_membership_review_source_event_id_target_kind_target_id']
+  }
+  checks {
+    `(((resolved_at IS NULL) = (resolved_by_user_id IS NULL)) AND ((resolved_at IS NULL) = (resolution_note IS NULL)) AND ((resolved_at IS NULL) OR (resolved_at >= raised_at)))` [name: 'membership_review_resolution']
+    `((subject_role)::text = ANY ((ARRAY['Student'::character varying, 'Teacher'::character varying, 'Administrator'::character varying])::text[]))` [name: 'membership_review_role']
+    `((target_kind)::text = ANY ((ARRAY['Membership'::character varying, 'Enrollment'::character varying])::text[]))` [name: 'membership_review_target']
+  }
+  Note: 'Work item for the administrator: a current membership or an active enrollment belongs to a user whose account was deactivated. The membership is not ended automatically, because ending it changes scheduling eligibility and must go through the coordinated change. Open (resolved_at NULL) -> resolved once, with a note. Trigger membership_review_guard forbids deletion, a second resolution and any change of identity columns. Raised by the UserDeactivated consumer; resolved through the membership-reviews API by an administrator.'
+}
+
+Table school_coordination {
+  operation_id uuid [not null, note: 'Operation id of the change; also the correlation id of its events.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  fingerprint text [not null, note: 'SHA-256 of the canonical command.']
+  command_json text [not null, note: 'The requested change as JSON: identifiers, roles, categories and statuses.']
+  transition_json text [not null, note: 'The eligibility transition sent to Scheduling; set once.']
+  payload_hash text [not null, note: 'SHA-256 of transition_json.']
+  state text [not null, note: 'Pending, LocalApplied, Committed, AbortPending or Aborted.']
+  before_revision bigint [not null, note: 'School revision the change starts from.']
+  after_revision bigint [not null, note: 'School revision after the change.']
+  effective_from timestamptz [not null, note: 'Instant the change takes effect.']
+  actor_user_id uuid [not null, note: 'User who asked for the change.']
+  result_id uuid [not null, note: 'Resource the change produces or affects.']
+  lease_id uuid [note: 'Token of the worker that currently holds the row.']
+  lease_until timestamptz [note: 'End of that lease; after it another worker may claim the row.']
+  indexes {
+    (operation_id, school_id) [pk]
+  }
+  Note: 'Durable state of one School change that Scheduling must agree to before it takes effect (accepting an invitation, ending a membership, group and teacher assignments, creating or ending an enrollment, permissions, school and branch status). It is a two-phase exchange: Scheduling prepares, School applies locally, Scheduling commits. Pending -> LocalApplied (Scheduling prepared; the change and its events are written in one transaction) -> Committed. Pending -> Aborted when Scheduling refuses; Pending -> AbortPending -> Aborted when an operator aborts after the transition was built. LocalApplied and Committed cannot be aborted. Trigger school_coordination_guard freezes Committed and Aborted rows, lets only the transition, state and lease columns change, and lets the transition be set once. Inserted by SchoolSchedulingService.ChangeAsync, resumed by SchoolCoordinationWorker; Scheduling asks DecisionAsync whether the change was applied.'
+}
+
+Table school_learning_outbox {
+  id uuid [pk, not null, note: 'Event id; becomes the message id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  aggregate_id uuid [not null, note: 'Enrollment, group, membership or school the event is about.']
+  aggregate_version bigint [not null, note: 'Revision of that aggregate.']
+  event_type text [not null, note: 'Event name.']
+  payload text [not null, note: 'Event body as JSON: identifiers, category, role, instants.']
+  correlation_id text [not null, note: 'Operation id of the coordinated change.']
+  occurred_at timestamptz [not null, note: 'Business time of the event.']
+  sent_at timestamptz [note: 'When the broker accepted it; NULL while pending.']
+  lease_id uuid [note: 'Token of the worker that currently holds the row.']
+  lease_until timestamptz [note: 'End of that lease; after it another worker may claim the row.']
+  attempts int [not null, note: 'Number of delivery or processing attempts so far.']
+  next_attempt_at timestamptz [not null, note: 'Earliest instant of the next attempt.']
+  indexes {
+    (sent_at, next_attempt_at) [name: 'IX_school_learning_outbox_sent_at_next_attempt_at']
+  }
+  Note: 'Transactional outbox of School Management: one integration event to publish (StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, StudentAssignedToGroup, StudentRemovedFromGroup, TeacherAssignedToGroup, SchoolMembershipEnded, SchoolLearningAuthorityChanged). Pending while sent_at is NULL. Written in the transaction that applies a coordinated change; LearningOutboxWorker leases rows under the delivery role, publishes them and sets sent_at or a backoff. The runtime role may only SELECT and INSERT.'
 }
 
 Ref: school_invitation.school_id > school.school_id [delete: restrict]

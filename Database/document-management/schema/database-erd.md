@@ -128,3 +128,30 @@ erDiagram
 ```
 
 [DBML source](schema.dbml)
+
+## Tables added during implementation
+
+```mermaid
+erDiagram
+    document_version ||--o{ document_job : "school_id, result_version_id"
+    operation_receipt ||--o{ document_job : "school_id, id"
+    template_version ||--o{ document_job : "school_id, template_version_id"
+    document_version ||--o{ document_review : "school_id, document_version_id"
+    contract_signed_copy ||--o{ download_grant : "school_id, signed_copy_id"
+    document_version ||--o{ download_grant : "school_id, version_id"
+    file_object ||--o{ download_grant : "school_id, file_id"
+    inbox_message {
+        uuid id
+        uuid school_id
+        text fingerprint
+        timestamptz processed_at
+    }
+    operation_receipt ||--o{ operation_outcome : "school_id, id"
+    document_version ||--o{ publication_decision : "school_id, document_version_id"
+    operation_receipt ||--o{ publication_decision : "school_id, id"
+    training_contract ||--o{ rendered_artifact : "school_id, contract_id"
+    document_version ||--o{ rendered_artifact : "school_id, document_version_id"
+    file_object ||--o{ rendered_artifact : "school_id, file_id"
+```
+
+Standalone tables show their first columns; the full column lists are in the [data dictionary](../docs/data-dictionary.md).

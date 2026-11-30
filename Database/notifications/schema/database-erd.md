@@ -45,3 +45,20 @@ erDiagram
 ```
 
 [DBML source](schema.dbml)
+
+## Tables added during implementation
+
+```mermaid
+erDiagram
+    notification_retention_run {
+        uuid run_id
+        timestamptz cutoff
+        int affected
+        timestamptz executed_at
+        text executed_by
+        varchar reason
+    }
+    notification ||--o{ notification_work : "school_id, notification_id"
+```
+
+Standalone tables show their first columns; the full column lists are in the [data dictionary](../docs/data-dictionary.md).

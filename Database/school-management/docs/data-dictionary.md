@@ -1,8 +1,8 @@
 # School Management — Data Dictionary
 
-Current source: [school-management.dbml](../schema/schema.dbml), SHA-256 `232ac64951a27fb63ace9e2c50a9a42dcede5bb3cb624895b6cc88a18abe6e5f`. D-045 plus explicitly proposed Round 2 refinements.
+Current source: [school-management.dbml](../schema/schema.dbml), SHA-256 `353a6ccce8e36963c2721d0a05c184ee554acfe0428b91cc8067509227e97155`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
-13 tables / 137 columns. This dictionary is an enriched source-derived specification, not a claim of deployed APIs. No cross-service FK.
+17 tables / 183 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
 Classification is conservative: even opaque identifiers/audit timestamps can be personal when linked. No legal retention duration or GDPR certification is inferred.
 
@@ -470,3 +470,123 @@ Immutable design attributes: `school_id`, `created_at`.
 - `sm_invitation_status`: Pending, Accepted, Revoked.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+
+## integration_inbox
+
+Record of one processed external event; today only UserDeactivated from User Management. Global, so a redelivery is recognized whichever school it concerns.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| event_id | uuid | NOT NULL; default none | PK(event_id) | Event id. | Technical identifier or metadata; linkable to a person only through other tables |
+| producer | varchar(32) | NOT NULL; default none | Non-key attribute | Publishing service. | Technical identifier or metadata; linkable to a person only through other tables |
+| event_type | varchar(64) | NOT NULL; default none | Non-key attribute | Event name. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | varchar(64) | NOT NULL; default none | Non-key attribute | SHA-256 of the message. | Technical identifier or metadata; linkable to a person only through other tables |
+| outcome | varchar(32) | NOT NULL; default none | Non-key attribute | What processing concluded: UserActive, ReviewsRaised or NoActiveRelationships. | Technical identifier or metadata; linkable to a person only through other tables |
+| reviews_raised | int | NOT NULL; default none | Non-key attribute | Number of membership_review rows created. | Technical identifier or metadata; linkable to a person only through other tables |
+| processed_at | timestamptz | NOT NULL; default none | Non-key attribute | When it was processed. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(event_id)`.
+
+**Row CHECKs:**
+
+- `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — integration_inbox_fingerprint.
+- `(reviews_raised >= 0)` — integration_inbox_reviews.
+
+**Lifecycle / immutable / audit:** Append-only (trigger; UPDATE and DELETE revoked). Written by SchoolService.ConsumeUserDeactivatedAsync together with the reviews it raised.
+
+**Isolation:** No row-level security: global table without a tenant column.
+
+## membership_review
+
+Work item for the administrator: a current membership or an active enrollment belongs to a user whose account was deactivated. The membership is not ended automatically, because ending it changes scheduling eligibility and must go through the coordinated change.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| review_id | uuid | NOT NULL; default none | PK(review_id) | Review id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| target_kind | varchar(32) | NOT NULL; default none | Non-key attribute | Membership or enrollment. | Technical identifier or metadata; linkable to a person only through other tables |
+| target_id | uuid | NOT NULL; default none | Non-key attribute | The relationship under review. | Technical identifier or metadata; linkable to a person only through other tables |
+| reason_code | varchar(64) | NOT NULL; default none | Non-key attribute | MemberDeactivated. | Technical identifier or metadata; linkable to a person only through other tables |
+| subject_role | varchar(16) | NOT NULL; default none | Non-key attribute | Student, Teacher or Administrator. | Technical identifier or metadata; linkable to a person only through other tables |
+| subject_user_id | uuid | NOT NULL; default none | Non-key attribute | The deactivated user. | Technical identifier or metadata; linkable to a person only through other tables |
+| source_event_id | uuid | NOT NULL; default none | Non-key attribute | UserDeactivated event that raised it. | Technical identifier or metadata; linkable to a person only through other tables |
+| raised_at | timestamptz | NOT NULL; default none | Non-key attribute | When it was raised. | Technical identifier or metadata; linkable to a person only through other tables |
+| resolved_at | timestamptz | NULL; default none | Non-key attribute | When the administrator closed it. | Technical identifier or metadata; linkable to a person only through other tables |
+| resolved_by_user_id | uuid | NULL; default none | Non-key attribute | Administrator who closed it. | Technical identifier or metadata; linkable to a person only through other tables |
+| resolution_note | varchar(500) | NULL; default none | Non-key attribute | Administrator's note, 1-500 characters. | Personal data: free text typed by a person; restricted |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(review_id)`.
+- INDEX `IX_membership_review_school_id_resolved_at` `(school_id, resolved_at)`.
+- UNIQUE INDEX `IX_membership_review_source_event_id_target_kind_target_id` `(source_event_id, target_kind, target_id)`.
+
+**Row CHECKs:**
+
+- `(((resolved_at IS NULL) = (resolved_by_user_id IS NULL)) AND ((resolved_at IS NULL) = (resolution_note IS NULL)) AND ((resolved_at IS NULL) OR (resolved_at >= raised_at)))` — membership_review_resolution.
+- `((subject_role)::text = ANY ((ARRAY['Student'::character varying, 'Teacher'::character varying, 'Administrator'::character varying])::text[]))` — membership_review_role.
+- `((target_kind)::text = ANY ((ARRAY['Membership'::character varying, 'Enrollment'::character varying])::text[]))` — membership_review_target.
+
+**Lifecycle / immutable / audit:** Open (resolved_at NULL) -> resolved once, with a note. Trigger membership_review_guard forbids deletion, a second resolution and any change of identity columns. Raised by the UserDeactivated consumer; resolved through the membership-reviews API by an administrator.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_school_management_runtime).
+
+## school_coordination
+
+Durable state of one School change that Scheduling must agree to before it takes effect (accepting an invitation, ending a membership, group and teacher assignments, creating or ending an enrollment, permissions, school and branch status). It is a two-phase exchange: Scheduling prepares, School applies locally, Scheduling commits.
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| operation_id | uuid | NOT NULL; default none | PK(operation_id,school_id) | Operation id of the change; also the correlation id of its events. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | PK(operation_id,school_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the canonical command. | Technical identifier or metadata; linkable to a person only through other tables |
+| command_json | text | NOT NULL; default none | Non-key attribute | The requested change as JSON: identifiers, roles, categories and statuses. | Technical identifier or metadata; linkable to a person only through other tables |
+| transition_json | text | NOT NULL; default none | Non-key attribute | The eligibility transition sent to Scheduling; set once. | Technical identifier or metadata; linkable to a person only through other tables |
+| payload_hash | text | NOT NULL; default none | Non-key attribute | SHA-256 of transition_json. | Technical identifier or metadata; linkable to a person only through other tables |
+| state | text | NOT NULL; default none | Non-key attribute | Pending, LocalApplied, Committed, AbortPending or Aborted. | Technical identifier or metadata; linkable to a person only through other tables |
+| before_revision | bigint | NOT NULL; default none | Non-key attribute | School revision the change starts from. | Technical identifier or metadata; linkable to a person only through other tables |
+| after_revision | bigint | NOT NULL; default none | Non-key attribute | School revision after the change. | Technical identifier or metadata; linkable to a person only through other tables |
+| effective_from | timestamptz | NOT NULL; default none | Non-key attribute | Instant the change takes effect. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_user_id | uuid | NOT NULL; default none | Non-key attribute | User who asked for the change. | Technical identifier or metadata; linkable to a person only through other tables |
+| result_id | uuid | NOT NULL; default none | Non-key attribute | Resource the change produces or affects. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_id | uuid | NULL; default none | Non-key attribute | Token of the worker that currently holds the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_until | timestamptz | NULL; default none | Non-key attribute | End of that lease; after it another worker may claim the row. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(operation_id, school_id)`.
+
+**Lifecycle / immutable / audit:** Pending -> LocalApplied (Scheduling prepared; the change and its events are written in one transaction) -> Committed. Pending -> Aborted when Scheduling refuses; Pending -> AbortPending -> Aborted when an operator aborts after the transition was built. LocalApplied and Committed cannot be aborted. Trigger school_coordination_guard freezes Committed and Aborted rows, lets only the transition, state and lease columns change, and lets the transition be set once. Inserted by SchoolSchedulingService.ChangeAsync, resumed by SchoolCoordinationWorker; Scheduling asks DecisionAsync whether the change was applied.
+
+**Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_school_management_runtime).
+
+## school_learning_outbox
+
+Transactional outbox of School Management: one integration event to publish (StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, StudentAssignedToGroup, StudentRemovedFromGroup, TeacherAssignedToGroup, SchoolMembershipEnded, SchoolLearningAuthorityChanged).
+
+| Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
+|---|---|---|---|---|---|
+| id | uuid | NOT NULL; default none | PK(id) | Event id; becomes the message id. | Technical identifier or metadata; linkable to a person only through other tables |
+| school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_id | uuid | NOT NULL; default none | Non-key attribute | Enrollment, group, membership or school the event is about. | Technical identifier or metadata; linkable to a person only through other tables |
+| aggregate_version | bigint | NOT NULL; default none | Non-key attribute | Revision of that aggregate. | Technical identifier or metadata; linkable to a person only through other tables |
+| event_type | text | NOT NULL; default none | Non-key attribute | Event name. | Technical identifier or metadata; linkable to a person only through other tables |
+| payload | text | NOT NULL; default none | Non-key attribute | Event body as JSON: identifiers, category, role, instants. | Technical identifier or metadata; linkable to a person only through other tables |
+| correlation_id | text | NOT NULL; default none | Non-key attribute | Operation id of the coordinated change. | Technical identifier or metadata; linkable to a person only through other tables |
+| occurred_at | timestamptz | NOT NULL; default none | Non-key attribute | Business time of the event. | Technical identifier or metadata; linkable to a person only through other tables |
+| sent_at | timestamptz | NULL; default none | Non-key attribute | When the broker accepted it; NULL while pending. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_id | uuid | NULL; default none | Non-key attribute | Token of the worker that currently holds the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| lease_until | timestamptz | NULL; default none | Non-key attribute | End of that lease; after it another worker may claim the row. | Technical identifier or metadata; linkable to a person only through other tables |
+| attempts | int | NOT NULL; default none | Non-key attribute | Number of delivery or processing attempts so far. | Technical identifier or metadata; linkable to a person only through other tables |
+| next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next attempt. | Technical identifier or metadata; linkable to a person only through other tables |
+
+**Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
+
+- PK `(id)`.
+- INDEX `IX_school_learning_outbox_sent_at_next_attempt_at` `(sent_at, next_attempt_at)`.
+
+**Lifecycle / immutable / audit:** Pending while sent_at is NULL. Written in the transaction that applies a coordinated change; LearningOutboxWorker leases rows under the delivery role, publishes them and sets sent_at or a backoff. The runtime role may only SELECT and INSERT.
+
+**Isolation:** Row-level security enabled; policies: `learning_delivery` (ALL, roles v_school_management_delivery), `tenant_scope` (ALL, roles v_school_management_runtime).

@@ -1,6 +1,6 @@
 Project Vairas_Learning_Tracking {
   database_type: 'PostgreSQL'
-  Note: 'Learning Tracking REVIEW FIX design, 2026-11-15: pinned programme version, definition-specific requirements, immutable corrected assessment-result versions without stored eligibility projection or mutable current-result pointer, stable assessment identity and curriculum content, derived training credit, consolidated readiness evidence, terminal decision invalidation audit, relational journal checklist, two-table Scheduling source reconciliation. Six aggregate roots; supporting evidence is not additional aggregates. DBML models storage and local integrity, not executable authorization, lifecycle, concurrency or transport guarantees. No SQL migration, application, legal certification or deployed integration is asserted. See learning-tracking-context-reviewed.md and learning-tracking-migration-reviewed.md. Structural checks do not prove runtime behavior.'
+  Note: 'Learning Tracking REVIEW FIX design, 2026-11-15: pinned programme version, definition-specific requirements, immutable corrected assessment-result versions without stored eligibility projection or mutable current-result pointer, stable assessment identity and curriculum content, derived training credit, consolidated readiness evidence, terminal decision invalidation audit, relational journal checklist, two-table Scheduling source reconciliation. Six aggregate roots; supporting evidence is not additional aggregates. DBML models storage and local integrity, not executable authorization, lifecycle, concurrency or transport guarantees. No SQL migration, application, legal certification or deployed integration is asserted. See learning-tracking-context-reviewed.md and learning-tracking-migration-reviewed.md. Structural checks do not prove runtime behavior. Implemented; extended 2026-11-30 with the tables added during implementation: document_release_decision, enrollment_source_state, inbox_message, learning_operation, lesson_planning_policy, outbox_message, policy_attestation, school_source_state.'
 }
 
 Enum lt_program_status {
@@ -809,6 +809,130 @@ Table learning_audit_event {
   Note: 'Append-only restricted audit, not an outbox/transport. Actor can be an identified service principal for Integration/System. Include initial programme binding, confirmations, corrections, decisions/one-time terminal invalidations, declarations and MCP attempts/denials. Invalidation audit append and decision terminal-field update must commit atomically. No secrets, prompts or unnecessary personal data. Application must use exact-payload idempotency and Web-equivalent MCP checks; storage alone cannot prove consent.'
 }
 
+Table document_release_decision {
+  id uuid [pk, not null, note: 'Decision id; equals the Document Management operation id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  enrollment_id uuid [not null, note: 'Enrollment whose evidence was evaluated.']
+  actor_id uuid [not null, note: 'Administrator on whose behalf the decision was asked.']
+  fingerprint text [not null, note: 'SHA-256 of the request.']
+  status text [not null, note: 'Accepted or Rejected.']
+  evaluated_revision bigint [not null, note: 'Evidence dependency revision that was evaluated.']
+  decided_at timestamptz [not null, note: 'When the verdict was made.']
+  reason text [not null, note: 'Fixed system sentence explaining the verdict; not user text.']
+  checks {
+    `(evaluated_revision >= 0)` [name: 'document_release_decision_evaluated_revision_check']
+    `(status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))` [name: 'document_release_decision_status_check']
+  }
+  Note: 'Learning Tracking\'s verdict on whether Document Management may publish a document version now: the training evidence it was rendered from is still current and complete. Immutable (trigger document_release_immutable). Written by LearningService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.'
+}
+
+Table enrollment_source_state {
+  id uuid [pk, not null, note: 'Enrollment id (external, School Management).']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  revision bigint [not null, note: 'Enrollment revision last verified.']
+  status text [not null, note: 'Enrollment status copied from School Management (Active, Completed, ...).']
+  verified_at timestamptz [not null, note: 'When it was last verified.']
+  checks {
+    `(revision > 0)` [name: 'enrollment_source_state_revision_check']
+  }
+  Note: 'Last School Management revision and status of one enrollment that Learning Tracking has verified. A change invalidates readiness approvals built on the older state. One mutable row per enrollment, upserted by LearningService.ReconcileEnrollment and ObserveEnrollment. A new revision or status triggers ENROLLMENT_SOURCE_CHANGED and the TrainingEvidenceInvalidated event.'
+}
+
+Table inbox_message {
+  id uuid [pk, not null, note: 'Event id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  producer text [not null, note: 'Publishing service.']
+  event_type text [not null, note: 'Event name.']
+  aggregate_id uuid [not null, note: 'Lesson, enrollment or school the event is about.']
+  aggregate_version bigint [not null, note: 'Revision of that aggregate carried by the event.']
+  fingerprint text [not null, note: 'SHA-256 of the message.']
+  processed_at timestamptz [not null, note: 'When the event was applied.']
+  checks {
+    `(aggregate_version > 0)` [name: 'inbox_message_aggregate_version_check']
+  }
+  Note: 'Deduplication record of one consumed integration event (LessonCompleted, LessonParticipantsChanged from Scheduling; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, SchoolLearningAuthorityChanged from School Management). Append-only by grants (SELECT, INSERT). Written in the same transaction as the effect of the event; a known id with another fingerprint is refused as EVENT_ID_REUSED.'
+}
+
+Table learning_operation {
+  id uuid [not null, note: 'Operation id supplied by the caller; primary key together with school_id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  actor_id uuid [not null, note: 'User who ran the command.']
+  fingerprint text [not null, note: 'SHA-256 of the canonical command.']
+  command text [not null, note: 'Technical command name.']
+  result_json text [not null, note: 'Serialized response of the command.']
+  result_id uuid [not null, note: 'Identifier of the resource the command produced or changed.']
+  applied_at timestamptz [not null, note: 'When the command was applied.']
+  indexes {
+    (school_id, id) [pk]
+  }
+  Note: 'Idempotency record and frozen result of one Learning Tracking command. Append-only by grants. Written by LearningService.Command in the transaction of the command; a repeat returns result_json, a repeat with another fingerprint is refused as IDEMPOTENCY_KEY_REUSED.'
+}
+
+Table lesson_planning_policy {
+  id uuid [pk, not null, note: 'Policy row id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  program_version_id uuid [not null, note: 'Programme version the policy belongs to.']
+  kind lt_training_kind [not null, note: 'Training kind (theory or practice).']
+  lesson_minutes int [not null, note: 'Standard lesson length in minutes.']
+  allow_short_final_lesson boolean [not null, note: 'Whether the final lesson may be shorter than the standard.']
+  minimum_final_lesson_minutes int [not null, note: 'Shortest allowed final lesson.']
+  indexes {
+    (school_id, program_version_id, kind) [unique]
+  }
+  checks {
+    `((minimum_final_lesson_minutes > 0) AND (minimum_final_lesson_minutes <= lesson_minutes))` [name: 'lesson_planning_policy_check']
+    `(lesson_minutes > 0)` [name: 'lesson_planning_policy_lesson_minutes_check']
+  }
+  Note: 'Per programme version and training kind: the standard lesson length and whether the last lesson may be shorter. Scheduling plans the remaining hours with it. Editable only while the programme version is a draft (triggers lt_frozen_curriculum / lt_draft_content_guard); replaced as a set on every draft save. Publication of a version and lesson planning fail with PLANNING_POLICY_REQUIRED when it is missing.'
+}
+
+Table outbox_message {
+  id uuid [pk, not null, note: 'Event id; becomes the message id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  aggregate_id uuid [not null, note: 'Enrollment, record or assessment the event is about.']
+  aggregate_version bigint [not null, note: 'Revision of that aggregate.']
+  event_type text [not null, note: 'Event name.']
+  payload text [not null, note: 'Event body as JSON: identifiers, instants, minutes and reason codes.']
+  correlation_id text [not null, note: 'Correlation id of the request that caused the event.']
+  occurred_at timestamptz [not null, note: 'Business time of the event.']
+  sent_at timestamptz [note: 'When the broker accepted it; NULL while pending.']
+  lease_id uuid [note: 'Token of the worker that currently holds the row.']
+  lease_until timestamptz [note: 'End of that lease; after it another worker may claim the row.']
+  attempts int [not null, note: 'Number of delivery or processing attempts so far.']
+  next_attempt_at timestamptz [not null, note: 'Earliest instant of the next attempt.']
+  indexes {
+    (sent_at, next_attempt_at) [name: 'ix_outbox_message_sent_at_next_attempt_at']
+  }
+  checks {
+    `(aggregate_version > 0)` [name: 'outbox_message_aggregate_version_check']
+    `(attempts >= 0)` [name: 'outbox_message_attempts_check']
+    `((lease_id IS NULL) = (lease_until IS NULL))` [name: 'outbox_message_check']
+  }
+  Note: 'Transactional outbox: one integration event to publish (TrainingEvidenceInvalidated, AssessmentPassed, AssessmentFailed, AssessmentResultRevised, PracticalRecordConfirmed, PracticalRecordRevised). Pending while sent_at is NULL. Written by LearningService.Event in the transaction of the change; OutboxWorker claims it with a 30-second lease, publishes to the topic and sets sent_at, or backs off (up to 300 s).'
+}
+
+Table policy_attestation {
+  id uuid [not null, note: 'Checklist policy version id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  checksum text [not null, note: 'SHA-256 of the policy content.']
+  attested_at timestamptz [not null, note: 'When it was recorded.']
+  indexes {
+    (school_id, id) [pk]
+  }
+  Note: 'Checksum of a journal checklist policy version taken when a programme version using it was first published. Later use compares the content with it. Append-only by grants. Written by programme publication; a different checksum later is refused as CHECKLIST_VERSION_CONTENT_CHANGED and makes the programme not applicable.'
+}
+
+Table school_source_state {
+  id uuid [pk, not null, note: 'Equals school_id.']
+  school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
+  revision bigint [not null, note: 'Highest authority revision observed.']
+  last_verified_at timestamptz [not null, note: 'When it was last raised or confirmed.']
+  checks {
+    `((id = school_id) AND (revision > 0))` [name: 'school_source_identity']
+  }
+  Note: 'Highest School Management authority revision Learning Tracking has seen for one school. Commands that carry an older revision are refused. One mutable row per school; raised by the SchoolLearningAuthorityChanged event, never lowered. LearningService.ObserveAuthority refuses stale callers with SCHOOL_REVISION_STALE.'
+}
+
 Ref: training_program_version.(program_id, school_id) > training_program.(id, school_id)
 Ref: program_rule_source.(program_version_id, school_id) > training_program_version.(id, school_id)
 Ref: training_topic.(program_version_id, school_id) > training_program_version.(id, school_id)
@@ -865,3 +989,4 @@ Ref: training_evidence_check.(snapshot_id, school_id, enrollment_id) > training_
 Ref: training_evidence_check.(evidence_item_id, school_id, snapshot_id) > training_evidence_item.(id, school_id, snapshot_id)
 Ref: reporting_declaration.(snapshot_id, school_id) > training_evidence_snapshot.(id, school_id)
 Ref: learning_audit_event.(source_snapshot_id, school_id) > lesson_source_snapshot.(id, school_id)
+Ref: lesson_planning_policy.(program_version_id, school_id) > training_program_version.(id, school_id)
