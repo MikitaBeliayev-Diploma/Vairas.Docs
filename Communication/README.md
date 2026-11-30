@@ -40,17 +40,38 @@ The reviewed package contains 12 OpenAPI documents (including a checked consumer
 - [Integration event catalog](<Async Api/docs/EVENT_CATALOG.md>)
 - [22 JSON event examples](<Async Api/examples/>)
 
-## Standards validation
+## Publication and validation
 
-Historical validation on **2026-11-23**: all **12 OpenAPI specifications passed with 0 errors and 0 warnings under the selected rules**. Scheduling and School contracts were replaced by their 2026-11-24 application exports; these changes are not covered by this historical Spectral result. Their generated OpenAPI is parsed and checked with Microsoft.OpenApi default validation rules by current HTTP tests. Local references and synthetic Scheduling HTTP request-body schemas are checked separately.
+The published OpenAPI documents in `Communication/Api` are **built from the contracts the services export** — one source of truth:
 
-- Tool: Stoplight Spectral programmatic engine (`@stoplight/spectral-core` **1.24.1**) with AJV **8.20.0**.
-- Standard: the [OpenAPI 3.1 schema maintained by Stoplight](https://github.com/stoplightio/spectral/blob/develop/packages/rulesets/src/oas/schemas/oas/v3.1/index.json), schema ID `https://spec.openapis.org/oas/3.1/schema/2021-09-28`, with Schema Objects checked against the [OAS base dialect](https://spec.openapis.org/oas/3.1/dialect/2024-11-10.html).
-- Checked: document and Schema Object structure, references, unique operation IDs, required path parameters and defined security schemes. The OAS `media-range` format is an annotation; the complete recommended style/OWASP policies were not part of this run.
-- Historical validated inputs: the then-current 12 files in `Communication/Api`. `user-management.openapi.yaml` is documentation revision **1.0.1**, SHA-256 `af08661fff98be256540dc5c5cc62ad9b230940c75e028cb1019080f05941807` (UTF-8 text normalized to LF, without BOM). At that date the other 11 OpenAPI files matched [revision c9369d3](https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/tree/c9369d34e7a262bf3fe28172b3764c1ed03f4272/Communication/Api) after the same normalization. See the [API changelog](guides/versioning.md#api-changelog).
-- A valid control passed; invalid controls missing `info.title`, using an invalid Schema Object type or omitting a path parameter were rejected.
+1. Each service writes `Backend/Vairas.<Service>/api/<name>.openapi.json` from its running application in its own tests.
+2. `py -3 tools/publish_openapi.py` adds what a generator cannot know — licence, described server, tag descriptions and, for every operation, a request example, a success-response example and one error-response example — and writes the JSON and YAML documents here. Every example is validated against its schema; curated examples live in `tools/examples/<service>.yaml`.
+3. `py -3 tools/publish_openapi.py --check` fails when a published document differs from what the current exports produce.
 
-Validation tools and dependencies remain outside this repository. Revalidate changed specifications and update this record when their content changes. Specification validation does not establish live service behavior or authorization.
+Validation on **2026-11-30** with Redocly CLI **1.34.3**, rule set `recommended` (configuration: `redocly.yaml`):
+
+```
+npx @redocly/cli@1.34.3 lint Communication/Api/*.openapi.yaml
+```
+
+| Result | Count |
+|---|---|
+| Documents | 12 |
+| Errors | 0 |
+| Operations | 241 — all with `operationId` and `summary` |
+| Request examples | 132 of 132 JSON request bodies |
+| Success-response examples | 238 of 241 (three operations return a file or a non-JSON document) |
+| Error-response examples | 239 of 241 |
+| Warnings | 6 — explained below |
+
+Remaining warnings, kept deliberately:
+
+- `operation-4xx-response` (4): the OpenID discovery document, the JWKS document and the two health probes are public, parameterless reads with no client-error outcome.
+- `no-ambiguous-paths` (2): `/internal/v1/vehicle-blocks/by-operation/{operationId}` and `/internal/v1/vehicle-blocks/{blockId}/release` differ by a literal segment and by HTTP method; the router resolves them unambiguously.
+
+Two rules are switched off in `redocly.yaml` with the reason stated there: `no-server-example.com` (the documents describe the local stack) and `no-unused-components`.
+
+`operations.openapi.yaml` and `user-management-dependencies.openapi.yaml` are hand-written. Specification validation does not establish live service behaviour or authorization; that is covered by the service tests and the local scenarios.
 
 [Profile integration](guides/profile-integration.md) starts with user-token acquisition before the implemented profile calls; a deployed Authentication provider remains a prerequisite.
 

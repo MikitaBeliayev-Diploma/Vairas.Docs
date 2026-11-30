@@ -1,0 +1,91 @@
+# Reader-facing metadata added to the service contracts by tools/publish_openapi.py.
+license:
+  name: Proprietary — diploma project, all rights reserved
+  identifier: LicenseRef-Vairas-Diploma
+
+# Descriptions shared by tags that appear in several services.
+tags:
+  Internal: Workload-to-workload operations; require a workload token and are not routed through the Gateway.
+  DocumentIntegration: Facts another service reads to build and verify documents.
+  LearningIntegration: Facts Learning Tracking reads to keep training records consistent.
+  NotificationSource: Facts the Notifications service reads to compose a message for the right recipients.
+
+services:
+  authentication:
+    export: Vairas.Authentication/api/authentication.openapi.json
+    port: 7100
+    title: Authentication
+    tags:
+      Authentication: Registration, sign-in, token refresh, sign-out and e-mail challenges for people.
+      Identity: OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange.
+      VerifiedEmail: Internal read of an identity's verified e-mail address.
+  user-management:
+    export: Vairas.UserManagement/api/user-management.openapi.json
+    port: 7001
+    title: User Management
+    tags:
+      Profiles: The signed-in person's global profile and their student, teacher or administrator role profiles.
+      InternalProfiles: Workload reads of user status, contact and role bindings, deactivation and administrator bootstrap.
+      AssistantActor: Resolves the profile and role identifiers bound to an identity for the assistant.
+      DocumentProfile: Personal fields Document Management needs for a generated document.
+      NotificationBinding: Contact binding the Notifications service needs to deliver a message.
+  school-management:
+    export: Vairas.SchoolManagement/api/school-management.openapi.json
+    port: 7200
+    title: School Management
+    tags:
+      Schools: Schools, branches, training groups, enrollments, memberships and planning inputs of one school.
+      Invitations: Inviting a person to a school role and accepting or revoking the invitation.
+      MySchool: The signed-in person's own memberships, enrollments and invitations.
+      SchoolPermissions: Special permissions (assessor, rule owner) granted to a membership and their revocation.
+      MembershipReviews: Reviews raised when a member's account is deactivated, and their resolution.
+      AssistantAccess: Current school authorization of a person, read by the assistant services.
+      SchedulingIntegration: Authorization snapshots and coordination decisions read by Scheduling.
+      NotificationRecipients: Recipients of a school event, read by the Notifications service.
+      InternalSchool: Workload operations on school state that are not exposed to people.
+  scheduling:
+    export: Vairas.Scheduling/api/scheduling.openapi.json
+    port: 7300
+    title: Scheduling
+    tags:
+      Lessons: Booking, rescheduling, cancelling and completing practical and theory lessons; lesson lists and availability.
+      Planning: Scheduling drafts, submitted requests, generated proposals, confirmation, school rules and assessment appointments.
+      LessonReviews: Reviews of lessons affected by a deactivated account, and their resolution.
+      AssistantPreviews: Advisory previews of a booking or a move prepared for the assistant; nothing is reserved.
+      ConfirmedLessons: Execution of a lesson change that a person confirmed in the assistant.
+  vehicle-management:
+    export: Vairas.VehicleManagement/api/vehicle-management.openapi.json
+    port: 7400
+    title: Vehicle Management
+    tags:
+      Vehicles: Training vehicles of a school, their licence categories and assigned instructors.
+      VehicleOperations: Deactivation and reactivation of a vehicle as a durable operation coordinated with Scheduling.
+      InternalVehicles: Vehicle eligibility for a lesson, read by Scheduling and other services.
+  learning-tracking:
+    export: Vairas.LearningTracking/api/learning-tracking.openapi.json
+    port: 7500
+    title: Learning Tracking
+    tags:
+      Training: Practical and theory records, confirmations and disputes, progress, readiness evaluations and assessments of an enrollment.
+      Programs: Versioned training programs, topics, requirements and assessment definitions of a school.
+      Journal: Practical-training journal entries and reporting declarations of an enrollment.
+  notifications:
+    export: Vairas.Notifications/api/notifications.openapi.json
+    port: 7600
+    title: Notifications
+    tags:
+      Notifications: Notification templates of a school and the delivery state of individual notifications.
+  document-management:
+    export: Vairas.DocumentManagement/api/document-management.openapi.json
+    port: 7700
+    title: Document Management
+    tags:
+      Documents: Document templates, generated journals, completion reports and contracts, their review, publication and download.
+  chat:
+    export: Vairas.ChatBackend/api/chat.openapi.json
+    port: 7800
+    title: Chat Backend
+    tags:
+      chat: Conversations with the assistant, prepared change previews, their explicit confirmation and the school audit.
+      chat-internal: Evidence of a recorded confirmation, read by workloads.
+      Vairas.ChatBackend: Evidence that one exact lesson action was confirmed, read by the owning service.

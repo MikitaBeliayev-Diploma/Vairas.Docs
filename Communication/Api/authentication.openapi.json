@@ -3,11 +3,16 @@
   "info": {
     "title": "Vairas Authentication API",
     "description": "Global identity, verified local credentials, browser-bound external OIDC login/link, sessions and scoped workload tokens. No profiles or school roles are created. Registration/challenge acknowledgments do not disclose account existence. User access tokens last at most 15 minutes; refresh tokens rotate once. Email links are delivered asynchronously through SMTP.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary — diploma project, all rights reserved",
+      "identifier": "LicenseRef-Vairas-Diploma"
+    }
   },
   "servers": [
     {
-      "url": "https://localhost:7100/"
+      "url": "https://localhost:7100",
+      "description": "Local stack started by Backend/local/stack.py; replace with the deployed origin."
     }
   ],
   "paths": {
@@ -23,6 +28,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CredentialsRequest"
+              },
+              "example": {
+                "email": "learner@example.test",
+                "password": "Synthetic-Passw0rd!"
               }
             },
             "text/json": {
@@ -75,6 +84,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "53b998d5-571d-5470-af6f-e218900e7291"
                 }
               }
             }
@@ -105,6 +120,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AcceptedResponse"
+                },
+                "example": {
+                  "message": "Example text."
                 }
               },
               "text/json": {
@@ -160,6 +178,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CredentialsRequest"
+              },
+              "example": {
+                "email": "learner@example.test",
+                "password": "Synthetic-Passw0rd!"
               }
             },
             "text/json": {
@@ -212,6 +234,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "707ec0ea-7321-5f38-9c37-234c0f395639"
                 }
               }
             }
@@ -242,6 +270,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "example": {
+                  "accessToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "tokenType": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "expiresIn": 1,
+                  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
                 }
               },
               "text/json": {
@@ -297,6 +333,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RefreshRequest"
+              },
+              "example": {
+                "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature"
               }
             },
             "text/json": {
@@ -349,6 +388,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "9c3c57a3-e898-5f4e-9622-fcbbf07fd8f9"
                 }
               }
             }
@@ -379,6 +424,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "example": {
+                  "accessToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "tokenType": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "expiresIn": 1,
+                  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
                 }
               },
               "text/json": {
@@ -434,6 +487,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ChallengeRequest"
+              },
+              "example": {
+                "email": "learner@example.test",
+                "purpose": "example"
               }
             },
             "text/json": {
@@ -486,6 +543,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "042d2375-e304-5a4c-8737-fd6b64fc1f8c"
                 }
               }
             }
@@ -516,6 +579,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AcceptedResponse"
+                },
+                "example": {
+                  "message": "Example text."
                 }
               },
               "text/json": {
@@ -571,6 +637,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ChallengeCompletionRequest"
+              },
+              "example": {
+                "challengeToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                "newPassword": "Synthetic-Passw0rd!"
               }
             },
             "text/json": {
@@ -623,6 +693,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "6f0b7dbc-839f-5b38-bad5-c6ebf7e1da67"
                 }
               }
             }
@@ -653,6 +729,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AcceptedResponse"
+                },
+                "example": {
+                  "message": "Example text."
                 }
               },
               "text/json": {
@@ -709,6 +788,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OidcStartRequest"
+              },
+              "example": {
+                "issuer": "example",
+                "redirectUri": "https://localhost:7000/api/v1/example",
+                "purpose": "example"
               }
             },
             "text/json": {
@@ -761,6 +845,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "1e77710a-c467-51e6-be99-f64a0143a97c"
                 }
               }
             }
@@ -791,6 +881,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OidcRedirect"
+                },
+                "example": {
+                  "authorizationUrl": "https://localhost:7000/api/v1/example"
                 }
               },
               "text/json": {
@@ -847,6 +940,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/OidcCallbackRequest"
+              },
+              "example": {
+                "code": "EXAMPLE_CODE",
+                "state": "example"
               }
             },
             "text/json": {
@@ -899,6 +996,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "4fcf284f-8665-549c-a865-78f26780757b"
                 }
               }
             }
@@ -929,6 +1032,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenPair"
+                },
+                "example": {
+                  "accessToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "tokenType": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "expiresIn": 1,
+                  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
                 }
               },
               "text/json": {
@@ -1037,6 +1148,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "388c939c-6ee2-51c6-a6b7-d923c6050815"
                 }
               }
             }
@@ -1067,6 +1184,9 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionRevocation"
+                },
+                "example": {
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
                 }
               },
               "text/json": {
@@ -1171,6 +1291,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkloadTokenResponse"
+                },
+                "example": {
+                  "access_token": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+                  "expires_in": 1,
+                  "scope": "example",
+                  "issued_token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature"
                 }
               },
               "text/json": {
@@ -1226,6 +1353,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "bd5c95af-1128-5a55-a60e-3f25750c6a95"
                 }
               }
             }
@@ -1286,6 +1419,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SessionValidationRequest"
+              },
+              "example": {
+                "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
               }
             },
             "text/json": {
@@ -1308,6 +1445,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionValidationResult"
+                },
+                "example": {
+                  "active": true,
+                  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -1373,6 +1516,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "39a14b4d-08c1-5bf9-b355-16adfa92cf6c"
                 }
               }
             }
@@ -1492,6 +1641,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VerifiedEmailResponse"
+                },
+                "example": {
+                  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                  "eligible": true,
+                  "email": "learner@example.test",
+                  "revision": "example",
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -1547,6 +1703,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "f6a24151-e81f-550a-8e14-891de638ab3a"
                 }
               }
             }
@@ -1967,13 +2129,16 @@
   },
   "tags": [
     {
-      "name": "Authentication"
+      "name": "Authentication",
+      "description": "Registration, sign-in, token refresh, sign-out and e-mail challenges for people."
     },
     {
-      "name": "Identity"
+      "name": "Identity",
+      "description": "OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange."
     },
     {
-      "name": "VerifiedEmail"
+      "name": "VerifiedEmail",
+      "description": "Internal read of an identity's verified e-mail address."
     }
   ]
 }

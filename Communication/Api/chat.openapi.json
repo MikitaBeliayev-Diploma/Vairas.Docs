@@ -3,11 +3,16 @@
   "info": {
     "title": "Vairas Chat Backend API",
     "description": "Private school-scoped conversations. PreviewOnlyV1 records consent only. Explicitly enabled ConfirmedLessonActionsV1 executes exact Administrator-approved practical booking and rescheduling with owner receipts and uncertainty recovery. Recorded-evidence queries always report executionAllowed=false; separate Scheduling-only authorization binds one command.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary — diploma project, all rights reserved",
+      "identifier": "LicenseRef-Vairas-Diploma"
+    }
   },
   "servers": [
     {
-      "url": "https://localhost:7800/"
+      "url": "https://localhost:7800",
+      "description": "Local stack started by Backend/local/stack.py; replace with the deployed origin."
     }
   ],
   "paths": {
@@ -16,6 +21,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Start a private conversation with the assistant in the selected school.",
         "operationId": "createChatSession",
         "parameters": [
           {
@@ -33,6 +39,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateSessionRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "executionProfile": "example"
               }
             }
           },
@@ -45,6 +55,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionResponse"
+                },
+                "example": {
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "status": "example",
+                  "revision": 1,
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "executionProfile": "example"
                 }
               }
             }
@@ -95,6 +113,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "0c005159-7051-522a-b441-8ac2f3197283"
                 }
               }
             }
@@ -140,6 +165,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "List the caller's own conversations in the selected school.",
         "operationId": "listChatSessions",
         "parameters": [
           {
@@ -190,7 +216,17 @@
                   "items": {
                     "$ref": "#/components/schemas/SessionResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "status": "example",
+                    "revision": 1,
+                    "createdAt": "2026-12-01T10:00:00Z",
+                    "executionProfile": "example"
+                  }
+                ]
               }
             }
           },
@@ -240,6 +276,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "0c005159-7051-522a-b441-8ac2f3197283"
                 }
               }
             }
@@ -287,6 +330,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Read one of the caller's conversations.",
         "operationId": "getChatSession",
         "parameters": [
           {
@@ -315,6 +359,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionResponse"
+                },
+                "example": {
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "status": "example",
+                  "revision": 1,
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "executionProfile": "example"
                 }
               }
             }
@@ -365,6 +417,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "78207ea3-898c-57b8-af08-caadda276b16"
                 }
               }
             }
@@ -412,6 +471,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Read the messages of one of the caller's conversations in order.",
         "operationId": "getChatHistory",
         "parameters": [
           {
@@ -467,7 +527,16 @@
                   "items": {
                     "$ref": "#/components/schemas/MessageResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "messageId": "4ad37420-ebb8-5439-8591-38a64fb1b9ce",
+                    "sequenceNo": 1,
+                    "role": "example",
+                    "text": "Example text.",
+                    "createdAt": "2026-12-01T10:00:00Z"
+                  }
+                ]
               }
             }
           },
@@ -517,6 +586,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "ff938424-1da5-580a-b591-75b58081428b"
                 }
               }
             }
@@ -562,6 +638,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Send a message; the assistant answers from fresh owner facts and may prepare one change preview.",
         "operationId": "sendChatMessage",
         "parameters": [
           {
@@ -597,6 +674,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SendMessageRequest"
+              },
+              "example": {
+                "text": "What lessons do I have this week?"
               }
             }
           },
@@ -609,6 +689,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatReply"
+                },
+                "example": {
+                  "messageId": "4ad37420-ebb8-5439-8591-38a64fb1b9ce",
+                  "text": "Example text.",
+                  "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
+                  "runId": "0a5acd03-d1b4-558c-b1d8-8d1dfdd2937e"
                 }
               }
             }
@@ -659,6 +745,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The chat request could not be completed.",
+                  "status": 409,
+                  "code": "RUN_ALREADY_ACTIVE",
+                  "correlationId": "635a940a-f71b-5440-9bee-b7e811fbce6c"
                 }
               }
             }
@@ -706,6 +799,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Read the state of one assistant run.",
         "operationId": "getAssistantRun",
         "parameters": [
           {
@@ -743,6 +837,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RunResponse"
+                },
+                "example": {
+                  "runId": "0a5acd03-d1b4-558c-b1d8-8d1dfdd2937e",
+                  "status": "example",
+                  "errorCode": "EXAMPLE_CODE",
+                  "messageId": "4ad37420-ebb8-5439-8591-38a64fb1b9ce"
                 }
               }
             }
@@ -793,6 +893,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "0cf57792-830f-586f-a589-725489621f83"
                 }
               }
             }
@@ -840,6 +947,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Archive a conversation; no further message is accepted.",
         "operationId": "archiveChatSession",
         "parameters": [
           {
@@ -875,6 +983,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ArchiveRequest"
+              },
+              "example": {
+                "expectedRevision": 1
               }
             }
           },
@@ -887,6 +998,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionResponse"
+                },
+                "example": {
+                  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "status": "example",
+                  "revision": 1,
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "executionProfile": "example"
                 }
               }
             }
@@ -937,6 +1056,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "ce621157-debe-5c99-9117-1c8ad04c6d49"
                 }
               }
             }
@@ -984,6 +1110,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Read a prepared change exactly as the caller is asked to confirm it.",
         "operationId": "getChatActionPreview",
         "parameters": [
           {
@@ -1012,6 +1139,18 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PreviewResponse"
+                },
+                "example": {
+                  "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "kind": "example",
+                  "arguments": {},
+                  "display": {},
+                  "sourceRevisions": {},
+                  "argumentsFingerprint": "abababababababababababababababababababababababababababababababab",
+                  "expiresAt": "2026-12-01T10:45:00Z",
+                  "status": "example",
+                  "executionAllowed": true
                 }
               }
             }
@@ -1062,6 +1201,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "9adb9fd3-3fa8-5e75-8075-a43b8f1b1bd7"
                 }
               }
             }
@@ -1109,6 +1255,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Record the caller's explicit approval of exactly one preview; nothing is executed.",
         "operationId": "recordExactChatApproval",
         "parameters": [
           {
@@ -1153,6 +1300,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ApprovalRequest"
+              },
+              "example": {
+                "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                "argumentsFingerprint": "abababababababababababababababababababababababababababababababab",
+                "approved": true
               }
             }
           },
@@ -1165,6 +1317,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApprovalResponse"
+                },
+                "example": {
+                  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8",
+                  "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "confirmedAt": "2026-12-01T10:00:00Z",
+                  "expiresAt": "2026-12-01T10:45:00Z",
+                  "executionAllowed": true
                 }
               }
             }
@@ -1215,6 +1375,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "4d2c8222-41ee-548e-8d82-963c9368733d"
                 }
               }
             }
@@ -1262,6 +1429,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Approve and execute exactly one prepared lesson change through the owning service.",
         "operationId": "executeConfirmedChatLessonAction",
         "parameters": [
           {
@@ -1306,6 +1474,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ApprovalRequest"
+              },
+              "example": {
+                "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                "argumentsFingerprint": "abababababababababababababababababababababababababababababababab",
+                "approved": true
               }
             }
           },
@@ -1328,6 +1501,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LessonActionReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "status": "example",
+                  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+                  "version": 1,
+                  "code": "EXAMPLE_CODE",
+                  "httpStatus": 1
                 }
               }
             }
@@ -1348,6 +1529,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LessonActionReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "status": "example",
+                  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+                  "version": 1,
+                  "code": "EXAMPLE_CODE",
+                  "httpStatus": 1
                 }
               }
             }
@@ -1435,6 +1624,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "Read the outcome of an executed lesson change.",
         "operationId": "getChatLessonExecution",
         "parameters": [
           {
@@ -1463,6 +1653,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LessonActionReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "status": "example",
+                  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+                  "version": 1,
+                  "code": "EXAMPLE_CODE",
+                  "httpStatus": 1
                 }
               }
             }
@@ -1513,6 +1711,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "ef01c87e-94e7-5ae0-bcfb-5e55c817fd5d"
                 }
               }
             }
@@ -1560,12 +1765,32 @@
         "tags": [
           "Vairas.ChatBackend"
         ],
+        "summary": "Tell the owning service whether one exact lesson action was confirmed by its user.",
         "operationId": "authorizeExactChatLessonAction",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LessonAuthorizationQuery"
+              },
+              "example": {
+                "action": {
+                  "binding": {
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "conversationId": "081840cb-9d42-5174-ae54-79c50cd97f40",
+                    "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
+                    "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                    "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                    "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                    "kind": "example",
+                    "actionDigest": "abababababababababababababababababababababababababababababababab",
+                    "commandDigest": "abababababababababababababababababababababababababababababababab"
+                  },
+                  "arguments": {},
+                  "sourceRevisions": {}
+                },
+                "reconcile": true
               }
             }
           },
@@ -1578,6 +1803,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LessonAuthorization"
+                },
+                "example": {
+                  "allowed": true,
+                  "confirmedAt": "2026-12-01T10:00:00Z",
+                  "expiresAt": "2026-12-01T10:45:00Z"
                 }
               }
             }
@@ -1628,6 +1858,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "f7bef987-152a-5812-a500-93569781ab11"
                 }
               }
             }
@@ -1677,6 +1914,7 @@
         "tags": [
           "chat"
         ],
+        "summary": "List who requested and confirmed assistant-prepared changes in the school, with outcomes.",
         "operationId": "getAssistantAudit",
         "parameters": [
           {
@@ -1711,7 +1949,22 @@
                   "items": {
                     "$ref": "#/components/schemas/AuditEntry"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                    "tool": "example",
+                    "outcome": "example",
+                    "recordedAt": "2026-12-01T10:00:00Z",
+                    "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                    "channel": "example",
+                    "requestDigest": "abababababababababababababababababababababababababababababababab",
+                    "requestedAt": "2026-12-01T10:00:00Z",
+                    "confirmedByUserId": "edced95c-3263-5141-8ba6-808fc75be3a0",
+                    "confirmedAt": "2026-12-01T10:00:00Z",
+                    "errorCode": "EXAMPLE_CODE"
+                  }
+                ]
               }
             }
           },
@@ -1761,6 +2014,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "65e8f42b-acf6-52a2-9f9e-4bd4536a258f"
                 }
               }
             }
@@ -1808,12 +2068,21 @@
         "tags": [
           "chat-internal"
         ],
+        "summary": "Tell a workload whether one exact preview was confirmed by one identity.",
         "operationId": "queryRecordedChatConfirmation",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ConfirmationQuery"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+                "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
+                "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                "argumentsFingerprint": "abababababababababababababababababababababababababababababababab"
               }
             }
           },
@@ -1826,6 +2095,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConfirmationEvidence"
+                },
+                "example": {
+                  "confirmed": true,
+                  "executionAllowed": true,
+                  "confirmedAt": "2026-12-01T10:00:00Z",
+                  "expiresAt": "2026-12-01T10:45:00Z"
                 }
               }
             }
@@ -1876,6 +2151,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "8a64f268-71c1-571c-aa3e-14b84a57aecf"
                 }
               }
             }
@@ -2003,7 +2285,14 @@
           "operationId",
           "tool",
           "outcome",
-          "recordedAt"
+          "recordedAt",
+          "actorUserId",
+          "channel",
+          "requestDigest",
+          "requestedAt",
+          "confirmedByUserId",
+          "confirmedAt",
+          "errorCode"
         ],
         "type": "object",
         "properties": {
@@ -2020,6 +2309,43 @@
           "recordedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "actorUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "requestDigest": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedByUserId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "confirmedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -2504,13 +2830,16 @@
   },
   "tags": [
     {
-      "name": "chat"
+      "name": "Vairas.ChatBackend",
+      "description": "Evidence that one exact lesson action was confirmed, read by the owning service."
     },
     {
-      "name": "Vairas.ChatBackend"
+      "name": "chat",
+      "description": "Conversations with the assistant, prepared change previews, their explicit confirmation and the school audit."
     },
     {
-      "name": "chat-internal"
+      "name": "chat-internal",
+      "description": "Evidence of a recorded confirmation, read by workloads."
     }
   ]
 }

@@ -1,0 +1,9 @@
+# OpenAPI lint configuration. Run from this directory:
+#   npx @redocly/cli@1.34.3 lint Communication/Api/*.openapi.yaml
+extends:
+  - recommended
+rules:
+  # The documents describe the local stack; the deployed origin replaces localhost at deployment.
+  no-server-example.com: off
+  # Schemas shared by several operations are exported by the generator even when one document uses only part of them.
+  no-unused-components: off

@@ -3,11 +3,16 @@
   "info": {
     "title": "Vairas School Management API",
     "description": "School-local organization, target-bound invitations and retained roster evidence. Eligibility activation uses optional durable Scheduling coordination; disabled or missing providers fail closed. No learning hours or credentials are owned here.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary — diploma project, all rights reserved",
+      "identifier": "LicenseRef-Vairas-Diploma"
+    }
   },
   "servers": [
     {
-      "url": "https://localhost:7200/"
+      "url": "https://localhost:7200",
+      "description": "Local stack started by Backend/local/stack.py; replace with the deployed origin."
     }
   ],
   "paths": {
@@ -24,6 +29,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AssistantAccessRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
               }
             },
             "text/json": {
@@ -51,6 +60,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssistantAccessResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                  "allowed": true,
+                  "canAudit": true,
+                  "accessStamp": "abababababababababababababababababababababababababababababababab",
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -106,6 +123,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "b4a9f7a4-36fb-5892-9668-6276a143069e"
                 }
               }
             }
@@ -181,6 +205,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DocumentAuthorityRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800"
               }
             },
             "text/json": {
@@ -208,6 +238,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DocumentAuthorityResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "schoolName": "Example",
+                  "category": "B",
+                  "enrollmentStatus": "example",
+                  "schoolRevision": 1,
+                  "enrollmentRevision": 1,
+                  "administrator": true,
+                  "self": true,
+                  "assignedTeacher": true,
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -263,6 +308,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "553980b3-df54-59e1-9005-9fef4035ff41"
                 }
               }
             }
@@ -338,6 +390,13 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/VehicleAuthorityRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f"
               }
             },
             "text/json": {
@@ -365,6 +424,19 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehicleAuthorityResponse"
+                },
+                "example": {
+                  "allowed": true,
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                  "teacherUserId": "5769e129-a4c8-5835-81f4-87f8a3e4a7a6",
+                  "schoolRevision": 1,
+                  "branchRevision": 1,
+                  "membershipRevision": 1,
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -420,6 +492,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "59c136c9-3339-5d5b-a60a-805f59f9e5c5"
                 }
               }
             }
@@ -495,6 +574,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SchoolAuthorityRequest"
+              },
+              "example": {
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                "role": "Student",
+                "bootstrap": true
               }
             },
             "text/json": {
@@ -522,6 +609,18 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolAuthorityResponse"
+                },
+                "example": {
+                  "allowed": true,
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                  "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                  "role": "Student",
+                  "bootstrap": true,
+                  "authorityBasis": "example",
+                  "validUntil": "2026-12-01T10:45:00Z",
+                  "issuerUserId": "14315a79-0d2d-5378-9d31-6973c55bd182"
                 }
               },
               "text/json": {
@@ -577,6 +676,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "715037ed-d74d-52b0-8240-4b557a704031"
                 }
               }
             }
@@ -694,6 +800,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EligibilityResponse"
+                },
+                "example": {
+                  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "active": true,
+                  "category": "B",
+                  "version": 1,
+                  "teacherAllowed": true
                 }
               },
               "text/json": {
@@ -749,6 +864,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "de7c42aa-0880-50f2-b77e-350bcc9880b6"
                 }
               }
             }
@@ -878,6 +1000,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ParticipantsResponse"
+                },
+                "example": {
+                  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "membershipVersion": 1,
+                  "participants": [
+                    {
+                      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b"
+                    }
+                  ]
                 }
               },
               "text/json": {
@@ -933,6 +1066,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "3f744e7b-80a7-5ffd-9086-726033c45e2a"
                 }
               }
             }
@@ -1044,6 +1184,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                      "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                      "role": "Student",
+                      "categoryCode": "B",
+                      "revision": 1,
+                      "createdAt": "2026-12-01T10:00:00Z",
+                      "expiresAt": "2026-12-01T10:45:00Z",
+                      "status": "Pending",
+                      "effectiveStatus": "example",
+                      "acceptanceState": "example",
+                      "acceptedAt": "2026-12-01T10:00:00Z",
+                      "revokedAt": "2026-12-01T10:00:00Z",
+                      "acceptedOperationId": "204768f2-feac-5f78-b7cf-ceb855be7a47",
+                      "resultMembershipId": "8ecd916c-889f-5837-bf2e-17669b8a01e9",
+                      "resultEnrollmentId": "70f08ce2-8681-531e-9f12-fb9183c1b0a1"
+                    }
+                  ],
+                  "nextCursor": "example",
+                  "serverTime": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -1099,6 +1263,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "967198cc-9380-5b75-ad73-d3fdd36103b2"
                 }
               }
             }
@@ -1192,6 +1363,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IssueInvitationRequest"
+              },
+              "example": {
+                "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                "role": "Student",
+                "categoryCode": "B"
               }
             },
             "text/json": {
@@ -1219,6 +1395,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfInvitationResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                    "role": "Student",
+                    "categoryCode": "B",
+                    "revision": 1,
+                    "createdAt": "2026-12-01T10:00:00Z",
+                    "expiresAt": "2026-12-01T10:45:00Z",
+                    "status": "Pending",
+                    "effectiveStatus": "example",
+                    "acceptanceState": "example",
+                    "acceptedAt": "2026-12-01T10:00:00Z",
+                    "revokedAt": "2026-12-01T10:00:00Z",
+                    "acceptedOperationId": "204768f2-feac-5f78-b7cf-ceb855be7a47",
+                    "resultMembershipId": "8ecd916c-889f-5837-bf2e-17669b8a01e9",
+                    "resultEnrollmentId": "70f08ce2-8681-531e-9f12-fb9183c1b0a1"
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -1302,6 +1500,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "967198cc-9380-5b75-ad73-d3fdd36103b2"
                 }
               }
             }
@@ -1403,6 +1608,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationResponse"
+                },
+                "example": {
+                  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                  "role": "Student",
+                  "categoryCode": "B",
+                  "revision": 1,
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "expiresAt": "2026-12-01T10:45:00Z",
+                  "status": "Pending",
+                  "effectiveStatus": "example",
+                  "acceptanceState": "example",
+                  "acceptedAt": "2026-12-01T10:00:00Z",
+                  "revokedAt": "2026-12-01T10:00:00Z",
+                  "acceptedOperationId": "204768f2-feac-5f78-b7cf-ceb855be7a47",
+                  "resultMembershipId": "8ecd916c-889f-5837-bf2e-17669b8a01e9",
+                  "resultEnrollmentId": "70f08ce2-8681-531e-9f12-fb9183c1b0a1"
                 }
               },
               "text/json": {
@@ -1458,6 +1681,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "26da566d-de92-57d0-8492-f718072d0e6d"
                 }
               }
             }
@@ -1562,6 +1792,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AcceptInvitationRequest"
+              },
+              "example": {
+                "expectedRevision": 1
               }
             },
             "text/json": {
@@ -1589,6 +1822,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AcceptanceResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                  "invitationRevision": 1,
+                  "operationStatus": "Pending",
+                  "outcome": "example",
+                  "localApplied": true,
+                  "resultMembershipId": "8ecd916c-889f-5837-bf2e-17669b8a01e9",
+                  "resultEnrollmentId": "70f08ce2-8681-531e-9f12-fb9183c1b0a1"
                 }
               },
               "text/json": {
@@ -1644,6 +1888,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "c54b1978-a499-5a13-af41-eb7e33dbd8ed"
                 }
               }
             }
@@ -1748,6 +1999,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RevokeInvitationRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "reason": "Agreed with the learner."
               }
             },
             "text/json": {
@@ -1775,6 +2030,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfInvitationResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                    "role": "Student",
+                    "categoryCode": "B",
+                    "revision": 1,
+                    "createdAt": "2026-12-01T10:00:00Z",
+                    "expiresAt": "2026-12-01T10:45:00Z",
+                    "status": "Pending",
+                    "effectiveStatus": "example",
+                    "acceptanceState": "example",
+                    "acceptedAt": "2026-12-01T10:00:00Z",
+                    "revokedAt": "2026-12-01T10:00:00Z",
+                    "acceptedOperationId": "204768f2-feac-5f78-b7cf-ceb855be7a47",
+                    "resultMembershipId": "8ecd916c-889f-5837-bf2e-17669b8a01e9",
+                    "resultEnrollmentId": "70f08ce2-8681-531e-9f12-fb9183c1b0a1"
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -1830,6 +2107,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "80f183dc-ba13-5981-8b86-562c33aa0a4d"
                 }
               }
             }
@@ -1905,6 +2189,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LearningAuthorityRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                "evidenceRevalidation": true
               }
             },
             "text/json": {
@@ -1932,6 +2224,29 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LearningAuthorityResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "category": "B",
+                  "enrollmentStatus": "example",
+                  "schoolRevision": 1,
+                  "enrollmentRevision": 1,
+                  "allowed": true,
+                  "administrator": true,
+                  "teacher": true,
+                  "assessor": true,
+                  "self": true,
+                  "assignedTeacher": true,
+                  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "validUntil": "2026-12-01T10:45:00Z",
+                  "authorityBasis": "example",
+                  "revisionEffectiveAt": "2026-12-01T10:00:00Z",
+                  "revisionEffectScope": "example"
                 }
               },
               "text/json": {
@@ -1987,6 +2302,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "e1c6657b-f80c-5793-8081-9a217ef48eaa"
                 }
               }
             }
@@ -2062,6 +2384,13 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LearningPlanningResourcesRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800"
               }
             },
             "text/json": {
@@ -2089,6 +2418,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LearningPlanningResourcesResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "category": "B",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "teacherIds": [
+                    "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+                  ],
+                  "participants": [
+                    {
+                      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b"
+                    }
+                  ],
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -2144,6 +2488,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "cb21345e-f822-50fb-af39-3e9d5275ee13"
                 }
               }
             }
@@ -2249,7 +2600,23 @@
                   "items": {
                     "$ref": "#/components/schemas/MembershipReviewResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "reviewId": "a602e099-bba0-5075-bcac-3ddafe42e93e",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "targetKind": "example",
+                    "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                    "reasonCode": "Agreed with the learner.",
+                    "subjectRole": "example",
+                    "subjectUserId": "bd6bd805-fb7b-50f7-b1ec-c9abf9082772",
+                    "sourceEventId": "352342fb-e3ef-5927-aa43-e3f45378f2d0",
+                    "raisedAt": "2026-12-01T10:00:00Z",
+                    "resolvedAt": "2026-12-01T10:00:00Z",
+                    "resolvedByUserId": "84ebdcae-28cf-5f35-abd5-eea43e6f8604",
+                    "resolutionNote": "Agreed with the learner."
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -2307,6 +2674,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "e25820ec-500f-5a73-be64-4bbbc4f15dea"
                 }
               }
             }
@@ -2401,6 +2775,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ResolveMembershipReviewRequest"
+              },
+              "example": {
+                "note": "Agreed with the learner."
               }
             },
             "text/json": {
@@ -2428,6 +2805,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MembershipReviewResponse"
+                },
+                "example": {
+                  "reviewId": "a602e099-bba0-5075-bcac-3ddafe42e93e",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "reasonCode": "Agreed with the learner.",
+                  "subjectRole": "example",
+                  "subjectUserId": "bd6bd805-fb7b-50f7-b1ec-c9abf9082772",
+                  "sourceEventId": "352342fb-e3ef-5927-aa43-e3f45378f2d0",
+                  "raisedAt": "2026-12-01T10:00:00Z",
+                  "resolvedAt": "2026-12-01T10:00:00Z",
+                  "resolvedByUserId": "84ebdcae-28cf-5f35-abd5-eea43e6f8604",
+                  "resolutionNote": "Agreed with the learner."
                 }
               },
               "text/json": {
@@ -2483,6 +2874,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "4a0ca478-40c0-5cf8-badf-d1bdd0dc2597"
                 }
               }
             }
@@ -2570,7 +2968,19 @@
                   "items": {
                     "$ref": "#/components/schemas/WorkspaceResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "name": "Example",
+                    "roles": [
+                      "example"
+                    ],
+                    "permissions": [
+                      "example"
+                    ]
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -2628,6 +3038,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "da50b586-2b6a-5049-8191-90a1320f6119"
                 }
               }
             }
@@ -2738,6 +3155,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                      "targetUserId": "f1ab6c93-3041-5a3d-9a80-4f0f65007014",
+                      "role": "Student",
+                      "categoryCode": "B",
+                      "revision": 1,
+                      "createdAt": "2026-12-01T10:00:00Z",
+                      "expiresAt": "2026-12-01T10:45:00Z",
+                      "status": "Pending",
+                      "effectiveStatus": "example",
+                      "acceptanceState": "example",
+                      "acceptedAt": "2026-12-01T10:00:00Z",
+                      "revokedAt": "2026-12-01T10:00:00Z",
+                      "acceptedOperationId": "204768f2-feac-5f78-b7cf-ceb855be7a47",
+                      "resultMembershipId": "8ecd916c-889f-5837-bf2e-17669b8a01e9",
+                      "resultEnrollmentId": "70f08ce2-8681-531e-9f12-fb9183c1b0a1"
+                    }
+                  ],
+                  "nextCursor": "example",
+                  "serverTime": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -2793,6 +3234,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "69838370-ac37-5d12-8893-4c6f0df108ec"
                 }
               }
             }
@@ -2880,7 +3328,19 @@
                   "items": {
                     "$ref": "#/components/schemas/EnrollmentResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                    "licenseCategory": "B",
+                    "status": "Active",
+                    "version": 1,
+                    "startedAt": "2026-12-01T10:00:00Z",
+                    "endedAt": "2026-12-01T10:45:00Z"
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -2938,6 +3398,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "89718140-5e34-5dbf-a846-a4dc40fc78d6"
                 }
               }
             }
@@ -3013,6 +3480,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NotificationRecipientsRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "enrollmentIds": [
+                  "2cc78201-af41-5d29-baaf-1963161de06a"
+                ],
+                "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                "kind": "example"
               }
             },
             "text/json": {
@@ -3040,6 +3515,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotificationRecipientsResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "schoolName": "Example",
+                  "schoolRevision": 1,
+                  "userIds": [
+                    "edc978de-7662-5375-8a62-3b7df78c7a53"
+                  ],
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -3095,6 +3579,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "e5b88a95-c8b5-5366-b0a2-5945c3c5ba25"
                 }
               }
             }
@@ -3164,11 +3655,23 @@
         ],
         "summary": "Current School authorization, exact interval and roster for Scheduling.",
         "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "readSchedulingSnapshot",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SchedulingSnapshotRequest"
+              },
+              "example": {
+                "request": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "category": "B",
+                  "startsAt": "2026-12-01T10:00:00Z",
+                  "endsAt": "2026-12-01T10:45:00Z"
+                },
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
               }
             },
             "text/json": {
@@ -3196,6 +3699,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchedulingSnapshot"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "schoolRevision": 1,
+                  "actingUserId": "bb07c785-1e9a-5e67-813d-5bfe68d18e36",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "allowed": true,
+                  "administrator": true,
+                  "ruleOwner": true,
+                  "canCorrect": true,
+                  "teacherAssessor": true,
+                  "teacherMember": true,
+                  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                  "membershipRevision": 1,
+                  "category": "B",
+                  "participants": [
+                    {
+                      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b"
+                    }
+                  ],
+                  "startsAt": "2026-12-01T10:00:00Z",
+                  "endsAt": "2026-12-01T10:45:00Z",
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -3251,6 +3781,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "620abfd2-b061-54cb-aa21-696304025027"
                 }
               }
             }
@@ -3320,6 +3857,7 @@
         ],
         "summary": "Current school membership and explicit special permission evidence.",
         "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "readSchedulingAccess",
         "parameters": [
           {
             "name": "schoolId",
@@ -3350,6 +3888,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchedulingSnapshot"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "schoolRevision": 1,
+                  "actingUserId": "bb07c785-1e9a-5e67-813d-5bfe68d18e36",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "allowed": true,
+                  "administrator": true,
+                  "ruleOwner": true,
+                  "canCorrect": true,
+                  "teacherAssessor": true,
+                  "teacherMember": true,
+                  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                  "membershipRevision": 1,
+                  "category": "B",
+                  "participants": [
+                    {
+                      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b"
+                    }
+                  ],
+                  "startsAt": "2026-12-01T10:00:00Z",
+                  "endsAt": "2026-12-01T10:45:00Z",
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -3405,6 +3970,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "58daf864-8abe-5443-9eab-4e333dbbf937"
                 }
               }
             }
@@ -3474,11 +4046,18 @@
         ],
         "summary": "Authorize the exact School rule resource scope.",
         "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "authorizeRuleScope",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RuleScopeRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "scopeKind": "example",
+                "scopeResourceId": "c69638a2-03d3-5628-89e7-cb7cb4e7dbc5"
               }
             },
             "text/json": {
@@ -3506,6 +4085,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RuleScopeResponse"
+                },
+                "example": {
+                  "allowed": true,
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                  "scopeKind": "example",
+                  "scopeResourceId": "c69638a2-03d3-5628-89e7-cb7cb4e7dbc5"
                 }
               },
               "text/json": {
@@ -3561,6 +4147,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "216e912f-f566-59e1-844e-5f3a780b5dd9"
                 }
               }
             }
@@ -3630,6 +4223,7 @@
         ],
         "summary": "Return the durable local decision for Scheduling finalize/abort reconciliation.",
         "description": " Required scope: school.coordination.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "getCoordinationDecision",
         "parameters": [
           {
             "name": "operationId",
@@ -3661,6 +4255,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchedulingDecision"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "beforeRevision": 1,
+                  "afterRevision": 1,
+                  "payloadHash": "abababababababababababababababababababababababababababababababab",
+                  "localApplied": true,
+                  "state": "example"
                 }
               },
               "text/json": {
@@ -3716,6 +4319,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "60864f26-7686-5c74-abff-ae5c94b7cbb0"
                 }
               }
             }
@@ -3784,6 +4394,7 @@
           "SchoolPermissions"
         ],
         "summary": "Platform operator grants SchoolRuleOwner to an Administrator or Assessor to a Teacher.",
+        "operationId": "grantMembershipPermission",
         "parameters": [
           {
             "name": "schoolId",
@@ -3819,6 +4430,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/GrantPermissionRequest"
+              },
+              "example": {
+                "permission": "example"
               }
             },
             "text/json": {
@@ -3846,6 +4460,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
                 }
               },
               "text/json": {
@@ -3901,6 +4522,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "fadc4e40-eefc-5af3-94fd-86bcf72e8fbf"
                 }
               }
             }
@@ -3969,6 +4597,7 @@
           "SchoolPermissions"
         ],
         "summary": "Revoke an exact permission grant with an accountable reason.",
+        "operationId": "revokePermissionGrant",
         "parameters": [
           {
             "name": "schoolId",
@@ -4004,6 +4633,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RevokePermissionRequest"
+              },
+              "example": {
+                "reason": "Agreed with the learner."
               }
             },
             "text/json": {
@@ -4031,6 +4663,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
                 }
               },
               "text/json": {
@@ -4086,6 +4725,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "0c52e030-f042-5736-a759-e4324c2c9d1d"
                 }
               }
             }
@@ -4154,6 +4800,7 @@
           "SchoolPermissions"
         ],
         "summary": "Read only the caller's coordination outcome or a configured operator's scope.",
+        "operationId": "getActivationOperation",
         "parameters": [
           {
             "name": "schoolId",
@@ -4186,6 +4833,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
                 }
               },
               "text/json": {
@@ -4241,6 +4895,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "9a605709-27e8-59a2-8e30-3cfc13b69ed8"
                 }
               }
             }
@@ -4309,6 +4970,7 @@
           "SchoolPermissions"
         ],
         "summary": "Platform operator aborts only an intent with no local School commit; unknown Scheduling outcomes retain protection.",
+        "operationId": "abortActivationOperation",
         "parameters": [
           {
             "name": "schoolId",
@@ -4334,6 +4996,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RevokePermissionRequest"
+              },
+              "example": {
+                "reason": "Agreed with the learner."
               }
             },
             "text/json": {
@@ -4361,6 +5026,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
                 }
               },
               "text/json": {
@@ -4416,6 +5088,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "d8e1e5b7-cbf2-577e-82be-6432c00b87d2"
                 }
               }
             }
@@ -4484,6 +5163,7 @@
           "SchoolPermissions"
         ],
         "summary": "Remove one group association through the same durable reservation protocol.",
+        "operationId": "removeEnrollmentFromGroup",
         "parameters": [
           {
             "name": "schoolId",
@@ -4519,6 +5199,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/GroupAssignmentRequest"
+              },
+              "example": {
+                "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+                "expectedRevision": 1
               }
             },
             "text/json": {
@@ -4546,6 +5231,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
                 }
               },
               "text/json": {
@@ -4601,6 +5293,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "f29a4583-d556-5568-9d2a-834a47854519"
                 }
               }
             }
@@ -4699,7 +5398,13 @@
                   "items": {
                     "$ref": "#/components/schemas/TeacherResourceResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53"
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -4757,6 +5462,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "56f3732e-0486-5dab-9dd8-19e574a75b99"
                 }
               }
             }
@@ -4855,7 +5567,19 @@
                   "items": {
                     "$ref": "#/components/schemas/EnrollmentResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                    "licenseCategory": "B",
+                    "status": "Active",
+                    "version": 1,
+                    "startedAt": "2026-12-01T10:00:00Z",
+                    "endedAt": "2026-12-01T10:45:00Z"
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -4913,6 +5637,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "063570f6-67d9-59f3-9443-fd72beaad61a"
                 }
               }
             }
@@ -5006,6 +5737,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateEnrollmentRequest"
+              },
+              "example": {
+                "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                "licenseCategory": "B"
               }
             },
             "text/json": {
@@ -5022,6 +5757,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -5088,6 +5850,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "063570f6-67d9-59f3-9443-fd72beaad61a"
                 }
               }
             }
@@ -5170,6 +5939,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchoolResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "name": "Example",
+                  "status": "Active",
+                  "revision": 1
                 }
               },
               "text/json": {
@@ -5225,6 +6000,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "6a3e9f3c-8ad0-5aa7-830b-948df91e2328"
                 }
               }
             }
@@ -5320,6 +6102,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RenameRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "name": "Example"
               }
             },
             "text/json": {
@@ -5347,6 +6133,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfSchoolResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "name": "Example",
+                    "status": "Active",
+                    "revision": 1
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -5402,6 +6198,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "3b12c6e1-c7f1-5d21-8bde-a431dfabd7ad"
                 }
               }
             }
@@ -5500,7 +6303,20 @@
                   "items": {
                     "$ref": "#/components/schemas/BranchResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "name": "Example",
+                    "addressLine": "Gedimino pr. 1",
+                    "city": "Vilnius",
+                    "postalCode": "EXAMPLE_CODE",
+                    "countryCode": "LT",
+                    "status": "Active",
+                    "revision": 1
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -5558,6 +6374,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "eb44fa9d-dec5-50a7-bf3e-4d060521ca6c"
                 }
               }
             }
@@ -5651,6 +6474,13 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateBranchRequest"
+              },
+              "example": {
+                "name": "Example",
+                "addressLine": "Gedimino pr. 1",
+                "city": "Vilnius",
+                "postalCode": "EXAMPLE_CODE",
+                "countryCode": "LT"
               }
             },
             "text/json": {
@@ -5678,6 +6508,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfBranchResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "name": "Example",
+                    "addressLine": "Gedimino pr. 1",
+                    "city": "Vilnius",
+                    "postalCode": "EXAMPLE_CODE",
+                    "countryCode": "LT",
+                    "status": "Active",
+                    "revision": 1
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -5761,6 +6606,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "eb44fa9d-dec5-50a7-bf3e-4d060521ca6c"
                 }
               }
             }
@@ -5862,6 +6714,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BranchResponse"
+                },
+                "example": {
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "name": "Example",
+                  "addressLine": "Gedimino pr. 1",
+                  "city": "Vilnius",
+                  "postalCode": "EXAMPLE_CODE",
+                  "countryCode": "LT",
+                  "status": "Active",
+                  "revision": 1
                 }
               },
               "text/json": {
@@ -5917,6 +6780,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "a76ef1a5-b76b-5aab-bb49-f8b34ee58973"
                 }
               }
             }
@@ -6019,6 +6889,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateBranchRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "name": "Example",
+                "addressLine": "Gedimino pr. 1",
+                "city": "Vilnius",
+                "postalCode": "EXAMPLE_CODE",
+                "countryCode": "LT"
               }
             },
             "text/json": {
@@ -6046,6 +6924,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfBranchResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "name": "Example",
+                    "addressLine": "Gedimino pr. 1",
+                    "city": "Vilnius",
+                    "postalCode": "EXAMPLE_CODE",
+                    "countryCode": "LT",
+                    "status": "Active",
+                    "revision": 1
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -6101,6 +6994,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "a76ef1a5-b76b-5aab-bb49-f8b34ee58973"
                 }
               }
             }
@@ -6199,7 +7099,20 @@
                   "items": {
                     "$ref": "#/components/schemas/GroupResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "name": "Example",
+                    "categoryCode": "B",
+                    "startedAt": "2026-12-01T10:00:00Z",
+                    "endedAt": "2026-12-01T10:45:00Z",
+                    "revision": 1,
+                    "membershipVersion": 1
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -6257,6 +7170,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "78b86584-51b0-5da0-9107-b9289806a56c"
                 }
               }
             }
@@ -6350,6 +7270,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateGroupRequest"
+              },
+              "example": {
+                "name": "Example",
+                "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                "categoryCode": "B"
               }
             },
             "text/json": {
@@ -6377,6 +7302,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfGroupResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "name": "Example",
+                    "categoryCode": "B",
+                    "startedAt": "2026-12-01T10:00:00Z",
+                    "endedAt": "2026-12-01T10:45:00Z",
+                    "revision": 1,
+                    "membershipVersion": 1
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -6460,6 +7400,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "78b86584-51b0-5da0-9107-b9289806a56c"
                 }
               }
             }
@@ -6561,6 +7508,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupResponse"
+                },
+                "example": {
+                  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "name": "Example",
+                  "categoryCode": "B",
+                  "startedAt": "2026-12-01T10:00:00Z",
+                  "endedAt": "2026-12-01T10:45:00Z",
+                  "revision": 1,
+                  "membershipVersion": 1
                 }
               },
               "text/json": {
@@ -6616,6 +7574,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "2d0bdfe4-c6f2-5af7-aeae-ff9545f6259b"
                 }
               }
             }
@@ -6720,6 +7685,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RenameRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "name": "Example"
               }
             },
             "text/json": {
@@ -6747,6 +7716,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponseOfGroupResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "name": "Example",
+                    "categoryCode": "B",
+                    "startedAt": "2026-12-01T10:00:00Z",
+                    "endedAt": "2026-12-01T10:45:00Z",
+                    "revision": 1,
+                    "membershipVersion": 1
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -6802,6 +7786,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "608645f1-b1b9-5249-86fd-8d89b8b0b983"
                 }
               }
             }
@@ -6900,7 +7891,17 @@
                   "items": {
                     "$ref": "#/components/schemas/MembershipResponse"
                   }
-                }
+                },
+                "example": [
+                  {
+                    "membershipId": "e59df5b2-1c21-56a1-8c6a-809b1f42480b",
+                    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                    "role": "Student",
+                    "startedAt": "2026-12-01T10:00:00Z",
+                    "endedAt": "2026-12-01T10:45:00Z",
+                    "revision": 1
+                  }
+                ]
               },
               "text/json": {
                 "schema": {
@@ -6958,6 +7959,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "a4aa4ca3-e107-5581-a9ab-45360d9dc943"
                 }
               }
             }
@@ -7059,6 +8067,18 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EnrollmentResponse"
+                },
+                "example": {
+                  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "licenseCategory": "B",
+                  "status": "Active",
+                  "version": 1,
+                  "startedAt": "2026-12-01T10:00:00Z",
+                  "endedAt": "2026-12-01T10:45:00Z",
+                  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285"
                 }
               },
               "text/json": {
@@ -7114,6 +8134,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "9dd11007-0c51-5c57-a2fa-4775d439cfd7"
                 }
               }
             }
@@ -7206,6 +8233,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlanningInputsResponse"
+                },
+                "example": {
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "complete": true,
+                  "missingItems": [
+                    "example"
+                  ],
+                  "enrollments": [
+                    {
+                      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+                      "missingItems": [
+                        "example"
+                      ]
+                    }
+                  ]
                 }
               },
               "text/json": {
@@ -7261,6 +8303,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "5a06a66a-a42d-5449-8cea-39a3495cbe11"
                 }
               }
             }
@@ -7365,6 +8414,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/GroupAssignmentRequest"
+              },
+              "example": {
+                "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+                "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+                "expectedRevision": 1
               }
             },
             "text/json": {
@@ -7381,6 +8435,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -7447,6 +8528,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "313dbd9f-285a-5931-87ec-ee6037cabce6"
                 }
               }
             }
@@ -7541,6 +8629,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StatusRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "status": "example"
               }
             },
             "text/json": {
@@ -7557,6 +8649,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -7623,6 +8742,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "1bcb2e02-53f8-5bb1-a0aa-0e23f69444bb"
                 }
               }
             }
@@ -7717,6 +8843,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AcceptInvitationRequest"
+              },
+              "example": {
+                "expectedRevision": 1
               }
             },
             "text/json": {
@@ -7733,6 +8862,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -7799,6 +8955,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "e96dc7ea-ddb0-5c7e-b91a-cf51380c132b"
                 }
               }
             }
@@ -7893,6 +9056,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/TeacherAssignmentRequest"
+              },
+              "example": {
+                "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                "expectedRevision": 1
               }
             },
             "text/json": {
@@ -7909,6 +9076,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -7975,6 +9169,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "ea11264d-1580-55d8-86df-2e0c0d4859a7"
                 }
               }
             }
@@ -8060,6 +9261,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StatusRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "status": "example"
               }
             },
             "text/json": {
@@ -8076,6 +9281,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -8142,6 +9374,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "aecfc60a-233e-5d78-ba43-eeabfcf5b751"
                 }
               }
             }
@@ -8236,6 +9475,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StatusRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "status": "example"
               }
             },
             "text/json": {
@@ -8252,6 +9495,33 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "state": "example",
+                  "resultId": "e949d2e3-c71f-5b9a-8243-f04427ca3dd2",
+                  "schoolRevision": 1
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolChangeResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -8318,6 +9588,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "93b32001-e2d7-5c03-b134-61d7b42ac881"
                 }
               }
             }
@@ -10674,37 +11951,48 @@
   },
   "tags": [
     {
-      "name": "AssistantAccess"
+      "name": "AssistantAccess",
+      "description": "Current school authorization of a person, read by the assistant services."
     },
     {
-      "name": "DocumentIntegration"
+      "name": "DocumentIntegration",
+      "description": "Facts another service reads to build and verify documents."
     },
     {
-      "name": "InternalSchool"
+      "name": "InternalSchool",
+      "description": "Workload operations on school state that are not exposed to people."
     },
     {
-      "name": "Invitations"
+      "name": "Invitations",
+      "description": "Inviting a person to a school role and accepting or revoking the invitation."
     },
     {
-      "name": "LearningIntegration"
+      "name": "LearningIntegration",
+      "description": "Facts Learning Tracking reads to keep training records consistent."
     },
     {
-      "name": "MembershipReviews"
+      "name": "MembershipReviews",
+      "description": "Reviews raised when a member's account is deactivated, and their resolution."
     },
     {
-      "name": "MySchool"
+      "name": "MySchool",
+      "description": "The signed-in person's own memberships, enrollments and invitations."
     },
     {
-      "name": "NotificationRecipients"
+      "name": "NotificationRecipients",
+      "description": "Recipients of a school event, read by the Notifications service."
     },
     {
-      "name": "SchedulingIntegration"
+      "name": "SchedulingIntegration",
+      "description": "Authorization snapshots and coordination decisions read by Scheduling."
     },
     {
-      "name": "SchoolPermissions"
+      "name": "SchoolPermissions",
+      "description": "Special permissions (assessor, rule owner) granted to a membership and their revocation."
     },
     {
-      "name": "Schools"
+      "name": "Schools",
+      "description": "Schools, branches, training groups, enrollments, memberships and planning inputs of one school."
     }
   ]
 }

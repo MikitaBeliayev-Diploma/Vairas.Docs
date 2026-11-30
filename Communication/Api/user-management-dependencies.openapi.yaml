@@ -3,7 +3,13 @@ info:
   title: User Management dependency contracts
   version: 1.0.0
   description: Exact checked consumer view of Auth, School and Chat provider path items consumed by implemented
-    User Management clients. These providers remain proposed; validation checks drift against the owning specifications.
+    User Management clients. The providers are implemented; their own contracts are the published authentication, school-management and chat documents.
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
+servers:
+- url: https://localhost:7100
+  description: Authentication in the local stack; each path item names the origin of its own provider.
 security:
 - workloadOAuth: []
 paths:

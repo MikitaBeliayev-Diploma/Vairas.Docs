@@ -1,0 +1,41 @@
+# Curated examples for operations where a generated value would mix mutually exclusive shapes.
+# Keys are operationId values; every example is validated against the operation's schema at publication.
+createPracticalLesson:
+  request:
+    schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+    branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
+    teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+    category: B
+    startsAt: '2026-12-01T10:00:00Z'
+    endsAt: '2026-12-01T10:45:00Z'
+    enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+    vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
+  error:
+    status: 409
+    body:
+      type: about:blank
+      title: The operation conflicts with the current state.
+      status: 409
+      code: RESOURCE_UNAVAILABLE
+      correlationId: 635a940a-f71b-5440-9bee-b7e811fbce6c
+createTheoryLesson:
+  request:
+    schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+    branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
+    teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+    category: B
+    startsAt: '2026-12-02T16:00:00Z'
+    endsAt: '2026-12-02T16:45:00Z'
+    groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
+previewPracticalBooking:
+  request:
+    schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+    branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
+    teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+    category: B
+    startsAt: '2026-12-01T10:00:00Z'
+    endsAt: '2026-12-01T10:45:00Z'
+    enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+    vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0

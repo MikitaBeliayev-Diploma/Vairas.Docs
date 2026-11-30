@@ -3,11 +3,16 @@
   "info": {
     "title": "Vairas User Management API",
     "description": "Global profiles and idempotent commands. Internal operations require a workload JWT. Delegated and platform mutations additionally require a user JWT in X-User-Authorization. Mutations return operation receipts; fetch current resource state separately.",
-    "version": "1.0.1"
+    "version": "1.0.1",
+    "license": {
+      "name": "Proprietary — diploma project, all rights reserved",
+      "identifier": "LicenseRef-Vairas-Diploma"
+    }
   },
   "servers": [
     {
-      "url": "https://localhost:7001/"
+      "url": "https://localhost:7001",
+      "description": "Local stack started by Backend/local/stack.py; replace with the deployed origin."
     }
   ],
   "paths": {
@@ -16,6 +21,7 @@
         "tags": [
           "AssistantActor"
         ],
+        "summary": "Resolve the profile and role identifiers bound to an authenticated identity for the assistant.",
         "description": " Required workload scope and local client allowlist: profiles.binding.read.",
         "operationId": "readAssistantActorBinding",
         "requestBody": {
@@ -23,6 +29,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AssistantActorRequest"
+              },
+              "example": {
+                "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
               }
             },
             "text/json": {
@@ -45,6 +55,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssistantActorResponse"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "status": "example",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
                 }
               },
               "text/json": {
@@ -90,6 +107,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "6de3926d-7e79-5022-85ee-96a9c8e46b6b"
                 }
               }
             }
@@ -158,6 +181,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DocumentProfileResponse"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "firstName": "Jonas",
+                  "lastName": "Jonaitis",
+                  "revision": 1
                 }
               },
               "text/json": {
@@ -193,6 +222,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "57a5ffa8-7d0c-57cb-bab3-01d1f82a48d0"
                 }
               }
             }
@@ -232,6 +267,7 @@
         ],
         "summary": "Read operational status using a permitted workload identity.",
         "description": " Required workload scope and local client allowlist: profiles.status.read.",
+        "operationId": "getUserStatus",
         "parameters": [
           {
             "name": "userId",
@@ -250,6 +286,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserStatusResponse"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "active": true
                 }
               },
               "text/json": {
@@ -285,6 +325,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "469312b0-2392-5dbb-89f1-a9fb4732be7d"
                 }
               }
             }
@@ -324,6 +370,7 @@
         ],
         "summary": "Read a minimal contact projection for a configured notification/document workload.",
         "description": " Required workload scope and local client allowlist: profiles.contact.read.",
+        "operationId": "getUserContact",
         "parameters": [
           {
             "name": "userId",
@@ -342,6 +389,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserContactResponse"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "email": "learner@example.test"
                 }
               },
               "text/json": {
@@ -377,6 +428,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "0b4ee724-c71f-5372-90eb-f6e9f14553af"
                 }
               }
             }
@@ -416,6 +473,7 @@
         ],
         "summary": "Resolve a global user to its role identifiers and current status, for deactivation reconciliation.",
         "description": " Required workload scope and local client allowlist: profiles.binding.read.",
+        "operationId": "getUserRoleProfiles",
         "parameters": [
           {
             "name": "userId",
@@ -434,6 +492,14 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserRoleProfilesResult"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "status": "Active",
+                  "revision": 1,
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
                 }
               },
               "text/json": {
@@ -469,6 +535,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "703e223e-2e50-5646-88b0-9ae9f0da7566"
                 }
               }
             }
@@ -508,6 +580,7 @@
         ],
         "summary": "Resolve a role identifier to its global user and active state.",
         "description": " Required workload scope and local client allowlist: profiles.binding.read.",
+        "operationId": "getProfileBinding",
         "parameters": [
           {
             "name": "kind",
@@ -534,6 +607,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RoleProfileResult"
+                },
+                "example": {
+                  "kind": "Student",
+                  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "active": true
                 }
               },
               "text/json": {
@@ -569,6 +648,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "36dcdf6e-f820-5eeb-9750-f3a4a72e5cf4"
                 }
               }
             }
@@ -608,6 +693,7 @@
         ],
         "summary": "Deactivate a global user using both platform-operator and workload authorization.",
         "description": " Required workload scope and local client allowlist: profiles.deactivate.",
+        "operationId": "deactivateUser",
         "parameters": [
           {
             "name": "userId",
@@ -632,6 +718,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DeactivateRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "reason": "Agreed with the learner."
               }
             },
             "text/json": {
@@ -654,6 +744,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -709,6 +808,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "181c4128-d184-5c6e-b35d-13c948ad790b"
                 }
               }
             }
@@ -759,6 +864,7 @@
         ],
         "summary": "Bootstrap an administrator after checking platform and school authority.",
         "description": " Required workload scope and local client allowlist: profiles.bootstrap.",
+        "operationId": "bootstrapAdministratorProfile",
         "parameters": [
           {
             "name": "userId",
@@ -783,6 +889,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/BootstrapRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e"
               }
             },
             "text/json": {
@@ -805,6 +914,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -875,6 +993,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "f18296cd-7473-5819-9739-11bb4ad08edd"
                 }
               }
             }
@@ -954,6 +1078,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotificationBindingResponse"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+                  "active": true,
+                  "revision": 1
                 }
               },
               "text/json": {
@@ -989,6 +1119,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "9c53f93a-028a-5ab7-99be-6955ae94f559"
                 }
               }
             }
@@ -1027,6 +1163,7 @@
           "Profiles"
         ],
         "summary": "Read the current user's global profile and role bindings.",
+        "operationId": "getMyProfile",
         "responses": {
           "200": {
             "description": "OK",
@@ -1034,6 +1171,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserProfileResult"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "firstName": "Jonas",
+                  "lastName": "Jonaitis",
+                  "emailAddress": "learner@example.test",
+                  "phoneNumber": "+37060000000",
+                  "status": "Active",
+                  "revision": 1,
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "updatedAt": "2026-12-01T10:00:00Z",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
                 }
               },
               "text/json": {
@@ -1069,6 +1220,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
                 }
               }
             }
@@ -1105,6 +1262,7 @@
           "Profiles"
         ],
         "summary": "Create a profile bound to the authenticated identity.",
+        "operationId": "createMyProfile",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1120,6 +1278,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileRequest"
+              },
+              "example": {
+                "firstName": "Jonas",
+                "lastName": "Jonaitis",
+                "emailAddress": "learner@example.test",
+                "phoneNumber": "+37060000000",
+                "expectedRevision": 1,
+                "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
               }
             },
             "text/json": {
@@ -1142,6 +1308,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -1187,6 +1362,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
                 }
               }
             }
@@ -1233,6 +1414,7 @@
           "Profiles"
         ],
         "summary": "Replace personal information using the expected resource revision.",
+        "operationId": "replaceMyProfile",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1248,6 +1430,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileRequest"
+              },
+              "example": {
+                "firstName": "Jonas",
+                "lastName": "Jonaitis",
+                "emailAddress": "learner@example.test",
+                "phoneNumber": "+37060000000",
+                "expectedRevision": 1,
+                "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
               }
             },
             "text/json": {
@@ -1270,6 +1460,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -1315,6 +1514,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
                 }
               }
             }
@@ -1364,6 +1569,7 @@
         ],
         "summary": "Read the current user's global profile and role bindings.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "getMyProfileDelegated",
         "responses": {
           "200": {
             "description": "OK",
@@ -1371,6 +1577,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserProfileResult"
+                },
+                "example": {
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "firstName": "Jonas",
+                  "lastName": "Jonaitis",
+                  "emailAddress": "learner@example.test",
+                  "phoneNumber": "+37060000000",
+                  "status": "Active",
+                  "revision": 1,
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "updatedAt": "2026-12-01T10:00:00Z",
+                  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
                 }
               },
               "text/json": {
@@ -1406,6 +1626,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
                 }
               }
             }
@@ -1444,6 +1670,7 @@
         ],
         "summary": "Create a profile bound to the authenticated identity.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "createMyProfileDelegated",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1459,6 +1686,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileRequest"
+              },
+              "example": {
+                "firstName": "Jonas",
+                "lastName": "Jonaitis",
+                "emailAddress": "learner@example.test",
+                "phoneNumber": "+37060000000",
+                "expectedRevision": 1,
+                "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
               }
             },
             "text/json": {
@@ -1481,6 +1716,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -1526,6 +1770,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
                 }
               }
             }
@@ -1584,6 +1834,7 @@
         ],
         "summary": "Replace personal information using the expected resource revision.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "replaceMyProfileDelegated",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -1599,6 +1850,14 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileRequest"
+              },
+              "example": {
+                "firstName": "Jonas",
+                "lastName": "Jonaitis",
+                "emailAddress": "learner@example.test",
+                "phoneNumber": "+37060000000",
+                "expectedRevision": 1,
+                "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
               }
             },
             "text/json": {
@@ -1621,6 +1880,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -1666,6 +1934,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
                 }
               }
             }
@@ -1725,6 +1999,7 @@
           "Profiles"
         ],
         "summary": "Read a role profile; it does not establish school membership.",
+        "operationId": "getMyRoleProfile",
         "parameters": [
           {
             "name": "role",
@@ -1742,6 +2017,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RoleProfileResult"
+                },
+                "example": {
+                  "kind": "Student",
+                  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "active": true
                 }
               },
               "text/json": {
@@ -1777,6 +2058,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
                 }
               }
             }
@@ -1813,6 +2100,7 @@
           "Profiles"
         ],
         "summary": "Create or reuse a stable role profile after current authorization checks.",
+        "operationId": "createMyRoleProfile",
         "parameters": [
           {
             "name": "role",
@@ -1836,6 +2124,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RoleRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
               }
             },
             "text/json": {
@@ -1873,6 +2166,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -1928,6 +2230,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
                 }
               }
             }
@@ -1977,6 +2285,7 @@
         ],
         "summary": "Read a role profile; it does not establish school membership.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "getMyRoleProfileDelegated",
         "parameters": [
           {
             "name": "role",
@@ -1994,6 +2303,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RoleProfileResult"
+                },
+                "example": {
+                  "kind": "Student",
+                  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+                  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                  "active": true
                 }
               },
               "text/json": {
@@ -2029,6 +2344,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The resource was not found.",
+                  "status": 404,
+                  "code": "NOT_FOUND",
+                  "correlationId": "eb61c9c9-ba25-5cc6-a2f7-dfecfcda3417"
                 }
               }
             }
@@ -2067,6 +2388,7 @@
         ],
         "summary": "Create or reuse a stable role profile after current authorization checks.",
         "description": " Required workload scope and local client allowlist: profiles.mcp.write.",
+        "operationId": "createMyRoleProfileDelegated",
         "parameters": [
           {
             "name": "role",
@@ -2090,6 +2412,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RoleRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+                "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
               }
             },
             "text/json": {
@@ -2127,6 +2454,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReceipt"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "outcome": "Applied",
+                  "code": "EXAMPLE_CODE",
+                  "targetKind": "example",
+                  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+                  "resultingRevision": 1,
+                  "recordedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -2182,6 +2518,12 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiProblem"
+                },
+                "example": {
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "eb61c9c9-ba25-5cc6-a2f7-dfecfcda3417"
                 }
               }
             }
@@ -2767,19 +3109,24 @@
   },
   "tags": [
     {
-      "name": "AssistantActor"
+      "name": "AssistantActor",
+      "description": "Resolves the profile and role identifiers bound to an identity for the assistant."
     },
     {
-      "name": "DocumentProfile"
+      "name": "DocumentProfile",
+      "description": "Personal fields Document Management needs for a generated document."
     },
     {
-      "name": "InternalProfiles"
+      "name": "InternalProfiles",
+      "description": "Workload reads of user status, contact and role bindings, deactivation and administrator bootstrap."
     },
     {
-      "name": "NotificationBinding"
+      "name": "NotificationBinding",
+      "description": "Contact binding the Notifications service needs to deliver a message."
     },
     {
-      "name": "Profiles"
+      "name": "Profiles",
+      "description": "The signed-in person's global profile and their student, teacher or administrator role profiles."
     }
   ]
 }

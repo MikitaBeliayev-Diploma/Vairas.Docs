@@ -1,12 +1,15 @@
 openapi: 3.1.1
 info:
   title: Vairas Notifications API
-  description: School templates, authorized status and Pending cancellation. Durable Scheduling/Learning consumption,
-    current owner/contact revalidation and Gmail API delivery run through configured background workers. Workers
-    default to disabled until external credentials are supplied.
+  description: School templates, authorized status and Pending cancellation. Durable Scheduling/Learning consumption, current owner/contact revalidation
+    and Gmail API delivery run through configured background workers. Workers default to disabled until external credentials are supplied.
   version: 0.2.0
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
 servers:
-- url: https://localhost:7600/
+- url: https://localhost:7600
+  description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
 paths:
   /api/v1/schools/{schoolId}/notification-templates:
     get:
@@ -35,6 +38,15 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TemplateResponse'
+              example:
+              - templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                type: LessonScheduled
+                subjectTemplate: example
+                bodyTemplate: example
+                status: Active
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                updatedAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 type: array
@@ -70,6 +82,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 67f1ffb2-9f68-5fe2-93b5-482eb2ea3421
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -104,8 +122,7 @@ paths:
           format: uuid
       - name: Idempotency-Key
         in: header
-        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize
-          and return the original resource.
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
         required: true
         schema:
           type: string
@@ -115,6 +132,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateTemplateRequest'
+            example:
+              type: LessonScheduled
+              subjectTemplate: example
+              bodyTemplate: example
           text/json:
             schema:
               $ref: '#/components/schemas/CreateTemplateRequest'
@@ -149,6 +170,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                  type: LessonScheduled
+                  subjectTemplate: example
+                  bodyTemplate: example
+                  status: Active
+                  revision: 1
+                  createdAt: '2026-12-01T10:00:00Z'
+                  updatedAt: '2026-12-01T10:00:00Z'
+                replayed: true
             text/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
@@ -182,6 +215,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 67f1ffb2-9f68-5fe2-93b5-482eb2ea3421
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -231,6 +270,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TemplateResponse'
+              example:
+                templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                type: LessonScheduled
+                subjectTemplate: example
+                bodyTemplate: example
+                status: Active
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                updatedAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/TemplateResponse'
@@ -264,6 +312,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f3dd1a4a-f332-54b0-a9b9-c7ddc2991442
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -304,8 +358,7 @@ paths:
           format: uuid
       - name: Idempotency-Key
         in: header
-        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize
-          and return the original resource.
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
         required: true
         schema:
           type: string
@@ -315,6 +368,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateTemplateRequest'
+            example:
+              subjectTemplate: example
+              bodyTemplate: example
+              expectedRevision: 1
           text/json:
             schema:
               $ref: '#/components/schemas/UpdateTemplateRequest'
@@ -332,6 +389,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                  type: LessonScheduled
+                  subjectTemplate: example
+                  bodyTemplate: example
+                  status: Active
+                  revision: 1
+                  createdAt: '2026-12-01T10:00:00Z'
+                  updatedAt: '2026-12-01T10:00:00Z'
+                replayed: true
             text/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
@@ -365,6 +434,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f3dd1a4a-f332-54b0-a9b9-c7ddc2991442
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -406,8 +481,7 @@ paths:
           format: uuid
       - name: Idempotency-Key
         in: header
-        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize
-          and return the original resource.
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
         required: true
         schema:
           type: string
@@ -417,6 +491,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RevisionRequest'
+            example:
+              expectedRevision: 1
           text/json:
             schema:
               $ref: '#/components/schemas/RevisionRequest'
@@ -434,6 +510,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                  type: LessonScheduled
+                  subjectTemplate: example
+                  bodyTemplate: example
+                  status: Active
+                  revision: 1
+                  createdAt: '2026-12-01T10:00:00Z'
+                  updatedAt: '2026-12-01T10:00:00Z'
+                replayed: true
             text/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
@@ -467,6 +555,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 06ab9d65-fc51-5577-aa70-a9f8c79a02ba
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -516,6 +610,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationStatusResponse'
+              example:
+                notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
+                status: Pending
+                revision: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/NotificationStatusResponse'
@@ -549,6 +647,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 3e065fb4-7673-5b12-8b30-93d613374121
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -590,8 +694,7 @@ paths:
           format: uuid
       - name: Idempotency-Key
         in: header
-        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize
-          and return the original resource.
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
         required: true
         schema:
           type: string
@@ -601,6 +704,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RevisionRequest'
+            example:
+              expectedRevision: 1
           text/json:
             schema:
               $ref: '#/components/schemas/RevisionRequest'
@@ -618,6 +723,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfNotificationStatusResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
+                  status: Pending
+                  revision: 1
+                replayed: true
             text/json:
               schema:
                 $ref: '#/components/schemas/CommandResponseOfNotificationStatusResponse'
@@ -651,6 +763,12 @@ paths:
             application/problem+json:
               schema:
                 type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 4b9ba954-eb15-5cfc-af5f-5655bae6b488
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -826,3 +944,4 @@ components:
       bearerFormat: JWT
 tags:
 - name: Notifications
+  description: Notification templates of a school and the delivery state of individual notifications.

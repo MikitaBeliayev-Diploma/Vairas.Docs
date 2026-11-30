@@ -1,0 +1,12 @@
+# Curated examples for the assistant; keys are operationId values.
+sendChatMessage:
+  request:
+    text: What lessons do I have this week?
+  error:
+    status: 409
+    body:
+      type: about:blank
+      title: The chat request could not be completed.
+      status: 409
+      code: RUN_ALREADY_ACTIVE
+      correlationId: 635a940a-f71b-5440-9bee-b7e811fbce6c

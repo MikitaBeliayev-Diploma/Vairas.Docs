@@ -3,11 +3,16 @@
   "info": {
     "title": "Vairas Vehicle Management API",
     "description": "Tenant-authorized fleet resources and durable planned state changes. Maintenance is reserved. Scheduling gate is an external dependency; disabled coordination returns 503 before effects.",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "license": {
+      "name": "Proprietary — diploma project, all rights reserved",
+      "identifier": "LicenseRef-Vairas-Diploma"
+    }
   },
   "servers": [
     {
-      "url": "https://localhost:7400/"
+      "url": "https://localhost:7400",
+      "description": "Local stack started by Backend/local/stack.py; replace with the deployed origin."
     }
   ],
   "paths": {
@@ -76,6 +81,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SchedulingVehicleSnapshot"
+                },
+                "example": {
+                  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "category": "B",
+                  "revision": 1,
+                  "eligible": true,
+                  "gateSupported": true,
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -131,6 +147,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "0250c17e-6646-5df6-822d-fd4e8913cd95"
                 }
               }
             }
@@ -222,6 +245,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehicleOwnershipSnapshot"
+                },
+                "example": {
+                  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "revision": 1,
+                  "gateSupported": true,
+                  "validUntil": "2026-12-01T10:45:00Z"
                 }
               },
               "text/json": {
@@ -277,6 +307,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "44416258-ef7f-5f99-94ae-7651f64691fc"
                 }
               }
             }
@@ -394,6 +431,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehicleEligibilityResponse"
+                },
+                "example": {
+                  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                  "eligible": true,
+                  "vehicleStatus": "Active",
+                  "vehicleVersion": 1,
+                  "reasons": [
+                    "Agreed with the learner."
+                  ]
                 }
               },
               "text/json": {
@@ -449,6 +495,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "ee47e005-2c9c-523d-9334-ae6285f2376a"
                 }
               }
             }
@@ -542,6 +595,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StateChangeRequest"
+              },
+              "example": {
+                "operationType": "Deactivate",
+                "expectedVehicleRevision": 1,
+                "reason": "Agreed with the learner."
               }
             },
             "text/json": {
@@ -603,6 +661,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StateChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                  "operationType": "Deactivate",
+                  "status": "Pending",
+                  "blockId": "d5f7a085-a781-5556-a226-2ef473e5d4ec",
+                  "resultVehicleStatus": "Active",
+                  "errorCode": "EXAMPLE_CODE",
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "updatedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -658,6 +727,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "24b5cb48-2604-5180-ab97-8d737825ae03"
                 }
               }
             }
@@ -758,6 +834,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StateChangeResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                  "operationType": "Deactivate",
+                  "status": "Pending",
+                  "blockId": "d5f7a085-a781-5556-a226-2ef473e5d4ec",
+                  "resultVehicleStatus": "Active",
+                  "errorCode": "EXAMPLE_CODE",
+                  "createdAt": "2026-12-01T10:00:00Z",
+                  "updatedAt": "2026-12-01T10:00:00Z"
                 }
               },
               "text/json": {
@@ -813,6 +900,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "4c972b74-6ee1-5c05-9429-2082139622af"
                 }
               }
             }
@@ -916,6 +1010,34 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehicleListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                      "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                      "registrationCountryCode": "LT",
+                      "registrationNumber": "ABC123",
+                      "manufacturer": "Toyota",
+                      "model": "Corolla",
+                      "manufactureYear": 1,
+                      "transmission": "Manual",
+                      "status": "Active",
+                      "revision": 1,
+                      "categories": [
+                        "example"
+                      ],
+                      "teacherAssignments": [
+                        {
+                          "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                          "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                          "assignedAt": "2026-12-01T10:00:00Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "nextCursor": "4a2200e9-7792-51b1-95ff-1b5d53370f54"
                 }
               },
               "text/json": {
@@ -971,6 +1093,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "760ed183-75b3-5bd3-a9ae-f1280abfac59"
                 }
               }
             }
@@ -1053,6 +1182,18 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateVehicleRequest"
+              },
+              "example": {
+                "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                "registrationCountryCode": "LT",
+                "registrationNumber": "ABC123",
+                "manufacturer": "Toyota",
+                "model": "Corolla",
+                "manufactureYear": 1,
+                "transmission": "Manual",
+                "categories": [
+                  "example"
+                ]
               }
             },
             "text/json": {
@@ -1108,6 +1249,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "registrationCountryCode": "LT",
+                    "registrationNumber": "ABC123",
+                    "manufacturer": "Toyota",
+                    "model": "Corolla",
+                    "manufactureYear": 1,
+                    "transmission": "Manual",
+                    "status": "Active",
+                    "revision": 1,
+                    "categories": [
+                      "example"
+                    ],
+                    "teacherAssignments": [
+                      {
+                        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                        "assignedAt": "2026-12-01T10:00:00Z"
+                      }
+                    ]
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -1163,6 +1331,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "760ed183-75b3-5bd3-a9ae-f1280abfac59"
                 }
               }
             }
@@ -1254,6 +1429,29 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehicleResponse"
+                },
+                "example": {
+                  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                  "registrationCountryCode": "LT",
+                  "registrationNumber": "ABC123",
+                  "manufacturer": "Toyota",
+                  "model": "Corolla",
+                  "manufactureYear": 1,
+                  "transmission": "Manual",
+                  "status": "Active",
+                  "revision": 1,
+                  "categories": [
+                    "example"
+                  ],
+                  "teacherAssignments": [
+                    {
+                      "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                      "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                      "assignedAt": "2026-12-01T10:00:00Z"
+                    }
+                  ]
                 }
               },
               "text/json": {
@@ -1309,6 +1507,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "a2ef1f23-a372-586c-a964-01bfb42075fc"
                 }
               }
             }
@@ -1400,6 +1605,15 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateVehicleRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "registrationCountryCode": "LT",
+                "registrationNumber": "ABC123",
+                "manufacturer": "Toyota",
+                "model": "Corolla",
+                "manufactureYear": 1,
+                "transmission": "Manual"
               }
             },
             "text/json": {
@@ -1427,6 +1641,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "registrationCountryCode": "LT",
+                    "registrationNumber": "ABC123",
+                    "manufacturer": "Toyota",
+                    "model": "Corolla",
+                    "manufactureYear": 1,
+                    "transmission": "Manual",
+                    "status": "Active",
+                    "revision": 1,
+                    "categories": [
+                      "example"
+                    ],
+                    "teacherAssignments": [
+                      {
+                        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                        "assignedAt": "2026-12-01T10:00:00Z"
+                      }
+                    ]
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -1482,6 +1723,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "a2ef1f23-a372-586c-a964-01bfb42075fc"
                 }
               }
             }
@@ -1575,6 +1823,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReplaceCategoriesRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "categories": [
+                  "example"
+                ]
               }
             },
             "text/json": {
@@ -1602,6 +1856,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "registrationCountryCode": "LT",
+                    "registrationNumber": "ABC123",
+                    "manufacturer": "Toyota",
+                    "model": "Corolla",
+                    "manufactureYear": 1,
+                    "transmission": "Manual",
+                    "status": "Active",
+                    "revision": 1,
+                    "categories": [
+                      "example"
+                    ],
+                    "teacherAssignments": [
+                      {
+                        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                        "assignedAt": "2026-12-01T10:00:00Z"
+                      }
+                    ]
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -1657,6 +1938,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "7d637178-7ab8-5bb2-aff3-6dcb96511b76"
                 }
               }
             }
@@ -1750,6 +2038,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReplaceTeacherAssignmentsRequest"
+              },
+              "example": {
+                "expectedRevision": 1,
+                "teacherIds": [
+                  "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+                ]
               }
             },
             "text/json": {
@@ -1777,6 +2071,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MutationResponse"
+                },
+                "example": {
+                  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+                  "resource": {
+                    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+                    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+                    "registrationCountryCode": "LT",
+                    "registrationNumber": "ABC123",
+                    "manufacturer": "Toyota",
+                    "model": "Corolla",
+                    "manufactureYear": 1,
+                    "transmission": "Manual",
+                    "status": "Active",
+                    "revision": 1,
+                    "categories": [
+                      "example"
+                    ],
+                    "teacherAssignments": [
+                      {
+                        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+                        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+                        "assignedAt": "2026-12-01T10:00:00Z"
+                      }
+                    ]
+                  },
+                  "replayed": true
                 }
               },
               "text/json": {
@@ -1832,6 +2153,13 @@
               "application/problem+json": {
                 "schema": {
                   "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "ddd380f4-e857-5293-91ec-c346ba4b7932"
                 }
               }
             }
@@ -2439,13 +2767,16 @@
   },
   "tags": [
     {
-      "name": "InternalVehicles"
+      "name": "InternalVehicles",
+      "description": "Vehicle eligibility for a lesson, read by Scheduling and other services."
     },
     {
-      "name": "VehicleOperations"
+      "name": "VehicleOperations",
+      "description": "Deactivation and reactivation of a vehicle as a durable operation coordinated with Scheduling."
     },
     {
-      "name": "Vehicles"
+      "name": "Vehicles",
+      "description": "Training vehicles of a school, their licence categories and assigned instructors."
     }
   ]
 }

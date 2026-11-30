@@ -2,13 +2,15 @@ openapi: 3.1.0
 info:
   title: Vairas operational probes
   version: 0.2.0
-  description: 'Shared health contract: User Management implements these routes; other service/gateway/MCP probes
-    remain deployment requirements. Readiness checks local prerequisites, not remote Auth/School/Chat or broker
+  description: 'Shared health contract implemented by all eleven services. Readiness checks local prerequisites, not remote Auth/School/Chat or broker
     admission. Probe ingress is restricted by deployment policy.'
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
 servers:
-- url: http://localhost:5151
-  description: Implemented User Management loopback origin. Other service/gateway/MCP origins are proposed and must
-    be configured individually.
+- url: https://localhost:7001
+  description: User Management in the local stack. Every service, the Gateway and the MCP Server expose the same two
+    probes on their own origin (ports 7000–7900).
 security: []
 paths:
   /health/live:

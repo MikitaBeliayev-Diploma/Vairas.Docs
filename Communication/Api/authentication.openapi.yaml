@@ -1,13 +1,16 @@
 openapi: 3.1.1
 info:
   title: Vairas Authentication API
-  description: Global identity, verified local credentials, browser-bound external OIDC login/link, sessions and
-    scoped workload tokens. No profiles or school roles are created. Registration/challenge acknowledgments do not
-    disclose account existence. User access tokens last at most 15 minutes; refresh tokens rotate once. Email links
-    are delivered asynchronously through SMTP.
+  description: Global identity, verified local credentials, browser-bound external OIDC login/link, sessions and scoped workload tokens. No profiles
+    or school roles are created. Registration/challenge acknowledgments do not disclose account existence. User access tokens last at most 15
+    minutes; refresh tokens rotate once. Email links are delivered asynchronously through SMTP.
   version: 1.0.0
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
 servers:
-- url: https://localhost:7100/
+- url: https://localhost:7100
+  description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
 paths:
   /api/v1/auth/registrations:
     post:
@@ -20,6 +23,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CredentialsRequest'
+            example:
+              email: learner@example.test
+              password: Synthetic-Passw0rd!
           text/json:
             schema:
               $ref: '#/components/schemas/CredentialsRequest'
@@ -52,6 +58,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 53b998d5-571d-5470-af6f-e218900e7291
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -70,6 +81,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AcceptedResponse'
+              example:
+                message: Example text.
             text/json:
               schema:
                 $ref: '#/components/schemas/AcceptedResponse'
@@ -103,6 +116,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CredentialsRequest'
+            example:
+              email: learner@example.test
+              password: Synthetic-Passw0rd!
           text/json:
             schema:
               $ref: '#/components/schemas/CredentialsRequest'
@@ -135,6 +151,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 707ec0ea-7321-5f38-9c37-234c0f395639
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -153,6 +174,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenPair'
+              example:
+                accessToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                refreshToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                tokenType: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                expiresIn: 1
+                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
             text/json:
               schema:
                 $ref: '#/components/schemas/TokenPair'
@@ -186,6 +214,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RefreshRequest'
+            example:
+              refreshToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
           text/json:
             schema:
               $ref: '#/components/schemas/RefreshRequest'
@@ -218,6 +248,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 9c3c57a3-e898-5f4e-9622-fcbbf07fd8f9
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -236,6 +271,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenPair'
+              example:
+                accessToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                refreshToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                tokenType: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                expiresIn: 1
+                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
             text/json:
               schema:
                 $ref: '#/components/schemas/TokenPair'
@@ -269,6 +311,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ChallengeRequest'
+            example:
+              email: learner@example.test
+              purpose: example
           text/json:
             schema:
               $ref: '#/components/schemas/ChallengeRequest'
@@ -301,6 +346,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 042d2375-e304-5a4c-8737-fd6b64fc1f8c
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -319,6 +369,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AcceptedResponse'
+              example:
+                message: Example text.
             text/json:
               schema:
                 $ref: '#/components/schemas/AcceptedResponse'
@@ -352,6 +404,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ChallengeCompletionRequest'
+            example:
+              challengeToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+              newPassword: Synthetic-Passw0rd!
           text/json:
             schema:
               $ref: '#/components/schemas/ChallengeCompletionRequest'
@@ -384,6 +439,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 6f0b7dbc-839f-5b38-bad5-c6ebf7e1da67
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -402,6 +462,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AcceptedResponse'
+              example:
+                message: Example text.
             text/json:
               schema:
                 $ref: '#/components/schemas/AcceptedResponse'
@@ -429,15 +491,19 @@ paths:
       tags:
       - Authentication
       summary: Begin a configured external OIDC login or an authenticated explicit link.
-      description: Requires a Secure HttpOnly browser correlation cookie. The frontend forwards code/state by JSON
-        POST after the allowlisted provider redirect. Link additionally requires a currently active user bearer
-        session. Transactions are single-use and expire after ten minutes; matching email never authorizes linking.
+      description: Requires a Secure HttpOnly browser correlation cookie. The frontend forwards code/state by JSON POST after the allowlisted
+        provider redirect. Link additionally requires a currently active user bearer session. Transactions are single-use and expire after ten
+        minutes; matching email never authorizes linking.
       operationId: beginOidc
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/OidcStartRequest'
+            example:
+              issuer: example
+              redirectUri: https://localhost:7000/api/v1/example
+              purpose: example
           text/json:
             schema:
               $ref: '#/components/schemas/OidcStartRequest'
@@ -470,6 +536,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 1e77710a-c467-51e6-be99-f64a0143a97c
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -488,6 +559,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OidcRedirect'
+              example:
+                authorizationUrl: https://localhost:7000/api/v1/example
             text/json:
               schema:
                 $ref: '#/components/schemas/OidcRedirect'
@@ -515,15 +588,18 @@ paths:
       tags:
       - Authentication
       summary: Complete the single-use browser-bound OIDC exchange.
-      description: Requires a Secure HttpOnly browser correlation cookie. The frontend forwards code/state by JSON
-        POST after the allowlisted provider redirect. Link additionally requires a currently active user bearer
-        session. Transactions are single-use and expire after ten minutes; matching email never authorizes linking.
+      description: Requires a Secure HttpOnly browser correlation cookie. The frontend forwards code/state by JSON POST after the allowlisted
+        provider redirect. Link additionally requires a currently active user bearer session. Transactions are single-use and expire after ten
+        minutes; matching email never authorizes linking.
       operationId: completeOidc
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/OidcCallbackRequest'
+            example:
+              code: EXAMPLE_CODE
+              state: example
           text/json:
             schema:
               $ref: '#/components/schemas/OidcCallbackRequest'
@@ -556,6 +632,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 4fcf284f-8665-549c-a865-78f26780757b
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -574,6 +655,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TokenPair'
+              example:
+                accessToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                refreshToken: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                tokenType: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                expiresIn: 1
+                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
             text/json:
               schema:
                 $ref: '#/components/schemas/TokenPair'
@@ -601,9 +689,9 @@ paths:
       tags:
       - Authentication
       summary: Revoke an owned session using a stable idempotency key.
-      description: Only the identity's own sessions. Successful and authenticated not-found outcomes retain the
-        key binding; changed target/identity conflicts. A completed self-logout can replay its saved receipt with
-        the original still-unexpired JWT; this exception authorizes no other action.
+      description: Only the identity's own sessions. Successful and authenticated not-found outcomes retain the key binding; changed target/identity
+        conflicts. A completed self-logout can replay its saved receipt with the original still-unexpired JWT; this exception authorizes no other
+        action.
       operationId: revokeOwnSession
       parameters:
       - name: sessionId
@@ -643,6 +731,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 388c939c-6ee2-51c6-a6b7-d923c6050815
         '429':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -661,6 +754,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionRevocation'
+              example:
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
             text/json:
               schema:
                 $ref: '#/components/schemas/SessionRevocation'
@@ -689,10 +784,9 @@ paths:
       tags:
       - Identity
       summary: Obtain a scoped workload token for an allowlisted service client.
-      description: Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires
-        subject_token/access-token type, one configured resource, school_id and a subset of read/preview scopes.
-        Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1 additionally requires its separate
-        enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token
+      description: Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires subject_token/access-token
+        type, one configured resource, school_id and a subset of read/preview scopes. Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1
+        additionally requires its separate enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token
         grant. Exchange success additionally returns issued_token_type. Never publish this endpoint through Gateway.
       operationId: acquireUserManagementWorkloadToken
       requestBody:
@@ -729,6 +823,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WorkloadTokenResponse'
+              example:
+                access_token: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                token_type: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
+                expires_in: 1
+                scope: example
+                issued_token_type: eyJhbGciOiJSUzI1NiJ9.synthetic.signature
             text/json:
               schema:
                 $ref: '#/components/schemas/WorkloadTokenResponse'
@@ -762,6 +862,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: bd5c95af-1128-5a55-a60e-3f25750c6a95
         '415':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -798,6 +903,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SessionValidationRequest'
+            example:
+              identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+              sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
           text/json:
             schema:
               $ref: '#/components/schemas/SessionValidationRequest'
@@ -812,6 +920,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionValidationResult'
+              example:
+                active: true
+                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                validUntil: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/SessionValidationResult'
@@ -851,6 +964,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 39a14b4d-08c1-5bf9-b355-16adfa92cf6c
         '415':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -924,6 +1042,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VerifiedEmailResponse'
+              example:
+                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                eligible: true
+                email: learner@example.test
+                revision: example
+                validUntil: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/VerifiedEmailResponse'
@@ -957,6 +1081,11 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/AuthProblem'
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f6a24151-e81f-550a-8e14-891de638ab3a
         '415':
           description: Non-disclosing error; preserve code and correlationId.
           content:
@@ -1239,5 +1368,8 @@ components:
             identity.contact.read: Read verified login email for Notifications
 tags:
 - name: Authentication
+  description: Registration, sign-in, token refresh, sign-out and e-mail challenges for people.
 - name: Identity
+  description: OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange.
 - name: VerifiedEmail
+  description: Internal read of an identity's verified e-mail address.

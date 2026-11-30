@@ -1,11 +1,15 @@
 openapi: 3.1.1
 info:
   title: Vairas Learning Tracking API
-  description: Versioned curricula, confirmed practical records, teacher-confirmed attendance, derived progress,
-    assessor readiness and immutable journal/completion evidence.
+  description: Versioned curricula, confirmed practical records, teacher-confirmed attendance, derived progress, assessor readiness and immutable
+    journal/completion evidence.
   version: 1.0.0
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
 servers:
-- url: https://localhost:7500/
+- url: https://localhost:7500
+  description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
 paths:
   /internal/v1/documents/evidence/{snapshotId}:
     get:
@@ -46,6 +50,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentEvidencePayload'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                kind: example
+                dependencyRevision: 1
+                currentDependencyRevision: 1
+                status: example
+                isCurrent: true
+                sourcesVerified: true
+                sourceSnapshotVersion: '1'
+                schemaVersion: '1'
+                preparedAt: '2026-12-01T10:00:00Z'
+                rows:
+                - kind: example
+                  itemId: ad7f0b4f-ba91-5ba5-b955-5c26e762ab30
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  state: example
+                  creditedMinutes: 1
+                  actualStart: '2026-12-01T10:00:00Z'
+                  actualEnd: '2026-12-01T10:45:00Z'
+                  distanceKm: 1.5
+                  topics:
+                  - example
+                  confirmations:
+                  - example
+                  outcome: example
+                  mark: 1
+                checks:
+                - code: EXAMPLE_CODE
+                  field: example
+                  outcome: example
+                  explanation: example
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                ruleSources:
+                - code: EXAMPLE_CODE
+                  sourceUri: https://localhost:7000/api/v1/example
+                  edition: example
+                  applicability: example
+                  verifiedBy: 91fea80a-b003-535e-b69b-c69172bc8560
+                  verifiedAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/DocumentEvidencePayload'
@@ -59,6 +105,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f694c8e4-96bd-5b0f-8ec3-f850472a8d67
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -94,6 +148,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentRevisionResponse'
+              example:
+                dependencyRevision: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/DocumentRevisionResponse'
@@ -107,6 +163,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 43a72ee4-92b2-5fd4-822f-02d0197e7bd5
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -131,6 +195,17 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DocumentReleaseRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+              expectedDependencyRevision: 1
+              documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+              actorUserId: d32b8f93-0037-5958-add7-d8b6cd80b572
+              kind: example
+              artifactDigest: abababababababababababababababababababababababababababababababab
+              purpose: example
+              teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
           text/json:
             schema:
               $ref: '#/components/schemas/DocumentReleaseRequest'
@@ -148,6 +223,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentReleaseResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                status: example
+                evaluatedRevision: 1
+                decidedAt: '2026-12-01T10:00:00Z'
+                reason: Agreed with the learner.
             text/json:
               schema:
                 $ref: '#/components/schemas/DocumentReleaseResponse'
@@ -161,6 +242,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 05a8fbd5-bc9a-510a-b9ea-f4e884ff6b32
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -200,6 +289,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentReleaseResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                status: example
+                evaluatedRevision: 1
+                decidedAt: '2026-12-01T10:00:00Z'
+                reason: Agreed with the learner.
             text/json:
               schema:
                 $ref: '#/components/schemas/DocumentReleaseResponse'
@@ -213,6 +308,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 05a8fbd5-bc9a-510a-b9ea-f4e884ff6b32
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -248,6 +351,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConfirmedPracticalRecordsResponse'
+              example:
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                snapshotVersion: '1'
+                records:
+                - recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                  revision: 1
+                  actualMinutes: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/ConfirmedPracticalRecordsResponse'
@@ -261,6 +371,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: e1b4774d-7d09-5d6a-899f-92a1bfb426d1
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -296,6 +414,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
+              example:
+                snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                kind: Journal
+                status: Ready
+                dependencyRevision: 1
+                checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                current: true
+                checks:
+                - code: EXAMPLE_CODE
+                  field: example
+                  scope: Snapshot
+                  evidenceItemId: 62a6fe28-a51a-5691-8830-fd87bd4fab71
+                  outcome: Satisfied
+                  explanation: example
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
             text/json:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
@@ -309,6 +444,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 2172c111-37a0-52c0-9456-74434246e9ec
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -326,6 +469,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PlanningInputsRequest'
+            example:
+              inputs:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              actorUserId: d32b8f93-0037-5958-add7-d8b6cd80b572
           text/json:
             schema:
               $ref: '#/components/schemas/PlanningInputsRequest'
@@ -343,6 +490,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LearningPlan'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                version: '1'
+                complete: true
+                demands:
+                - demandId: fccf536d-bc0c-5036-b757-f1e8911e9165
+                  kind: Theory
+                  durationMinutes: 1
+                  count: 1
+                  options:
+                  - schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                    branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
+                    teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                    category: B
+                    startsAt: '2026-12-01T10:00:00Z'
+                    endsAt: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/LearningPlan'
@@ -356,6 +520,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: b279771b-7e5a-5ac6-af78-a7bf37f5df4b
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -373,6 +545,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AssessmentEvidenceRequest'
+            example:
+              request:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                readinessEvaluationId: c0eb9f43-4500-511b-bfaa-7937bae9d257
+                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
+                startsAt: '2026-12-01T10:00:00Z'
+                endsAt: '2026-12-01T10:45:00Z'
+                reason: Agreed with the learner.
+              actorUserId: d32b8f93-0037-5958-add7-d8b6cd80b572
           text/json:
             schema:
               $ref: '#/components/schemas/AssessmentEvidenceRequest'
@@ -390,6 +574,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssessmentEvidence'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                readinessEvaluationId: c0eb9f43-4500-511b-bfaa-7937bae9d257
+                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                kind: Theory
+                category: B
+                allowed: true
+                legalApplicabilityVerified: true
+                validUntil: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/AssessmentEvidence'
@@ -403,6 +598,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: e451e9d2-9751-52dc-bb00-540edac6c90f
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -413,14 +616,18 @@ paths:
     post:
       tags:
       - Internal
-      summary: Report whether an additional lesson of the given kind addresses an outstanding requirement of the
-        enrollment (US-010).
+      summary: Report whether an additional lesson of the given kind addresses an outstanding requirement of the enrollment (US-010).
       operationId: getLearningTrainingRequirement
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/TrainingRequirementRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              kind: Theory
+              actorUserId: d32b8f93-0037-5958-add7-d8b6cd80b572
           text/json:
             schema:
               $ref: '#/components/schemas/TrainingRequirementRequest'
@@ -438,6 +645,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainingRequirementEvidence'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: Theory
+                outstanding: true
+                validUntil: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/TrainingRequirementEvidence'
@@ -451,6 +664,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 1d576dd3-bd6f-511e-8e62-4389b652df94
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -468,6 +689,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProgrammeApplicabilityRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
+              programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
           text/json:
             schema:
               $ref: '#/components/schemas/ProgrammeApplicabilityRequest'
@@ -485,6 +711,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgrammeApplicabilityResponse'
+              example:
+                allowed: true
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                validUntil: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgrammeApplicabilityResponse'
@@ -498,6 +731,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 6f1a1967-e297-538b-99b0-f5640bf498ca
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -533,6 +774,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Roster'
+              example:
+                groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                membershipVersion: 1
+                participants:
+                - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
             text/json:
               schema:
                 $ref: '#/components/schemas/Roster'
@@ -546,6 +794,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f539e2e7-4c58-5c8e-874f-dc5684d9bb97
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -585,6 +841,23 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TheoryRecordResult'
+              example:
+              - recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  attendanceRows:
+                  - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                    attendance: Present
+                confirmedBy: f81241bb-e010-5cae-aee5-b9855dddb548
+                confirmedAt: '2026-12-01T10:00:00Z'
+                sourceCurrent: true
             text/json:
               schema:
                 type: array
@@ -600,6 +873,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 9b187983-9044-5686-a2d1-776936f3bb2a
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -639,6 +920,27 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PracticalRecordResult'
+              example:
+              - recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  distanceKm: 1.5
+                  topicIds:
+                  - c821a626-f655-53cb-92e5-32acb8e6b227
+                responses:
+                - role: Instructor
+                  response: Confirm
+                  factVersion: 1
+                creditEligible: true
             text/json:
               schema:
                 type: array
@@ -654,6 +956,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f2bb6d57-9814-5f57-8f7c-3c65cd6f2b77
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -689,6 +999,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LessonSourceSnapshotResult'
+              example:
+                sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                lessonRevision: 1
+                freshness: Current
+                physicallyCompleted: true
+                actualStart: '2026-12-01T10:00:00Z'
+                actualEnd: '2026-12-01T10:45:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/LessonSourceSnapshotResult'
@@ -702,6 +1020,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 6b843236-f94d-5dc7-978e-93a813412755
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -727,6 +1053,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PracticalFactsRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+              programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+              sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+              trainingMinutes: 1
+              distanceKm: 1.5
+              topicIds:
+              - c821a626-f655-53cb-92e5-32acb8e6b227
+              durationExplanation: example
+              expectedRevision: 1
+              correctionReason: Agreed with the learner.
           text/json:
             schema:
               $ref: '#/components/schemas/PracticalFactsRequest'
@@ -744,6 +1083,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  distanceKm: 1.5
+                  topicIds:
+                  - c821a626-f655-53cb-92e5-32acb8e6b227
+                responses:
+                - role: Instructor
+                  response: Confirm
+                  factVersion: 1
+                creditEligible: true
             text/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
@@ -757,6 +1117,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: da878ec4-f291-5c88-b8ec-fdbb14a47460
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -792,6 +1160,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  distanceKm: 1.5
+                  topicIds:
+                  - c821a626-f655-53cb-92e5-32acb8e6b227
+                responses:
+                - role: Instructor
+                  response: Confirm
+                  factVersion: 1
+                creditEligible: true
             text/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
@@ -805,6 +1194,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 81d65316-c3a1-5877-91c6-13e87fbf1118
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -836,6 +1233,19 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PracticalFactsRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+              programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+              sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+              trainingMinutes: 1
+              distanceKm: 1.5
+              topicIds:
+              - c821a626-f655-53cb-92e5-32acb8e6b227
+              durationExplanation: example
+              expectedRevision: 1
+              correctionReason: Agreed with the learner.
           text/json:
             schema:
               $ref: '#/components/schemas/PracticalFactsRequest'
@@ -853,6 +1263,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  distanceKm: 1.5
+                  topicIds:
+                  - c821a626-f655-53cb-92e5-32acb8e6b227
+                responses:
+                - role: Instructor
+                  response: Confirm
+                  factVersion: 1
+                creditEligible: true
             text/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
@@ -866,6 +1297,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f0f709a3-3dfb-54a5-a3d8-63c4e333dc0a
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -903,6 +1342,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ConfirmationRequest'
+            example:
+              revision: 1
           text/json:
             schema:
               $ref: '#/components/schemas/ConfirmationRequest'
@@ -920,6 +1361,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  distanceKm: 1.5
+                  topicIds:
+                  - c821a626-f655-53cb-92e5-32acb8e6b227
+                responses:
+                - role: Instructor
+                  response: Confirm
+                  factVersion: 1
+                creditEligible: true
             text/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
@@ -933,6 +1395,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 5e0aa87d-2a05-5ce3-8638-1db23bc13096
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -970,6 +1440,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/DisputeRequest'
+            example:
+              revision: 1
+              reason: Agreed with the learner.
           text/json:
             schema:
               $ref: '#/components/schemas/DisputeRequest'
@@ -987,6 +1460,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  distanceKm: 1.5
+                  topicIds:
+                  - c821a626-f655-53cb-92e5-32acb8e6b227
+                responses:
+                - role: Instructor
+                  response: Confirm
+                  factVersion: 1
+                creditEligible: true
             text/json:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
@@ -1000,6 +1494,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 0e38e61a-9260-530f-8eee-524d7fd3560b
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1025,6 +1527,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TheoryFactsRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+              sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+              trainingMinutes: 1
+              attendanceRows:
+              - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                attendance: Present
+              durationExplanation: example
+              expectedRevision: 1
+              correctionReason: Agreed with the learner.
           text/json:
             schema:
               $ref: '#/components/schemas/TheoryFactsRequest'
@@ -1042,6 +1556,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  attendanceRows:
+                  - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                    attendance: Present
+                confirmedBy: f81241bb-e010-5cae-aee5-b9855dddb548
+                confirmedAt: '2026-12-01T10:00:00Z'
+                sourceCurrent: true
             text/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
@@ -1055,6 +1586,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 32c7ec78-d331-5e89-8dad-c63c590ce54c
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1090,6 +1629,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  attendanceRows:
+                  - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                    attendance: Present
+                confirmedBy: f81241bb-e010-5cae-aee5-b9855dddb548
+                confirmedAt: '2026-12-01T10:00:00Z'
+                sourceCurrent: true
             text/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
@@ -1103,6 +1659,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: d4ccaf1d-a92c-5e80-92cb-c09d7bf9451e
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1134,6 +1698,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TheoryFactsRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+              sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+              trainingMinutes: 1
+              attendanceRows:
+              - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                attendance: Present
+              durationExplanation: example
+              expectedRevision: 1
+              correctionReason: Agreed with the learner.
           text/json:
             schema:
               $ref: '#/components/schemas/TheoryFactsRequest'
@@ -1151,6 +1727,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  attendanceRows:
+                  - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                    attendance: Present
+                confirmedBy: f81241bb-e010-5cae-aee5-b9855dddb548
+                confirmedAt: '2026-12-01T10:00:00Z'
+                sourceCurrent: true
             text/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
@@ -1164,6 +1757,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: e009a56b-3670-5290-bc22-b47f6973a0e6
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1201,6 +1802,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ConfirmationRequest'
+            example:
+              revision: 1
           text/json:
             schema:
               $ref: '#/components/schemas/ConfirmationRequest'
@@ -1218,6 +1821,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
+              example:
+                recordId: c75a1a26-110c-5898-9a2f-9c3e9686e88c
+                revision: 1
+                factVersion: 1
+                status: example
+                facts:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  sourceSnapshotId: 12b70fe5-c36f-54a4-b104-e7fbb3b6e688
+                  trainingMinutes: 1
+                  attendanceRows:
+                  - enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                    studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                    attendance: Present
+                confirmedBy: f81241bb-e010-5cae-aee5-b9855dddb548
+                confirmedAt: '2026-12-01T10:00:00Z'
+                sourceCurrent: true
             text/json:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
@@ -1231,6 +1851,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 71fd9104-8069-5f81-b372-74e354d79faf
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1266,6 +1894,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationSourceResponse'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                revision: 1
+                kind: example
+                status: example
+                startsAt: '2026-12-01T10:00:00Z'
+                endsAt: '2026-12-01T10:45:00Z'
+                enrollmentIds:
+                - 2cc78201-af41-5d29-baaf-1963161de06a
+                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                assessedAt: '2026-12-01T10:00:00Z'
+                outcome: example
             text/json:
               schema:
                 $ref: '#/components/schemas/NotificationSourceResponse'
@@ -1279,6 +1920,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 6cd6a3c6-a7a1-5262-9784-319860e4f1e2
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1304,6 +1953,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateProgramRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              categoryCode: B
+              name: Example
           text/json:
             schema:
               $ref: '#/components/schemas/CreateProgramRequest'
@@ -1321,6 +1974,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgramResponse'
+              example:
+                programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                categoryCode: B
+                name: Example
+                revision: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgramResponse'
@@ -1334,6 +1993,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 08840c45-425a-53fb-949a-4bf864f41e31
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1366,6 +2033,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ProgramResponse'
+              example:
+              - programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                categoryCode: B
+                name: Example
+                revision: 1
             text/json:
               schema:
                 type: array
@@ -1381,6 +2054,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 08840c45-425a-53fb-949a-4bf864f41e31
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1420,6 +2101,60 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ProgramVersionResponse'
+              example:
+              - programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                version: 1
+                status: Draft
+                revision: 1
+                curriculum:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  expectedRevision: 1
+                  pathwayCode: EXAMPLE_CODE
+                  requiredTheoryMinutes: 1
+                  requiredPracticalMinutes: 1
+                  theoryMinutesPerUnit: 1
+                  practicalMinutesPerUnit: 1
+                  effectiveFrom: '2026-12-01'
+                  effectiveTo: '2026-12-01'
+                  checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                  topics:
+                  - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                    key: example
+                    name: Example
+                  assessments:
+                  - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                    definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                    code: EXAMPLE_CODE
+                    name: Example
+                    trainingKind: Theory
+                    stage: Midterm
+                    minimumMark: 1
+                    maximumMark: 1
+                    passingMark: 1
+                    requiredForCompletion: true
+                    topicIds:
+                    - c821a626-f655-53cb-92e5-32acb8e6b227
+                    requirements:
+                    - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                      code: EXAMPLE_CODE
+                      kind: MinimumTheoryMinutes
+                  sources:
+                  - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                    ruleCode: EXAMPLE_CODE
+                    sourceUri: https://localhost:7000/api/v1/example
+                    edition: example
+                    applicability: example
+                    effectiveFrom: '2026-12-01'
+                    effectiveTo: '2026-12-01'
+                    unitDescription: Example text.
+                    verified: true
+                  planningPolicies:
+                  - kind: Theory
+                    lessonMinutes: 1
+                    allowShortFinalLesson: true
+                    minimumFinalLessonMinutes: 1
             text/json:
               schema:
                 type: array
@@ -1435,6 +2170,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 9c8a5911-284e-52c0-a923-837d611c71ff
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1465,6 +2208,53 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProgramVersionRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              expectedRevision: 1
+              pathwayCode: EXAMPLE_CODE
+              requiredTheoryMinutes: 1
+              requiredPracticalMinutes: 1
+              theoryMinutesPerUnit: 1
+              practicalMinutesPerUnit: 1
+              effectiveFrom: '2026-12-01'
+              effectiveTo: '2026-12-01'
+              checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+              topics:
+              - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                key: example
+                name: Example
+              assessments:
+              - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                code: EXAMPLE_CODE
+                name: Example
+                trainingKind: Theory
+                stage: Midterm
+                minimumMark: 1
+                maximumMark: 1
+                passingMark: 1
+                requiredForCompletion: true
+                topicIds:
+                - c821a626-f655-53cb-92e5-32acb8e6b227
+                requirements:
+                - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                  code: EXAMPLE_CODE
+                  kind: MinimumTheoryMinutes
+              sources:
+              - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                ruleCode: EXAMPLE_CODE
+                sourceUri: https://localhost:7000/api/v1/example
+                edition: example
+                applicability: example
+                effectiveFrom: '2026-12-01'
+                effectiveTo: '2026-12-01'
+                unitDescription: Example text.
+                verified: true
+              planningPolicies:
+              - kind: Theory
+                lessonMinutes: 1
+                allowShortFinalLesson: true
+                minimumFinalLessonMinutes: 1
           text/json:
             schema:
               $ref: '#/components/schemas/ProgramVersionRequest'
@@ -1482,6 +2272,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
+              example:
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                version: 1
+                status: Draft
+                revision: 1
+                curriculum:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  expectedRevision: 1
+                  pathwayCode: EXAMPLE_CODE
+                  requiredTheoryMinutes: 1
+                  requiredPracticalMinutes: 1
+                  theoryMinutesPerUnit: 1
+                  practicalMinutesPerUnit: 1
+                  effectiveFrom: '2026-12-01'
+                  effectiveTo: '2026-12-01'
+                  checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                  topics:
+                  - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                    key: example
+                    name: Example
+                  assessments:
+                  - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                    definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                    code: EXAMPLE_CODE
+                    name: Example
+                    trainingKind: Theory
+                    stage: Midterm
+                    minimumMark: 1
+                    maximumMark: 1
+                    passingMark: 1
+                    requiredForCompletion: true
+                    topicIds:
+                    - c821a626-f655-53cb-92e5-32acb8e6b227
+                    requirements:
+                    - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                      code: EXAMPLE_CODE
+                      kind: MinimumTheoryMinutes
+                  sources:
+                  - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                    ruleCode: EXAMPLE_CODE
+                    sourceUri: https://localhost:7000/api/v1/example
+                    edition: example
+                    applicability: example
+                    effectiveFrom: '2026-12-01'
+                    effectiveTo: '2026-12-01'
+                    unitDescription: Example text.
+                    verified: true
+                  planningPolicies:
+                  - kind: Theory
+                    lessonMinutes: 1
+                    allowShortFinalLesson: true
+                    minimumFinalLessonMinutes: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
@@ -1495,6 +2339,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 9c8a5911-284e-52c0-a923-837d611c71ff
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1532,6 +2384,53 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProgramVersionRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              expectedRevision: 1
+              pathwayCode: EXAMPLE_CODE
+              requiredTheoryMinutes: 1
+              requiredPracticalMinutes: 1
+              theoryMinutesPerUnit: 1
+              practicalMinutesPerUnit: 1
+              effectiveFrom: '2026-12-01'
+              effectiveTo: '2026-12-01'
+              checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+              topics:
+              - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                key: example
+                name: Example
+              assessments:
+              - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                code: EXAMPLE_CODE
+                name: Example
+                trainingKind: Theory
+                stage: Midterm
+                minimumMark: 1
+                maximumMark: 1
+                passingMark: 1
+                requiredForCompletion: true
+                topicIds:
+                - c821a626-f655-53cb-92e5-32acb8e6b227
+                requirements:
+                - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                  code: EXAMPLE_CODE
+                  kind: MinimumTheoryMinutes
+              sources:
+              - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                ruleCode: EXAMPLE_CODE
+                sourceUri: https://localhost:7000/api/v1/example
+                edition: example
+                applicability: example
+                effectiveFrom: '2026-12-01'
+                effectiveTo: '2026-12-01'
+                unitDescription: Example text.
+                verified: true
+              planningPolicies:
+              - kind: Theory
+                lessonMinutes: 1
+                allowShortFinalLesson: true
+                minimumFinalLessonMinutes: 1
           text/json:
             schema:
               $ref: '#/components/schemas/ProgramVersionRequest'
@@ -1549,6 +2448,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
+              example:
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                version: 1
+                status: Draft
+                revision: 1
+                curriculum:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  expectedRevision: 1
+                  pathwayCode: EXAMPLE_CODE
+                  requiredTheoryMinutes: 1
+                  requiredPracticalMinutes: 1
+                  theoryMinutesPerUnit: 1
+                  practicalMinutesPerUnit: 1
+                  effectiveFrom: '2026-12-01'
+                  effectiveTo: '2026-12-01'
+                  checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                  topics:
+                  - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                    key: example
+                    name: Example
+                  assessments:
+                  - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                    definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                    code: EXAMPLE_CODE
+                    name: Example
+                    trainingKind: Theory
+                    stage: Midterm
+                    minimumMark: 1
+                    maximumMark: 1
+                    passingMark: 1
+                    requiredForCompletion: true
+                    topicIds:
+                    - c821a626-f655-53cb-92e5-32acb8e6b227
+                    requirements:
+                    - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                      code: EXAMPLE_CODE
+                      kind: MinimumTheoryMinutes
+                  sources:
+                  - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                    ruleCode: EXAMPLE_CODE
+                    sourceUri: https://localhost:7000/api/v1/example
+                    edition: example
+                    applicability: example
+                    effectiveFrom: '2026-12-01'
+                    effectiveTo: '2026-12-01'
+                    unitDescription: Example text.
+                    verified: true
+                  planningPolicies:
+                  - kind: Theory
+                    lessonMinutes: 1
+                    allowShortFinalLesson: true
+                    minimumFinalLessonMinutes: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
@@ -1562,6 +2515,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 13d4f68b-d40c-59f0-adfa-796787f14ebc
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1597,6 +2558,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
+              example:
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                version: 1
+                status: Draft
+                revision: 1
+                curriculum:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  expectedRevision: 1
+                  pathwayCode: EXAMPLE_CODE
+                  requiredTheoryMinutes: 1
+                  requiredPracticalMinutes: 1
+                  theoryMinutesPerUnit: 1
+                  practicalMinutesPerUnit: 1
+                  effectiveFrom: '2026-12-01'
+                  effectiveTo: '2026-12-01'
+                  checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                  topics:
+                  - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                    key: example
+                    name: Example
+                  assessments:
+                  - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                    definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                    code: EXAMPLE_CODE
+                    name: Example
+                    trainingKind: Theory
+                    stage: Midterm
+                    minimumMark: 1
+                    maximumMark: 1
+                    passingMark: 1
+                    requiredForCompletion: true
+                    topicIds:
+                    - c821a626-f655-53cb-92e5-32acb8e6b227
+                    requirements:
+                    - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                      code: EXAMPLE_CODE
+                      kind: MinimumTheoryMinutes
+                  sources:
+                  - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                    ruleCode: EXAMPLE_CODE
+                    sourceUri: https://localhost:7000/api/v1/example
+                    edition: example
+                    applicability: example
+                    effectiveFrom: '2026-12-01'
+                    effectiveTo: '2026-12-01'
+                    unitDescription: Example text.
+                    verified: true
+                  planningPolicies:
+                  - kind: Theory
+                    lessonMinutes: 1
+                    allowShortFinalLesson: true
+                    minimumFinalLessonMinutes: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
@@ -1610,6 +2625,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: d6170618-bead-5094-965f-2426210138a3
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1653,6 +2676,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RevisionRequest'
+            example:
+              expectedRevision: 1
+              reason: Agreed with the learner.
           text/json:
             schema:
               $ref: '#/components/schemas/RevisionRequest'
@@ -1670,6 +2696,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
+              example:
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                programId: 76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                version: 1
+                status: Draft
+                revision: 1
+                curriculum:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  expectedRevision: 1
+                  pathwayCode: EXAMPLE_CODE
+                  requiredTheoryMinutes: 1
+                  requiredPracticalMinutes: 1
+                  theoryMinutesPerUnit: 1
+                  practicalMinutesPerUnit: 1
+                  effectiveFrom: '2026-12-01'
+                  effectiveTo: '2026-12-01'
+                  checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                  topics:
+                  - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                    key: example
+                    name: Example
+                  assessments:
+                  - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                    definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                    code: EXAMPLE_CODE
+                    name: Example
+                    trainingKind: Theory
+                    stage: Midterm
+                    minimumMark: 1
+                    maximumMark: 1
+                    passingMark: 1
+                    requiredForCompletion: true
+                    topicIds:
+                    - c821a626-f655-53cb-92e5-32acb8e6b227
+                    requirements:
+                    - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                      code: EXAMPLE_CODE
+                      kind: MinimumTheoryMinutes
+                  sources:
+                  - sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                    ruleCode: EXAMPLE_CODE
+                    sourceUri: https://localhost:7000/api/v1/example
+                    edition: example
+                    applicability: example
+                    effectiveFrom: '2026-12-01'
+                    effectiveTo: '2026-12-01'
+                    unitDescription: Example text.
+                    verified: true
+                  planningPolicies:
+                  - kind: Theory
+                    lessonMinutes: 1
+                    allowShortFinalLesson: true
+                    minimumFinalLessonMinutes: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
@@ -1683,6 +2763,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 56cd760e-734f-5ee2-a3b2-0e06e1b73517
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1722,6 +2810,23 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DefinitionInput'
+              example:
+              - definitionId: 0db35287-5c2d-5e5b-9086-ea402294637a
+                definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                code: EXAMPLE_CODE
+                name: Example
+                trainingKind: Theory
+                stage: Midterm
+                minimumMark: 1
+                maximumMark: 1
+                passingMark: 1
+                requiredForCompletion: true
+                topicIds:
+                - c821a626-f655-53cb-92e5-32acb8e6b227
+                requirements:
+                - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                  code: EXAMPLE_CODE
+                  kind: MinimumTheoryMinutes
             text/json:
               schema:
                 type: array
@@ -1737,6 +2842,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 7506799b-c433-5e01-a0a5-9f00b9b2f972
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1762,6 +2875,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/StartTrainingRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
           text/json:
             schema:
               $ref: '#/components/schemas/StartTrainingRequest'
@@ -1779,6 +2896,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrainingEnrollmentResponse'
+              example:
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                dependencyRevision: 1
             text/json:
               schema:
                 $ref: '#/components/schemas/TrainingEnrollmentResponse'
@@ -1792,6 +2915,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 7b2fbf42-90cd-5cef-9234-a5a89c27ba50
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1827,6 +2958,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgressResponse'
+              example:
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                theoryMinutes: 1
+                practicalMinutes: 1
+                percent: 1.5
+                outstandingRequirements:
+                - example
+                pendingRecordCount: 1
+                disputedRecordCount: 1
+                theoryDeficitMinutes: 1
+                practicalDeficitMinutes: 1
+                dependencyRevision: 1
+                sourcesVerified: true
+                state: example
             text/json:
               schema:
                 $ref: '#/components/schemas/ProgressResponse'
@@ -1840,6 +2985,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 76f73528-0525-5735-9366-ed62868117c6
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1877,6 +3030,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/EvaluateReadinessRequest'
+            example:
+              assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
           text/json:
             schema:
               $ref: '#/components/schemas/EvaluateReadinessRequest'
@@ -1894,6 +3049,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReadinessResponse'
+              example:
+                evaluationId: e0eb2f2b-cbb2-5ac1-b26f-f765d0722083
+                readinessId: e8f16bf3-756d-500f-b5d9-457041def0ba
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                revision: 1
+                formalStatus: Incomplete
+                status: example
+                requirements:
+                - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                  status: Incomplete
+                  observedMinutes: 1
+                  observedMark: 1
+                  explanation: example
+                decisionId: 929355ea-fc12-55b1-9317-677e5d88a939
+                decision: Approved
+                invalidated: true
+                decisionInvalidatedAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/ReadinessResponse'
@@ -1907,6 +3080,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: c479d282-9712-5036-878c-f24d3441598e
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -1944,6 +3125,11 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReadinessDecisionRequest'
+            example:
+              evaluationId: e0eb2f2b-cbb2-5ac1-b26f-f765d0722083
+              decision: Approved
+              reason: Agreed with the learner.
+              expectedRevision: 1
           text/json:
             schema:
               $ref: '#/components/schemas/ReadinessDecisionRequest'
@@ -1961,6 +3147,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReadinessResponse'
+              example:
+                evaluationId: e0eb2f2b-cbb2-5ac1-b26f-f765d0722083
+                readinessId: e8f16bf3-756d-500f-b5d9-457041def0ba
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                revision: 1
+                formalStatus: Incomplete
+                status: example
+                requirements:
+                - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                  status: Incomplete
+                  observedMinutes: 1
+                  observedMark: 1
+                  explanation: example
+                decisionId: 929355ea-fc12-55b1-9317-677e5d88a939
+                decision: Approved
+                invalidated: true
+                decisionInvalidatedAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/ReadinessResponse'
@@ -1974,6 +3178,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: c096cfcd-6e3f-57f6-ba0f-d2c6c5a549af
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2013,6 +3225,23 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ReadinessResponse'
+              example:
+              - evaluationId: e0eb2f2b-cbb2-5ac1-b26f-f765d0722083
+                readinessId: e8f16bf3-756d-500f-b5d9-457041def0ba
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                revision: 1
+                formalStatus: Incomplete
+                status: example
+                requirements:
+                - requirementId: 18c260f3-872a-5ff5-b810-4625def2405d
+                  status: Incomplete
+                  observedMinutes: 1
+                  observedMark: 1
+                  explanation: example
+                decisionId: 929355ea-fc12-55b1-9317-677e5d88a939
+                decision: Approved
+                invalidated: true
             text/json:
               schema:
                 type: array
@@ -2028,6 +3257,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 88cb9116-9df5-5123-8155-80e23b6df872
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2059,6 +3296,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/AssessmentResultRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+              assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+              mark: 1
+              assessedAt: '2026-12-01T10:00:00Z'
+              readinessDecisionId: 2f6a11fe-03ed-58b0-ba48-724240658865
+              appointmentId: a8df0f06-c3b7-5da9-8d37-477702a0f05f
+              comment: Agreed with the learner.
+              topicMarks:
+              - assessmentTopicId: 1f5dc04b-d2b3-532f-a46a-e18dfcd0576f
+                mark: 1
           text/json:
             schema:
               $ref: '#/components/schemas/AssessmentResultRequest'
@@ -2076,6 +3325,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssessmentResponse'
+              example:
+                assessmentId: 4d5c1c75-8edc-57e3-876b-a4e2a717f41b
+                resultVersionId: 0cbf2e22-b660-559d-9893-f60e48cfb789
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                attemptNumber: 1
+                revision: 1
+                version: 1
+                mark: 1
+                outcome: Passed
+                status: Recorded
+                assessedAt: '2026-12-01T10:00:00Z'
+                readinessDecisionId: 2f6a11fe-03ed-58b0-ba48-724240658865
+                readinessInvalidatedAt: '2026-12-01T10:00:00Z'
+                reviewedInvalidationAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/AssessmentResponse'
@@ -2089,6 +3353,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f2a5dd60-4709-5364-b9f7-ddb9e65c141d
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2127,6 +3399,19 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AssessmentResponse'
+              example:
+              - assessmentId: 4d5c1c75-8edc-57e3-876b-a4e2a717f41b
+                resultVersionId: 0cbf2e22-b660-559d-9893-f60e48cfb789
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                attemptNumber: 1
+                revision: 1
+                version: 1
+                mark: 1
+                outcome: Passed
+                status: Recorded
+                assessedAt: '2026-12-01T10:00:00Z'
+                readinessDecisionId: 2f6a11fe-03ed-58b0-ba48-724240658865
             text/json:
               schema:
                 type: array
@@ -2142,6 +3427,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f2a5dd60-4709-5364-b9f7-ddb9e65c141d
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2179,6 +3472,16 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CorrectAssessmentRequest'
+            example:
+              expectedRevision: 1
+              mark: 1
+              status: Recorded
+              correctionReason: Agreed with the learner.
+              reviewedInvalidationAt: '2026-12-01T10:00:00Z'
+              comment: Agreed with the learner.
+              topicMarks:
+              - assessmentTopicId: 1f5dc04b-d2b3-532f-a46a-e18dfcd0576f
+                mark: 1
           text/json:
             schema:
               $ref: '#/components/schemas/CorrectAssessmentRequest'
@@ -2196,6 +3499,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssessmentResponse'
+              example:
+                assessmentId: 4d5c1c75-8edc-57e3-876b-a4e2a717f41b
+                resultVersionId: 0cbf2e22-b660-559d-9893-f60e48cfb789
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                assessmentDefinitionVersionId: 378e92b3-dcef-51f9-a542-309352e19643
+                attemptNumber: 1
+                revision: 1
+                version: 1
+                mark: 1
+                outcome: Passed
+                status: Recorded
+                assessedAt: '2026-12-01T10:00:00Z'
+                readinessDecisionId: 2f6a11fe-03ed-58b0-ba48-724240658865
+                readinessInvalidatedAt: '2026-12-01T10:00:00Z'
+                reviewedInvalidationAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/AssessmentResponse'
@@ -2209,6 +3527,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 0bca1eb7-c104-54a0-adee-acf18922ff6c
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2247,6 +3573,22 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AssessmentVersionHistory'
+              example:
+              - resultVersionId: 0cbf2e22-b660-559d-9893-f60e48cfb789
+                version: 1
+                current: true
+                mark: 1
+                outcome: Passed
+                storedStatus: Recorded
+                currentValidity: Recorded
+                assessedAt: '2026-12-01T10:00:00Z'
+                recordedAt: '2026-12-01T10:00:00Z'
+                recordedBy: 2bb3516e-595b-5c7c-9fec-ded2046e325c
+                correctionReason: Agreed with the learner.
+                reviewedInvalidationAt: '2026-12-01T10:00:00Z'
+                topicMarks:
+                - assessmentTopicId: 1f5dc04b-d2b3-532f-a46a-e18dfcd0576f
+                  mark: 1
             text/json:
               schema:
                 type: array
@@ -2262,6 +3604,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 0bca1eb7-c104-54a0-adee-acf18922ff6c
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2299,6 +3649,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PrepareEvidenceRequest'
+            example:
+              kind: Journal
           text/json:
             schema:
               $ref: '#/components/schemas/PrepareEvidenceRequest'
@@ -2316,6 +3668,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
+              example:
+                snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                kind: Journal
+                status: Ready
+                dependencyRevision: 1
+                checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                current: true
+                checks:
+                - code: EXAMPLE_CODE
+                  field: example
+                  scope: Snapshot
+                  evidenceItemId: 62a6fe28-a51a-5691-8830-fd87bd4fab71
+                  outcome: Satisfied
+                  explanation: example
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
             text/json:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
@@ -2329,6 +3698,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: a34a61fa-b0fb-518a-be51-8e7c7e0a380a
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2364,6 +3741,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
+              example:
+                snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                programVersionId: 801a0ab9-f04f-5bef-bed6-91c7a2763285
+                kind: Journal
+                status: Ready
+                dependencyRevision: 1
+                checklistVersionId: 7cbe6136-3112-509e-b28a-4255921e6912
+                current: true
+                checks:
+                - code: EXAMPLE_CODE
+                  field: example
+                  scope: Snapshot
+                  evidenceItemId: 62a6fe28-a51a-5691-8830-fd87bd4fab71
+                  outcome: Satisfied
+                  explanation: example
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
             text/json:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
@@ -2377,6 +3771,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 76a3b905-6e93-5af0-8e9a-c2f5044e9167
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2414,6 +3816,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReportingDeclarationRequest'
+            example:
+              snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+              statement: example
           text/json:
             schema:
               $ref: '#/components/schemas/ReportingDeclarationRequest'
@@ -2431,6 +3836,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReportingDeclarationResponse'
+              example:
+                declarationId: 8ff9414e-d248-54a3-80bc-66a6ca5d4da8
+                snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                declaredAt: '2026-12-01T10:00:00Z'
             text/json:
               schema:
                 $ref: '#/components/schemas/ReportingDeclarationResponse'
@@ -2444,6 +3853,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 2d215ea5-4a4c-5506-9de8-ef80a4d17507
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -2482,6 +3899,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ReportingDeclarationDetail'
+              example:
+              - declarationId: 8ff9414e-d248-54a3-80bc-66a6ca5d4da8
+                snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                actorUserId: d32b8f93-0037-5958-add7-d8b6cd80b572
+                declaredAt: '2026-12-01T10:00:00Z'
+                statement: example
             text/json:
               schema:
                 type: array
@@ -2497,6 +3920,14 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '409':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 2d215ea5-4a4c-5506-9de8-ef80a4d17507
         '422':
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
         '503':
@@ -4677,8 +6108,14 @@ components:
       bearerFormat: JWT
 tags:
 - name: DocumentIntegration
+  description: Facts another service reads to build and verify documents.
 - name: Internal
+  description: Workload-to-workload operations; require a workload token and are not routed through the Gateway.
 - name: Journal
+  description: Practical-training journal entries and reporting declarations of an enrollment.
 - name: NotificationSource
+  description: Facts the Notifications service reads to compose a message for the right recipients.
 - name: Programs
+  description: Versioned training programs, topics, requirements and assessment definitions of a school.
 - name: Training
+  description: Practical and theory records, confirmations and disputes, progress, readiness evaluations and assessments of an enrollment.
