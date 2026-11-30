@@ -1,535 +1,650 @@
-# Vairas Vehicle Management API — Planned Vehicle State Change Saga
+# Vairas Vehicle Management API
 
-HTTP API contract. Vehicle Management owns vehicle
-status and coordinates planned StartMaintenance, Deactivate, and Reactivate
-operations with Scheduling. Planned changes run asynchronously.
-Emergency vehicle failures are deliberately outside this contract.
+Tenant-authorized fleet resources and durable planned state changes. Maintenance is reserved. Scheduling gate is an external dependency; disabled coordination returns 503 before effects.
 
+Generated from `Communication/Api/vehicle-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 11 operations.
 
-[Canonical OpenAPI](../Api/vehicle-management.openapi.yaml) | [Security](../guides/security.md) | [Errors](../guides/errors-and-reliability.md)
+Server: `https://localhost:7400` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
 ## Operations
 
-### POST /api/v1/vehicles/{vehicleId}/state-change-operations
-
-Initiate a durable vehicle state-change Saga
-
-Writes the Saga request with a unique Idempotency-Key, then schedules the
-orchestrator. Does NOT claim the state change has completed. StartMaintenance
-must reference an existing scheduled Maintenance aggregate. For planned
-availability reduction Scheduling must block bookings before Vehicle status
-changes. An equivalent retry returns the same operation (202 if unfinished,
-200 if terminal); reusing the same key with a different request returns 409.
-
-
-Operation ID: `requestVehicleStateChange`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Method | Path | Operation | Summary |
 |---|---|---|---|
-| vehicleId | path | True | `See schema` |
-| Idempotency-Key | header | True | `synthetic-Idempotency-Key` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| GET | `/internal/v1/vehicles/{vehicleId}/scheduling-eligibility` | [getSchedulingVehicleEligibility](#getschedulingvehicleeligibility) | Return an exact resource snapshot and explicit durable gate capability to Scheduling. |
+| GET | `/internal/v1/vehicles/{vehicleId}/ownership` | [getSchedulingVehicleOwnership](#getschedulingvehicleownership) | Verify tenant ownership before acquiring a durable Scheduling block. |
+| GET | `/internal/v1/vehicles/{vehicleId}/eligibility` | [getVehicleEligibility](#getvehicleeligibility) | Check current status, category, exact teacher authority and branch; this is not a booking. |
+| POST | `/api/v1/vehicles/{vehicleId}/state-change-operations` | [requestVehicleStateChange](#requestvehiclestatechange) | Persist a planned deactivation or activation Saga; accepted does not mean completed. |
+| GET | `/api/v1/vehicles/{vehicleId}/state-change-operations/{operationId}` | [getVehicleStateChangeOperation](#getvehiclestatechangeoperation) | Read the authoritative persisted state after acceptance or an uncertain client timeout. |
+| GET | `/api/v1/schools/{schoolId}/vehicles` | [listVehicles](#listvehicles) | List vehicles in the administrator's current school scope. |
+| POST | `/api/v1/schools/{schoolId}/vehicles` | [createVehicle](#createvehicle) | Create an inactive vehicle and its nonempty supported category collection atomically. |
+| GET | `/api/v1/schools/{schoolId}/vehicles/{vehicleId}` | [getVehicle](#getvehicle) | Read one vehicle under current school administrator authority. |
+| PATCH | `/api/v1/schools/{schoolId}/vehicles/{vehicleId}` | [updateVehicle](#updatevehicle) | Replace the descriptive fields with an explicit expected revision. |
+| PUT | `/api/v1/schools/{schoolId}/vehicles/{vehicleId}/categories` | [replaceVehicleCategories](#replacevehiclecategories) | Replace categories before first activation or after confirmed Scheduling blocking. |
+| PUT | `/api/v1/schools/{schoolId}/vehicles/{vehicleId}/teacher-assignments` | [replaceVehicleTeacherAssignments](#replacevehicleteacherassignments) | Replace teacher assignments, binding each teacher to the exact current school membership. |
 
-**Sample request**
+## InternalVehicles
 
-```http
-POST /api/v1/vehicles/AUTHORIZED_ID/state-change-operations HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: synthetic-Idempotency-Key
-X-Correlation-ID: synthetic-X-Correlation-ID
-Content-Type: application/json
+Vehicle eligibility for a lesson, read by Scheduling and other services.
 
-{
-  "operationType": "StartMaintenance",
-  "maintenanceId": "11111111-1111-4111-8111-111111111111"
-}
-```
+### getSchedulingVehicleEligibility
 
-**Responses**
+`GET /internal/v1/vehicles/{vehicleId}/scheduling-eligibility`
 
-- **202** — Accepted; operation is pending/in progress, not yet committed.
+Return an exact resource snapshot and explicit durable gate capability to Scheduling.
 
-  Media type: `application/json`.
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `vehicleId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `branchId` | query | yes | string (uuid) |
+| `teacherId` | query | yes | string (uuid) |
+| `category` | query | yes | string |
 
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "vehicleId": "11111111-1111-4111-8111-111111111111",
-  "operationType": "StartMaintenance",
-  "status": "Pending",
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **200** — Idempotent replay of a terminal operation result.
-
-  Media type: `application/json`.
+Response 200
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "vehicleId": "11111111-1111-4111-8111-111111111111",
-  "operationType": "StartMaintenance",
-  "status": "Pending",
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z"
+  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+  "category": "B",
+  "revision": 1,
+  "eligible": true,
+  "gateSupported": true,
+  "validUntil": "2026-12-01T10:45:00Z"
 }
 ```
 
-- **400** — Malformed request.
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "type": "LessonScheduled",
-  "title": "Malformed request.",
-  "status": 400,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Missing/invalid token.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Missing/invalid token.",
-  "status": 401,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Insufficient permission.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Insufficient permission.",
-  "status": 403,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Not found or intentionally concealed resource.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Not found or intentionally concealed resource.",
-  "status": 404,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Competing in-progress operation, idempotency mismatch, or state conflict.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Competing in-progress operation, idempotency mismatch, or state conflict.",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
+  "code": "REVISION_CONFLICT",
+  "correlationId": "0250c17e-6646-5df6-822d-fd4e8913cd95"
 }
 ```
 
-- **422** — Business-state validation failure, e.g. maintenance is not scheduled.
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### getSchedulingVehicleOwnership
 
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Business-state validation failure, e.g. maintenance is not scheduled.",
-  "status": 422,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
+`GET /internal/v1/vehicles/{vehicleId}/ownership`
 
-- **429** — Too many requests.
+Verify tenant ownership before acquiring a durable Scheduling block.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Too many requests.",
-  "status": 429,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Temporarily unable to process request; query status before assuming rollback.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Temporarily unable to process request; query status before assuming rollback.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required operationType: reject with 400 before business work.
-
-```json
-{
-  "maintenanceId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-### GET /api/v1/vehicles/{vehicleId}/state-change-operations/{operationId}
-
-Get the authoritative Saga state
-
-Used by the UI after 202, disconnects, and timeouts. The response never
-includes another tenant's lesson IDs or student details.
-
-
-Operation ID: `getVehicleStateChangeOperation`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| vehicleId | path | True | `See schema` |
-| operationId | path | True | `See schema` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| `vehicleId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /api/v1/vehicles/AUTHORIZED_ID/state-change-operations/AUTHORIZED_ID HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-```
-
-**Responses**
-
-- **200** — Current persisted operation state.
-
-  Media type: `application/json`.
+Response 200
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "vehicleId": "11111111-1111-4111-8111-111111111111",
-  "operationType": "StartMaintenance",
-  "status": "Pending",
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z"
+  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "revision": 1,
+  "gateSupported": true,
+  "validUntil": "2026-12-01T10:45:00Z"
 }
 ```
 
-- **401** — Missing/invalid token.
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "type": "LessonScheduled",
-  "title": "Missing/invalid token.",
-  "status": 401,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "44416258-ef7f-5f99-94ae-7651f64691fc"
 }
 ```
 
-- **403** — Insufficient permission.
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### getVehicleEligibility
 
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Insufficient permission.",
-  "status": 403,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
+`GET /internal/v1/vehicles/{vehicleId}/eligibility`
 
-- **404** — Not found or intentionally concealed resource.
+Check current status, category, exact teacher authority and branch; this is not a booking.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Not found or intentionally concealed resource.",
-  "status": 404,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **429** — Too many requests.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Too many requests.",
-  "status": 429,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Temporarily unable to process request; query status before assuming rollback.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Temporarily unable to process request; query status before assuming rollback.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /internal/v1/vehicles/{vehicleId}/eligibility
-
-Query operational suitability; NOT a booking reservation
-
-Checks vehicle's current status, category, assigned teacher and branch.
-This preflight result does not reserve a vehicle and is insufficient by
-itself to prevent races with later state changes. Scheduling must still
-enforce its booking gate transaction.
-
-
-Operation ID: `getVehicleEligibility`.
-
-**Authorization:** `[{"workloadBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| vehicleId | path | True | `See schema` |
-| branchId | query | True | `11111111-1111-4111-8111-111111111111` |
-| teacherId | query | True | `11111111-1111-4111-8111-111111111111` |
-| category | query | True | `B` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| `vehicleId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `branchId` | query | yes | string (uuid) |
+| `teacherId` | query | yes | string (uuid) |
+| `category` | query | yes | string |
 
-**Sample request**
-
-```http
-GET /internal/v1/vehicles/AUTHORIZED_ID/eligibility?branchId=11111111-1111-4111-8111-111111111111&teacherId=11111111-1111-4111-8111-111111111111&category=B HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-```
-
-**Responses**
-
-- **200** — Suitability result (includes eligible=false; do not use 409 here).
-
-  Media type: `application/json`.
+Response 200
 
 ```json
 {
-  "vehicleId": "11111111-1111-4111-8111-111111111111",
+  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
   "eligible": true,
   "vehicleStatus": "Active",
-  "vehicleVersion": 1
+  "vehicleVersion": 1,
+  "reasons": [
+    "Agreed with the learner."
+  ]
 }
 ```
 
-- **400** — Malformed request.
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "type": "LessonScheduled",
-  "title": "Malformed request.",
-  "status": 400,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "ee47e005-2c9c-523d-9334-ae6285f2376a"
 }
 ```
 
-- **401** — Missing/invalid token.
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
 
-  Media type: `application/problem+json`.
 
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Missing/invalid token.",
-  "status": 401,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
+## VehicleOperations
 
-- **403** — Insufficient permission.
+Deactivation and reactivation of a vehicle as a durable operation coordinated with Scheduling.
 
-  Media type: `application/problem+json`.
+### requestVehicleStateChange
 
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Insufficient permission.",
-  "status": 403,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
+`POST /api/v1/vehicles/{vehicleId}/state-change-operations`
 
-- **404** — Not found or intentionally concealed resource.
+Persist a planned deactivation or activation Saga; accepted does not mean completed.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Not found or intentionally concealed resource.",
-  "status": 404,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Temporarily unable to process request; query status before assuming rollback.
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "type": "LessonScheduled",
-  "title": "Temporarily unable to process request; query status before assuming rollback.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-## Data models
-
-Required fields, nullability, constraints and descriptions are authoritative in the YAML. Conditional and composed schemas are shown below.
-
-### StateChangeRequest
-
-State Change Request. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| operationType | True | `string` | {"enum": ["StartMaintenance", "Deactivate", "Reactivate"]} |
-| maintenanceId | False | `string` | {"format": "uuid", "description": "Required for StartMaintenance; prohibited for other operations."} |
+| `vehicleId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string |
+
+Request
 
 ```json
 {
-  "additionalProperties": false,
-  "allOf": [
+  "operationType": "Deactivate",
+  "expectedVehicleRevision": 1,
+  "reason": "Agreed with the learner."
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+  "operationType": "Deactivate",
+  "status": "Pending",
+  "blockId": "d5f7a085-a781-5556-a226-2ef473e5d4ec",
+  "resultVehicleStatus": "Active",
+  "errorCode": "EXAMPLE_CODE",
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "24b5cb48-2604-5180-ab97-8d737825ae03"
+}
+```
+
+Statuses: `200`, `202`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+### getVehicleStateChangeOperation
+
+`GET /api/v1/vehicles/{vehicleId}/state-change-operations/{operationId}`
+
+Read the authoritative persisted state after acceptance or an uncertain client timeout.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `vehicleId` | path | yes | string (uuid) |
+| `operationId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+  "operationType": "Deactivate",
+  "status": "Pending",
+  "blockId": "d5f7a085-a781-5556-a226-2ef473e5d4ec",
+  "resultVehicleStatus": "Active",
+  "errorCode": "EXAMPLE_CODE",
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "4c972b74-6ee1-5c05-9429-2082139622af"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+
+## Vehicles
+
+Training vehicles of a school, their licence categories and assigned instructors.
+
+### listVehicles
+
+`GET /api/v1/schools/{schoolId}/vehicles`
+
+List vehicles in the administrator's current school scope.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `after` | query | no | string (uuid) |
+| `limit` | query | no | integer/string (int32) |
+
+Response 200
+
+```json
+{
+  "items": [
     {
-      "if": {
-        "properties": {
-          "operationType": {
-            "const": "StartMaintenance"
-          }
-        },
-        "required": [
-          "operationType"
-        ]
-      },
-      "then": {
-        "required": [
-          "maintenanceId"
-        ]
-      },
-      "else": {
-        "not": {
-          "required": [
-            "maintenanceId"
-          ]
+      "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+      "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+      "registrationCountryCode": "LT",
+      "registrationNumber": "ABC123",
+      "manufacturer": "Toyota",
+      "model": "Corolla",
+      "manufactureYear": 1,
+      "transmission": "Manual",
+      "status": "Active",
+      "revision": 1,
+      "categories": [
+        "example"
+      ],
+      "teacherAssignments": [
+        {
+          "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+          "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+          "assignedAt": "2026-12-01T10:00:00Z"
         }
+      ]
+    }
+  ],
+  "nextCursor": "4a2200e9-7792-51b1-95ff-1b5d53370f54"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "760ed183-75b3-5bd3-a9ae-f1280abfac59"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+### createVehicle
+
+`POST /api/v1/schools/{schoolId}/vehicles`
+
+Create an inactive vehicle and its nonempty supported category collection atomically.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string |
+
+Request
+
+```json
+{
+  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+  "registrationCountryCode": "LT",
+  "registrationNumber": "ABC123",
+  "manufacturer": "Toyota",
+  "model": "Corolla",
+  "manufactureYear": 1,
+  "transmission": "Manual",
+  "categories": [
+    "example"
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+    "registrationCountryCode": "LT",
+    "registrationNumber": "ABC123",
+    "manufacturer": "Toyota",
+    "model": "Corolla",
+    "manufactureYear": 1,
+    "transmission": "Manual",
+    "status": "Active",
+    "revision": 1,
+    "categories": [
+      "example"
+    ],
+    "teacherAssignments": [
+      {
+        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+        "assignedAt": "2026-12-01T10:00:00Z"
       }
+    ]
+  },
+  "replayed": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "760ed183-75b3-5bd3-a9ae-f1280abfac59"
+}
+```
+
+Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+### getVehicle
+
+`GET /api/v1/schools/{schoolId}/vehicles/{vehicleId}`
+
+Read one vehicle under current school administrator authority.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `vehicleId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+  "registrationCountryCode": "LT",
+  "registrationNumber": "ABC123",
+  "manufacturer": "Toyota",
+  "model": "Corolla",
+  "manufactureYear": 1,
+  "transmission": "Manual",
+  "status": "Active",
+  "revision": 1,
+  "categories": [
+    "example"
+  ],
+  "teacherAssignments": [
+    {
+      "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+      "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+      "assignedAt": "2026-12-01T10:00:00Z"
     }
   ]
 }
 ```
 
-### StateChangeOperation
-
-State Change Operation. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| operationId | True | `string` | {"format": "uuid"} |
-| vehicleId | True | `string` | {"format": "uuid"} |
-| operationType | True | `string` | {"enum": ["StartMaintenance", "Deactivate", "Reactivate"]} |
-| status | True | `string` | {"enum": ["Pending", "Blocking", "SchedulingBlocked", "ApplyingVehicleState", "ReleasingBlock", "Completed", "Rejected", "NeedsRecovery"]} |
-| blockId | False | `string` | {"format": "uuid"} |
-| resultVehicleStatus | False | `string` | {"enum": ["Active", "Inactive", "UnderMaintenance"]} |
-| errorCode | False | `string` | {"description": "Stable, non-sensitive machine-readable result code on rejection/recovery."} |
-| createdAt | True | `string` | {"format": "date-time"} |
-| updatedAt | True | `string` | {"format": "date-time"} |
+Response 409
 
 ```json
 {
-  "additionalProperties": false
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "a2ef1f23-a372-586c-a964-01bfb42075fc"
 }
 ```
 
-### VehicleEligibility
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
 
-Vehicle Eligibility. See the operation descriptions for authorization and lifecycle constraints.
+### updateVehicle
 
-| Field | Required | Type / reference | Constraints / meaning |
+`PATCH /api/v1/schools/{schoolId}/vehicles/{vehicleId}`
+
+Replace the descriptive fields with an explicit expected revision.
+
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| vehicleId | True | `string` | {"format": "uuid"} |
-| eligible | True | `boolean` | {} |
-| vehicleStatus | True | `string` | {"enum": ["Active", "Inactive", "UnderMaintenance"]} |
-| vehicleVersion | True | `integer` | {"minimum": 0} |
-| reasons | False | `array` | {"items": {"type": "string", "enum": ["STATUS_NOT_ACTIVE", "CATEGORY_NOT_SUPPORTED", "TEACHER_NOT_ASSIGNED", "BRANCH_MISMATCH"]}} |
+| `schoolId` | path | yes | string (uuid) |
+| `vehicleId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string |
+
+Request
 
 ```json
 {
-  "additionalProperties": false
+  "expectedRevision": 1,
+  "registrationCountryCode": "LT",
+  "registrationNumber": "ABC123",
+  "manufacturer": "Toyota",
+  "model": "Corolla",
+  "manufactureYear": 1,
+  "transmission": "Manual"
 }
 ```
 
-### Problem
-
-Problem. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| type | True | `string` | {"format": "uri-reference"} |
-| title | True | `string` | {} |
-| status | True | `integer` | {} |
-| code | True | `string` | {} |
-| correlationId | True | `string` | {} |
-| detail | False | `string` | {} |
+Response 200
 
 ```json
 {
-  "additionalProperties": true
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+    "registrationCountryCode": "LT",
+    "registrationNumber": "ABC123",
+    "manufacturer": "Toyota",
+    "model": "Corolla",
+    "manufactureYear": 1,
+    "transmission": "Manual",
+    "status": "Active",
+    "revision": 1,
+    "categories": [
+      "example"
+    ],
+    "teacherAssignments": [
+      {
+        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+        "assignedAt": "2026-12-01T10:00:00Z"
+      }
+    ]
+  },
+  "replayed": true
 }
 ```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "a2ef1f23-a372-586c-a964-01bfb42075fc"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+### replaceVehicleCategories
+
+`PUT /api/v1/schools/{schoolId}/vehicles/{vehicleId}/categories`
+
+Replace categories before first activation or after confirmed Scheduling blocking.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `vehicleId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string |
+
+Request
+
+```json
+{
+  "expectedRevision": 1,
+  "categories": [
+    "example"
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+    "registrationCountryCode": "LT",
+    "registrationNumber": "ABC123",
+    "manufacturer": "Toyota",
+    "model": "Corolla",
+    "manufactureYear": 1,
+    "transmission": "Manual",
+    "status": "Active",
+    "revision": 1,
+    "categories": [
+      "example"
+    ],
+    "teacherAssignments": [
+      {
+        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+        "assignedAt": "2026-12-01T10:00:00Z"
+      }
+    ]
+  },
+  "replayed": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "7d637178-7ab8-5bb2-aff3-6dcb96511b76"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+### replaceVehicleTeacherAssignments
+
+`PUT /api/v1/schools/{schoolId}/vehicles/{vehicleId}/teacher-assignments`
+
+Replace teacher assignments, binding each teacher to the exact current school membership.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `vehicleId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string |
+
+Request
+
+```json
+{
+  "expectedRevision": 1,
+  "teacherIds": [
+    "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "vehicleId": "61a4e744-0093-5bd9-87d7-d1e18b9592f0",
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+    "registrationCountryCode": "LT",
+    "registrationNumber": "ABC123",
+    "manufacturer": "Toyota",
+    "model": "Corolla",
+    "manufactureYear": 1,
+    "transmission": "Manual",
+    "status": "Active",
+    "revision": 1,
+    "categories": [
+      "example"
+    ],
+    "teacherAssignments": [
+      {
+        "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+        "schoolMembershipId": "3fe82063-943b-5ea1-97d8-53aa4662950f",
+        "assignedAt": "2026-12-01T10:00:00Z"
+      }
+    ]
+  },
+  "replayed": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "ddd380f4-e857-5293-91ec-c346ba4b7932"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`

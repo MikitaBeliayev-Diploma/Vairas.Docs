@@ -1,20 +1,21 @@
 # HTTP API reference
 
-Reference for the canonical YAML contracts. Update these pages together with their owning specifications. Examples are independent synthetic illustrations unless a workflow explicitly connects them; replace identifiers and credentials with authorized values. See [implementation coverage](../README.md#implementation-coverage) for service availability.
+One page per contract, generated from the published OpenAPI documents by `tools/publish_openapi.py` — do not edit by hand.
+Every operation lists its parameters, a request example, response examples and the statuses it can answer.
 
-| Specification | Operations |
+| Contract | Operations |
 |---|---:|
-| [authentication](authentication.md) | 12 |
-| [chat](chat.md) | 5 |
-| [document-management](document-management.md) | 5 |
-| [learning-tracking](learning-tracking.md) | 16 |
-| [notifications](notifications.md) | 2 |
+| [authentication](authentication.md) | 13 |
+| [chat](chat.md) | 14 |
+| [document-management](document-management.md) | 28 |
+| [learning-tracking](learning-tracking.md) | 45 |
+| [notifications](notifications.md) | 7 |
 | [operations](operations.md) | 2 |
-| [scheduling-internal](scheduling-internal.md) | 3 |
-| [scheduling](scheduling.md) | 20 |
-| [school-management](school-management.md) | 9 |
+| [scheduling](scheduling.md) | 54 |
+| [scheduling-internal](scheduling-internal.md) | 17 |
+| [school-management](school-management.md) | 50 |
+| [user-management](user-management.md) | 19 |
 | [user-management-dependencies](user-management-dependencies.md) | 4 |
-| [user-management](user-management.md) | 15 |
-| [vehicle-management](vehicle-management.md) | 3 |
+| [vehicle-management](vehicle-management.md) | 11 |
 
-96 HTTP operation views; four are repeated consumer views of their owning providers.
+243 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.

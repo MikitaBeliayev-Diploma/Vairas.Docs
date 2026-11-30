@@ -5,7 +5,8 @@ running application. This script only *adds* what a reader needs and a generator
 
   * `info.license` and a described `servers` entry (no trailing slash);
   * a description for every tag;
-  * for every operation a request example, a success-response example and one error-response example.
+  * for every operation a request example, a success-response example and one error-response example;
+  * the human-readable reference pages in `Communication/reference`, generated from the same documents.
 
 Examples come from `tools/examples/<service>.yaml` when an operation is listed there, otherwise they are generated from
 the operation's schema. Every example is validated against its schema; an invalid example stops the run.
@@ -192,29 +193,86 @@ def enrich(name, source):
     return document, counts
 
 
+def fenced(value):
+    return '```json\n' + json.dumps(value, indent=2, ensure_ascii=False) + '\n```'
+
+
+def reference(name, document):
+    """One Markdown page per contract: every operation with its parameters, examples and statuses."""
+    operations = [(path, verb, op) for path, item in document['paths'].items() for verb, op in item.items() if verb in VERBS]
+    lines = ['# ' + document['info']['title'], '', (document['info'].get('description') or '').strip(), '',
+             f"Generated from `Communication/Api/{name}.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. {len(operations)} operations.", '']
+    servers = document.get('servers') or []
+    if servers: lines += [f"Server: `{servers[0]['url']}` — {servers[0].get('description', '')}".rstrip(' —'), '']
+    lines += ['## Operations', '', '| Method | Path | Operation | Summary |', '|---|---|---|---|']
+    for path, verb, op in operations:
+        anchor = re.sub(r'[^a-z0-9]+', '-', (op.get('operationId') or (verb + path)).lower()).strip('-')
+        lines.append(f"| {verb.upper()} | `{path}` | [{op.get('operationId', '—')}](#{anchor}) | {(op.get('summary') or '').replace('|', '/')} |")
+    descriptions = {t['name']: t.get('description', '') for t in document.get('tags') or []}
+    groups = {}
+    for path, verb, op in operations: groups.setdefault((op.get('tags') or ['Operations'])[0], []).append((path, verb, op))
+    for tag, members in groups.items():
+        lines += ['', '## ' + tag, '']
+        if descriptions.get(tag): lines += [descriptions[tag], '']
+        for path, verb, op in members:
+            lines += ['### ' + (op.get('operationId') or verb + ' ' + path), '', f"`{verb.upper()} {path}`", '']
+            if op.get('summary'): lines += [op['summary'], '']
+            if op.get('description') and op['description'].strip() != (op.get('summary') or '').strip(): lines += [op['description'].strip(), '']
+            parameters = op.get('parameters') or []
+            if parameters:
+                lines += ['| Parameter | In | Required | Type |', '|---|---|---|---|']
+                for parameter in parameters:
+                    schema = parameter.get('schema') or {}
+                    kind = schema.get('type'); kind = '/'.join(k for k in kind if k != 'null') if isinstance(kind, list) else (kind or '')
+                    lines.append(f"| `{parameter.get('name')}` | {parameter.get('in')} | {'yes' if parameter.get('required') else 'no'} | {kind}{' (' + schema['format'] + ')' if schema.get('format') else ''} |")
+                lines.append('')
+            body = media((op.get('requestBody') or {}).get('content'), ('application/json',))
+            if body is not None and 'example' in body: lines += ['Request', '', fenced(body['example']), '']
+            responses = op.get('responses') or {}
+            for status in sorted(responses):
+                target = media(responses[status].get('content'), ('application/json', 'application/problem+json'))
+                if target is not None and 'example' in target: lines += [f"Response {status}", '', fenced(target['example']), '']
+            lines += ['Statuses: ' + ', '.join(f"`{status}`" for status in sorted(responses)), '']
+    return '\n'.join(lines).rstrip() + '\n', len(operations)
+
+
 def dump_json(document): return json.dumps(document, indent=2, ensure_ascii=False) + '\n'
 def dump_yaml(document): return yaml.safe_dump(document, sort_keys=False, allow_unicode=True, width=140, default_flow_style=False)
 
 
-outputs = {}
+outputs = {}; pages = {}
 for name, meta in META['services'].items():
     source = json.loads((Path(args.backend) / meta['export']).read_text(encoding='utf-8-sig'))
     document, counts = enrich(name, source)
     outputs[f'{name}.openapi.json'] = dump_json(document); outputs[f'{name}.openapi.yaml'] = dump_yaml(document)
+    pages[name] = reference(name, document)
     print(f"{name:<20} operations {counts['operations']:>3}  request examples {counts['request']:>3}  success {counts['success']:>3}  error {counts['error']:>3}  curated {counts['curated']:>2}")
     if name == 'scheduling':
         internal = copy.deepcopy(document); internal['paths'] = {p: v for p, v in document['paths'].items() if p.startswith('/internal/')}
         internal['info']['title'] += ' — internal operations'
         internal['tags'] = [t for t in internal['tags'] if any(t['name'] in op.get('tags', []) for item in internal['paths'].values() for verb, op in item.items() if verb in VERBS)]
         outputs['scheduling-internal.openapi.yaml'] = dump_yaml(internal)
+        pages['scheduling-internal'] = reference('scheduling-internal', internal)
+
+# The two hand-written contracts get a reference page too.
+for name in ('operations', 'user-management-dependencies'):
+    pages[name] = reference(name, yaml.safe_load((TARGET / f'{name}.openapi.yaml').read_text(encoding='utf-8')))
+index = ['# HTTP API reference', '', 'One page per contract, generated from the published OpenAPI documents by `tools/publish_openapi.py` — do not edit by hand.',
+         'Every operation lists its parameters, a request example, response examples and the statuses it can answer.', '', '| Contract | Operations |', '|---|---:|']
+index += [f'| [{name}]({name}.md) | {count} |' for name, (_, count) in sorted(pages.items())]
+owned = sum(count for name, (_, count) in pages.items() if name not in ('scheduling-internal', 'user-management-dependencies'))
+index += ['', f'{owned} operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and '
+          '`user-management-dependencies` is a consumer view of operations owned by other services.', '']
+reference_outputs = {f'{name}.md': text for name, (text, _) in pages.items()}; reference_outputs['README.md'] = '\n'.join(index)
 
 stale = []
-for filename, text in outputs.items():
-    target = TARGET / filename
-    current = target.read_text(encoding='utf-8').replace('\r\n', '\n') if target.exists() else None
-    if current != text:
-        stale.append(filename)
-        if not args.check: io.open(target, 'w', encoding='utf-8', newline='\n').write(text)
+for directory, files in ((TARGET, outputs), (ROOT / 'Communication' / 'reference', reference_outputs)):
+    for filename, text in files.items():
+        target = directory / filename
+        current = target.read_text(encoding='utf-8').replace('\r\n', '\n') if target.exists() else None
+        if current != text:
+            stale.append(filename)
+            if not args.check: io.open(target, 'w', encoding='utf-8', newline='\n').write(text)
 if args.check and stale:
-    sys.exit('Published OpenAPI differs from the service exports: ' + ', '.join(stale) + '. Run tools/publish_openapi.py.')
+    sys.exit('Published OpenAPI or its reference pages differ from the service exports: ' + ', '.join(stale) + '. Run tools/publish_openapi.py.')
 print(('up to date' if not stale else ('would update ' if args.check else 'updated ') + str(len(stale)) + ' file(s)'))

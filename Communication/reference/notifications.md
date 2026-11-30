@@ -1,317 +1,349 @@
-# Vairas — Notifications API
+# Vairas Notifications API
 
-HTTP API contract. Tenant/resource authorization is mandatory inside the owning service.
+School templates, authorized status and Pending cancellation. Durable Scheduling/Learning consumption, current owner/contact revalidation and Gmail API delivery run through configured background workers. Workers default to disabled until external credentials are supplied.
 
-[Canonical OpenAPI](../Api/notifications.openapi.yaml) | [Security](../guides/security.md) | [Errors](../guides/errors-and-reliability.md)
+Generated from `Communication/Api/notifications.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 7 operations.
+
+Server: `https://localhost:7600` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
 ## Operations
 
-### GET /api/v1/schools/{schoolId}/notification-templates
-
-List school-owned templates
-
-List school-owned templates. The owning service enforces actor and school authorization.
-
-Operation ID: `getNotificationTemplates`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Method | Path | Operation | Summary |
 |---|---|---|---|
-| schoolId | path | True | `11111111-1111-4111-8111-111111111111` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| GET | `/api/v1/schools/{schoolId}/notification-templates` | [getNotificationTemplates](#getnotificationtemplates) | List school templates under current school administrator authority. |
+| POST | `/api/v1/schools/{schoolId}/notification-templates` | [createNotificationTemplate](#createnotificationtemplate) | Create an active template. One active template per school and type. |
+| GET | `/api/v1/schools/{schoolId}/notification-templates/{templateId}` | [getNotificationTemplate](#getnotificationtemplate) | Read one school template. |
+| PUT | `/api/v1/schools/{schoolId}/notification-templates/{templateId}` | [updateNotificationTemplate](#updatenotificationtemplate) | Update template content with its expected revision. |
+| POST | `/api/v1/schools/{schoolId}/notification-templates/{templateId}/archive` | [archiveNotificationTemplate](#archivenotificationtemplate) | Archive an active template without changing historical notifications. |
+| GET | `/api/v1/schools/{schoolId}/notifications/{notificationId}` | [getNotificationStatus](#getnotificationstatus) | Read status as the recipient or a current school administrator. |
+| POST | `/api/v1/schools/{schoolId}/notifications/{notificationId}/cancel` | [cancelPendingNotification](#cancelpendingnotification) | Cancel a Pending notification. Sending and DeliveryUnknown cannot be recalled. |
 
-**Sample request**
+## Notifications
 
-```http
-GET /api/v1/schools/11111111-1111-4111-8111-111111111111/notification-templates HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-```
+Notification templates of a school and the delivery state of individual notifications.
 
-**Responses**
+### getNotificationTemplates
 
-- **200** — Result
+`GET /api/v1/schools/{schoolId}/notification-templates`
 
-  Media type: `application/json`.
+List school templates under current school administrator authority.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+
+Response 200
 
 ```json
 [
   {
-    "templateId": "11111111-1111-4111-8111-111111111111",
-    "type": "LessonScheduled"
+    "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
+    "type": "LessonScheduled",
+    "subjectTemplate": "example",
+    "bodyTemplate": "example",
+    "status": "Active",
+    "revision": 1,
+    "createdAt": "2026-12-01T10:00:00Z",
+    "updatedAt": "2026-12-01T10:00:00Z"
   }
 ]
 ```
 
-- **400** — Invalid input
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid input",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access forbidden
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Access forbidden",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Business conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "67f1ffb2-9f68-5fe2-93b5-482eb2ea3421"
 }
 ```
 
-- **422** — Business rule rejected
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### createNotificationTemplate
 
-```json
-{
-  "title": "Business rule rejected",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`POST /api/v1/schools/{schoolId}/notification-templates`
 
-- **503** — Dependency unavailable
+Create an active template. One active template per school and type.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /api/v1/schools/{schoolId}/notifications/{notificationId}
-
-View allowed notification delivery state
-
-View allowed notification delivery state. The owning service enforces actor and school authorization.
-
-Operation ID: `getNotificationStatus`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| schoolId | path | True | `11111111-1111-4111-8111-111111111111` |
-| notificationId | path | True | `11111111-1111-4111-8111-111111111111` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| `schoolId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /api/v1/schools/11111111-1111-4111-8111-111111111111/notifications/11111111-1111-4111-8111-111111111111 HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-```
-
-**Responses**
-
-- **200** — Result
-
-  Media type: `application/json`.
+Request
 
 ```json
 {
-  "notificationId": "11111111-1111-4111-8111-111111111111",
-  "status": "Pending"
+  "type": "LessonScheduled",
+  "subjectTemplate": "example",
+  "bodyTemplate": "example"
 }
 ```
 
-- **400** — Invalid input
-
-  Media type: `application/problem+json`.
+Response 200
 
 ```json
 {
-  "title": "Invalid input",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access forbidden
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Access forbidden",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Business conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business rule rejected
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business rule rejected",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-## Data models
-
-Required fields, nullability, constraints and descriptions are authoritative in the YAML. Conditional and composed schemas are shown below.
-
-### Problem
-
-Problem. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| title | True | `string` | {} |
-| status | True | `integer` | {} |
-| code | True | `string` | {} |
-| correlationId | True | `string` | {} |
-
-### NotificationTemplates
-
-Notification Templates. See the operation descriptions for authorization and lifecycle constraints.
-
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "required": [
-      "templateId",
-      "type"
-    ],
-    "properties": {
-      "templateId": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "type": {
-        "type": "string"
-      }
-    }
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
+    "type": "LessonScheduled",
+    "subjectTemplate": "example",
+    "bodyTemplate": "example",
+    "status": "Active",
+    "revision": 1,
+    "createdAt": "2026-12-01T10:00:00Z",
+    "updatedAt": "2026-12-01T10:00:00Z"
   },
-  "description": "Notification Templates. See the operation descriptions for authorization and lifecycle constraints."
+  "replayed": true
 }
 ```
 
-### NotificationStatus
+Response 409
 
-Sent means provider acceptance, not recipient delivery/read. DeliveryUnknown requires provider reconciliation; never blindly retry. Status and attempt information are restricted to authorized school/recipient scope.
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "67f1ffb2-9f68-5fe2-93b5-482eb2ea3421"
+}
+```
 
-| Field | Required | Type / reference | Constraints / meaning |
+Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+### getNotificationTemplate
+
+`GET /api/v1/schools/{schoolId}/notification-templates/{templateId}`
+
+Read one school template.
+
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| notificationId | True | `string` | {"format": "uuid"} |
-| status | True | `string` | {"enum": ["Pending", "Sending", "Sent", "Failed", "Cancelled", "DeliveryUnknown"]} |
+| `schoolId` | path | yes | string (uuid) |
+| `templateId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
+  "type": "LessonScheduled",
+  "subjectTemplate": "example",
+  "bodyTemplate": "example",
+  "status": "Active",
+  "revision": 1,
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f3dd1a4a-f332-54b0-a9b9-c7ddc2991442"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+### updateNotificationTemplate
+
+`PUT /api/v1/schools/{schoolId}/notification-templates/{templateId}`
+
+Update template content with its expected revision.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `templateId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "subjectTemplate": "example",
+  "bodyTemplate": "example",
+  "expectedRevision": 1
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
+    "type": "LessonScheduled",
+    "subjectTemplate": "example",
+    "bodyTemplate": "example",
+    "status": "Active",
+    "revision": 1,
+    "createdAt": "2026-12-01T10:00:00Z",
+    "updatedAt": "2026-12-01T10:00:00Z"
+  },
+  "replayed": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f3dd1a4a-f332-54b0-a9b9-c7ddc2991442"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+### archiveNotificationTemplate
+
+`POST /api/v1/schools/{schoolId}/notification-templates/{templateId}/archive`
+
+Archive an active template without changing historical notifications.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `templateId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "expectedRevision": 1
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
+    "type": "LessonScheduled",
+    "subjectTemplate": "example",
+    "bodyTemplate": "example",
+    "status": "Active",
+    "revision": 1,
+    "createdAt": "2026-12-01T10:00:00Z",
+    "updatedAt": "2026-12-01T10:00:00Z"
+  },
+  "replayed": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "06ab9d65-fc51-5577-aa70-a9f8c79a02ba"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+### getNotificationStatus
+
+`GET /api/v1/schools/{schoolId}/notifications/{notificationId}`
+
+Read status as the recipient or a current school administrator.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `notificationId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "notificationId": "209acf40-7bb5-52b8-b36b-b55363a56342",
+  "status": "Pending",
+  "revision": 1
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "3e065fb4-7673-5b12-8b30-93d613374121"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+### cancelPendingNotification
+
+`POST /api/v1/schools/{schoolId}/notifications/{notificationId}/cancel`
+
+Cancel a Pending notification. Sending and DeliveryUnknown cannot be recalled.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `notificationId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "expectedRevision": 1
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "resource": {
+    "notificationId": "209acf40-7bb5-52b8-b36b-b55363a56342",
+    "status": "Pending",
+    "revision": 1
+  },
+  "replayed": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "4b9ba954-eb15-5cfc-af5f-5655bae6b488"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`

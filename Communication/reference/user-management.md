@@ -2,3358 +2,858 @@
 
 Global profiles and idempotent commands. Internal operations require a workload JWT. Delegated and platform mutations additionally require a user JWT in X-User-Authorization. Mutations return operation receipts; fetch current resource state separately.
 
-[Canonical OpenAPI](../Api/user-management.openapi.yaml) | [Security](../guides/security.md) | [Errors](../guides/errors-and-reliability.md)
+Generated from `Communication/Api/user-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 19 operations.
+
+Server: `https://localhost:7001` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
 ## Operations
 
-### GET /internal/v1/users/{userId}/status
+| Method | Path | Operation | Summary |
+|---|---|---|---|
+| POST | `/internal/v1/profiles/assistant-actor` | [readAssistantActorBinding](#readassistantactorbinding) | Resolve the profile and role identifiers bound to an authenticated identity for the assistant. |
+| GET | `/internal/v1/users/{userId}/document-profile` | [getDocumentProfile](#getdocumentprofile) | Read current name and profile revision without contacts or credentials. |
+| GET | `/internal/v1/users/{userId}/status` | [getUserStatus](#getuserstatus) | Read operational status using a permitted workload identity. |
+| GET | `/internal/v1/users/{userId}/contact` | [getUserContact](#getusercontact) | Read a minimal contact projection for a configured notification/document workload. |
+| GET | `/internal/v1/users/{userId}/role-profiles` | [getUserRoleProfiles](#getuserroleprofiles) | Resolve a global user to its role identifiers and current status, for deactivation reconciliation. |
+| GET | `/internal/v1/profiles/{kind}/{profileId}` | [getProfileBinding](#getprofilebinding) | Resolve a role identifier to its global user and active state. |
+| POST | `/internal/v1/users/{userId}/deactivate` | [deactivateUser](#deactivateuser) | Deactivate a global user using both platform-operator and workload authorization. |
+| POST | `/internal/v1/users/{userId}/administrator-profile/bootstrap` | [bootstrapAdministratorProfile](#bootstrapadministratorprofile) | Bootstrap an administrator after checking platform and school authority. |
+| GET | `/internal/v1/users/{userId}/notification-binding` | [getNotificationContactBinding](#getnotificationcontactbinding) | Resolve the canonical user's immutable Authentication binding and current activity. |
+| GET | `/api/v1/users/me` | [getMyProfile](#getmyprofile) | Read the current user's global profile and role bindings. |
+| POST | `/api/v1/users/me` | [createMyProfile](#createmyprofile) | Create a profile bound to the authenticated identity. |
+| PUT | `/api/v1/users/me` | [replaceMyProfile](#replacemyprofile) | Replace personal information using the expected resource revision. |
+| GET | `/internal/v1/delegated/users/me` | [getMyProfileDelegated](#getmyprofiledelegated) | Read the current user's global profile and role bindings. |
+| POST | `/internal/v1/delegated/users/me` | [createMyProfileDelegated](#createmyprofiledelegated) | Create a profile bound to the authenticated identity. |
+| PUT | `/internal/v1/delegated/users/me` | [replaceMyProfileDelegated](#replacemyprofiledelegated) | Replace personal information using the expected resource revision. |
+| GET | `/api/v1/users/me/{role}-profile` | [getMyRoleProfile](#getmyroleprofile) | Read a role profile; it does not establish school membership. |
+| POST | `/api/v1/users/me/{role}-profile` | [createMyRoleProfile](#createmyroleprofile) | Create or reuse a stable role profile after current authorization checks. |
+| GET | `/internal/v1/delegated/users/me/{role}-profile` | [getMyRoleProfileDelegated](#getmyroleprofiledelegated) | Read a role profile; it does not establish school membership. |
+| POST | `/internal/v1/delegated/users/me/{role}-profile` | [createMyRoleProfileDelegated](#createmyroleprofiledelegated) | Create or reuse a stable role profile after current authorization checks. |
+
+## AssistantActor
+
+Resolves the profile and role identifiers bound to an identity for the assistant.
+
+### readAssistantActorBinding
+
+`POST /internal/v1/profiles/assistant-actor`
+
+Resolve the profile and role identifiers bound to an authenticated identity for the assistant.
+
+Required workload scope and local client allowlist: profiles.binding.read.
+
+Request
+
+```json
+{
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
+
+Response 200
+
+```json
+{
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "status": "example",
+  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "6de3926d-7e79-5022-85ee-96a9c8e46b6b"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
+
+
+## DocumentProfile
+
+Personal fields Document Management needs for a generated document.
+
+### getDocumentProfile
+
+`GET /internal/v1/users/{userId}/document-profile`
+
+Read current name and profile revision without contacts or credentials.
+
+Required workload scope and local client allowlist: profiles.binding.read.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `userId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "revision": 1
+}
+```
+
+Response 404
+
+```json
+{
+  "title": "The resource was not found.",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "correlationId": "57a5ffa8-7d0c-57cb-bab3-01d1f82a48d0"
+}
+```
+
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
+
+
+## InternalProfiles
+
+Workload reads of user status, contact and role bindings, deactivation and administrator bootstrap.
+
+### getUserStatus
+
+`GET /internal/v1/users/{userId}/status`
 
 Read operational status using a permitted workload identity.
 
- Required workload scope and local client allowlist: profiles.status.read. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
+Required workload scope and local client allowlist: profiles.status.read.
 
-Operation ID: `getInternalV1UsersUserIdStatus`.
-
-**Authorization:** `[{"WorkloadBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| userId | path | True | `11111111-1111-4111-8111-111111111111` |
+| `userId` | path | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /internal/v1/users/11111111-1111-4111-8111-111111111111/status HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
+Response 200
 
 ```json
 {
-  "userId": "11111111-1111-4111-8111-111111111111",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
   "active": true
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 404
 
 ```json
 {
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "active": true
-}
-```
-
-- **401** — Workload authentication required (AUTHENTICATION_REQUIRED).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Workload scope or local client allowlist rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
+  "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
+  "correlationId": "469312b0-2392-5dbb-89f1-a9fb4732be7d"
 }
 ```
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### getUserContact
 
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Owned database unavailable (DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /internal/v1/users/{userId}/contact
+`GET /internal/v1/users/{userId}/contact`
 
 Read a minimal contact projection for a configured notification/document workload.
 
- Required workload scope and local client allowlist: profiles.contact.read. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
+Required workload scope and local client allowlist: profiles.contact.read.
 
-Operation ID: `getInternalV1UsersUserIdContact`.
-
-**Authorization:** `[{"WorkloadBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| userId | path | True | `11111111-1111-4111-8111-111111111111` |
+| `userId` | path | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /internal/v1/users/11111111-1111-4111-8111-111111111111/contact HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
+Response 200
 
 ```json
 {
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "email": "alex@example.test"
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "email": "learner@example.test"
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 404
 
 ```json
 {
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "email": "alex@example.test"
-}
-```
-
-- **401** — Workload authentication required (AUTHENTICATION_REQUIRED).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Workload scope or local client allowlist rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
+  "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
+  "correlationId": "0b4ee724-c71f-5372-90eb-f6e9f14553af"
 }
 ```
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### getUserRoleProfiles
 
-  Example: `internal_error` — INTERNAL_ERROR.
+`GET /internal/v1/users/{userId}/role-profiles`
+
+Resolve a global user to its role identifiers and current status, for deactivation reconciliation.
+
+Required workload scope and local client allowlist: profiles.binding.read.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `userId` | path | yes | string (uuid) |
+
+Response 200
 
 ```json
 {
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "status": "Active",
+  "revision": 1,
+  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
 }
 ```
 
-- **503** — Owned database unavailable (DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
+Response 404
 
 ```json
 {
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
+  "title": "The resource was not found.",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "correlationId": "703e223e-2e50-5646-88b0-9ae9f0da7566"
 }
 ```
 
-### GET /internal/v1/profiles/{kind}/{profileId}
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
+
+### getProfileBinding
+
+`GET /internal/v1/profiles/{kind}/{profileId}`
 
 Resolve a role identifier to its global user and active state.
 
- Required workload scope and local client allowlist: profiles.binding.read. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
+Required workload scope and local client allowlist: profiles.binding.read.
 
-Operation ID: `getInternalV1ProfilesKindProfileId`.
-
-**Authorization:** `[{"WorkloadBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| kind | path | True | `teacher` |
-| profileId | path | True | `11111111-1111-4111-8111-111111111111` |
+| `kind` | path | yes | string |
+| `profileId` | path | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /internal/v1/profiles/teacher/11111111-1111-4111-8111-111111111111 HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "kind": "Teacher",
-  "profileId": "11111111-1111-4111-8111-111111111111",
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "active": true
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 200
 
 ```json
 {
   "kind": "Student",
-  "profileId": "11111111-1111-4111-8111-111111111111",
-  "userId": "11111111-1111-4111-8111-111111111111",
+  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
   "active": true
 }
 ```
 
-- **401** — Workload authentication required (AUTHENTICATION_REQUIRED).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
+Response 404
 
 ```json
 {
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Workload scope or local client allowlist rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
+  "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
+  "correlationId": "36dcdf6e-f820-5eeb-9750-f3a4a72e5cf4"
 }
 ```
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### deactivateUser
 
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Owned database unavailable (DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /internal/v1/users/{userId}/deactivate
+`POST /internal/v1/users/{userId}/deactivate`
 
 Deactivate a global user using both platform-operator and workload authorization.
 
- Required workload scope and local client allowlist: profiles.deactivate. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
+Required workload scope and local client allowlist: profiles.deactivate.
 
-Operation ID: `postInternalV1UsersUserIdDeactivate`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| userId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
+| `userId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | no | string (uuid) |
 
-**Sample request**
+Request
 
-```http
-POST /internal/v1/users/11111111-1111-4111-8111-111111111111/deactivate HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
+```json
 {
   "expectedRevision": 1,
-  "reason": "Instructor requested a schedule correction."
+  "reason": "Agreed with the learner."
 }
 ```
 
-**Responses**
-
-- **200** — Deactivated or already inactive; operation receipt.
-
-  Media type: `application/json`.
-
-  Example: `applied` — User deactivated.
+Response 200
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
   "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": 2,
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
   "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
-  Example: `already_inactive` — Target already inactive.
+Response 409
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "ALREADY_INACTIVE",
-  "targetKind": "UserProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": 2,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `applied` — User deactivated.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": 2,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Example: `already_inactive` — Target already inactive.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "ALREADY_INACTIVE",
-  "targetKind": "UserProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": 2,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: REVISION_CONFLICT, IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `revision_conflict` — REVISION_CONFLICT.
-
-```json
-{
-  "title": "The resource has changed.",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "181c4128-d184-5c6e-b35d-13c948ad790b"
 }
 ```
 
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
 
-```json
-{
-  "title": "The operation ID is already in use.",
-  "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
-}
-```
+### bootstrapAdministratorProfile
 
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
-
-```json
-{
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-
-  Media type: `application/problem+json`.
-
-  Example: `http_error` — HTTP_ERROR.
-
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /internal/v1/users/{userId}/administrator-profile/bootstrap
+`POST /internal/v1/users/{userId}/administrator-profile/bootstrap`
 
 Bootstrap an administrator after checking platform and school authority.
 
- Required workload scope and local client allowlist: profiles.bootstrap. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
+Required workload scope and local client allowlist: profiles.bootstrap.
 
-Operation ID: `postInternalV1UsersUserIdAdministratorProfileBootstrap`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| userId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
+| `userId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | no | string (uuid) |
 
-**Sample request**
-
-```http
-POST /internal/v1/users/11111111-1111-4111-8111-111111111111/administrator-profile/bootstrap HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-**Responses**
-
-- **200** — Existing administrator profile reused (ALREADY_EXISTS); operation receipt.
-
-  Media type: `application/json`.
-
-  Example: `already_exists` — Existing administrator reused.
+Request
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e"
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
   "outcome": "Applied",
-  "code": "ALREADY_EXISTS",
-  "targetKind": "AdministratorProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `already_exists` — Existing administrator reused.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "ALREADY_EXISTS",
-  "targetKind": "AdministratorProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **201** — Administrator profile created; operation receipt and Location header.
-
-  `Location`: `/internal/v1/profiles/administrator/22222222-2222-4222-8222-222222222222`.
-
-  Media type: `application/json`.
-
-  Example: `applied` — Administrator created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "AdministratorProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `applied` — Administrator created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "AdministratorProfile",
-  "targetId": "22222222-2222-4222-8222-222222222222",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
-
-```json
-{
-  "title": "The operation ID is already in use.",
-  "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
-
-```json
-{
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-
-  Media type: `application/problem+json`.
-
-  Example: `http_error` — HTTP_ERROR.
-
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — The target user is inactive (USER_INACTIVE).
-
-  Media type: `application/problem+json`.
-
-  Example: `user_inactive` — USER_INACTIVE.
-
-```json
-{
-  "title": "The command was rejected.",
-  "status": 422,
-  "code": "USER_INACTIVE",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /api/v1/users/me
-
-Read the current user's global profile and role bindings.
-
- See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
-
-Operation ID: `getApiV1UsersMe`.
-
-**Authorization:** `[{"UserBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-GET /api/v1/users/me HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": "+37060000000",
-  "status": "Active",
-  "revision": 1,
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z",
-  "studentId": "11111111-1111-4111-8111-111111111111",
-  "teacherId": "11111111-1111-4111-8111-111111111111",
-  "administratorId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": "+37060000000",
-  "status": "Active",
-  "revision": 1,
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z",
-  "studentId": "11111111-1111-4111-8111-111111111111",
-  "teacherId": "11111111-1111-4111-8111-111111111111",
-  "administratorId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /api/v1/users/me
-
-Create a profile bound to the authenticated identity.
-
- See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
-
-Operation ID: `postApiV1UsersMe`.
-
-**Authorization:** `[{"UserBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/users/me HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": null
-}
-```
-
-**Responses**
-
-- **201** — Created
-
-  Media type: `application/json`.
-
-  Example: `typical` — Created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
   "resultingRevision": 1,
   "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — Created.
+Response 409
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: PROFILE_EXISTS, IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `profile_exists` — PROFILE_EXISTS.
-
-```json
-{
-  "title": "The command was rejected.",
-  "status": 409,
-  "code": "PROFILE_EXISTS",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
-
-```json
-{
-  "title": "The operation ID is already in use.",
-  "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
-
-```json
-{
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-
-  Media type: `application/problem+json`.
-
-  Example: `http_error` — HTTP_ERROR.
-
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### PUT /api/v1/users/me
-
-Replace personal information using the expected resource revision.
-
- See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior. expectedRevision must be positive and match the current profile; a create request must omit it or set null.
-
-Operation ID: `putApiV1UsersMe`.
-
-**Authorization:** `[{"UserBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-PUT /api/v1/users/me HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": null,
-  "expectedRevision": 1
-}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: REVISION_CONFLICT, IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `revision_conflict` — REVISION_CONFLICT.
-
-```json
-{
-  "title": "The resource has changed.",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "f18296cd-7473-5819-9739-11bb4ad08edd"
 }
 ```
 
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
+Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
+
+
+## NotificationBinding
+
+Contact binding the Notifications service needs to deliver a message.
+
+### getNotificationContactBinding
+
+`GET /internal/v1/users/{userId}/notification-binding`
+
+Resolve the canonical user's immutable Authentication binding and current activity.
+
+Required workload scope and local client allowlist: profiles.binding.read.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `userId` | path | yes | string (uuid) |
+
+Response 200
 
 ```json
 {
-  "title": "The operation ID is already in use.",
-  "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "active": true,
+  "revision": 1
 }
 ```
 
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
+Response 404
 
 ```json
 {
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
+  "title": "The resource was not found.",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "correlationId": "9c53f93a-028a-5ab7-99be-6955ae94f559"
 }
 ```
 
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
 
-  Example: `http_error` — HTTP_ERROR.
+## Profiles
 
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
+The signed-in person's global profile and their student, teacher or administrator role profiles.
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+### getMyProfile
 
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /internal/v1/delegated/users/me
+`GET /api/v1/users/me`
 
 Read the current user's global profile and role bindings.
 
- Required workload scope and local client allowlist: profiles.mcp.write. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
-
-Operation ID: `getInternalV1DelegatedUsersMe`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-GET /internal/v1/delegated/users/me HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
+Response 200
 
 ```json
 {
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
   "phoneNumber": "+37060000000",
   "status": "Active",
   "revision": 1,
   "createdAt": "2026-12-01T10:00:00Z",
   "updatedAt": "2026-12-01T10:00:00Z",
-  "studentId": "11111111-1111-4111-8111-111111111111",
-  "teacherId": "11111111-1111-4111-8111-111111111111",
-  "administratorId": "11111111-1111-4111-8111-111111111111"
+  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 404
 
 ```json
 {
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": "+37060000000",
-  "status": "Active",
-  "revision": 1,
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z",
-  "studentId": "11111111-1111-4111-8111-111111111111",
-  "teacherId": "11111111-1111-4111-8111-111111111111",
-  "administratorId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
+  "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
+  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
 }
 ```
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### createMyProfile
 
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /internal/v1/delegated/users/me
+`POST /api/v1/users/me`
 
 Create a profile bound to the authenticated identity.
 
- Required workload scope and local client allowlist: profiles.mcp.write. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
-
-Operation ID: `postInternalV1DelegatedUsersMe`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
+| `Idempotency-Key` | header | no | string (uuid) |
 
-**Sample request**
-
-```http
-POST /internal/v1/delegated/users/me HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": null,
-  "confirmationId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-**Responses**
-
-- **201** — Created
-
-  Media type: `application/json`.
-
-  Example: `typical` — Created.
+Request
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — Created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: PROFILE_EXISTS, IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `profile_exists` — PROFILE_EXISTS.
-
-```json
-{
-  "title": "The command was rejected.",
-  "status": 409,
-  "code": "PROFILE_EXISTS",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
-
-```json
-{
-  "title": "The operation ID is already in use.",
-  "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
-
-```json
-{
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-
-  Media type: `application/problem+json`.
-
-  Example: `http_error` — HTTP_ERROR.
-
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).
-
-  Media type: `application/problem+json`.
-
-  Example: `confirmation_required` — CONFIRMATION_REQUIRED.
-
-```json
-{
-  "title": "Exact confirmation is required.",
-  "status": 422,
-  "code": "CONFIRMATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `confirmation_invalid` — CONFIRMATION_INVALID.
-
-```json
-{
-  "title": "Confirmation does not match the command.",
-  "status": 422,
-  "code": "CONFIRMATION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `confirmation_expired` — CONFIRMATION_EXPIRED.
-
-```json
-{
-  "title": "A fresh confirmation is required.",
-  "status": 422,
-  "code": "CONFIRMATION_EXPIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### PUT /internal/v1/delegated/users/me
-
-Replace personal information using the expected resource revision.
-
- Required workload scope and local client allowlist: profiles.mcp.write. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior. expectedRevision must be positive and match the current profile; a create request must omit it or set null.
-
-Operation ID: `putInternalV1DelegatedUsersMe`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-PUT /internal/v1/delegated/users/me HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "firstName": "Alex",
-  "lastName": "Example",
-  "emailAddress": "alex@example.test",
-  "phoneNumber": null,
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
   "expectedRevision": 1,
-  "confirmationId": "11111111-1111-4111-8111-111111111111"
+  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
 }
 ```
 
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
+Response 201
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
   "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
   "resultingRevision": 1,
   "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 409
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "UserProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: REVISION_CONFLICT, IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `revision_conflict` — REVISION_CONFLICT.
-
-```json
-{
-  "title": "The resource has changed.",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
 }
 ```
 
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
+Statuses: `201`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
+
+### replaceMyProfile
+
+`PUT /api/v1/users/me`
+
+Replace personal information using the expected resource revision.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | no | string (uuid) |
+
+Request
 
 ```json
 {
-  "title": "The operation ID is already in use.",
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "expectedRevision": 1,
+  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "outcome": "Applied",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
+  "recordedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
+  "code": "REVISION_CONFLICT",
+  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
 }
 ```
 
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
+Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
+
+### getMyProfileDelegated
+
+`GET /internal/v1/delegated/users/me`
+
+Read the current user's global profile and role bindings.
+
+Required workload scope and local client allowlist: profiles.mcp.write.
+
+Response 200
 
 ```json
 {
-  "title": "The resource already exists.",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "status": "Active",
+  "revision": 1,
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z",
+  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
+}
+```
+
+Response 404
+
+```json
+{
+  "title": "The resource was not found.",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
+}
+```
+
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
+
+### createMyProfileDelegated
+
+`POST /internal/v1/delegated/users/me`
+
+Create a profile bound to the authenticated identity.
+
+Required workload scope and local client allowlist: profiles.mcp.write.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | no | string (uuid) |
+
+Request
+
+```json
+{
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "expectedRevision": 1,
+  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+}
+```
+
+Response 201
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "outcome": "Applied",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
+  "recordedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
+  "code": "REVISION_CONFLICT",
+  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
 }
 ```
 
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
+Statuses: `201`, `400`, `401`, `403`, `409`, `415`, `422`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### replaceMyProfileDelegated
 
-  Example: `http_error` — HTTP_ERROR.
+`PUT /internal/v1/delegated/users/me`
+
+Replace personal information using the expected resource revision.
+
+Required workload scope and local client allowlist: profiles.mcp.write.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | no | string (uuid) |
+
+Request
 
 ```json
 {
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "expectedRevision": 1,
+  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
 }
 ```
 
-- **422** — Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).
-
-  Media type: `application/problem+json`.
-
-  Example: `confirmation_required` — CONFIRMATION_REQUIRED.
+Response 200
 
 ```json
 {
-  "title": "Exact confirmation is required.",
-  "status": 422,
-  "code": "CONFIRMATION_REQUIRED",
-  "correlationId": "integration-example-01"
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "outcome": "Applied",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
+  "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
-  Example: `confirmation_invalid` — CONFIRMATION_INVALID.
+Response 409
 
 ```json
 {
-  "title": "Confirmation does not match the command.",
-  "status": 422,
-  "code": "CONFIRMATION_INVALID",
-  "correlationId": "integration-example-01"
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "c766a363-03ae-57c2-ac4d-8e6d59d44758"
 }
 ```
 
-  Example: `confirmation_expired` — CONFIRMATION_EXPIRED.
+Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `422`, `500`, `503`
 
-```json
-{
-  "title": "A fresh confirmation is required.",
-  "status": 422,
-  "code": "CONFIRMATION_EXPIRED",
-  "correlationId": "integration-example-01"
-}
-```
+### getMyRoleProfile
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /api/v1/users/me/{role}-profile
+`GET /api/v1/users/me/{role}-profile`
 
 Read a role profile; it does not establish school membership.
 
- See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
-
-Operation ID: `getApiV1UsersMeRoleProfile`.
-
-**Authorization:** `[{"UserBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| role | path | True | `teacher` |
+| `role` | path | yes | string |
 
-**Sample request**
-
-```http
-GET /api/v1/users/me/teacher-profile HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "kind": "Teacher",
-  "profileId": "11111111-1111-4111-8111-111111111111",
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "active": true
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 200
 
 ```json
 {
   "kind": "Student",
-  "profileId": "11111111-1111-4111-8111-111111111111",
-  "userId": "11111111-1111-4111-8111-111111111111",
+  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
   "active": true
 }
 ```
 
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
+Response 404
 
 ```json
 {
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
+  "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
+  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
 }
 ```
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### createMyRoleProfile
 
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /api/v1/users/me/{role}-profile
+`POST /api/v1/users/me/{role}-profile`
 
 Create or reuse a stable role profile after current authorization checks.
 
- See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior. student requires schoolId and invitationId to be null; teacher/administrator require both. All delegated mutations require confirmationId.
-
-Operation ID: `postApiV1UsersMeRoleProfile`.
-
-**Authorization:** `[{"UserBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| role | path | True | `teacher` |
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
+| `role` | path | yes | string |
+| `Idempotency-Key` | header | no | string (uuid) |
 
-**Sample request**
-
-```http
-POST /api/v1/users/me/teacher-profile HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "invitationId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
+Request
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
   "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
   "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 409
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **201** — Created
-
-  Media type: `application/json`.
-
-  Example: `typical` — Created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — Created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
-
-```json
-{
-  "title": "The operation ID is already in use.",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
+  "code": "REVISION_CONFLICT",
+  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
 }
 ```
 
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
+Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
 
-```json
-{
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
+### getMyRoleProfileDelegated
 
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-
-  Media type: `application/problem+json`.
-
-  Example: `http_error` — HTTP_ERROR.
-
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /internal/v1/delegated/users/me/{role}-profile
+`GET /internal/v1/delegated/users/me/{role}-profile`
 
 Read a role profile; it does not establish school membership.
 
- Required workload scope and local client allowlist: profiles.mcp.write. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior.
+Required workload scope and local client allowlist: profiles.mcp.write.
 
-Operation ID: `getInternalV1DelegatedUsersMeRoleProfile`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| role | path | True | `teacher` |
+| `role` | path | yes | string |
 
-**Sample request**
-
-```http
-GET /internal/v1/delegated/users/me/teacher-profile HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
-
-```json
-{
-  "kind": "Teacher",
-  "profileId": "11111111-1111-4111-8111-111111111111",
-  "userId": "11111111-1111-4111-8111-111111111111",
-  "active": true
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 200
 
 ```json
 {
   "kind": "Student",
-  "profileId": "11111111-1111-4111-8111-111111111111",
-  "userId": "11111111-1111-4111-8111-111111111111",
+  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
   "active": true
 }
 ```
 
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
+Response 404
 
 ```json
 {
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
+  "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
+  "correlationId": "eb61c9c9-ba25-5cc6-a2f7-dfecfcda3417"
 }
 ```
 
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### createMyRoleProfileDelegated
 
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /internal/v1/delegated/users/me/{role}-profile
+`POST /internal/v1/delegated/users/me/{role}-profile`
 
 Create or reuse a stable role profile after current authorization checks.
 
- Required workload scope and local client allowlist: profiles.mcp.write. See ../guides/security.md and ../guides/errors-and-reliability.md for current authorization and retry behavior. student requires schoolId and invitationId to be null; teacher/administrator require both. All delegated mutations require confirmationId.
+Required workload scope and local client allowlist: profiles.mcp.write.
 
-Operation ID: `postInternalV1DelegatedUsersMeRoleProfile`.
-
-**Authorization:** `[{"WorkloadBearer": [], "DelegatedUser": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| role | path | True | `teacher` |
-| Idempotency-Key | header | False | `11111111-1111-4111-8111-111111111111` |
+| `role` | path | yes | string |
+| `Idempotency-Key` | header | no | string (uuid) |
 
-**Sample request**
-
-```http
-POST /internal/v1/delegated/users/me/teacher-profile HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-User-Authorization: Bearer ${USER_TOKEN}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "invitationId": "11111111-1111-4111-8111-111111111111",
-  "confirmationId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-**Responses**
-
-- **200** — OK
-
-  Media type: `application/json`.
-
-  Example: `typical` — OK.
+Request
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663",
+  "confirmationId": "afcfc1d5-8934-5029-b71e-55a330ba45f8"
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
   "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
   "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
-  Media type: `text/json`.
-
-  Example: `typical` — OK.
+Response 409
 
 ```json
 {
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **201** — Created
-
-  Media type: `application/json`.
-
-  Example: `typical` — Created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-  Media type: `text/json`.
-
-  Example: `typical` — Created.
-
-```json
-{
-  "operationId": "11111111-1111-4111-8111-111111111111",
-  "outcome": "Applied",
-  "code": "APPLIED",
-  "targetKind": "TeacherProfile",
-  "targetId": "11111111-1111-4111-8111-111111111111",
-  "resultingRevision": null,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-- **400** — Invalid JSON, required properties or command arguments (VALIDATION_FAILED).
-
-  Media type: `application/problem+json`.
-
-  Example: `validation_failed` — VALIDATION_FAILED.
-
-```json
-{
-  "title": "The request is invalid.",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
-
-  Media type: `application/problem+json`.
-
-  Example: `authentication_required` — AUTHENTICATION_REQUIRED.
-
-```json
-{
-  "title": "Authentication required.",
-  "status": 401,
-  "code": "AUTHENTICATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `invalid_identity` — INVALID_IDENTITY.
-
-```json
-{
-  "title": "A valid user token with a session is required.",
-  "status": 401,
-  "code": "INVALID_IDENTITY",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `session_invalid` — SESSION_INVALID.
-
-```json
-{
-  "title": "The session is not active.",
-  "status": 401,
-  "code": "SESSION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access policy or current business authority rejected (ACCESS_DENIED).
-
-  Media type: `application/problem+json`.
-
-  Example: `access_denied` — ACCESS_DENIED.
-
-```json
-{
-  "title": "Access denied.",
-  "status": 403,
-  "code": "ACCESS_DENIED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Profile, target user or role not found (NOT_FOUND).
-
-  Media type: `application/problem+json`.
-
-  Example: `not_found` — NOT_FOUND.
-
-```json
-{
-  "title": "Resource not found or not visible.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Command rejected: IDEMPOTENCY_KEY_REUSED, RESOURCE_CONFLICT. Refetch on revision conflict; changed intent requires a new Idempotency-Key.
-
-  Media type: `application/problem+json`.
-
-  Example: `idempotency_key_reused` — IDEMPOTENCY_KEY_REUSED.
-
-```json
-{
-  "title": "The operation ID is already in use.",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "IDEMPOTENCY_KEY_REUSED",
-  "correlationId": "integration-example-01"
+  "code": "REVISION_CONFLICT",
+  "correlationId": "eb61c9c9-ba25-5cc6-a2f7-dfecfcda3417"
 }
 ```
 
-  Example: `resource_conflict` — RESOURCE_CONFLICT.
-
-```json
-{
-  "title": "The resource already exists.",
-  "status": 409,
-  "code": "RESOURCE_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **415** — Unsupported request Content-Type (HTTP_ERROR); send a documented JSON media type.
-
-  Media type: `application/problem+json`.
-
-  Example: `http_error` — HTTP_ERROR.
-
-```json
-{
-  "title": "The request could not be processed.",
-  "status": 415,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Exact MCP confirmation is missing, invalid or expired (CONFIRMATION_REQUIRED, CONFIRMATION_INVALID, CONFIRMATION_EXPIRED).
-
-  Media type: `application/problem+json`.
-
-  Example: `confirmation_required` — CONFIRMATION_REQUIRED.
-
-```json
-{
-  "title": "Exact confirmation is required.",
-  "status": 422,
-  "code": "CONFIRMATION_REQUIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `confirmation_invalid` — CONFIRMATION_INVALID.
-
-```json
-{
-  "title": "Confirmation does not match the command.",
-  "status": 422,
-  "code": "CONFIRMATION_INVALID",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `confirmation_expired` — CONFIRMATION_EXPIRED.
-
-```json
-{
-  "title": "A fresh confirmation is required.",
-  "status": 422,
-  "code": "CONFIRMATION_EXPIRED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **500** — Unexpected failure (INTERNAL_ERROR); preserve correlation ID and reconcile mutations before retrying.
-
-  Media type: `application/problem+json`.
-
-  Example: `internal_error` — INTERNAL_ERROR.
-
-```json
-{
-  "title": "An unexpected error occurred.",
-  "status": 500,
-  "code": "INTERNAL_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
-
-  Media type: `application/problem+json`.
-
-  Example: `dependency_unavailable` — DEPENDENCY_UNAVAILABLE.
-
-```json
-{
-  "title": "A required dependency is unavailable.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-  Example: `database_unavailable` — DATABASE_UNAVAILABLE.
-
-```json
-{
-  "title": "The database is unavailable.",
-  "status": 503,
-  "code": "DATABASE_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-## Data models
-
-Required fields, nullability, constraints and descriptions are authoritative in the YAML. Conditional and composed schemas are shown below.
-
-### ApiProblem
-
-Api Problem. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| title | True | `string` | {} |
-| status | True | `integer` | {} |
-| code | True | `string` | {} |
-| correlationId | True | `string` | {} |
-| type | False | `string` | {"format": "uri-reference"} |
-| instance | False | `string` | {} |
-| errors | False | `object` | {"additionalProperties": {"type": "array", "items": {"type": "string"}}} |
-| operation | False | `#/components/schemas/OperationReceipt` | {} |
-
-### BootstrapRequest
-
-School-authorized bootstrap of the first administrator.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| schoolId | True | `string` | {"format": "uuid"} |
-
-```json
-{
-  "additionalProperties": false
-}
-```
-
-### DeactivateRequest
-
-Global deactivation of a user at a specific revision.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| expectedRevision | True | `['integer', 'string']` | {"pattern": "^-?(?:0\|[1-9]\\d*)$", "format": "int64"} |
-| reason | False | `['null', 'string']` | {"maxLength": 1000} |
-
-```json
-{
-  "additionalProperties": false
-}
-```
-
-### OperationOutcome
-
-Canonical response names from JsonStringEnumConverter. The default converter also accepts defined integer enum input values; these models are responses.
-
-```json
-{
-  "type": "string",
-  "enum": [
-    "Applied",
-    "Rejected"
-  ],
-  "description": "Canonical response names from JsonStringEnumConverter. The default converter also accepts defined integer enum input values; these models are responses."
-}
-```
-
-### OperationReceipt
-
-Operation Receipt. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| operationId | True | `string` | {"format": "uuid"} |
-| outcome | True | `#/components/schemas/OperationOutcome` | {} |
-| code | True | `string` | {} |
-| targetKind | True | `string` | {} |
-| targetId | True | `string` | {"format": "uuid"} |
-| resultingRevision | True | `['null', 'integer', 'string']` | {"pattern": "^-?(?:0\|[1-9]\\d*)$", "format": "int64"} |
-| recordedAt | True | `string` | {"format": "date-time"} |
-
-### ProfileKind
-
-Canonical response names from JsonStringEnumConverter. The default converter also accepts defined integer enum input values; these models are responses.
-
-```json
-{
-  "type": "string",
-  "enum": [
-    "Student",
-    "Teacher",
-    "Administrator"
-  ],
-  "description": "Canonical response names from JsonStringEnumConverter. The default converter also accepts defined integer enum input values; these models are responses."
-}
-```
-
-### ProfileRequest
-
-Personal information for creating or replacing the authenticated profile.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| firstName | True | `string` | {"minLength": 1, "maxLength": 100, "description": "Required non-whitespace personal name; original value is retained in the command fingerprint."} |
-| lastName | True | `string` | {"minLength": 1, "maxLength": 100, "description": "Required non-whitespace personal name; original value is retained in the command fingerprint."} |
-| emailAddress | True | `['null', 'string']` | {"maxLength": 254, "description": "Contact email or null; non-null values must pass FluentValidation EmailAddress. Not an authentication identity."} |
-| phoneNumber | True | `['null', 'string']` | {"maxLength": 32, "description": "Non-whitespace contact number or null."} |
-| expectedRevision | False | `['null', 'integer', 'string']` | {"pattern": "^-?(?:0\|[1-9]\\d*)$", "format": "int64"} |
-| confirmationId | False | `['null', 'string']` | {"format": "uuid"} |
-
-```json
-{
-  "additionalProperties": false
-}
-```
-
-### RoleProfileResult
-
-Role Profile Result. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| kind | True | `#/components/schemas/ProfileKind` | {} |
-| profileId | True | `string` | {"format": "uuid"} |
-| userId | True | `string` | {"format": "uuid"} |
-| active | True | `boolean` | {} |
-
-### RoleRequest
-
-Role provisioning arguments; school and invitation are mandatory for staff roles.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| schoolId | False | `['null', 'string']` | {"format": "uuid"} |
-| invitationId | False | `['null', 'string']` | {"format": "uuid"} |
-| confirmationId | False | `['null', 'string']` | {"format": "uuid"} |
-
-```json
-{
-  "additionalProperties": false
-}
-```
-
-### UserContactResponse
-
-Minimal contact details; a contact address can be absent.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| userId | True | `string` | {"format": "uuid"} |
-| email | True | `['null', 'string']` | {} |
-
-### UserProfileResult
-
-User Profile Result. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| userId | True | `string` | {"format": "uuid"} |
-| firstName | True | `string` | {} |
-| lastName | True | `string` | {} |
-| emailAddress | True | `['null', 'string']` | {} |
-| phoneNumber | True | `['null', 'string']` | {} |
-| status | True | `#/components/schemas/UserStatus` | {} |
-| revision | True | `['integer', 'string']` | {"pattern": "^-?(?:0\|[1-9]\\d*)$", "format": "int64"} |
-| createdAt | True | `string` | {"format": "date-time"} |
-| updatedAt | True | `string` | {"format": "date-time"} |
-| studentId | True | `['null', 'string']` | {"format": "uuid"} |
-| teacherId | True | `['null', 'string']` | {"format": "uuid"} |
-| administratorId | True | `['null', 'string']` | {"format": "uuid"} |
-
-### UserStatus
-
-Canonical response names from JsonStringEnumConverter. The default converter also accepts defined integer enum input values; these models are responses.
-
-```json
-{
-  "type": "string",
-  "enum": [
-    "Active",
-    "Inactive"
-  ],
-  "description": "Canonical response names from JsonStringEnumConverter. The default converter also accepts defined integer enum input values; these models are responses."
-}
-```
-
-### UserStatusResponse
-
-Authoritative global operational status.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| userId | True | `string` | {"format": "uuid"} |
-| active | True | `boolean` | {} |
+Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`

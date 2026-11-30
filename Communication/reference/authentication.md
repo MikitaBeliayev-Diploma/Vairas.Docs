@@ -1,1694 +1,467 @@
 # Vairas Authentication API
 
-Source: Authentication database identity/session/token/challenge model and User Management dependency clients. Credential policy, challenge delivery adapter and external issuer allowlist are design settings requiring implementation review; login is not an OAuth password grant. Browser OIDC correlation must use secure server-bound cookies; linking requires the existing user session.
+Global identity, verified local credentials, browser-bound external OIDC login/link, sessions and scoped workload tokens. No profiles or school roles are created. Registration/challenge acknowledgments do not disclose account existence. User access tokens last at most 15 minutes; refresh tokens rotate once. Email links are delivered asynchronously through SMTP.
 
-[Canonical OpenAPI](../Api/authentication.openapi.yaml) | [Security](../guides/security.md) | [Errors](../guides/errors-and-reliability.md)
+Generated from `Communication/Api/authentication.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 13 operations.
+
+Server: `https://localhost:7100` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
 ## Operations
 
-### POST /connect/token
+| Method | Path | Operation | Summary |
+|---|---|---|---|
+| POST | `/api/v1/auth/registrations` | [registerIdentity](#registeridentity) | Register credentials and queue email verification without disclosing account existence. |
+| POST | `/api/v1/auth/login` | [loginIdentity](#loginidentity) | Authenticate a verified local password and create a session. |
+| POST | `/api/v1/auth/refresh` | [rotateRefreshToken](#rotaterefreshtoken) | Rotate a refresh credential once; detected reuse revokes the session. |
+| POST | `/api/v1/auth/challenges` | [requestAccountChallenge](#requestaccountchallenge) | Queue a purpose-bound email challenge, returning a generic acknowledgment. |
+| POST | `/api/v1/auth/challenges/completion` | [completeAccountChallenge](#completeaccountchallenge) | Consume a one-time challenge; password resets revoke all sessions. |
+| POST | `/api/v1/auth/oidc/requests` | [beginOidc](#beginoidc) | Begin a configured external OIDC login or an authenticated explicit link. |
+| POST | `/api/v1/auth/oidc/callback` | [completeOidc](#completeoidc) | Complete the single-use browser-bound OIDC exchange. |
+| POST | `/api/v1/auth/sessions/{sessionId}/revocation` | [revokeOwnSession](#revokeownsession) | Revoke an owned session using a stable idempotency key. |
+| POST | `/connect/token` | [acquireUserManagementWorkloadToken](#acquireusermanagementworkloadtoken) | Obtain a scoped workload token for an allowlisted service client. |
+| POST | `/internal/v1/sessions/validate` | [validateUserManagementSession](#validateusermanagementsession) | Validate current Authentication admission for an exact identity/session pair. |
+| GET | `/.well-known/openid-configuration` | [getIssuerDiscovery](#getissuerdiscovery) | Return the issuer metadata required by JWT resource servers. |
+| GET | `/.well-known/jwks.json` | [getSigningKeys](#getsigningkeys) | Return current and previous public RSA signing keys. |
+| GET | `/internal/v1/identities/{identityId}/verified-email` | [getVerifiedNotificationEmail](#getverifiednotificationemail) | Read a short-lived verified-login-email decision for an authorized Notifications workload. |
 
-Obtain an outbound workload token using OAuth2 client credentials
+## Authentication
 
-Authenticate an allowlisted workload using OAuth2 client credentials and issue only its permitted scopes/audience. No end-user or school membership is implied. User Management consumes this interface.
+Registration, sign-in, token refresh, sign-out and e-mail challenges for people.
 
-Operation ID: `acquireUserManagementWorkloadToken`.
+### registerIdentity
 
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
+`POST /api/v1/auth/registrations`
 
-**Sample request**
+Register credentials and queue email verification without disclosing account existence.
 
-```http
-POST /connect/token HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=client_credentials&client_id=user-management&client_secret=%24%7BWORKLOAD_CLIENT_SECRET%7D&scope=identity.validate+school.profile-provisioning+confirmations.validate
-```
-
-**Responses**
-
-- **200** — Token is cached only until expiry minus a safety margin
-
-  Media type: `application/json`.
-
-```json
-{
-  "access_token": "${WORKLOAD_TOKEN}",
-  "token_type": "Bearer",
-  "expires_in": 900
-}
-```
-
-- **400** — Invalid client credentials or scope
-
-  Media type: `application/problem+json`.
+Request
 
 ```json
 {
-  "title": "Invalid client credentials or scope",
-  "status": 400,
-  "code": "PROVIDER_REJECTED",
-  "correlationId": "integration-example-01"
+  "email": "learner@example.test",
+  "password": "Synthetic-Passw0rd!"
 }
 ```
 
-- **401** — Client not authenticated
-
-  Media type: `application/problem+json`.
+Response 202
 
 ```json
 {
-  "title": "Client not authenticated",
-  "status": 401,
-  "code": "PROVIDER_REJECTED",
-  "correlationId": "integration-example-01"
+  "message": "Example text."
 }
 ```
 
-**Invalid input example:** Missing required grant_type: reject with 400 before business work.
+Response 409
 
 ```json
 {
-  "client_id": "user-management",
-  "client_secret": "${WORKLOAD_CLIENT_SECRET}",
-  "scope": "identity.validate school.profile-provisioning confirmations.validate"
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "53b998d5-571d-5470-af6f-e218900e7291"
 }
 ```
 
-### POST /internal/v1/sessions/validate
+Statuses: `202`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
 
-Validate current identity admission and exact session ownership
+### loginIdentity
 
-Require an authenticated workload with identity.validate scope. Verify the exact identity/session pair, revocation and expiry; return authoritative admission and validUntil. This is global Authentication state, not school/enrollment authorization.
+`POST /api/v1/auth/login`
 
-Operation ID: `validateUserManagementSession`.
+Authenticate a verified local password and create a session.
 
-**Authorization:** `[{"workloadOAuth": ["identity.validate"]}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
+Request
 
-**Sample request**
-
-```http
-POST /internal/v1/sessions/validate HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Content-Type: application/json
-
+```json
 {
-  "identityId": "11111111-1111-4111-8111-111111111111",
-  "sessionId": "11111111-1111-4111-8111-111111111111"
+  "email": "learner@example.test",
+  "password": "Synthetic-Passw0rd!"
 }
 ```
 
-**Responses**
+Response 200
 
-- **200** — Active only if identity Enabled, session belongs to identity, and the session is unexpired and unrevoked. Negative decisions echo the requested IDs without disclosing others.
+```json
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "tokenType": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "expiresIn": 1,
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
 
-  Media type: `application/json`.
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "707ec0ea-7321-5f38-9c37-234c0f395639"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### rotateRefreshToken
+
+`POST /api/v1/auth/refresh`
+
+Rotate a refresh credential once; detected reuse revokes the session.
+
+Request
+
+```json
+{
+  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature"
+}
+```
+
+Response 200
+
+```json
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "tokenType": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "expiresIn": 1,
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "9c3c57a3-e898-5f4e-9622-fcbbf07fd8f9"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### requestAccountChallenge
+
+`POST /api/v1/auth/challenges`
+
+Queue a purpose-bound email challenge, returning a generic acknowledgment.
+
+Request
+
+```json
+{
+  "email": "learner@example.test",
+  "purpose": "example"
+}
+```
+
+Response 202
+
+```json
+{
+  "message": "Example text."
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "042d2375-e304-5a4c-8737-fd6b64fc1f8c"
+}
+```
+
+Statuses: `202`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### completeAccountChallenge
+
+`POST /api/v1/auth/challenges/completion`
+
+Consume a one-time challenge; password resets revoke all sessions.
+
+Request
+
+```json
+{
+  "challengeToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "newPassword": "Synthetic-Passw0rd!"
+}
+```
+
+Response 200
+
+```json
+{
+  "message": "Example text."
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "6f0b7dbc-839f-5b38-bad5-c6ebf7e1da67"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### beginOidc
+
+`POST /api/v1/auth/oidc/requests`
+
+Begin a configured external OIDC login or an authenticated explicit link.
+
+Requires a Secure HttpOnly browser correlation cookie. The frontend forwards code/state by JSON POST after the allowlisted provider redirect. Link additionally requires a currently active user bearer session. Transactions are single-use and expire after ten minutes; matching email never authorizes linking.
+
+Request
+
+```json
+{
+  "issuer": "example",
+  "redirectUri": "https://localhost:7000/api/v1/example",
+  "purpose": "example"
+}
+```
+
+Response 200
+
+```json
+{
+  "authorizationUrl": "https://localhost:7000/api/v1/example"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "1e77710a-c467-51e6-be99-f64a0143a97c"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### completeOidc
+
+`POST /api/v1/auth/oidc/callback`
+
+Complete the single-use browser-bound OIDC exchange.
+
+Requires a Secure HttpOnly browser correlation cookie. The frontend forwards code/state by JSON POST after the allowlisted provider redirect. Link additionally requires a currently active user bearer session. Transactions are single-use and expire after ten minutes; matching email never authorizes linking.
+
+Request
+
+```json
+{
+  "code": "EXAMPLE_CODE",
+  "state": "example"
+}
+```
+
+Response 200
+
+```json
+{
+  "accessToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "refreshToken": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "tokenType": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "expiresIn": 1,
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "4fcf284f-8665-549c-a865-78f26780757b"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### revokeOwnSession
+
+`POST /api/v1/auth/sessions/{sessionId}/revocation`
+
+Revoke an owned session using a stable idempotency key.
+
+Only the identity's own sessions. Successful and authenticated not-found outcomes retain the key binding; changed target/identity conflicts. A completed self-logout can replay its saved receipt with the original still-unexpired JWT; this exception authorizes no other action.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `sessionId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "388c939c-6ee2-51c6-a6b7-d923c6050815"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+
+## Identity
+
+OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange.
+
+### acquireUserManagementWorkloadToken
+
+`POST /connect/token`
+
+Obtain a scoped workload token for an allowlisted service client.
+
+Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires subject_token/access-token type, one configured resource, school_id and a subset of read/preview scopes. Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1 additionally requires its separate enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token grant. Exchange success additionally returns issued_token_type. Never publish this endpoint through Gateway.
+
+Response 200
+
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "expires_in": 1,
+  "scope": "example",
+  "issued_token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "bd5c95af-1128-5a55-a60e-3f25750c6a95"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### validateUserManagementSession
+
+`POST /internal/v1/sessions/validate`
+
+Validate current Authentication admission for an exact identity/session pair.
+
+Request
+
+```json
+{
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
+
+Response 200
 
 ```json
 {
   "active": true,
-  "identityId": "11111111-1111-4111-8111-111111111111",
-  "sessionId": "11111111-1111-4111-8111-111111111111",
-  "validUntil": "2026-12-01T11:00:00Z"
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+  "validUntil": "2026-12-01T10:45:00Z"
 }
 ```
 
-- **401** — Workload unauthenticated
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Workload unauthenticated",
-  "status": 401,
-  "code": "PROVIDER_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Workload lacks permission
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Workload lacks permission",
-  "status": 403,
-  "code": "PROVIDER_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — No authoritative decision available
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "No authoritative decision available",
-  "status": 503,
-  "code": "PROVIDER_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required identityId: reject with 400 before business work.
-
-```json
-{
-  "sessionId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-### POST /api/v1/auth/registrations
-
-Register a local identity without creating a UserProfile
-
-Register a local identity without creating a UserProfile or school enrollment. This entry point is anonymous; validate credentials and account policy, apply abuse controls and avoid disclosing account existence.
-
-Operation ID: `registerIdentity`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/registrations HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "email": "alex@example.test",
-  "password": "${USER_PASSWORD}"
-}
-```
-
-**Responses**
-
-- **202** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "message": "Request accepted."
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "39a14b4d-08c1-5bf9-b355-16adfa92cf6c"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
 
-  Media type: `application/problem+json`.
+### getIssuerDiscovery
+
+`GET /.well-known/openid-configuration`
+
+Return the issuer metadata required by JWT resource servers.
+
+Statuses: `200`, `500`
+
+### getSigningKeys
+
+`GET /.well-known/jwks.json`
+
+Return current and previous public RSA signing keys.
+
+Statuses: `200`, `500`
+
+
+## VerifiedEmail
+
+Internal read of an identity's verified e-mail address.
+
+### getVerifiedNotificationEmail
+
+`GET /internal/v1/identities/{identityId}/verified-email`
+
+Read a short-lived verified-login-email decision for an authorized Notifications workload.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `identityId` | path | yes | string (uuid) |
+
+Response 200
 
 ```json
 {
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "eligible": true,
+  "email": "learner@example.test",
+  "revision": "example",
+  "validUntil": "2026-12-01T10:45:00Z"
 }
 ```
 
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required email: reject with 400 before business work.
-
-```json
-{
-  "password": "synthetic-passphrase-2026"
-}
-```
-
-### POST /api/v1/auth/login
-
-Issue an identity/session-bound token pair
-
-Authenticate local credentials and issue an identity/session-bound token pair. This entry point is anonymous; check account activity and apply anti-enumeration and abuse controls. School authorization remains with business services.
-
-Operation ID: `loginIdentity`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/login HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "email": "alex@example.test",
-  "password": "${USER_PASSWORD}"
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "accessToken": "${USER_TOKEN}",
-  "refreshToken": "${REFRESH_TOKEN}",
-  "tokenType": "Bearer",
-  "expiresIn": 900,
-  "identityId": "11111111-1111-4111-8111-111111111111",
-  "sessionId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "f6a24151-e81f-550a-8e14-891de638ab3a"
 }
 ```
 
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required email: reject with 400 before business work.
-
-```json
-{
-  "password": "${USER_PASSWORD}"
-}
-```
-
-### POST /api/v1/auth/refresh
-
-Rotate one refresh token; reuse revokes the affected session family
-
-Authenticate the presented refresh-token credential, rotate it once and revoke the affected session family on detected reuse. No access bearer is required; check session activity, expiry and exact token-family binding.
-
-Operation ID: `rotateRefreshToken`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/refresh HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "refreshToken": "${REFRESH_TOKEN}"
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "accessToken": "${USER_TOKEN}",
-  "refreshToken": "${REFRESH_TOKEN}",
-  "tokenType": "Bearer",
-  "expiresIn": 900,
-  "identityId": "11111111-1111-4111-8111-111111111111",
-  "sessionId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required refreshToken: reject with 400 before business work.
-
-```json
-{}
-```
-
-### POST /api/v1/auth/challenges
-
-Request a challenge without disclosing account existence
-
-Request a verification or password-reset challenge without revealing account existence. No prior bearer is required. Rate-limit delivery, return a generic acknowledgment and retain only protected challenge material.
-
-Operation ID: `requestAccountChallenge`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/challenges HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "email": "alex@example.test",
-  "purpose": "VerifyEmail"
-}
-```
-
-**Responses**
-
-- **202** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "message": "Request accepted."
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required email: reject with 400 before business work.
-
-```json
-{
-  "purpose": "VerifyEmail"
-}
-```
-
-### POST /api/v1/auth/challenges/completion
-
-Consume one unexpired revision-bound challenge
-
-Consume one unexpired, purpose- and credential-revision-bound challenge. The challenge credential authorizes this operation; no school/enrollment membership or prior access bearer is required. A password-reset challenge requires newPassword and revokes affected sessions under the owner policy.
-
-Operation ID: `completeAccountChallenge`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/challenges/completion HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "challengeToken": "${CHALLENGE_TOKEN}",
-  "newPassword": "${NEW_USER_PASSWORD}"
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "message": "Request accepted."
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required challengeToken: reject with 400 before business work.
-
-```json
-{
-  "newPassword": "synthetic-new-passphrase-2026"
-}
-```
-
-### POST /api/v1/auth/oidc/requests
-
-Start allowlisted OIDC login or authenticated explicit linking
-
-Start allowlisted external OIDC login or explicit linking. Login may be anonymous. Link requires a currently authenticated active identity/session, server-bound to the stored request; reject anonymous Link with 401. Validate exact issuer and redirect URI and retain state, nonce and PKCE bindings. Never infer linking from email.
-
-Operation ID: `beginOidc`.
-
-**Authorization:** `[{}, {"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/oidc/requests HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "issuer": "https://auth.vairas.example",
-  "redirectUri": "https://app.vairas.example/auth/callback",
-  "purpose": "Login"
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "authorizationUrl": "https://identity.example/authorize?state=synthetic-state"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required issuer: reject with 400 before business work.
-
-```json
-{
-  "redirectUri": "https://app.vairas.example/auth/callback",
-  "purpose": "Login"
-}
-```
-
-### POST /api/v1/auth/oidc/callback
-
-Verify state, nonce, PKCE and exact issuer/subject; never autolink by email
-
-Validate the stored one-time request, state, nonce, PKCE, exact issuer/subject and allowlisted redirect. For Link, recheck the originally bound identity/session before changing its external binding. No caller-supplied school or matching email grants identity ownership.
-
-Operation ID: `completeOidc`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-POST /api/v1/auth/oidc/callback HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Content-Type: application/json
-
-{
-  "code": "APPLIED",
-  "state": "synthetic-state"
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "accessToken": "${USER_TOKEN}",
-  "refreshToken": "${REFRESH_TOKEN}",
-  "tokenType": "Bearer",
-  "expiresIn": 900,
-  "identityId": "11111111-1111-4111-8111-111111111111",
-  "sessionId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required code: reject with 400 before business work.
-
-```json
-{
-  "state": "synthetic-state"
-}
-```
-
-### POST /api/v1/auth/sessions/{sessionId}/revocation
-
-Revoke an owned session and its refresh family
-
-Require a valid authenticated identity and verify that sessionId belongs to it. Revoke that session and refresh family idempotently; school membership is not authority to revoke another identity session.
-
-Operation ID: `revokeOwnSession`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| sessionId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/auth/sessions/11111111-1111-4111-8111-111111111111/revocation HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "message": "Request accepted."
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /.well-known/openid-configuration
-
-Return configured issuer metadata
-
-Return public configured issuer metadata used by JWT consumers. No bearer or school/enrollment authorization is required; publish only configured issuer/key locations and supported capabilities.
-
-Operation ID: `getIssuerDiscovery`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-GET /.well-known/openid-configuration HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "issuer": "https://auth.vairas.example",
-  "jwks_uri": "https://auth.vairas.example/.well-known/jwks.json",
-  "token_endpoint": "https://auth.vairas.example/connect/token"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /.well-known/jwks.json
-
-Return public signing keys only
-
-Return public signing keys only. No bearer or school/enrollment authorization is required. Never publish private key parameters or symmetric signing material.
-
-Operation ID: `getSigningKeys`.
-
-**Authorization:** `[]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-**Sample request**
-
-```http
-GET /.well-known/jwks.json HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "keys": [
-    {
-      "kty": "RSA",
-      "use": "sig",
-      "alg": "RS256",
-      "kid": "synthetic-key-1",
-      "n": "c3ludGhldGljLW1vZHVsdXM",
-      "e": "AQAB"
-    }
-  ]
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-## Data models
-
-Required fields, nullability, constraints and descriptions are authoritative in the YAML. Conditional and composed schemas are shown below.
-
-### Problem
-
-Problem. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| title | True | `string` | {} |
-| status | True | `integer` | {} |
-| code | True | `string` | {} |
-| correlationId | True | `string` | {} |
-
-### Id
-
-Id. See the operation descriptions for authorization and lifecycle constraints.
-
-```json
-{
-  "type": "string",
-  "format": "uuid",
-  "description": "Id. See the operation descriptions for authorization and lifecycle constraints."
-}
-```
-
-### NullableId
-
-Nullable Id. See the operation descriptions for authorization and lifecycle constraints.
-
-```json
-{
-  "type": [
-    "string",
-    "null"
-  ],
-  "format": "uuid",
-  "description": "Nullable Id. See the operation descriptions for authorization and lifecycle constraints."
-}
-```
-
-### SchoolAuthorityRequest
-
-School Authority Request. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| actorUserId | True | `#/components/schemas/Id` | {} |
-| targetUserId | True | `#/components/schemas/Id` | {} |
-| schoolId | True | `#/components/schemas/Id` | {} |
-| invitationId | True | `#/components/schemas/NullableId` | {} |
-| role | True | `string` | {"enum": ["Teacher", "Administrator"]} |
-| bootstrap | True | `boolean` | {} |
-
-### ConfirmationRequest
-
-Confirmation Request. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| confirmationId | True | `#/components/schemas/Id` | {} |
-| identityId | True | `#/components/schemas/Id` | {} |
-| operationId | True | `#/components/schemas/Id` | {} |
-| requestFingerprint | True | `string` | {"pattern": "^[0-9a-f]{64}$"} |
-| schoolId | True | `#/components/schemas/NullableId` | {} |
-| commandName | True | `string` | {"enum": ["CreateUser", "UpdateUser", "CreateStudent", "CreateTeacher", "CreateAdministrator"]} |
-
-### Registration
-
-Registration. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| email | True | `string` | {"format": "email"} |
-| password | True | `string` | {"minLength": 12, "writeOnly": true} |
-
-### Login
-
-Login. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| email | True | `string` | {"format": "email"} |
-| password | True | `string` | {"writeOnly": true} |
-
-### TokenPair
-
-Token Pair. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| accessToken | True | `string` | {} |
-| refreshToken | True | `string` | {} |
-| tokenType | True | `string` | {"enum": ["Bearer"]} |
-| expiresIn | True | `integer` | {"minimum": 1} |
-| identityId | True | `string` | {"format": "uuid"} |
-| sessionId | True | `string` | {"format": "uuid"} |
-
-### Refresh
-
-Refresh. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| refreshToken | True | `string` | {"writeOnly": true} |
-
-### Accepted
-
-Accepted. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| message | True | `string` | {} |
-
-### ChallengeRequest
-
-Challenge Request. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| email | True | `string` | {"format": "email"} |
-| purpose | True | `string` | {"enum": ["VerifyEmail", "ResetPassword"]} |
-
-### ChallengeCompletion
-
-Challenge Completion. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| challengeToken | True | `string` | {"writeOnly": true} |
-| newPassword | False | `string` | {"minLength": 12, "writeOnly": true} |
-
-### SessionRevocation
-
-Session Revocation. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| sessionId | True | `string` | {"format": "uuid"} |
-
-### OidcStart
-
-Oidc Start. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| issuer | True | `string` | {"format": "uri"} |
-| redirectUri | True | `string` | {"format": "uri"} |
-| purpose | True | `string` | {"enum": ["Login", "Link"]} |
-
-### OidcRedirect
-
-Oidc Redirect. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| authorizationUrl | True | `string` | {"format": "uri"} |
-
-### OidcCallback
-
-Oidc Callback. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| code | True | `string` | {"writeOnly": true} |
-| state | True | `string` | {"writeOnly": true} |
-
-### Jwks
-
-Jwks. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| keys | True | `array` | {"items": {"type": "object", "required": ["kty", "use", "alg", "kid", "n", "e"], "properties": {"kty": {"type": "string", "enum": ["RSA"]}, "use": {"type": "string", "enum": ["sig"]}, "alg": {"type": "string", "enum": ["RS256"]}, "kid": {"type": "string"}, "n": {"type": "string"}, "e": {"type": "string"}}}} |
-
-### Discovery
-
-Minimum issuer metadata consumed by JWT validators. Optional discovery capabilities may be published only when actually supported by the configured issuer; this contract does not advertise an authorization-code endpoint or certify a full OpenID Provider.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| issuer | True | `string` | {"format": "uri"} |
-| jwks_uri | True | `string` | {"format": "uri"} |
-| token_endpoint | True | `string` | {"format": "uri"} |
-| response_types_supported | False | `array` | {"items": {"type": "string"}} |
-| subject_types_supported | False | `array` | {"items": {"type": "string"}} |
-| id_token_signing_alg_values_supported | False | `array` | {"items": {"type": "string"}} |
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`

@@ -1,488 +1,1023 @@
-# Vairas — Learning Tracking API
+# Vairas Learning Tracking API
 
-HTTP API contract. Tenant/resource authorization is mandatory inside the owning service.
+Versioned curricula, confirmed practical records, teacher-confirmed attendance, derived progress, assessor readiness and immutable journal/completion evidence.
 
-[Canonical OpenAPI](../Api/learning-tracking.openapi.yaml) | [Security](../guides/security.md) | [Errors](../guides/errors-and-reliability.md)
+Generated from `Communication/Api/learning-tracking.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 45 operations.
+
+Server: `https://localhost:7500` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
 ## Operations
 
-### GET /internal/v1/student-trainings/{enrollmentId}/confirmed-practical-records
-
-Read only confirmed current revisions for journal generation
-
-Read only confirmed current revisions for journal generation. The owning service enforces actor and school authorization.
-
-Operation ID: `getConfirmedPracticalRecords`.
-
-**Authorization:** `[{"workloadBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Method | Path | Operation | Summary |
 |---|---|---|---|
-| enrollmentId | path | True | `11111111-1111-4111-8111-111111111111` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| GET | `/internal/v1/documents/evidence/{snapshotId}` | [getDocumentEvidence](#getdocumentevidence) | Expand exactly one retained enrollment evidence snapshot for document rendering. |
+| GET | `/internal/v1/documents/enrollments/{enrollmentId}/revision` | [getDocumentEvidenceRevision](#getdocumentevidencerevision) | Evaluate the authoritative current dependency revision after source reconciliation. |
+| POST | `/internal/v1/documents/decisions/{operationId}` | [decideDocumentRelease](#decidedocumentrelease) | Commit an idempotent Ready decision under the same local lock as evidence corrections. |
+| GET | `/internal/v1/documents/decisions/{operationId}` | [getDocumentReleaseDecision](#getdocumentreleasedecision) | Recover the historical outcome of a decision after a lost response. |
+| GET | `/internal/v1/student-trainings/{enrollmentId}/confirmed-practical-records` | [getConfirmedPracticalRecords](#getconfirmedpracticalrecords) | Return exact current confirmed practical versions for an authorized document workload. |
+| GET | `/internal/v1/student-trainings/{enrollmentId}/completion-evidence` | [getCompletionEvidence](#getcompletionevidence) | Return prepared completion evidence and its current release eligibility. |
+| POST | `/internal/v1/scheduling/planning-inputs` | [getLearningPlanningInputs](#getlearningplanninginputs) | Resolve finite versioned curriculum demands for the exact Scheduling input basis. |
+| POST | `/internal/v1/scheduling/assessment-evidence` | [getLearningAssessmentEvidence](#getlearningassessmentevidence) | Verify the exact current assessment applicability and readiness basis. |
+| POST | `/internal/v1/scheduling/training-requirement` | [getLearningTrainingRequirement](#getlearningtrainingrequirement) | Report whether an additional lesson of the given kind addresses an outstanding requirement of the enrollment (US-010). |
+| POST | `/internal/v1/scheduling/programme-applicability` | [checkProgrammeApplicability](#checkprogrammeapplicability) | Verify a prospective School association without circularly requiring the association itself. |
+| GET | `/api/v1/lessons/{lessonId}/theory-roster` | [getTheoryLessonRoster](#gettheorylessonroster) | Read the exact retained historical roster for a theory lesson. |
+| GET | `/api/v1/lessons/{lessonId}/theory-records` | [listTheoryLessonRecords](#listtheorylessonrecords) | Discover existing theory records independently of browser state. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/practical-records` | [listPracticalRecords](#listpracticalrecords) | List practical records for one currently authorized enrollment. |
+| POST | `/api/v1/lessons/{lessonId}/source-verifications` | [verifyLessonSource](#verifylessonsource) | Verify one authoritative lesson source and obtain its immutable snapshot identity. |
+| POST | `/api/v1/practical-records` | [createPracticalRecord](#createpracticalrecord) | Create one practical record against a completed physical lesson. |
+| GET | `/api/v1/practical-records/{recordId}` | [getPracticalRecord](#getpracticalrecord) | Read the authorized practical version and participant response history. |
+| POST | `/api/v1/practical-records/{recordId}/versions` | [revisePracticalRecord](#revisepracticalrecord) | Append corrected facts. Both participants must confirm the new version. |
+| POST | `/api/v1/practical-records/{recordId}/confirmations` | [confirmPracticalRecord](#confirmpracticalrecord) | Assigned instructor or enrolled student confirms the exact current revision. |
+| POST | `/api/v1/practical-records/{recordId}/disputes` | [disputePracticalRecord](#disputepracticalrecord) | Dispute the current fact version, permanently closing its credit. |
+| POST | `/api/v1/theory-records` | [recordTheoryAttendance](#recordtheoryattendance) | Create a whole-group theory record with a complete frozen roster. |
+| GET | `/api/v1/theory-records/{recordId}` | [getTheoryRecord](#gettheoryrecord) | Read the full roster only under assigned-teacher or administrator journal authority. |
+| POST | `/api/v1/theory-records/{recordId}/versions` | [reviseTheoryRecord](#revisetheoryrecord) | Append a complete corrected theory version without retaining its former confirmation. |
+| POST | `/api/v1/theory-records/{recordId}/confirmations` | [confirmTheoryRecord](#confirmtheoryrecord) | Teacher explicitly confirms the exact current full-roster theory version. |
+| GET | `/internal/v1/notifications/assessments/{assessmentId}` | [getAssessmentNotificationSource](#getassessmentnotificationsource) | Read the current notification-safe assessment state, including corrections and invalidation. |
+| POST | `/api/v1/training-programs` | [createTrainingProgram](#createtrainingprogram) | Create a school-owned programme identity. |
+| GET | `/api/v1/training-programs` | [listTrainingPrograms](#listtrainingprograms) | List the current administrator's school programmes. |
+| GET | `/api/v1/training-programs/{programId}/versions` | [listProgramVersions](#listprogramversions) | List all retained draft, published and retired versions in the administrator's school. |
+| POST | `/api/v1/training-programs/{programId}/versions` | [createProgramVersion](#createprogramversion) | Create an editable curriculum version under optimistic programme revision. |
+| PUT | `/api/v1/training-programs/{programId}/versions/{versionId}` | [editProgramDraft](#editprogramdraft) | Replace draft content; published and retired content is immutable. |
+| GET | `/api/v1/training-program-versions/{versionId}` | [getProgramVersion](#getprogramversion) | Read the complete exact curriculum version. |
+| POST | `/api/v1/training-program-versions/{versionId}/{transition}` | [changeProgramLifecycle](#changeprogramlifecycle) | Publish or retire a version with current verified applicability and explicit revision. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/assessment-definitions` | [getEnrollmentAssessmentDefinitions](#getenrollmentassessmentdefinitions) | Read the exact assessment definitions and prerequisites pinned to an authorized enrollment. |
+| POST | `/api/v1/student-trainings` | [startStudentTraining](#startstudenttraining) | Pin a verified published programme to one School-owned enrollment. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/progress` | [getStudentProgress](#getstudentprogress) | Get derived current hours, deficits, pending records and verification state. |
+| POST | `/api/v1/student-trainings/{enrollmentId}/readiness-evaluations` | [evaluateReadiness](#evaluatereadiness) | Evaluate the selected final assessment's formal pre-assessment prerequisites. |
+| POST | `/api/v1/student-trainings/{enrollmentId}/readiness-decisions` | [decideReadiness](#decidereadiness) | Qualified assessor records a separate decision after current prerequisite validation. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/readiness` | [getReadiness](#getreadiness) | Read current evaluations, decisions and invalidation state. |
+| POST | `/api/v1/student-trainings/{enrollmentId}/assessments` | [recordAssessmentResult](#recordassessmentresult) | Record a performed assessment attempt separately from scheduling and readiness. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/assessments` | [getAssessmentResults](#getassessmentresults) | Read each attempt's latest result with current historical validity. |
+| POST | `/api/v1/assessments/{assessmentId}/versions` | [reviseAssessmentResult](#reviseassessmentresult) | Append an assessment correction, annulment or documented historical review. |
+| GET | `/api/v1/assessments/{assessmentId}/versions` | [getAssessmentResultHistory](#getassessmentresulthistory) | Read retained result versions, correction reasons and exact historical review provenance. |
+| POST | `/api/v1/student-trainings/{enrollmentId}/evidence-snapshots` | [prepareTrainingEvidence](#preparetrainingevidence) | Prepare immutable journal or completion evidence with explicit missing checklist items. |
+| GET | `/api/v1/training-evidence/{snapshotId}` | [getTrainingEvidence](#gettrainingevidence) | Read historical evidence plus its current release eligibility. |
+| POST | `/api/v1/student-trainings/{enrollmentId}/reporting-declarations` | [declareManualReporting](#declaremanualreporting) | Record a declaration of manual external reporting; no submission is performed. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/reporting-declarations` | [getReportingDeclarations](#getreportingdeclarations) | Read the internal manual-reporting declarations of one enrollment; they are not external acknowledgements. |
 
-**Sample request**
+## DocumentIntegration
 
-```http
-GET /internal/v1/student-trainings/11111111-1111-4111-8111-111111111111/confirmed-practical-records HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-```
+Facts another service reads to build and verify documents.
 
-**Responses**
+### getDocumentEvidence
 
-- **200** — Result
+`GET /internal/v1/documents/evidence/{snapshotId}`
 
-  Media type: `application/json`.
+Expand exactly one retained enrollment evidence snapshot for document rendering.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `snapshotId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `enrollmentId` | query | no | string (uuid) |
+| `actorUserId` | query | no | string (uuid) |
+
+Response 200
 
 ```json
 {
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "snapshotVersion": "training-snapshot-7",
-  "records": [
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "kind": "example",
+  "dependencyRevision": 1,
+  "currentDependencyRevision": 1,
+  "status": "example",
+  "isCurrent": true,
+  "sourcesVerified": true,
+  "sourceSnapshotVersion": "1",
+  "schemaVersion": "1",
+  "preparedAt": "2026-12-01T10:00:00Z",
+  "rows": [
     {
-      "recordId": "11111111-1111-4111-8111-111111111111",
-      "revision": 1,
-      "actualMinutes": 50
+      "kind": "example",
+      "itemId": "ad7f0b4f-ba91-5ba5-b955-5c26e762ab30",
+      "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+      "state": "example",
+      "creditedMinutes": 1,
+      "actualStart": "2026-12-01T10:00:00Z",
+      "actualEnd": "2026-12-01T10:45:00Z",
+      "distanceKm": 1.5,
+      "topics": [
+        "example"
+      ],
+      "confirmations": [
+        "example"
+      ],
+      "outcome": "example",
+      "mark": 1
+    }
+  ],
+  "checks": [
+    {
+      "code": "EXAMPLE_CODE",
+      "field": "example",
+      "outcome": "example",
+      "explanation": "example"
+    }
+  ],
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+  "ruleSources": [
+    {
+      "code": "EXAMPLE_CODE",
+      "sourceUri": "https://localhost:7000/api/v1/example",
+      "edition": "example",
+      "applicability": "example",
+      "verifiedBy": "91fea80a-b003-535e-b69b-c69172bc8560",
+      "verifiedAt": "2026-12-01T10:00:00Z"
     }
   ]
 }
 ```
 
-- **400** — Invalid input
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid input",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access forbidden
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Access forbidden",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Business conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "f694c8e4-96bd-5b0f-8ec3-f850472a8d67"
 }
 ```
 
-- **422** — Business rule rejected
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### getDocumentEvidenceRevision
 
-```json
-{
-  "title": "Business rule rejected",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`GET /internal/v1/documents/enrollments/{enrollmentId}/revision`
 
-- **503** — Dependency unavailable
+Evaluate the authoritative current dependency revision after source reconciliation.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /api/v1/student-trainings/{enrollmentId}/progress
-
-Get school scoped progress and hour deficits
-
-Get school scoped progress and hour deficits. The owning service enforces actor and school authorization.
-
-Operation ID: `getStudentProgress`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| enrollmentId | path | True | `11111111-1111-4111-8111-111111111111` |
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /api/v1/student-trainings/11111111-1111-4111-8111-111111111111/progress HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-```
-
-**Responses**
-
-- **200** — Result
-
-  Media type: `application/json`.
+Response 200
 
 ```json
 {
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "theoryMinutes": 600,
-  "practicalMinutes": 300,
-  "percent": 40,
-  "outstandingRequirements": [
-    "120 practical minutes remain"
+  "dependencyRevision": 1
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "43a72ee4-92b2-5fd4-822f-02d0197e7bd5"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### decideDocumentRelease
+
+`POST /internal/v1/documents/decisions/{operationId}`
+
+Commit an idempotent Ready decision under the same local lock as evidence corrections.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `operationId` | path | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "expectedDependencyRevision": 1,
+  "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+  "kind": "example",
+  "artifactDigest": "abababababababababababababababababababababababababababababababab",
+  "purpose": "example",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "status": "example",
+  "evaluatedRevision": 1,
+  "decidedAt": "2026-12-01T10:00:00Z",
+  "reason": "Agreed with the learner."
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "05a8fbd5-bc9a-510a-b9ea-f4e884ff6b32"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getDocumentReleaseDecision
+
+`GET /internal/v1/documents/decisions/{operationId}`
+
+Recover the historical outcome of a decision after a lost response.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `operationId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `actorUserId` | query | no | string (uuid) |
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "status": "example",
+  "evaluatedRevision": 1,
+  "decidedAt": "2026-12-01T10:00:00Z",
+  "reason": "Agreed with the learner."
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "05a8fbd5-bc9a-510a-b9ea-f4e884ff6b32"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+
+## Internal
+
+Workload-to-workload operations; require a workload token and are not routed through the Gateway.
+
+### getConfirmedPracticalRecords
+
+`GET /internal/v1/student-trainings/{enrollmentId}/confirmed-practical-records`
+
+Return exact current confirmed practical versions for an authorized document workload.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "snapshotVersion": "1",
+  "records": [
+    {
+      "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+      "revision": 1,
+      "actualMinutes": 1
+    }
+  ]
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "e1b4774d-7d09-5d6a-899f-92a1bfb426d1"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getCompletionEvidence
+
+`GET /internal/v1/student-trainings/{enrollmentId}/completion-evidence`
+
+Return prepared completion evidence and its current release eligibility.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "kind": "Journal",
+  "status": "Ready",
+  "dependencyRevision": 1,
+  "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+  "current": true,
+  "checks": [
+    {
+      "code": "EXAMPLE_CODE",
+      "field": "example",
+      "scope": "Snapshot",
+      "evidenceItemId": "62a6fe28-a51a-5691-8830-fd87bd4fab71",
+      "outcome": "Satisfied",
+      "explanation": "example"
+    }
   ],
-  "pendingRecordCount": 1
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e"
 }
 ```
 
-- **400** — Invalid input
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid input",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access forbidden
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Access forbidden",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Business conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "2172c111-37a0-52c0-9456-74434246e9ec"
 }
 ```
 
-- **422** — Business rule rejected
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### getLearningPlanningInputs
+
+`POST /internal/v1/scheduling/planning-inputs`
+
+Resolve finite versioned curriculum demands for the exact Scheduling input basis.
+
+Request
 
 ```json
 {
-  "title": "Business rule rejected",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
+  "inputs": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e"
+  },
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
 }
 ```
 
-- **503** — Dependency unavailable
-
-  Media type: `application/problem+json`.
+Response 200
 
 ```json
 {
-  "title": "Dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "version": "1",
+  "complete": true,
+  "demands": [
+    {
+      "demandId": "fccf536d-bc0c-5036-b757-f1e8911e9165",
+      "kind": "Theory",
+      "durationMinutes": 1,
+      "count": 1,
+      "options": [
+        {
+          "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+          "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+          "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+          "category": "B",
+          "startsAt": "2026-12-01T10:00:00Z",
+          "endsAt": "2026-12-01T10:45:00Z"
+        }
+      ]
+    }
+  ]
 }
 ```
 
-### POST /api/v1/practical-records/{recordId}/confirmations
+Response 409
 
-Confirm the exact current record revision by eligible student/instructor
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "b279771b-7e5a-5ac6-af78-a7bf37f5df4b"
+}
+```
 
-Authenticated assigned instructor or enrolled student confirms the exact current fact revision. Both roles must confirm the same validated version before any minutes count. Administrator cannot sign for them. A subsequent dispute permanently closes that fact version; resolution creates a new version. Idempotent retries count once.
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-Operation ID: `confirmPracticalRecord`.
+### getLearningAssessmentEvidence
 
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
+`POST /internal/v1/scheduling/assessment-evidence`
 
-| Parameter | Location | Required | Example |
+Verify the exact current assessment applicability and readiness basis.
+
+Request
+
+```json
+{
+  "request": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+    "readinessEvaluationId": "c0eb9f43-4500-511b-bfaa-7937bae9d257",
+    "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+    "branchId": "0a692b5f-9910-5cba-961c-b30241b023e8",
+    "startsAt": "2026-12-01T10:00:00Z",
+    "endsAt": "2026-12-01T10:45:00Z",
+    "reason": "Agreed with the learner."
+  },
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
+}
+```
+
+Response 200
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+  "readinessEvaluationId": "c0eb9f43-4500-511b-bfaa-7937bae9d257",
+  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+  "kind": "Theory",
+  "category": "B",
+  "allowed": true,
+  "legalApplicabilityVerified": true,
+  "validUntil": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "e451e9d2-9751-52dc-bb00-540edac6c90f"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getLearningTrainingRequirement
+
+`POST /internal/v1/scheduling/training-requirement`
+
+Report whether an additional lesson of the given kind addresses an outstanding requirement of the enrollment (US-010).
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "kind": "Theory",
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
+}
+```
+
+Response 200
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "kind": "Theory",
+  "outstanding": true,
+  "validUntil": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "1d576dd3-bd6f-511e-8e62-4389b652df94"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### checkProgrammeApplicability
+
+`POST /internal/v1/scheduling/programme-applicability`
+
+Verify a prospective School association without circularly requiring the association itself.
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285"
+}
+```
+
+Response 200
+
+```json
+{
+  "allowed": true,
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "validUntil": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "6f1a1967-e297-538b-99b0-f5640bf498ca"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+
+## Journal
+
+Practical-training journal entries and reporting declarations of an enrollment.
+
+### getTheoryLessonRoster
+
+`GET /api/v1/lessons/{lessonId}/theory-roster`
+
+Read the exact retained historical roster for a theory lesson.
+
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| X-Correlation-ID | header | False | `synthetic-X-Correlation-ID` |
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
+| `lessonId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
 
-**Sample request**
+Response 200
 
-```http
-POST /api/v1/practical-records/11111111-1111-4111-8111-111111111111/confirmations HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-X-Correlation-ID: synthetic-X-Correlation-ID
-Content-Type: application/json
+```json
+{
+  "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "membershipVersion": 1,
+  "participants": [
+    {
+      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b"
+    }
+  ]
+}
+```
 
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f539e2e7-4c58-5c8e-874f-dc5684d9bb97"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### listTheoryLessonRecords
+
+`GET /api/v1/lessons/{lessonId}/theory-records`
+
+Discover existing theory records independently of browser state.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `lessonId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+    "revision": 1,
+    "factVersion": 1,
+    "status": "example",
+    "facts": {
+      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+      "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+      "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+      "trainingMinutes": 1,
+      "attendanceRows": [
+        {
+          "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+          "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+          "attendance": "Present"
+        }
+      ]
+    },
+    "confirmedBy": "f81241bb-e010-5cae-aee5-b9855dddb548",
+    "confirmedAt": "2026-12-01T10:00:00Z",
+    "sourceCurrent": true
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "9b187983-9044-5686-a2d1-776936f3bb2a"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### listPracticalRecords
+
+`GET /api/v1/student-trainings/{enrollmentId}/practical-records`
+
+List practical records for one currently authorized enrollment.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "revision": 1,
+    "factVersion": 1,
+    "status": "example",
+    "facts": {
+      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+      "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+      "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+      "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+      "trainingMinutes": 1,
+      "distanceKm": 1.5,
+      "topicIds": [
+        "c821a626-f655-53cb-92e5-32acb8e6b227"
+      ]
+    },
+    "responses": [
+      {
+        "role": "Instructor",
+        "response": "Confirm",
+        "factVersion": 1
+      }
+    ],
+    "creditEligible": true
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f2bb6d57-9814-5f57-8f7c-3c65cd6f2b77"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### verifyLessonSource
+
+`POST /api/v1/lessons/{lessonId}/source-verifications`
+
+Verify one authoritative lesson source and obtain its immutable snapshot identity.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `lessonId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+  "lessonRevision": 1,
+  "freshness": "Current",
+  "physicallyCompleted": true,
+  "actualStart": "2026-12-01T10:00:00Z",
+  "actualEnd": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "6b843236-f94d-5dc7-978e-93a813412755"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### createPracticalRecord
+
+`POST /api/v1/practical-records`
+
+Create one practical record against a completed physical lesson.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+  "trainingMinutes": 1,
+  "distanceKm": 1.5,
+  "topicIds": [
+    "c821a626-f655-53cb-92e5-32acb8e6b227"
+  ],
+  "durationExplanation": "example",
+  "expectedRevision": 1,
+  "correctionReason": "Agreed with the learner."
+}
+```
+
+Response 201
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "revision": 1,
+  "factVersion": 1,
+  "status": "example",
+  "facts": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "distanceKm": 1.5,
+    "topicIds": [
+      "c821a626-f655-53cb-92e5-32acb8e6b227"
+    ]
+  },
+  "responses": [
+    {
+      "role": "Instructor",
+      "response": "Confirm",
+      "factVersion": 1
+    }
+  ],
+  "creditEligible": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "da878ec4-f291-5c88-b8ec-fdbb14a47460"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getPracticalRecord
+
+`GET /api/v1/practical-records/{recordId}`
+
+Read the authorized practical version and participant response history.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `recordId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "revision": 1,
+  "factVersion": 1,
+  "status": "example",
+  "facts": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "distanceKm": 1.5,
+    "topicIds": [
+      "c821a626-f655-53cb-92e5-32acb8e6b227"
+    ]
+  },
+  "responses": [
+    {
+      "role": "Instructor",
+      "response": "Confirm",
+      "factVersion": 1
+    }
+  ],
+  "creditEligible": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "81d65316-c3a1-5877-91c6-13e87fbf1118"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### revisePracticalRecord
+
+`POST /api/v1/practical-records/{recordId}/versions`
+
+Append corrected facts. Both participants must confirm the new version.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `recordId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+  "trainingMinutes": 1,
+  "distanceKm": 1.5,
+  "topicIds": [
+    "c821a626-f655-53cb-92e5-32acb8e6b227"
+  ],
+  "durationExplanation": "example",
+  "expectedRevision": 1,
+  "correctionReason": "Agreed with the learner."
+}
+```
+
+Response 201
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "revision": 1,
+  "factVersion": 1,
+  "status": "example",
+  "facts": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "distanceKm": 1.5,
+    "topicIds": [
+      "c821a626-f655-53cb-92e5-32acb8e6b227"
+    ]
+  },
+  "responses": [
+    {
+      "role": "Instructor",
+      "response": "Confirm",
+      "factVersion": 1
+    }
+  ],
+  "creditEligible": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f0f709a3-3dfb-54a5-a3d8-63c4e333dc0a"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### confirmPracticalRecord
+
+`POST /api/v1/practical-records/{recordId}/confirmations`
+
+Assigned instructor or enrolled student confirms the exact current revision.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `recordId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
 {
   "revision": 1
 }
 ```
 
-**Responses**
-
-- **200** — Accepted
-
-  Media type: `application/json`.
+Response 200
 
 ```json
 {
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "revision": 1,
-  "status": "Pending"
-}
-```
-
-- **400** — Invalid input
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid input",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Access forbidden
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Access forbidden",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Business conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business rule rejected
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business rule rejected",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required revision: reject with 400 before business work.
-
-```json
-{}
-```
-
-### POST /api/v1/practical-records
-
-Record journal facts against an authoritative completed lesson
-
-Record journal facts against an authoritative completed lesson. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `createPracticalRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/practical-records HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "programVersionId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "distanceKm": 12.5,
-  "topicIds": [
-    "11111111-1111-4111-8111-111111111111"
-  ],
-  "durationExplanation": "Ten-minute break excluded from credited training.",
-  "expectedRevision": 1,
-  "correctionReason": "Corrected the recorded distance."
-}
-```
-
-**Responses**
-
-- **201** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
   "revision": 1,
   "factVersion": 1,
-  "status": "Pending",
+  "status": "example",
   "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "enrollmentId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "programVersionId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "distanceKm": 12.5,
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "distanceKm": 1.5,
     "topicIds": [
-      "11111111-1111-4111-8111-111111111111"
-    ],
-    "durationExplanation": "Ten-minute break excluded from credited training.",
-    "expectedRevision": 1,
-    "correctionReason": "Corrected the recorded distance."
+      "c821a626-f655-53cb-92e5-32acb8e6b227"
+    ]
   },
   "responses": [
     {
@@ -490,170 +1025,66 @@ Content-Type: application/json
       "response": "Confirm",
       "factVersion": 1
     }
-  ]
+  ],
+  "creditEligible": true
 }
 ```
 
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "5e0aa87d-2a05-5ce3-8638-1db23bc13096"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### disputePracticalRecord
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`POST /api/v1/practical-records/{recordId}/disputes`
 
-- **503** — Authoritative dependency unavailable
+Dispute the current fact version, permanently closing its credit.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required schoolId: reject with 400 before business work.
-
-```json
-{
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "programVersionId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "distanceKm": 12.5,
-  "topicIds": [
-    "11111111-1111-4111-8111-111111111111"
-  ],
-  "durationExplanation": "Ten-minute break excluded from credited training.",
-  "expectedRevision": 1,
-  "correctionReason": "Corrected the recorded distance."
-}
-```
-
-### GET /api/v1/practical-records/{recordId}
-
-Read permitted current-version facts and response state
-
-Read permitted current-version facts and response state. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `getPracticalRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
+| `recordId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /api/v1/practical-records/11111111-1111-4111-8111-111111111111 HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
+Request
 
 ```json
 {
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
+  "revision": 1,
+  "reason": "Agreed with the learner."
+}
+```
+
+Response 200
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
   "revision": 1,
   "factVersion": 1,
-  "status": "Pending",
+  "status": "example",
   "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "enrollmentId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "programVersionId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "distanceKm": 12.5,
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "distanceKm": 1.5,
     "topicIds": [
-      "11111111-1111-4111-8111-111111111111"
-    ],
-    "durationExplanation": "Ten-minute break excluded from credited training.",
-    "expectedRevision": 1,
-    "correctionReason": "Corrected the recorded distance."
+      "c821a626-f655-53cb-92e5-32acb8e6b227"
+    ]
   },
   "responses": [
     {
@@ -661,2085 +1092,1835 @@ Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
       "response": "Confirm",
       "factVersion": 1
     }
-  ]
+  ],
+  "creditEligible": true
 }
 ```
 
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "0e38e61a-9260-530f-8eee-524d7fd3560b"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### recordTheoryAttendance
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`POST /api/v1/theory-records`
 
-- **503** — Authoritative dependency unavailable
+Create a whole-group theory record with a complete frozen roster.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /api/v1/practical-records/{recordId}/versions
-
-Append corrected facts and invalidate earlier confirmations
-
-Assigned instructor appends a new immutable practical fact version using required expectedRevision and correctionReason. Reverify current source and enrollment/program scope. Keep prior versions and their confirmations; the new version requires fresh participant confirmations before credit. Preserve material identity and fail CAS conflicts without partial writes.
-
-Operation ID: `revisePracticalRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
+| `Idempotency-Key` | header | yes | string (uuid) |
 
-**Sample request**
-
-```http
-POST /api/v1/practical-records/11111111-1111-4111-8111-111111111111/versions HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "programVersionId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "distanceKm": 12.5,
-  "topicIds": [
-    "11111111-1111-4111-8111-111111111111"
-  ],
-  "durationExplanation": "Ten-minute break excluded from credited training.",
-  "expectedRevision": 1,
-  "correctionReason": "Corrected the recorded distance."
-}
-```
-
-**Responses**
-
-- **201** — Successful result
-
-  Media type: `application/json`.
+Request
 
 ```json
 {
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "revision": 2,
-  "factVersion": 2,
-  "status": "Pending",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+  "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+  "trainingMinutes": 1,
+  "attendanceRows": [
+    {
+      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+      "attendance": "Present"
+    }
+  ],
+  "durationExplanation": "example",
+  "expectedRevision": 1,
+  "correctionReason": "Agreed with the learner."
+}
+```
+
+Response 201
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "revision": 1,
+  "factVersion": 1,
+  "status": "example",
   "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "enrollmentId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "programVersionId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "distanceKm": 12.5,
-    "topicIds": [
-      "11111111-1111-4111-8111-111111111111"
-    ],
-    "durationExplanation": "Ten-minute break excluded from credited training."
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "attendanceRows": [
+      {
+        "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+        "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+        "attendance": "Present"
+      }
+    ]
   },
-  "responses": []
+  "confirmedBy": "f81241bb-e010-5cae-aee5-b9855dddb548",
+  "confirmedAt": "2026-12-01T10:00:00Z",
+  "sourceCurrent": true
 }
 ```
 
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "32c7ec78-d331-5e89-8dad-c63c590ce54c"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### getTheoryRecord
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`GET /api/v1/theory-records/{recordId}`
 
-- **503** — Authoritative dependency unavailable
+Read the full roster only under assigned-teacher or administrator journal authority.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required schoolId: reject with 400 before business work.
-
-```json
-{
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "programVersionId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "distanceKm": 12.5,
-  "topicIds": [
-    "11111111-1111-4111-8111-111111111111"
-  ],
-  "durationExplanation": "Ten-minute break excluded from credited training.",
-  "expectedRevision": 1,
-  "correctionReason": "Corrected the recorded distance."
-}
-```
-
-### POST /api/v1/practical-records/{recordId}/disputes
-
-Dispute the exact current version and withdraw its credit
-
-Dispute the exact current version and withdraw its credit. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `disputePracticalRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
+| `recordId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
 
-**Sample request**
+Response 200
 
-```http
-POST /api/v1/practical-records/11111111-1111-4111-8111-111111111111/disputes HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
+```json
 {
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
   "revision": 1,
-  "reason": "Instructor requested a schedule correction."
+  "factVersion": 1,
+  "status": "example",
+  "facts": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "attendanceRows": [
+      {
+        "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+        "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+        "attendance": "Present"
+      }
+    ]
+  },
+  "confirmedBy": "f81241bb-e010-5cae-aee5-b9855dddb548",
+  "confirmedAt": "2026-12-01T10:00:00Z",
+  "sourceCurrent": true
 }
 ```
 
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
+Response 409
 
 ```json
 {
-  "recordId": "11111111-1111-4111-8111-111111111111",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "d4ccaf1d-a92c-5e80-92cb-c09d7bf9451e"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### reviseTheoryRecord
+
+`POST /api/v1/theory-records/{recordId}/versions`
+
+Append a complete corrected theory version without retaining its former confirmation.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `recordId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+  "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+  "trainingMinutes": 1,
+  "attendanceRows": [
+    {
+      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+      "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+      "attendance": "Present"
+    }
+  ],
+  "durationExplanation": "example",
+  "expectedRevision": 1,
+  "correctionReason": "Agreed with the learner."
+}
+```
+
+Response 201
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
   "revision": 1,
-  "status": "Pending"
+  "factVersion": 1,
+  "status": "example",
+  "facts": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "attendanceRows": [
+      {
+        "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+        "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+        "attendance": "Present"
+      }
+    ]
+  },
+  "confirmedBy": "f81241bb-e010-5cae-aee5-b9855dddb548",
+  "confirmedAt": "2026-12-01T10:00:00Z",
+  "sourceCurrent": true
 }
 ```
 
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "e009a56b-3670-5290-bc22-b47f6973a0e6"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### confirmTheoryRecord
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`POST /api/v1/theory-records/{recordId}/confirmations`
 
-- **503** — Authoritative dependency unavailable
+Teacher explicitly confirms the exact current full-roster theory version.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required revision: reject with 400 before business work.
-
-```json
-{
-  "reason": "Instructor requested a schedule correction."
-}
-```
-
-### POST /api/v1/student-trainings/{enrollmentId}/readiness-evaluations
-
-Evaluate applicable pre-assessment prerequisites
-
-Evaluate applicable pre-assessment prerequisites. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `evaluateReadiness`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| enrollmentId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
+| `recordId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
 
-**Sample request**
-
-```http
-POST /api/v1/student-trainings/11111111-1111-4111-8111-111111111111/readiness-evaluations HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "assessmentDefinitionVersionId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
+Request
 
 ```json
 {
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "evaluationId": "11111111-1111-4111-8111-111111111111",
-  "prerequisitesSatisfied": false,
-  "outstandingRequirements": [
-    "120 practical minutes remain"
+  "revision": 1
+}
+```
+
+Response 200
+
+```json
+{
+  "recordId": "c75a1a26-110c-5898-9a2f-9c3e9686e88c",
+  "revision": 1,
+  "factVersion": 1,
+  "status": "example",
+  "facts": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+    "sourceSnapshotId": "12b70fe5-c36f-54a4-b104-e7fbb3b6e688",
+    "trainingMinutes": 1,
+    "attendanceRows": [
+      {
+        "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+        "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+        "attendance": "Present"
+      }
+    ]
+  },
+  "confirmedBy": "f81241bb-e010-5cae-aee5-b9855dddb548",
+  "confirmedAt": "2026-12-01T10:00:00Z",
+  "sourceCurrent": true
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "71fd9104-8069-5f81-b372-74e354d79faf"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+
+## NotificationSource
+
+Facts the Notifications service reads to compose a message for the right recipients.
+
+### getAssessmentNotificationSource
+
+`GET /internal/v1/notifications/assessments/{assessmentId}`
+
+Read the current notification-safe assessment state, including corrections and invalidation.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `assessmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+  "revision": 1,
+  "kind": "example",
+  "status": "example",
+  "startsAt": "2026-12-01T10:00:00Z",
+  "endsAt": "2026-12-01T10:45:00Z",
+  "enrollmentIds": [
+    "2cc78201-af41-5d29-baaf-1963161de06a"
   ],
-  "decision": "Pending"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required assessmentDefinitionVersionId: reject with 400 before business work.
-
-```json
-{}
-```
-
-### POST /api/v1/student-trainings/{enrollmentId}/readiness-decisions
-
-Record qualified assessor decision without bypassing prerequisites
-
-Record qualified assessor decision without bypassing prerequisites. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `decideReadiness`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| enrollmentId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/student-trainings/11111111-1111-4111-8111-111111111111/readiness-decisions HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "evaluationId": "11111111-1111-4111-8111-111111111111",
-  "expectedRevision": 1,
-  "decision": "Approved",
-  "reason": "Instructor requested a schedule correction."
-}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
-
-```json
-{
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "evaluationId": "11111111-1111-4111-8111-111111111111",
-  "prerequisitesSatisfied": false,
-  "outstandingRequirements": [
-    "120 practical minutes remain"
-  ],
-  "decision": "Pending"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required evaluationId: reject with 400 before business work.
-
-```json
-{
-  "expectedRevision": 1,
-  "decision": "Approved",
-  "reason": "Instructor requested a schedule correction."
-}
-```
-
-### POST /api/v1/student-trainings/{enrollmentId}/assessments
-
-Record an authorized assessment result separately from readiness
-
-Record an authorized assessment result separately from readiness. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `recordAssessmentResult`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| enrollmentId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/student-trainings/11111111-1111-4111-8111-111111111111/assessments HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "assessmentDefinitionVersionId": "11111111-1111-4111-8111-111111111111",
-  "stage": "Midterm",
-  "result": "Passed",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
   "assessedAt": "2026-12-01T10:00:00Z",
-  "expectedRevision": 1,
-  "trainingKind": "Theory"
+  "outcome": "example"
 }
 ```
 
-**Responses**
-
-- **201** — Successful result
-
-  Media type: `application/json`.
+Response 409
 
 ```json
 {
-  "assessmentId": "11111111-1111-4111-8111-111111111111",
-  "revision": 1,
-  "result": "Passed"
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "6cd6a3c6-a7a1-5262-9784-319860e4f1e2"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+## Programs
 
-- **503** — Authoritative dependency unavailable
+Versioned training programs, topics, requirements and assessment definitions of a school.
 
-  Media type: `application/problem+json`.
+### createTrainingProgram
 
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
+`POST /api/v1/training-programs`
 
-**Invalid input example:** Missing required enrollmentId: reject with 400 before business work.
+Create a school-owned programme identity.
 
-```json
-{
-  "assessmentDefinitionVersionId": "11111111-1111-4111-8111-111111111111",
-  "stage": "Midterm",
-  "result": "Passed",
-  "assessedAt": "2026-12-01T10:00:00Z",
-  "expectedRevision": 1,
-  "trainingKind": "Theory"
-}
-```
-
-### GET /internal/v1/student-trainings/{enrollmentId}/completion-evidence
-
-Return current versioned completion evidence to Document Management
-
-Return current versioned completion evidence to Document Management. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `getCompletionEvidence`.
-
-**Authorization:** `[{"workloadBearer": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| enrollmentId | path | True | `11111111-1111-4111-8111-111111111111` |
+| `Idempotency-Key` | header | yes | string (uuid) |
 
-**Sample request**
-
-```http
-GET /internal/v1/student-trainings/11111111-1111-4111-8111-111111111111/completion-evidence HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — Successful result
-
-  Media type: `application/json`.
+Request
 
 ```json
 {
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "snapshotVersion": "training-snapshot-7",
-  "ready": false,
-  "outstandingItems": [
-    "Final assessment result is missing"
-  ]
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "categoryCode": "B",
+  "name": "Example"
 }
 ```
 
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
+Response 201
 
 ```json
 {
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
+  "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "categoryCode": "B",
+  "name": "Example",
+  "revision": 1
 }
 ```
 
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Authentication required",
-  "status": 401,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "HTTP_ERROR",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "08840c45-425a-53fb-949a-4bf864f41e31"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### listTrainingPrograms
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`GET /api/v1/training-programs`
 
-- **503** — Authoritative dependency unavailable
+List the current administrator's school programmes.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /api/v1/theory-records
-
-Record the full attendance roster for a theory lesson
-
-The assigned teacher creates one group theory record with the full immutable Present/Absent roster. Verify school/lesson/source identity, exact historical group membership and each enrollment/student pair. Persist facts without automatic confirmation or credit. The teacher reviews and confirms the exact version through the confirmation operation; students do not confirm theory. Reject duplicate lesson records except an identical idempotent replay.
-
-Operation ID: `recordTheoryAttendance`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
+| `schoolId` | query | yes | string (uuid) |
 
-**Sample request**
-
-```http
-POST /api/v1/theory-records HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "attendanceRows": [
-    {
-      "enrollmentId": "11111111-1111-4111-8111-111111111111",
-      "studentId": "11111111-1111-4111-8111-111111111111",
-      "attendance": "Present"
-    },
-    {
-      "enrollmentId": "11111111-1111-4111-8111-111111111112",
-      "studentId": "11111111-1111-4111-8111-111111111113",
-      "attendance": "Absent"
-    }
-  ]
-}
-```
-
-**Responses**
-
-- **201** — Successful result
-
-  Media type: `application/json`.
+Response 200
 
 ```json
-{
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "revision": 1,
-  "factVersion": 1,
-  "validation": "Valid",
-  "confirmed": false,
-  "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "attendanceRows": [
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111111",
-        "studentId": "11111111-1111-4111-8111-111111111111",
-        "attendance": "Present"
-      },
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111112",
-        "studentId": "11111111-1111-4111-8111-111111111113",
-        "attendance": "Absent"
-      }
-    ]
+[
+  {
+    "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "categoryCode": "B",
+    "name": "Example",
+    "revision": 1
   }
-}
+]
 ```
 
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
+Response 409
 
 ```json
 {
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "UNAUTHENTICATED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "FORBIDDEN",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
+  "correlationId": "08840c45-425a-53fb-949a-4bf864f41e31"
 }
 ```
 
-- **422** — Business constraints reject the request
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
-  Media type: `application/problem+json`.
+### listProgramVersions
 
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
+`GET /api/v1/training-programs/{programId}/versions`
 
-- **503** — Authoritative dependency unavailable
+List all retained draft, published and retired versions in the administrator's school.
 
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-**Invalid input example:** Missing required schoolId: reject with 400 before business work.
-
-```json
-{
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "attendanceRows": [
-    {
-      "enrollmentId": "11111111-1111-4111-8111-111111111111",
-      "studentId": "11111111-1111-4111-8111-111111111111",
-      "attendance": "Present"
-    },
-    {
-      "enrollmentId": "11111111-1111-4111-8111-111111111112",
-      "studentId": "11111111-1111-4111-8111-111111111113",
-      "attendance": "Absent"
-    }
-  ]
-}
-```
-
-### POST /api/v1/student-trainings
-
-Pin a published applicable programme version to an authorized School-owned enrollment
-
-Pin a published applicable programme version to an authorized School-owned enrollment. Access is checked by the owning service for the authenticated actor and exact school/enrollment.
-
-Operation ID: `startStudentTraining`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
+| Parameter | In | Required | Type |
 |---|---|---|---|
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
+| `programId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
 
-**Sample request**
-
-```http
-POST /api/v1/student-trainings HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "programVersionId": "11111111-1111-4111-8111-111111111111"
-}
-```
-
-**Responses**
-
-- **201** — Successful result
-
-  Media type: `application/json`.
+Response 200
 
 ```json
-{
-  "enrollmentId": "11111111-1111-4111-8111-111111111111",
-  "theoryMinutes": 600,
-  "practicalMinutes": 300,
-  "percent": 40,
-  "outstandingRequirements": [
-    "120 practical minutes remain"
-  ],
-  "pendingRecordCount": 1
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 400,
-  "code": "REQUEST_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 401,
-  "code": "REQUEST_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 403,
-  "code": "REQUEST_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 404,
-  "code": "REQUEST_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 409,
-  "code": "REQUEST_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 422,
-  "code": "REQUEST_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "The request was rejected.",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### GET /api/v1/theory-records/{recordId}
-
-Read the current group theory record
-
-Only the assigned teacher or a school administrator with journal authority may read the full roster. Verify exact tenant and lesson scope. Student progress exposes only that student enrollment projection, not other students attendance.
-
-Operation ID: `getTheoryRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-GET /api/v1/theory-records/11111111-1111-4111-8111-111111111111 HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-```
-
-**Responses**
-
-- **200** — Read the current group theory record
-
-  Media type: `application/json`.
-
-```json
-{
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "revision": 1,
-  "factVersion": 1,
-  "validation": "Valid",
-  "confirmed": false,
-  "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "attendanceRows": [
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111111",
-        "studentId": "11111111-1111-4111-8111-111111111111",
-        "attendance": "Present"
-      },
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111112",
-        "studentId": "11111111-1111-4111-8111-111111111113",
-        "attendance": "Absent"
-      }
-    ]
-  }
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "UNAUTHENTICATED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "FORBIDDEN",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /api/v1/theory-records/{recordId}/versions
-
-Append corrected group theory facts
-
-Assigned teacher uses expectedRevision and a nonblank correctionReason. Keep school/lesson identity, reverify exact current source and the complete historical roster, append a new immutable version and advance aggregate revision atomically. Prior confirmation stays on its old version; no credit until the new version is explicitly confirmed.
-
-Operation ID: `reviseTheoryRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/theory-records/11111111-1111-4111-8111-111111111111/versions HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-  "trainingMinutes": 50,
-  "attendanceRows": [
-    {
-      "enrollmentId": "11111111-1111-4111-8111-111111111111",
-      "studentId": "11111111-1111-4111-8111-111111111111",
-      "attendance": "Present"
-    },
-    {
-      "enrollmentId": "11111111-1111-4111-8111-111111111112",
-      "studentId": "11111111-1111-4111-8111-111111111113",
-      "attendance": "Absent"
-    }
-  ],
-  "expectedRevision": 2,
-  "correctionReason": "Corrected attendance after reviewing the verified lesson roster."
-}
-```
-
-**Responses**
-
-- **201** — Append corrected group theory facts
-
-  Media type: `application/json`.
-
-```json
-{
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "revision": 3,
-  "factVersion": 2,
-  "validation": "Valid",
-  "confirmed": false,
-  "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "attendanceRows": [
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111111",
-        "studentId": "11111111-1111-4111-8111-111111111111",
-        "attendance": "Present"
-      },
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111112",
-        "studentId": "11111111-1111-4111-8111-111111111113",
-        "attendance": "Absent"
-      }
-    ]
-  }
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "UNAUTHENTICATED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "FORBIDDEN",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-### POST /api/v1/theory-records/{recordId}/confirmations
-
-Confirm the reviewed full theory attendance version
-
-Authenticate the assigned teacher, verify exact school/lesson authority, expectedRevision and factVersion, and recheck current completed-valid source and full as-of roster. Only a Valid current version may be teacher-confirmed; students and administrators cannot substitute that teacher. Atomically retain confirmation and advance revision. Present contributes once, Absent zero; a source correction blocks eligibility and needs new facts plus fresh confirmation. Exact idempotent retries reuse the result.
-
-Operation ID: `confirmTheoryRecord`.
-
-**Authorization:** `[{"bearerAuth": []}]`. Only an empty top-level `security: []` or an empty requirement object `{}` permits anonymous access. Empty arrays after scheme names do not disable authentication. Schemes within one requirement object are required together; separate objects are alternatives. See the security guide for conditional checks and ingress restrictions.
-
-| Parameter | Location | Required | Example |
-|---|---|---|---|
-| recordId | path | True | `11111111-1111-4111-8111-111111111111` |
-| Idempotency-Key | header | True | `11111111-1111-4111-8111-111111111111` |
-
-**Sample request**
-
-```http
-POST /api/v1/theory-records/11111111-1111-4111-8111-111111111111/confirmations HTTP/1.1
-Host: YOUR_CONFIGURED_SERVICE_ORIGIN
-X-Correlation-ID: reference-example-01
-Authorization: Bearer ${TOKEN_WITH_REQUIRED_AUDIENCE_AND_SCOPES}
-Idempotency-Key: 11111111-1111-4111-8111-111111111111
-Content-Type: application/json
-
-{
-  "expectedRevision": 1,
-  "factVersion": 1
-}
-```
-
-**Responses**
-
-- **200** — Confirm the reviewed full theory attendance version
-
-  Media type: `application/json`.
-
-```json
-{
-  "recordId": "11111111-1111-4111-8111-111111111111",
-  "schoolId": "11111111-1111-4111-8111-111111111111",
-  "lessonId": "11111111-1111-4111-8111-111111111111",
-  "revision": 2,
-  "factVersion": 1,
-  "validation": "Valid",
-  "confirmed": true,
-  "facts": {
-    "schoolId": "11111111-1111-4111-8111-111111111111",
-    "lessonId": "11111111-1111-4111-8111-111111111111",
-    "sourceSnapshotId": "11111111-1111-4111-8111-111111111111",
-    "trainingMinutes": 50,
-    "attendanceRows": [
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111111",
-        "studentId": "11111111-1111-4111-8111-111111111111",
-        "attendance": "Present"
-      },
-      {
-        "enrollmentId": "11111111-1111-4111-8111-111111111112",
-        "studentId": "11111111-1111-4111-8111-111111111113",
-        "attendance": "Absent"
-      }
-    ]
-  }
-}
-```
-
-- **400** — Invalid request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Invalid request",
-  "status": 400,
-  "code": "VALIDATION_FAILED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **401** — Authentication required
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authentication required",
-  "status": 401,
-  "code": "UNAUTHENTICATED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **403** — Permission denied
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Permission denied",
-  "status": 403,
-  "code": "FORBIDDEN",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **404** — Resource not found or not visible
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Resource not found or not visible",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **409** — Current revision or resource conflict
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Current revision or resource conflict",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **422** — Business constraints reject the request
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Business constraints reject the request",
-  "status": 422,
-  "code": "BUSINESS_RULE_REJECTED",
-  "correlationId": "integration-example-01"
-}
-```
-
-- **503** — Authoritative dependency unavailable
-
-  Media type: `application/problem+json`.
-
-```json
-{
-  "title": "Authoritative dependency unavailable",
-  "status": 503,
-  "code": "DEPENDENCY_UNAVAILABLE",
-  "correlationId": "integration-example-01"
-}
-```
-
-## Data models
-
-Required fields, nullability, constraints and descriptions are authoritative in the YAML. Conditional and composed schemas are shown below.
-
-### Problem
-
-Problem. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| title | True | `string` | {} |
-| status | True | `integer` | {} |
-| code | True | `string` | {} |
-| correlationId | True | `string` | {} |
-
-### ConfirmedPracticalRecords
-
-Confirmed Practical Records. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| snapshotVersion | True | `string` | {} |
-| records | True | `array` | {"items": {"type": "object", "required": ["recordId", "revision", "actualMinutes"], "properties": {"recordId": {"type": "string", "format": "uuid"}, "revision": {"type": "integer"}, "actualMinutes": {"type": "integer"}}}} |
-
-### Progress
-
-Progress. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| theoryMinutes | True | `integer` | {} |
-| practicalMinutes | True | `integer` | {} |
-| percent | True | `number` | {"minimum": 0, "maximum": 100} |
-| outstandingRequirements | True | `array` | {"items": {"type": "string"}} |
-| pendingRecordCount | True | `integer` | {"minimum": 0} |
-
-### ConfirmationRequest
-
-Confirmation Request. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| revision | True | `integer` | {"minimum": 1, "description": "Exact immutable current factVersion being confirmed, not the aggregate revision. Both participant roles confirm this same fact version; reject an older or permanently disputed version."} |
-
-### ConfirmationResult
-
-Confirmation Result. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| recordId | True | `string` | {"format": "uuid"} |
-| revision | True | `integer` | {"description": "The immutable fact version addressed by this confirmation."} |
-| status | True | `string` | {"enum": ["Pending", "Confirmed", "Disputed"]} |
-
-### PracticalFacts
-
-Practical Facts. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| schoolId | True | `string` | {"format": "uuid"} |
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| lessonId | True | `string` | {"format": "uuid"} |
-| programVersionId | True | `string` | {"format": "uuid"} |
-| sourceSnapshotId | True | `string` | {"format": "uuid"} |
-| trainingMinutes | True | `integer` | {"minimum": 1} |
-| distanceKm | True | `number` | {"minimum": 0} |
-| topicIds | True | `array` | {"items": {"type": "string", "format": "uuid"}} |
-| durationExplanation | False | `string` | {} |
-| expectedRevision | False | `integer` | {"minimum": 1} |
-| correctionReason | False | `string` | {} |
-
-### PracticalRecord
-
-Practical Record. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| recordId | True | `string` | {"format": "uuid"} |
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| revision | True | `integer` | {"minimum": 1} |
-| factVersion | True | `integer` | {"minimum": 1} |
-| status | True | `string` | {"enum": ["Pending", "Confirmed", "Disputed", "Invalid"]} |
-| facts | True | `#/components/schemas/PracticalFacts` | {} |
-| responses | True | `array` | {"items": {"type": "object", "required": ["role", "response", "factVersion"], "properties": {"role": {"type": "string", "enum": ["Instructor", "Student"]}, "response": {"type": "string", "enum": ["Confirm", "Dispute"]}, "factVersion": {"type": "integer", "minimum": 1}}}} |
-
-### Dispute
-
-Dispute. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| revision | True | `integer` | {"minimum": 1, "description": "The immutable fact version being disputed, not an aggregate concurrency token."} |
-| reason | True | `string` | {"minLength": 1} |
-
-### Readiness
-
-Readiness. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| evaluationId | True | `string` | {"format": "uuid"} |
-| prerequisitesSatisfied | True | `boolean` | {} |
-| outstandingRequirements | True | `array` | {"items": {"type": "string"}} |
-| decision | True | `string` | {"enum": ["Pending", "Approved", "NotApproved"]} |
-
-### ReadinessDecision
-
-Readiness Decision. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| evaluationId | True | `string` | {"format": "uuid"} |
-| expectedRevision | True | `integer` | {"minimum": 1} |
-| decision | True | `string` | {"enum": ["Approved", "NotApproved"]} |
-| reason | True | `string` | {"minLength": 1} |
-
-### AssessmentResult
-
-Assessment Result. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| assessmentDefinitionVersionId | True | `string` | {"format": "uuid"} |
-| stage | True | `string` | {"enum": ["Midterm", "Final"]} |
-| result | True | `string` | {"enum": ["Passed", "Failed"]} |
-| assessedAt | True | `string` | {"format": "date-time"} |
-| expectedRevision | True | `integer` | {"minimum": 1} |
-| trainingKind | True | `string` | {"enum": ["Theory", "Practical"]} |
-
-### Assessment
-
-Assessment. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| assessmentId | True | `string` | {"format": "uuid"} |
-| revision | True | `integer` | {"minimum": 1} |
-| result | True | `string` | {"enum": ["Passed", "Failed"]} |
-
-### Evidence
-
-Evidence. See the operation descriptions for authorization and lifecycle constraints.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| snapshotVersion | True | `string` | {} |
-| ready | True | `boolean` | {} |
-| outstandingItems | True | `array` | {"items": {"type": "string"}} |
-
-### TheoryFacts
-
-Facts for one whole group lesson, not one student. The complete immutable attendanceRows must equal the verified as-of group roster from the current Scheduling source; no omitted, extra, duplicate or mismatched enrollment/student pairs. Verify each pinned student programme independently. Present earns full minutes only after current-source validation and teacher confirmation; Absent earns zero. No partial attendance or automatic credit on completion.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| schoolId | True | `string` | {"format": "uuid"} |
-| lessonId | True | `string` | {"format": "uuid"} |
-| sourceSnapshotId | True | `string` | {"format": "uuid"} |
-| trainingMinutes | True | `integer` | {"minimum": 1} |
-| durationExplanation | False | `string` | {} |
-| attendanceRows | True | `array` | {"minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["enrollmentId", "studentId", "attendance"], "properties": {"enrollmentId": {"type": "string", "format": "uuid"}, "studentId": {"type": "string", "format": "uuid"}, "attendance": {"type": "string", "enum": ["Present", "Absent"]}}}} |
-
-```json
-{
-  "additionalProperties": false
-}
-```
-
-### TrainingEnrollment
-
-
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| schoolId | True | `string` | {"format": "uuid"} |
-| enrollmentId | True | `string` | {"format": "uuid"} |
-| programVersionId | True | `string` | {"format": "uuid"} |
-
-### TheoryRecord
-
-Current group theory record. revision is the aggregate CAS token; factVersion identifies immutable facts. confirmed is derived from the confirmation on that version; source freshness must still be verified before any credit.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| recordId | True | `string` | {"format": "uuid"} |
-| schoolId | True | `string` | {"format": "uuid"} |
-| lessonId | True | `string` | {"format": "uuid"} |
-| revision | True | `integer` | {"minimum": 1} |
-| factVersion | True | `integer` | {"minimum": 1} |
-| validation | True | `string` | {"enum": ["Incomplete", "Valid", "Invalid"]} |
-| confirmed | True | `boolean` | {} |
-| facts | True | `#/components/schemas/TheoryFacts` | {} |
-
-### RevisedPracticalFacts
-
-Append a new immutable practical fact version with CAS and an audit reason; old confirmations remain on their original version and never transfer.
-
-```json
-{
-  "allOf": [
-    {
-      "$ref": "#/components/schemas/PracticalFacts"
-    },
-    {
-      "type": "object",
-      "required": [
-        "expectedRevision",
-        "correctionReason"
-      ],
-      "properties": {
-        "correctionReason": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": ".*\\S.*"
+[
+  {
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "version": 1,
+    "status": "Draft",
+    "revision": 1,
+    "curriculum": {
+      "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+      "expectedRevision": 1,
+      "pathwayCode": "EXAMPLE_CODE",
+      "requiredTheoryMinutes": 1,
+      "requiredPracticalMinutes": 1,
+      "theoryMinutesPerUnit": 1,
+      "practicalMinutesPerUnit": 1,
+      "effectiveFrom": "2026-12-01",
+      "effectiveTo": "2026-12-01",
+      "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+      "topics": [
+        {
+          "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+          "key": "example",
+          "name": "Example"
         }
-      }
+      ],
+      "assessments": [
+        {
+          "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+          "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+          "code": "EXAMPLE_CODE",
+          "name": "Example",
+          "trainingKind": "Theory",
+          "stage": "Midterm",
+          "minimumMark": 1,
+          "maximumMark": 1,
+          "passingMark": 1,
+          "requiredForCompletion": true,
+          "topicIds": [
+            "c821a626-f655-53cb-92e5-32acb8e6b227"
+          ],
+          "requirements": [
+            {
+              "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+              "code": "EXAMPLE_CODE",
+              "kind": "MinimumTheoryMinutes"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+          "ruleCode": "EXAMPLE_CODE",
+          "sourceUri": "https://localhost:7000/api/v1/example",
+          "edition": "example",
+          "applicability": "example",
+          "effectiveFrom": "2026-12-01",
+          "effectiveTo": "2026-12-01",
+          "unitDescription": "Example text.",
+          "verified": true
+        }
+      ],
+      "planningPolicies": [
+        {
+          "kind": "Theory",
+          "lessonMinutes": 1,
+          "allowShortFinalLesson": true,
+          "minimumFinalLessonMinutes": 1
+        }
+      ]
+    }
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "9c8a5911-284e-52c0-a923-837d611c71ff"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### createProgramVersion
+
+`POST /api/v1/training-programs/{programId}/versions`
+
+Create an editable curriculum version under optimistic programme revision.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `programId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "expectedRevision": 1,
+  "pathwayCode": "EXAMPLE_CODE",
+  "requiredTheoryMinutes": 1,
+  "requiredPracticalMinutes": 1,
+  "theoryMinutesPerUnit": 1,
+  "practicalMinutesPerUnit": 1,
+  "effectiveFrom": "2026-12-01",
+  "effectiveTo": "2026-12-01",
+  "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+  "topics": [
+    {
+      "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+      "key": "example",
+      "name": "Example"
     }
   ],
-  "description": "Append a new immutable practical fact version with CAS and an audit reason; old confirmations remain on their original version and never transfer."
+  "assessments": [
+    {
+      "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+      "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+      "code": "EXAMPLE_CODE",
+      "name": "Example",
+      "trainingKind": "Theory",
+      "stage": "Midterm",
+      "minimumMark": 1,
+      "maximumMark": 1,
+      "passingMark": 1,
+      "requiredForCompletion": true,
+      "topicIds": [
+        "c821a626-f655-53cb-92e5-32acb8e6b227"
+      ],
+      "requirements": [
+        {
+          "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+          "code": "EXAMPLE_CODE",
+          "kind": "MinimumTheoryMinutes"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+      "ruleCode": "EXAMPLE_CODE",
+      "sourceUri": "https://localhost:7000/api/v1/example",
+      "edition": "example",
+      "applicability": "example",
+      "effectiveFrom": "2026-12-01",
+      "effectiveTo": "2026-12-01",
+      "unitDescription": "Example text.",
+      "verified": true
+    }
+  ],
+  "planningPolicies": [
+    {
+      "kind": "Theory",
+      "lessonMinutes": 1,
+      "allowShortFinalLesson": true,
+      "minimumFinalLessonMinutes": 1
+    }
+  ]
 }
 ```
 
-### RevisedTheoryFacts
-
-A complete replacement fact version for the same school/lesson; retain prior facts and confirmation, increment version/revision and require fresh teacher confirmation.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| schoolId | True | `string` | {"format": "uuid"} |
-| lessonId | True | `string` | {"format": "uuid"} |
-| sourceSnapshotId | True | `string` | {"format": "uuid"} |
-| trainingMinutes | True | `integer` | {"minimum": 1} |
-| durationExplanation | False | `string` | {} |
-| attendanceRows | True | `array` | {"minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["enrollmentId", "studentId", "attendance"], "properties": {"enrollmentId": {"type": "string", "format": "uuid"}, "studentId": {"type": "string", "format": "uuid"}, "attendance": {"type": "string", "enum": ["Present", "Absent"]}}}} |
-| expectedRevision | True | `integer` | {"minimum": 1} |
-| correctionReason | True | `string` | {"minLength": 1, "pattern": ".*\\S.*"} |
+Response 201
 
 ```json
 {
-  "additionalProperties": false
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "version": 1,
+  "status": "Draft",
+  "revision": 1,
+  "curriculum": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "expectedRevision": 1,
+    "pathwayCode": "EXAMPLE_CODE",
+    "requiredTheoryMinutes": 1,
+    "requiredPracticalMinutes": 1,
+    "theoryMinutesPerUnit": 1,
+    "practicalMinutesPerUnit": 1,
+    "effectiveFrom": "2026-12-01",
+    "effectiveTo": "2026-12-01",
+    "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+    "topics": [
+      {
+        "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+        "key": "example",
+        "name": "Example"
+      }
+    ],
+    "assessments": [
+      {
+        "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+        "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+        "code": "EXAMPLE_CODE",
+        "name": "Example",
+        "trainingKind": "Theory",
+        "stage": "Midterm",
+        "minimumMark": 1,
+        "maximumMark": 1,
+        "passingMark": 1,
+        "requiredForCompletion": true,
+        "topicIds": [
+          "c821a626-f655-53cb-92e5-32acb8e6b227"
+        ],
+        "requirements": [
+          {
+            "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+            "code": "EXAMPLE_CODE",
+            "kind": "MinimumTheoryMinutes"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+        "ruleCode": "EXAMPLE_CODE",
+        "sourceUri": "https://localhost:7000/api/v1/example",
+        "edition": "example",
+        "applicability": "example",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-01",
+        "unitDescription": "Example text.",
+        "verified": true
+      }
+    ],
+    "planningPolicies": [
+      {
+        "kind": "Theory",
+        "lessonMinutes": 1,
+        "allowShortFinalLesson": true,
+        "minimumFinalLessonMinutes": 1
+      }
+    ]
+  }
 }
 ```
 
-### TheoryConfirmation
-
-The assigned teacher explicitly confirms the reviewed full roster and minutes of this exact current version. Confirmation authority is server-derived; students do not confirm theory attendance.
-
-| Field | Required | Type / reference | Constraints / meaning |
-|---|---|---|---|
-| expectedRevision | True | `integer` | {"minimum": 1} |
-| factVersion | True | `integer` | {"minimum": 1} |
+Response 409
 
 ```json
 {
-  "additionalProperties": false
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "9c8a5911-284e-52c0-a923-837d611c71ff"
 }
 ```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### editProgramDraft
+
+`PUT /api/v1/training-programs/{programId}/versions/{versionId}`
+
+Replace draft content; published and retired content is immutable.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `programId` | path | yes | string (uuid) |
+| `versionId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "expectedRevision": 1,
+  "pathwayCode": "EXAMPLE_CODE",
+  "requiredTheoryMinutes": 1,
+  "requiredPracticalMinutes": 1,
+  "theoryMinutesPerUnit": 1,
+  "practicalMinutesPerUnit": 1,
+  "effectiveFrom": "2026-12-01",
+  "effectiveTo": "2026-12-01",
+  "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+  "topics": [
+    {
+      "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+      "key": "example",
+      "name": "Example"
+    }
+  ],
+  "assessments": [
+    {
+      "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+      "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+      "code": "EXAMPLE_CODE",
+      "name": "Example",
+      "trainingKind": "Theory",
+      "stage": "Midterm",
+      "minimumMark": 1,
+      "maximumMark": 1,
+      "passingMark": 1,
+      "requiredForCompletion": true,
+      "topicIds": [
+        "c821a626-f655-53cb-92e5-32acb8e6b227"
+      ],
+      "requirements": [
+        {
+          "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+          "code": "EXAMPLE_CODE",
+          "kind": "MinimumTheoryMinutes"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+      "ruleCode": "EXAMPLE_CODE",
+      "sourceUri": "https://localhost:7000/api/v1/example",
+      "edition": "example",
+      "applicability": "example",
+      "effectiveFrom": "2026-12-01",
+      "effectiveTo": "2026-12-01",
+      "unitDescription": "Example text.",
+      "verified": true
+    }
+  ],
+  "planningPolicies": [
+    {
+      "kind": "Theory",
+      "lessonMinutes": 1,
+      "allowShortFinalLesson": true,
+      "minimumFinalLessonMinutes": 1
+    }
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "version": 1,
+  "status": "Draft",
+  "revision": 1,
+  "curriculum": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "expectedRevision": 1,
+    "pathwayCode": "EXAMPLE_CODE",
+    "requiredTheoryMinutes": 1,
+    "requiredPracticalMinutes": 1,
+    "theoryMinutesPerUnit": 1,
+    "practicalMinutesPerUnit": 1,
+    "effectiveFrom": "2026-12-01",
+    "effectiveTo": "2026-12-01",
+    "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+    "topics": [
+      {
+        "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+        "key": "example",
+        "name": "Example"
+      }
+    ],
+    "assessments": [
+      {
+        "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+        "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+        "code": "EXAMPLE_CODE",
+        "name": "Example",
+        "trainingKind": "Theory",
+        "stage": "Midterm",
+        "minimumMark": 1,
+        "maximumMark": 1,
+        "passingMark": 1,
+        "requiredForCompletion": true,
+        "topicIds": [
+          "c821a626-f655-53cb-92e5-32acb8e6b227"
+        ],
+        "requirements": [
+          {
+            "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+            "code": "EXAMPLE_CODE",
+            "kind": "MinimumTheoryMinutes"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+        "ruleCode": "EXAMPLE_CODE",
+        "sourceUri": "https://localhost:7000/api/v1/example",
+        "edition": "example",
+        "applicability": "example",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-01",
+        "unitDescription": "Example text.",
+        "verified": true
+      }
+    ],
+    "planningPolicies": [
+      {
+        "kind": "Theory",
+        "lessonMinutes": 1,
+        "allowShortFinalLesson": true,
+        "minimumFinalLessonMinutes": 1
+      }
+    ]
+  }
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "13d4f68b-d40c-59f0-adfa-796787f14ebc"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getProgramVersion
+
+`GET /api/v1/training-program-versions/{versionId}`
+
+Read the complete exact curriculum version.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `versionId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "version": 1,
+  "status": "Draft",
+  "revision": 1,
+  "curriculum": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "expectedRevision": 1,
+    "pathwayCode": "EXAMPLE_CODE",
+    "requiredTheoryMinutes": 1,
+    "requiredPracticalMinutes": 1,
+    "theoryMinutesPerUnit": 1,
+    "practicalMinutesPerUnit": 1,
+    "effectiveFrom": "2026-12-01",
+    "effectiveTo": "2026-12-01",
+    "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+    "topics": [
+      {
+        "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+        "key": "example",
+        "name": "Example"
+      }
+    ],
+    "assessments": [
+      {
+        "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+        "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+        "code": "EXAMPLE_CODE",
+        "name": "Example",
+        "trainingKind": "Theory",
+        "stage": "Midterm",
+        "minimumMark": 1,
+        "maximumMark": 1,
+        "passingMark": 1,
+        "requiredForCompletion": true,
+        "topicIds": [
+          "c821a626-f655-53cb-92e5-32acb8e6b227"
+        ],
+        "requirements": [
+          {
+            "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+            "code": "EXAMPLE_CODE",
+            "kind": "MinimumTheoryMinutes"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+        "ruleCode": "EXAMPLE_CODE",
+        "sourceUri": "https://localhost:7000/api/v1/example",
+        "edition": "example",
+        "applicability": "example",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-01",
+        "unitDescription": "Example text.",
+        "verified": true
+      }
+    ],
+    "planningPolicies": [
+      {
+        "kind": "Theory",
+        "lessonMinutes": 1,
+        "allowShortFinalLesson": true,
+        "minimumFinalLessonMinutes": 1
+      }
+    ]
+  }
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "d6170618-bead-5094-965f-2426210138a3"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### changeProgramLifecycle
+
+`POST /api/v1/training-program-versions/{versionId}/{transition}`
+
+Publish or retire a version with current verified applicability and explicit revision.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `versionId` | path | yes | string (uuid) |
+| `transition` | path | yes | string |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "expectedRevision": 1,
+  "reason": "Agreed with the learner."
+}
+```
+
+Response 200
+
+```json
+{
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "programId": "76bd6eca-88e4-56f3-a8b5-dd6d89e8c8bf",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "version": 1,
+  "status": "Draft",
+  "revision": 1,
+  "curriculum": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "expectedRevision": 1,
+    "pathwayCode": "EXAMPLE_CODE",
+    "requiredTheoryMinutes": 1,
+    "requiredPracticalMinutes": 1,
+    "theoryMinutesPerUnit": 1,
+    "practicalMinutesPerUnit": 1,
+    "effectiveFrom": "2026-12-01",
+    "effectiveTo": "2026-12-01",
+    "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+    "topics": [
+      {
+        "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+        "key": "example",
+        "name": "Example"
+      }
+    ],
+    "assessments": [
+      {
+        "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+        "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+        "code": "EXAMPLE_CODE",
+        "name": "Example",
+        "trainingKind": "Theory",
+        "stage": "Midterm",
+        "minimumMark": 1,
+        "maximumMark": 1,
+        "passingMark": 1,
+        "requiredForCompletion": true,
+        "topicIds": [
+          "c821a626-f655-53cb-92e5-32acb8e6b227"
+        ],
+        "requirements": [
+          {
+            "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+            "code": "EXAMPLE_CODE",
+            "kind": "MinimumTheoryMinutes"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+        "ruleCode": "EXAMPLE_CODE",
+        "sourceUri": "https://localhost:7000/api/v1/example",
+        "edition": "example",
+        "applicability": "example",
+        "effectiveFrom": "2026-12-01",
+        "effectiveTo": "2026-12-01",
+        "unitDescription": "Example text.",
+        "verified": true
+      }
+    ],
+    "planningPolicies": [
+      {
+        "kind": "Theory",
+        "lessonMinutes": 1,
+        "allowShortFinalLesson": true,
+        "minimumFinalLessonMinutes": 1
+      }
+    ]
+  }
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "56cd760e-734f-5ee2-a3b2-0e06e1b73517"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+
+## Training
+
+Practical and theory records, confirmations and disputes, progress, readiness evaluations and assessments of an enrollment.
+
+### getEnrollmentAssessmentDefinitions
+
+`GET /api/v1/student-trainings/{enrollmentId}/assessment-definitions`
+
+Read the exact assessment definitions and prerequisites pinned to an authorized enrollment.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "definitionId": "0db35287-5c2d-5e5b-9086-ea402294637a",
+    "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+    "code": "EXAMPLE_CODE",
+    "name": "Example",
+    "trainingKind": "Theory",
+    "stage": "Midterm",
+    "minimumMark": 1,
+    "maximumMark": 1,
+    "passingMark": 1,
+    "requiredForCompletion": true,
+    "topicIds": [
+      "c821a626-f655-53cb-92e5-32acb8e6b227"
+    ],
+    "requirements": [
+      {
+        "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+        "code": "EXAMPLE_CODE",
+        "kind": "MinimumTheoryMinutes"
+      }
+    ]
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "7506799b-c433-5e01-a0a5-9f00b9b2f972"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### startStudentTraining
+
+`POST /api/v1/student-trainings`
+
+Pin a verified published programme to one School-owned enrollment.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285"
+}
+```
+
+Response 201
+
+```json
+{
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "dependencyRevision": 1
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "7b2fbf42-90cd-5cef-9234-a5a89c27ba50"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getStudentProgress
+
+`GET /api/v1/student-trainings/{enrollmentId}/progress`
+
+Get derived current hours, deficits, pending records and verification state.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "theoryMinutes": 1,
+  "practicalMinutes": 1,
+  "percent": 1.5,
+  "outstandingRequirements": [
+    "example"
+  ],
+  "pendingRecordCount": 1,
+  "disputedRecordCount": 1,
+  "theoryDeficitMinutes": 1,
+  "practicalDeficitMinutes": 1,
+  "dependencyRevision": 1,
+  "sourcesVerified": true,
+  "state": "example"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "76f73528-0525-5735-9366-ed62868117c6"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### evaluateReadiness
+
+`POST /api/v1/student-trainings/{enrollmentId}/readiness-evaluations`
+
+Evaluate the selected final assessment's formal pre-assessment prerequisites.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643"
+}
+```
+
+Response 201
+
+```json
+{
+  "evaluationId": "e0eb2f2b-cbb2-5ac1-b26f-f765d0722083",
+  "readinessId": "e8f16bf3-756d-500f-b5d9-457041def0ba",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+  "revision": 1,
+  "formalStatus": "Incomplete",
+  "status": "example",
+  "requirements": [
+    {
+      "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+      "status": "Incomplete",
+      "observedMinutes": 1,
+      "observedMark": 1,
+      "explanation": "example"
+    }
+  ],
+  "decisionId": "929355ea-fc12-55b1-9317-677e5d88a939",
+  "decision": "Approved",
+  "invalidated": true,
+  "decisionInvalidatedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "c479d282-9712-5036-878c-f24d3441598e"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### decideReadiness
+
+`POST /api/v1/student-trainings/{enrollmentId}/readiness-decisions`
+
+Qualified assessor records a separate decision after current prerequisite validation.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "evaluationId": "e0eb2f2b-cbb2-5ac1-b26f-f765d0722083",
+  "decision": "Approved",
+  "reason": "Agreed with the learner.",
+  "expectedRevision": 1
+}
+```
+
+Response 200
+
+```json
+{
+  "evaluationId": "e0eb2f2b-cbb2-5ac1-b26f-f765d0722083",
+  "readinessId": "e8f16bf3-756d-500f-b5d9-457041def0ba",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+  "revision": 1,
+  "formalStatus": "Incomplete",
+  "status": "example",
+  "requirements": [
+    {
+      "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+      "status": "Incomplete",
+      "observedMinutes": 1,
+      "observedMark": 1,
+      "explanation": "example"
+    }
+  ],
+  "decisionId": "929355ea-fc12-55b1-9317-677e5d88a939",
+  "decision": "Approved",
+  "invalidated": true,
+  "decisionInvalidatedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "c096cfcd-6e3f-57f6-ba0f-d2c6c5a549af"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getReadiness
+
+`GET /api/v1/student-trainings/{enrollmentId}/readiness`
+
+Read current evaluations, decisions and invalidation state.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "evaluationId": "e0eb2f2b-cbb2-5ac1-b26f-f765d0722083",
+    "readinessId": "e8f16bf3-756d-500f-b5d9-457041def0ba",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+    "revision": 1,
+    "formalStatus": "Incomplete",
+    "status": "example",
+    "requirements": [
+      {
+        "requirementId": "18c260f3-872a-5ff5-b810-4625def2405d",
+        "status": "Incomplete",
+        "observedMinutes": 1,
+        "observedMark": 1,
+        "explanation": "example"
+      }
+    ],
+    "decisionId": "929355ea-fc12-55b1-9317-677e5d88a939",
+    "decision": "Approved",
+    "invalidated": true
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "88cb9116-9df5-5123-8155-80e23b6df872"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### recordAssessmentResult
+
+`POST /api/v1/student-trainings/{enrollmentId}/assessments`
+
+Record a performed assessment attempt separately from scheduling and readiness.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+  "mark": 1,
+  "assessedAt": "2026-12-01T10:00:00Z",
+  "readinessDecisionId": "2f6a11fe-03ed-58b0-ba48-724240658865",
+  "appointmentId": "a8df0f06-c3b7-5da9-8d37-477702a0f05f",
+  "comment": "Agreed with the learner.",
+  "topicMarks": [
+    {
+      "assessmentTopicId": "1f5dc04b-d2b3-532f-a46a-e18dfcd0576f",
+      "mark": 1
+    }
+  ]
+}
+```
+
+Response 201
+
+```json
+{
+  "assessmentId": "4d5c1c75-8edc-57e3-876b-a4e2a717f41b",
+  "resultVersionId": "0cbf2e22-b660-559d-9893-f60e48cfb789",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+  "attemptNumber": 1,
+  "revision": 1,
+  "version": 1,
+  "mark": 1,
+  "outcome": "Passed",
+  "status": "Recorded",
+  "assessedAt": "2026-12-01T10:00:00Z",
+  "readinessDecisionId": "2f6a11fe-03ed-58b0-ba48-724240658865",
+  "readinessInvalidatedAt": "2026-12-01T10:00:00Z",
+  "reviewedInvalidationAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f2a5dd60-4709-5364-b9f7-ddb9e65c141d"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getAssessmentResults
+
+`GET /api/v1/student-trainings/{enrollmentId}/assessments`
+
+Read each attempt's latest result with current historical validity.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "assessmentId": "4d5c1c75-8edc-57e3-876b-a4e2a717f41b",
+    "resultVersionId": "0cbf2e22-b660-559d-9893-f60e48cfb789",
+    "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+    "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+    "attemptNumber": 1,
+    "revision": 1,
+    "version": 1,
+    "mark": 1,
+    "outcome": "Passed",
+    "status": "Recorded",
+    "assessedAt": "2026-12-01T10:00:00Z",
+    "readinessDecisionId": "2f6a11fe-03ed-58b0-ba48-724240658865"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f2a5dd60-4709-5364-b9f7-ddb9e65c141d"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### reviseAssessmentResult
+
+`POST /api/v1/assessments/{assessmentId}/versions`
+
+Append an assessment correction, annulment or documented historical review.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `assessmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "expectedRevision": 1,
+  "mark": 1,
+  "status": "Recorded",
+  "correctionReason": "Agreed with the learner.",
+  "reviewedInvalidationAt": "2026-12-01T10:00:00Z",
+  "comment": "Agreed with the learner.",
+  "topicMarks": [
+    {
+      "assessmentTopicId": "1f5dc04b-d2b3-532f-a46a-e18dfcd0576f",
+      "mark": 1
+    }
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "assessmentId": "4d5c1c75-8edc-57e3-876b-a4e2a717f41b",
+  "resultVersionId": "0cbf2e22-b660-559d-9893-f60e48cfb789",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "assessmentDefinitionVersionId": "378e92b3-dcef-51f9-a542-309352e19643",
+  "attemptNumber": 1,
+  "revision": 1,
+  "version": 1,
+  "mark": 1,
+  "outcome": "Passed",
+  "status": "Recorded",
+  "assessedAt": "2026-12-01T10:00:00Z",
+  "readinessDecisionId": "2f6a11fe-03ed-58b0-ba48-724240658865",
+  "readinessInvalidatedAt": "2026-12-01T10:00:00Z",
+  "reviewedInvalidationAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "0bca1eb7-c104-54a0-adee-acf18922ff6c"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getAssessmentResultHistory
+
+`GET /api/v1/assessments/{assessmentId}/versions`
+
+Read retained result versions, correction reasons and exact historical review provenance.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `assessmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "resultVersionId": "0cbf2e22-b660-559d-9893-f60e48cfb789",
+    "version": 1,
+    "current": true,
+    "mark": 1,
+    "outcome": "Passed",
+    "storedStatus": "Recorded",
+    "currentValidity": "Recorded",
+    "assessedAt": "2026-12-01T10:00:00Z",
+    "recordedAt": "2026-12-01T10:00:00Z",
+    "recordedBy": "2bb3516e-595b-5c7c-9fec-ded2046e325c",
+    "correctionReason": "Agreed with the learner.",
+    "reviewedInvalidationAt": "2026-12-01T10:00:00Z",
+    "topicMarks": [
+      {
+        "assessmentTopicId": "1f5dc04b-d2b3-532f-a46a-e18dfcd0576f",
+        "mark": 1
+      }
+    ]
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "0bca1eb7-c104-54a0-adee-acf18922ff6c"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### prepareTrainingEvidence
+
+`POST /api/v1/student-trainings/{enrollmentId}/evidence-snapshots`
+
+Prepare immutable journal or completion evidence with explicit missing checklist items.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "kind": "Journal"
+}
+```
+
+Response 201
+
+```json
+{
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "kind": "Journal",
+  "status": "Ready",
+  "dependencyRevision": 1,
+  "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+  "current": true,
+  "checks": [
+    {
+      "code": "EXAMPLE_CODE",
+      "field": "example",
+      "scope": "Snapshot",
+      "evidenceItemId": "62a6fe28-a51a-5691-8830-fd87bd4fab71",
+      "outcome": "Satisfied",
+      "explanation": "example"
+    }
+  ],
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "a34a61fa-b0fb-518a-be51-8e7c7e0a380a"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getTrainingEvidence
+
+`GET /api/v1/training-evidence/{snapshotId}`
+
+Read historical evidence plus its current release eligibility.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `snapshotId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "kind": "Journal",
+  "status": "Ready",
+  "dependencyRevision": 1,
+  "checklistVersionId": "7cbe6136-3112-509e-b28a-4255921e6912",
+  "current": true,
+  "checks": [
+    {
+      "code": "EXAMPLE_CODE",
+      "field": "example",
+      "scope": "Snapshot",
+      "evidenceItemId": "62a6fe28-a51a-5691-8830-fd87bd4fab71",
+      "outcome": "Satisfied",
+      "explanation": "example"
+    }
+  ],
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "76a3b905-6e93-5af0-8e9a-c2f5044e9167"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### declareManualReporting
+
+`POST /api/v1/student-trainings/{enrollmentId}/reporting-declarations`
+
+Record a declaration of manual external reporting; no submission is performed.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "statement": "example"
+}
+```
+
+Response 201
+
+```json
+{
+  "declarationId": "8ff9414e-d248-54a3-80bc-66a6ca5d4da8",
+  "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+  "declaredAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "2d215ea5-4a4c-5506-9de8-ef80a4d17507"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getReportingDeclarations
+
+`GET /api/v1/student-trainings/{enrollmentId}/reporting-declarations`
+
+Read the internal manual-reporting declarations of one enrollment; they are not external acknowledgements.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "declarationId": "8ff9414e-d248-54a3-80bc-66a6ca5d4da8",
+    "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
+    "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+    "declaredAt": "2026-12-01T10:00:00Z",
+    "statement": "example"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "2d215ea5-4a4c-5506-9de8-ef80a4d17507"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
