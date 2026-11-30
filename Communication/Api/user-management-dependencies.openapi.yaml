@@ -49,7 +49,7 @@ paths:
                   grant_type: client_credentials
                   client_id: user-management
                   client_secret: ${WORKLOAD_CLIENT_SECRET}
-                  scope: identity.validate school.profile-provisioning confirmations.validate
+                  scope: identity.validate school.profile-provisioning
       responses:
         '200':
           description: Token is cached only until expiry minus a safety margin
@@ -112,7 +112,7 @@ paths:
         value:
           client_id: user-management
           client_secret: ${WORKLOAD_CLIENT_SECRET}
-          scope: identity.validate school.profile-provisioning confirmations.validate
+          scope: identity.validate school.profile-provisioning
         expectedStatus: 400
     parameters: []
     x-provider-spec: authentication.openapi.yaml
@@ -349,123 +349,6 @@ paths:
         expectedStatus: 400
     parameters: []
     x-provider-spec: school-management.openapi.yaml
-  /internal/v1/confirmations/validate:
-    servers:
-    - url: https://localhost:7300
-    post:
-      operationId: validateExactProfileConfirmation
-      summary: Validate explicit human approval bound to the exact command
-      security:
-      - workloadOAuth:
-        - confirmations.validate
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConfirmationRequest'
-            examples:
-              typical:
-                summary: Synthetic permitted request; credentials are environment placeholders.
-                value:
-                  confirmationId: 11111111-1111-4111-8111-111111111111
-                  identityId: 11111111-1111-4111-8111-111111111111
-                  operationId: 11111111-1111-4111-8111-111111111111
-                  requestFingerprint: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-                  schoolId: 11111111-1111-4111-8111-111111111111
-                  commandName: CreateUser
-      responses:
-        '200':
-          description: The Chat Backend must retain an actual authenticated human approval and compare every request
-            binding. Echo request bindings, the original server-recorded confirmation time and its expiry. This
-            is read-only validation, not consumption or a model assertion. Allocate confirmationId before calculating
-            the final command fingerprint.
-          content:
-            application/json:
-              schema:
-                allOf:
-                - $ref: '#/components/schemas/ConfirmationRequest'
-                - type: object
-                  required:
-                  - allowed
-                  - confirmedAt
-                  - expiresAt
-                  properties:
-                    allowed:
-                      type: boolean
-                    confirmedAt:
-                      type: string
-                      format: date-time
-                    expiresAt:
-                      type: string
-                      format: date-time
-              examples:
-                typical:
-                  summary: The Chat Backend must retain an actual authenticated human approval and compare every
-                    request binding. Echo request bindings, the original server-recorded confirmation time and its
-                    expiry. This is read-only validation, not consumption or a model assertion. Allocate confirmationId
-                    before calculating the final command fingerprint.
-                  value:
-                    confirmationId: 11111111-1111-4111-8111-111111111111
-                    identityId: 11111111-1111-4111-8111-111111111111
-                    operationId: 11111111-1111-4111-8111-111111111111
-                    requestFingerprint: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-                    schoolId: 11111111-1111-4111-8111-111111111111
-                    commandName: CreateUser
-                    allowed: true
-                    confirmedAt: '2026-12-01T10:00:00Z'
-                    expiresAt: '2026-12-01T11:00:00Z'
-        '401':
-          description: Workload unauthenticated
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-              example:
-                title: Workload unauthenticated
-                status: 401
-                code: PROVIDER_REJECTED
-                correlationId: integration-example-01
-        '403':
-          description: Workload lacks permission
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-              example:
-                title: Workload lacks permission
-                status: 403
-                code: PROVIDER_REJECTED
-                correlationId: integration-example-01
-        '503':
-          description: Confirmation provider unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-              example:
-                title: Confirmation provider unavailable
-                status: 503
-                code: PROVIDER_REJECTED
-                correlationId: integration-example-01
-      x-status: proposed
-      description: Validate explicit human approval bound to the exact command. Proposed interface; authoritative
-        actor and school checks are mandatory.
-      tags:
-      - user-management-dependencies
-      parameters: []
-      x-negative-request:
-        description: 'Missing required confirmationId: reject with 400 before business work.'
-        mediaType: application/json
-        value:
-          identityId: 11111111-1111-4111-8111-111111111111
-          operationId: 11111111-1111-4111-8111-111111111111
-          requestFingerprint: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-          schoolId: 11111111-1111-4111-8111-111111111111
-          commandName: CreateUser
-        expectedStatus: 400
-    parameters: []
-    x-provider-spec: chat.openapi.yaml
 components:
   securitySchemes:
     workloadOAuth:
@@ -476,7 +359,6 @@ components:
           scopes:
             identity.validate: Validate current user identity and session
             school.profile-provisioning: Validate invitation or bootstrap evidence
-            confirmations.validate: Validate exact human approval
   schemas:
     Id:
       type: string
@@ -514,36 +396,6 @@ components:
         bootstrap:
           type: boolean
       description: School Authority Request. See the operation descriptions for authorization and lifecycle constraints.
-    ConfirmationRequest:
-      type: object
-      required:
-      - confirmationId
-      - identityId
-      - operationId
-      - requestFingerprint
-      - schoolId
-      - commandName
-      properties:
-        confirmationId:
-          $ref: '#/components/schemas/Id'
-        identityId:
-          $ref: '#/components/schemas/Id'
-        operationId:
-          $ref: '#/components/schemas/Id'
-        requestFingerprint:
-          type: string
-          pattern: ^[0-9a-f]{64}$
-        schoolId:
-          $ref: '#/components/schemas/NullableId'
-        commandName:
-          type: string
-          enum:
-          - CreateUser
-          - UpdateUser
-          - CreateStudent
-          - CreateTeacher
-          - CreateAdministrator
-      description: Confirmation Request. See the operation descriptions for authorization and lifecycle constraints.
     Problem:
       type: object
       required:
