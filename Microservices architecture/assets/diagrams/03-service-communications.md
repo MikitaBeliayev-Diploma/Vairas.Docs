@@ -7,9 +7,9 @@ Inter-service HTTPS/REST calls and asynchronous domain events delivered through 
 ```mermaid
 flowchart TB
     CHAT["Chat Backend"]
-    AGENT["Microsoft Foundry Agent Service"]
+    MODEL["Azure OpenAI deployment"]
     MCP["Vairas MCP Server<br/>Tool allowlist and auth context"]
-    GW["YARP Gateway<br/>/mcp and /api routes"]
+    GW["YARP Gateway<br/>/api routes"]
     subgraph CORE["Service-to-service HTTPS / REST"]
         SCHOOL["School Management"]
         USER["User Management"]
@@ -21,9 +21,8 @@ flowchart TB
         NOTIF["Notifications"]
     end
     SB{{"Azure Service Bus<br/>5 topics / 10 subscriptions"}}
-    CHAT -->|Agent request| AGENT
-    AGENT -->|MCP HTTPS with authenticated tool caller| GW
-    GW -->|Internal /mcp routing| MCP
+    CHAT <-->|Model inference| MODEL
+    CHAT -->|MCP tools, delegated user token| MCP
     MCP -->|Business REST via gateway; principal and school scope| GW
     GW -->|Authorized API routing| SCHOOL & USER & AUTH & SCHED & VEH & LEARN & DOC & NOTIF
     USER -->|JWKS, workload tokens, current session validation| AUTH

@@ -1,35 +1,54 @@
-# AI Agent and MCP Architecture
+# AI Assistant and MCP Architecture
 
-Microsoft Foundry Agent Service orchestrates model inference and controlled MCP tools. Vairas enforces authenticated user and tenant permissions through its gateway and business APIs.
+The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server reaches the owning services through the Gateway with a token delegated for exactly that user, session, school and tool. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
 
 ## Diagram
 
 ```mermaid
 flowchart LR
-    U["Angular chat user"]
-    BFF["YARP Gateway + Chat Backend<br/>User session, chat, approvals"]
-    subgraph AZAI["Microsoft Foundry"]
-        AG["Foundry Agent Service<br/>Prompt agent or hosted agent"]
-        LLM["Foundry Models<br/>LLM deployment"]
-    end
-    MCP["Vairas MCP Server<br/>Business tool definitions + policy gate"]
-    subgraph API["Internal business REST APIs"]
+    U["Angular SPA<br/>Assistant page + confirmation card"]
+    GW["YARP Gateway<br/>Authentication, routing, rate limits"]
+    CHAT["Chat Backend<br/>Tool loop, previews, confirmations, audit"]
+    CDB[("Chat database<br/>conversations, runs, tool calls, confirmations")]
+    PROMPT["Prompt templates<br/>Prompts/*.md, versioned"]
+    LLM["Azure OpenAI deployment<br/>chat completions"]
+    AUTH["Authentication<br/>Delegated token exchange"]
+    MCP["Vairas MCP Server<br/>Tool catalogue, two admissions per call"]
+    subgraph API["Owning services"]
         SM["School Management"]
         SC["Scheduling"]
-        VM["Vehicle Management"]
         LT["Learning Tracking"]
         UM["User Management"]
-        DM["Document Management"]
     end
-    U -->|Chat HTTPS| BFF
-    BFF -->|Authenticated agent request| AG
-    AG <-->|Inference| LLM
-    AG -->|Tool calls via protected /mcp endpoint| BFF
-    BFF -->|Route /mcp| MCP
-    MCP -->|Authorized business REST through Gateway| BFF
-    BFF -->|/api routing| SM & SC & VM & LT & UM & DM
-    NOTE["No direct database access by agent.<br/>Enforce user + tenant permissions in backend.<br/>Preview + explicit confirmation for writes."]
-    NOTE -.-> MCP
+    U -->|HTTPS + user JWT| GW
+    GW -->|/api/v1/chat| CHAT
+    CHAT --- CDB
+    PROMPT -.->|system message| CHAT
+    CHAT -->|messages + 6 read/preview tools| LLM
+    LLM -->|text or tool call| CHAT
+    CHAT -->|token exchange: user, session, school| AUTH
+    CHAT -->|MCP tools/call, delegated token| MCP
+    MCP -->|token exchange per owner and tool| AUTH
+    MCP -->|business REST with delegated token| GW
+    GW -->|/api routing, delegation policy| SM & SC & LT & UM
+    SC -->|was this exact action confirmed?| CHAT
+    NOTE["The model has no write tool and no database access.<br/>Owners authorize every call for the real user.<br/>A change needs an exact human confirmation."]
+    NOTE -.-> CHAT
 ```
+
+## Components
+
+| Component | Responsibility | Code |
+|---|---|---|
+| Chat Backend | Conversations, the tool loop (at most four tool calls and one preview per message), previews, confirmations, audit | `Vairas.ChatBackend.Business/ChatService*.cs` |
+| Prompt templates | Versioned system prompt: base rules and three scenario templates | `Vairas.ChatBackend/Prompts/*.md`, `Integrations/PromptLibrary.cs` |
+| Model adapter | One chat-completions call per step, no retries, 20 s limit | `Integrations/AzureModelAdapter.cs` |
+| MCP Server | Tool catalogue identical to Chat's, fresh admission before and after every call, delegated tokens per owner | `Vairas.McpServer.Business/ToolExecutor.cs`, `Integrations/McpOwners.cs` |
+| Confirmed actions | Execution of an approved booking or move, bound to the exact preview | `Vairas.McpServer/Integrations/ConfirmedLessonTransport.cs`, `Vairas.Scheduling.Business/SchedulingService.ConfirmedLessonService.cs` |
+| Delegation policy | Which route a delegated token may call, for which school | `Security/ReadPreviewDelegation.cs`, `Security/LessonActions.cs` (identical copies in each service) |
+
+**Considered alternative.** An earlier design placed the tool loop in Microsoft Foundry Agent Service, with the agent calling the MCP Server through a protected `/mcp` route of the Gateway. It was not adopted: keeping the loop in the Chat Backend lets the service enforce the tool limits, bind every tool call to the user's own session and school, persist each run and tool call for the audit, and gate execution on a confirmation stored in its own database — none of which an externally hosted agent runtime can guarantee. The MCP Server is therefore reachable only from the Chat Backend and is not routed through the Gateway.
+
+Prompt, dialogues and limits: [AI Assistant documentation](../../../AI%20Assistant/prompt-engineering.md).
 
 [Back to architecture overview](../../README.md)

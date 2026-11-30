@@ -43,7 +43,7 @@ flowchart TB
 
 Application containers, external entry points, synchronous and asynchronous integration, persistence and observability.
 
-> **Status:** Target architecture. Today the same services run locally in containers; the assistant is the Chat Backend calling the model deployment and the MCP Server directly (see [14 — implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg)), and Chat owns a ninth database.
+> **Status:** Target deployment topology; today the same services run locally in containers, and Chat owns a ninth database.
 
 [Detailed document](assets/diagrams/02-container-architecture.md)
 
@@ -51,11 +51,8 @@ Application containers, external entry points, synchronous and asynchronous inte
 flowchart TB
     WEB["Angular Web App<br/>Chat UI"]
     GW["YARP API Gateway / BFF<br/>Routing + authorization + rate limiting"]
-    CHAT["Chat Backend<br/>User/session context + write approvals"]
-    subgraph FOUNDRY["Microsoft Foundry - Managed AI"]
-        AGENT["Foundry Agent Service<br/>Agent runtime + tool orchestration"]
-        MODEL["Foundry Model Deployment<br/>LLM inference"]
-    end
+    CHAT["Chat Backend<br/>Assistant tool loop, previews + confirmations"]
+    MODEL["Azure OpenAI deployment<br/>chat completions"]
     MCP["Vairas MCP Server<br/>Curated business tools"]
     subgraph BUSINESSES["Six business microservices"]
         USER["User Management"]
@@ -75,10 +72,8 @@ flowchart TB
     OBS["Azure Monitor + Application Insights<br/>OpenTelemetry traces and logs"]
     WEB -->|HTTPS| GW
     GW -->|/chat HTTPS| CHAT
-    CHAT -->|Authenticated agent request| AGENT
-    AGENT <-->|Model inference| MODEL
-    AGENT -->|MCP tools over secure HTTPS| GW
-    GW -->|/mcp route + agent authentication| MCP
+    CHAT <-->|Model inference with read/preview tools| MODEL
+    CHAT -->|MCP tools, delegated user token| MCP
     MCP -->|Authorized REST; user and school scope enforced| GW
     GW -->|Business REST endpoints| USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF
     SCHED -->|REST vehicle eligibility| VEH
@@ -89,23 +84,22 @@ flowchart TB
     USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF -->|Each service only its own DB| DB
     DOC -->|File objects| BLOB
     GW & CHAT & MCP & AUTH & USER & SCHOOL & SCHED & VEH & LEARN & DOC & NOTIF -.->|Traces, logs, metrics| OBS
-    AGENT -.->|Agent telemetry| OBS
 ```
 
 ## 03. Service Communications
 
 Inter-service HTTPS/REST calls and asynchronous domain events delivered through Azure Service Bus. Solid arrows denote synchronous calls; dashed arrows denote event publication or consumption.
 
-> **Status:** Target architecture for the agent path (Foundry Agent Service, `/mcp` through the Gateway). Implemented today: Chat Backend → MCP Server → Gateway → owner services. Service Bus uses one topic per publishing service (`vairas.scheduling.events.v1`, `vairas.school.events.v1`, `vairas.learning.events.v1`, `vairas.user.deactivated.v1`, `vairas-vehicle`) with SQL-filtered subscriptions; the per-event addresses in the AsyncAPI files are logical names. The implemented call graph is in [12 — implemented system](assets/diagrams/12-implemented-system.svg).
+> **Status:** Service Bus uses one topic per publishing service (`vairas.scheduling.events.v1`, `vairas.school.events.v1`, `vairas.learning.events.v1`, `vairas.user.deactivated.v1`, `vairas-vehicle`) with SQL-filtered subscriptions; the per-event addresses in the AsyncAPI files are logical names. The implemented call graph is in [12 — implemented system](assets/diagrams/12-implemented-system.svg).
 
 [Detailed document](assets/diagrams/03-service-communications.md)
 
 ```mermaid
 flowchart TB
     CHAT["Chat Backend"]
-    AGENT["Microsoft Foundry Agent Service"]
+    MODEL["Azure OpenAI deployment"]
     MCP["Vairas MCP Server<br/>Tool allowlist and auth context"]
-    GW["YARP Gateway<br/>/mcp and /api routes"]
+    GW["YARP Gateway<br/>/api routes"]
     subgraph CORE["Service-to-service HTTPS / REST"]
         SCHOOL["School Management"]
         USER["User Management"]
@@ -117,9 +111,8 @@ flowchart TB
         NOTIF["Notifications"]
     end
     SB{{"Azure Service Bus<br/>topics with filtered subscriptions"}}
-    CHAT -->|Agent request| AGENT
-    AGENT -->|MCP HTTPS with authenticated tool caller| GW
-    GW -->|Internal /mcp routing| MCP
+    CHAT <-->|Model inference| MODEL
+    CHAT -->|MCP tools, delegated user token| MCP
     MCP -->|Business REST via gateway; principal and school scope| GW
     GW -->|Authorized API routing| SCHOOL & USER & AUTH & SCHED & VEH & LEARN & DOC & NOTIF
     USER -->|JWKS, workload tokens, current session validation| AUTH
@@ -410,93 +403,100 @@ sequenceDiagram
     Note over Admin,MQ: Reactivation: Vehicle Active + Outbox (VehicleActivated) first, then release of the block (Reactivated)
 ```
 
-## 10. AI Agent and MCP Architecture
+## 10. AI Assistant and MCP Architecture
 
-Microsoft Foundry Agent Service orchestrates model inference and controlled MCP tools. Vairas enforces authenticated user and tenant permissions through its gateway and business APIs.
-
-> **Status:** Target architecture (Microsoft Foundry Agent Service). Implemented today: the Chat Backend runs the tool loop itself against an Azure OpenAI chat-completions deployment and calls the MCP Server directly; the model sees six read/preview tools and can never execute a write. See [14 — implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg).
+The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server reaches the owning services through the Gateway with a token delegated for exactly that user, session, school and tool. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
 
 [Detailed document](assets/diagrams/10-ai-agent-mcp-architecture.md)
 
 ```mermaid
 flowchart LR
-    U["Angular chat user"]
-    BFF["YARP Gateway + Chat Backend<br/>User session, chat, approvals"]
-    subgraph AZAI["Microsoft Foundry"]
-        AG["Foundry Agent Service<br/>Prompt agent or hosted agent"]
-        LLM["Foundry Models<br/>LLM deployment"]
-    end
-    MCP["Vairas MCP Server<br/>Business tool definitions + policy gate"]
-    subgraph API["Internal business REST APIs"]
+    U["Angular SPA<br/>Assistant page + confirmation card"]
+    GW["YARP Gateway<br/>Authentication, routing, rate limits"]
+    CHAT["Chat Backend<br/>Tool loop, previews, confirmations, audit"]
+    CDB[("Chat database<br/>conversations, runs, tool calls, confirmations")]
+    PROMPT["Prompt templates<br/>Prompts/*.md, versioned"]
+    LLM["Azure OpenAI deployment<br/>chat completions"]
+    AUTH["Authentication<br/>Delegated token exchange"]
+    MCP["Vairas MCP Server<br/>Tool catalogue, two admissions per call"]
+    subgraph API["Owning services"]
         SM["School Management"]
         SC["Scheduling"]
-        VM["Vehicle Management"]
         LT["Learning Tracking"]
         UM["User Management"]
-        DM["Document Management"]
     end
-    U -->|Chat HTTPS| BFF
-    BFF -->|Authenticated agent request| AG
-    AG <-->|Inference| LLM
-    AG -->|Tool calls via protected /mcp endpoint| BFF
-    BFF -->|Route /mcp| MCP
-    MCP -->|Authorized business REST through Gateway| BFF
-    BFF -->|/api routing| SM & SC & VM & LT & UM & DM
-    NOTE["No direct database access by agent.<br/>Enforce user + tenant permissions in backend.<br/>Preview + explicit confirmation for writes."]
-    NOTE -.-> MCP
+    U -->|HTTPS + user JWT| GW
+    GW -->|/api/v1/chat| CHAT
+    CHAT --- CDB
+    PROMPT -.->|system message| CHAT
+    CHAT -->|messages + 6 read/preview tools| LLM
+    LLM -->|text or tool call| CHAT
+    CHAT -->|token exchange: user, session, school| AUTH
+    CHAT -->|MCP tools/call, delegated token| MCP
+    MCP -->|token exchange per owner and tool| AUTH
+    MCP -->|business REST with delegated token| GW
+    GW -->|/api routing, delegation policy| SM & SC & LT & UM
+    SC -->|was this exact action confirmed?| CHAT
+    NOTE["The model has no write tool and no database access.<br/>Owners authorize every call for the real user.<br/>A change needs an exact human confirmation."]
+    NOTE -.-> CHAT
 ```
 
-## 11. AI Agent Tool Sequence
+**Considered alternative.** An earlier design placed the tool loop in Microsoft Foundry Agent Service, with the agent calling the MCP Server through a protected `/mcp` route of the Gateway. It was not adopted: keeping the loop in the Chat Backend lets the service enforce the tool limits, bind every tool call to the user's own session and school, persist each run and tool call for the audit, and gate execution on a confirmation stored in its own database — none of which an externally hosted agent runtime can guarantee. The MCP Server is therefore reachable only from the Chat Backend and is not routed through the Gateway.
 
-A read-only availability request passes through the agent and MCP tools. Booking requires a separate user confirmation validated by the backend before the canonical business API is called.
+## 11. AI Assistant Tool Sequence
 
-> **Status:** Target sequence with the Foundry agent. The implemented sequence — preview, exact human confirmation, execution through MCP — is in [14 — implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg).
+One assistant request from message to outcome. Reading returns facts at once. A change is only prepared; it is executed after the person approves exactly the shown preview, and the owning service checks everything again at that moment.
 
 [Detailed document](assets/diagrams/11-ai-agent-tool-sequence.md)
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor User as Driving-school user
-    participant UI as Angular Chat
-    participant BFF as Chat Backend / YARP
-    participant Agent as Foundry Agent Service
-    participant LLM as Foundry Model
-    participant MCP as Vairas MCP Server
-    participant School as School Management
-    participant Sched as Scheduling
+    actor User
+    participant Web as Angular SPA
+    participant Chat as Chat Backend
+    participant LLM as Azure OpenAI deployment
+    participant MCP as MCP Server
+    participant Owner as Scheduling (owning service)
 
-    User->>UI: Find an available practical lesson for me
-    UI->>BFF: Authenticated chat request
-    BFF->>Agent: Request + bounded user context
-    Agent->>LLM: Interpret intent, select safe tools
-    LLM-->>Agent: Call find_available_lessons
-    Agent->>BFF: Protected MCP tool request
-    BFF->>MCP: /mcp route, authenticate tool caller
-    MCP->>BFF: REST enrollment / school authorization
-    BFF->>School: Validate current user's enrollment and school scope
-    School-->>BFF: Allowed enrollment data
-    BFF-->>MCP: Authorized context
-    MCP->>BFF: REST scheduling availability
-    BFF->>Sched: Search availability under validated tenant scope
-    Sched-->>BFF: Available slots
-    BFF-->>MCP: Slots
-    MCP-->>BFF: MCP tool result
-    BFF-->>Agent: Tool result
-    Agent->>LLM: Prepare human-readable options
-    LLM-->>Agent: Suggested lesson options
-    Agent-->>BFF: Final response
-    BFF-->>UI: Available options
-    UI-->>User: Show slots
+    User->>Web: Message
+    Web->>Chat: POST chat/sessions/{id}/messages (via Gateway)
+    Chat->>Chat: Store message, start run (prompt version recorded)
+    Chat->>LLM: System prompt + recent user messages + 6 tools
+    LLM-->>Chat: Tool call
 
-    opt User chooses a slot for booking
-        User->>UI: Confirm booking
-        UI->>BFF: Confirm exact slot and user authorization
-        Note over BFF,Sched: Confirmation validated by backend, never trust LLM assertions
-        BFF->>Sched: Create lesson using canonical business API
-        Sched-->>BFF: Booking result or 409 Conflict
-        BFF-->>UI: Confirmed result or conflict
+    alt Read tool (lessons, enrollments, progress, free slots)
+        Chat->>MCP: tools/call with delegated token
+        MCP->>Owner: REST through Gateway; owner authorizes the real user
+        Owner-->>MCP: Facts
+        MCP-->>Chat: Schema-validated result
+        Chat->>LLM: Tool result
+        LLM-->>Chat: Answer text
+        Chat-->>Web: Answer
+    else Preview tool (booking or move, practical or theory)
+        Chat->>MCP: tools/call preview
+        MCP->>Owner: Preview request
+        Owner-->>MCP: Advisory preview + source revisions, nothing reserved
+        MCP-->>Chat: Preview
+        Chat->>Chat: Store invocation AwaitingConfirmation, digest, expiry (5 min)
+        Chat-->>Web: Answer + confirmation card
+        User->>Web: Tick the box and confirm
+        Web->>Chat: POST action-previews/{id}/executions (operationId, fingerprint, approved)
+        Chat->>Chat: Record confirmation: owner, same digest, before expiry
+        Chat->>MCP: Confirmed action (execution-scoped token)
+        MCP->>Owner: Confirmed booking or rescheduling
+        Owner->>Chat: Was this exact action confirmed by this user?
+        Chat-->>Owner: Yes, with confirmation time
+        Owner->>Owner: Re-check the preview basis, rules and resources, reserve atomically
+        Owner-->>Chat: Committed / Rejected (PREVIEW_STALE, RESOURCE_UNAVAILABLE ...)
+        Chat-->>Web: Outcome shown on the card
     end
+
+    opt Preview expired or changed
+        Web->>Chat: Execution after expiry or with another fingerprint
+        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE, no call to the owner
+    end
+
+    Note over Chat: Every prepared change is in the school audit — requester, channel, digest, confirmer, outcome
 ```
 
 ## Implemented diagrams

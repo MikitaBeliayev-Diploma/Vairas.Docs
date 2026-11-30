@@ -1,52 +1,59 @@
-# AI Agent Tool Sequence
+# AI Assistant Tool Sequence
 
-A read-only availability request passes through the agent and MCP tools. Booking requires a separate user confirmation validated by the backend before the canonical business API is called.
+One assistant request from message to outcome. Reading returns facts at once. A change is only prepared; it is executed after the person approves exactly the shown preview, and the owning service checks everything again at that moment.
 
 ## Diagram
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor User as Driving-school user
-    participant UI as Angular Chat
-    participant BFF as Chat Backend / YARP
-    participant Agent as Foundry Agent Service
-    participant LLM as Foundry Model
-    participant MCP as Vairas MCP Server
-    participant School as School Management
-    participant Sched as Scheduling
+    actor User
+    participant Web as Angular SPA
+    participant Chat as Chat Backend
+    participant LLM as Azure OpenAI deployment
+    participant MCP as MCP Server
+    participant Owner as Scheduling (owning service)
 
-    User->>UI: Find an available practical lesson for me
-    UI->>BFF: Authenticated chat request
-    BFF->>Agent: Request + bounded user context
-    Agent->>LLM: Interpret intent, select safe tools
-    LLM-->>Agent: Call find_available_lessons
-    Agent->>BFF: Protected MCP tool request
-    BFF->>MCP: /mcp route, authenticate tool caller
-    MCP->>BFF: REST enrollment / school authorization
-    BFF->>School: Validate current user's enrollment and school scope
-    School-->>BFF: Allowed enrollment data
-    BFF-->>MCP: Authorized context
-    MCP->>BFF: REST scheduling availability
-    BFF->>Sched: Search availability under validated tenant scope
-    Sched-->>BFF: Available slots
-    BFF-->>MCP: Slots
-    MCP-->>BFF: MCP tool result
-    BFF-->>Agent: Tool result
-    Agent->>LLM: Prepare human-readable options
-    LLM-->>Agent: Suggested lesson options
-    Agent-->>BFF: Final response
-    BFF-->>UI: Available options
-    UI-->>User: Show slots
+    User->>Web: Message
+    Web->>Chat: POST chat/sessions/{id}/messages (via Gateway)
+    Chat->>Chat: Store message, start run (prompt version recorded)
+    Chat->>LLM: System prompt + recent user messages + 6 tools
+    LLM-->>Chat: Tool call
 
-    opt User chooses a slot for booking
-        User->>UI: Confirm booking
-        UI->>BFF: Confirm exact slot and user authorization
-        Note over BFF,Sched: Confirmation validated by backend, never trust LLM assertions
-        BFF->>Sched: Create lesson using canonical business API
-        Sched-->>BFF: Booking result or 409 Conflict
-        BFF-->>UI: Confirmed result or conflict
+    alt Read tool (lessons, enrollments, progress, free slots)
+        Chat->>MCP: tools/call with delegated token
+        MCP->>Owner: REST through Gateway; owner authorizes the real user
+        Owner-->>MCP: Facts
+        MCP-->>Chat: Schema-validated result
+        Chat->>LLM: Tool result
+        LLM-->>Chat: Answer text
+        Chat-->>Web: Answer
+    else Preview tool (booking or move, practical or theory)
+        Chat->>MCP: tools/call preview
+        MCP->>Owner: Preview request
+        Owner-->>MCP: Advisory preview + source revisions, nothing reserved
+        MCP-->>Chat: Preview
+        Chat->>Chat: Store invocation AwaitingConfirmation, digest, expiry (5 min)
+        Chat-->>Web: Answer + confirmation card
+        User->>Web: Tick the box and confirm
+        Web->>Chat: POST action-previews/{id}/executions (operationId, fingerprint, approved)
+        Chat->>Chat: Record confirmation: owner, same digest, before expiry
+        Chat->>MCP: Confirmed action (execution-scoped token)
+        MCP->>Owner: Confirmed booking or rescheduling
+        Owner->>Chat: Was this exact action confirmed by this user?
+        Chat-->>Owner: Yes, with confirmation time
+        Owner->>Owner: Re-check the preview basis, rules and resources, reserve atomically
+        Owner-->>Chat: Committed / Rejected (PREVIEW_STALE, RESOURCE_UNAVAILABLE ...)
+        Chat-->>Web: Outcome shown on the card
     end
+
+    opt Preview expired or changed
+        Web->>Chat: Execution after expiry or with another fingerprint
+        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE, no call to the owner
+    end
+
+    Note over Chat: Every prepared change is in the school audit — requester, channel, digest, confirmer, outcome
 ```
+
+Code: `ChatService.Run.cs` (run and tool loop), `ChatService.Confirmation.cs` (preview and approval), `ChatService.LessonExecutionService.cs` (execution and recovery), `McpOwners.cs` (owner calls). The same flow is checked end to end by the local scenarios (US-018, US-019, US-020).
 
 [Back to architecture overview](../../README.md)

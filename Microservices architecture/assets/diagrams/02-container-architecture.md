@@ -8,11 +8,8 @@ Application containers, external entry points, synchronous and asynchronous inte
 flowchart TB
     WEB["Angular Web App<br/>Chat UI"]
     GW["YARP API Gateway / BFF<br/>Routing + authorization + rate limiting"]
-    CHAT["Chat Backend<br/>User/session context + write approvals"]
-    subgraph FOUNDRY["Microsoft Foundry - Managed AI"]
-        AGENT["Foundry Agent Service<br/>Agent runtime + tool orchestration"]
-        MODEL["Foundry Model Deployment<br/>LLM inference"]
-    end
+    CHAT["Chat Backend<br/>Assistant tool loop, previews + confirmations"]
+    MODEL["Azure OpenAI deployment<br/>chat completions"]
     MCP["Vairas MCP Server<br/>Curated business tools"]
     subgraph BUSINESSES["Six business microservices"]
         USER["User Management"]
@@ -32,10 +29,8 @@ flowchart TB
     OBS["Azure Monitor + Application Insights<br/>OpenTelemetry traces and logs"]
     WEB -->|HTTPS| GW
     GW -->|/chat HTTPS| CHAT
-    CHAT -->|Authenticated agent request| AGENT
-    AGENT <-->|Model inference| MODEL
-    AGENT -->|MCP tools over secure HTTPS| GW
-    GW -->|/mcp route + agent authentication| MCP
+    CHAT <-->|Model inference with read/preview tools| MODEL
+    CHAT -->|MCP tools, delegated user token| MCP
     MCP -->|Authorized REST; user and school scope enforced| GW
     GW -->|Business REST endpoints| USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF
     SCHED -->|REST vehicle eligibility| VEH
@@ -46,7 +41,6 @@ flowchart TB
     USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF -->|Each service only its own DB| DB
     DOC -->|File objects| BLOB
     GW & CHAT & MCP & AUTH & USER & SCHOOL & SCHED & VEH & LEARN & DOC & NOTIF -.->|Traces, logs, metrics| OBS
-    AGENT -.->|Agent telemetry| OBS
 ```
 
 [Back to architecture overview](../../README.md)

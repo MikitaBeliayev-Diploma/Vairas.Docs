@@ -23,8 +23,8 @@ Each linked Markdown document contains a Mermaid diagram and its explanation.
 | 07 | [Distributed Tracing and Observability](assets/diagrams/07-distributed-tracing.md) | Application, agent, model and MCP telemetry connects with business-service spans, asynchronous message processing and centralized monitoring. |
 | 08 | [Database Ownership](assets/diagrams/08-database-ownership.md) | Eight independently owned PostgreSQL databases and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys. |
 | 09 | [Vehicle Deactivation Saga](assets/diagrams/09-vehicle-deactivation-saga.md) | Vehicle Management coordinates a vehicle deactivation or reactivation with a Scheduling booking block; a refused change gives the block back. Fleet maintenance is out of scope. |
-| 10 | [AI Agent and MCP Architecture](assets/diagrams/10-ai-agent-mcp-architecture.md) | Microsoft Foundry Agent Service orchestrates model inference and controlled MCP tools. Vairas enforces authenticated user and tenant permissions through its gateway and business APIs. |
-| 11 | [AI Agent Tool Sequence](assets/diagrams/11-ai-agent-tool-sequence.md) | A read-only availability request passes through the agent and MCP tools. Booking requires a separate user confirmation validated by the backend before the canonical business API is called. |
+| 10 | [AI Assistant and MCP Architecture](assets/diagrams/10-ai-agent-mcp-architecture.md) | The Chat Backend runs the tool loop against an Azure OpenAI deployment and calls the MCP Server; owners authorize every call for the real user. |
+| 11 | [AI Assistant Tool Sequence](assets/diagrams/11-ai-agent-tool-sequence.md) | A read answers at once; a change is previewed, confirmed by the person and only then executed by the owning service. |
 
 ## Service decomposition
 
@@ -45,29 +45,32 @@ Boundaries follow business responsibilities and data ownership. They allow chang
 
 ## AI assistant and MCP integration
 
-The Angular Chat UI enters through YARP. A Chat Backend/BFF manages sessions, user context and write approvals, then sends authenticated requests to Microsoft Foundry Agent Service. Foundry Models provides hosted LLM inference. The agent runtime orchestrates tool calls; the model does not directly call Vairas APIs.
+The Angular assistant page enters through YARP. The Chat Backend owns conversations and runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for. The model never calls Vairas APIs itself and never receives a tool that writes.
 
-The Vairas MCP Server exposes controlled business tools and forwards operations through YARP to ordinary REST APIs. It is a supporting integration, not a seventh business bounded context, and holds no duplicate business data. The gateway exposes a protected `/mcp` route while the MCP container remains internal. Private connectivity requires an explicitly supported Foundry network configuration.
+The Vairas MCP Server exposes the controlled business tools and forwards each call through YARP to the ordinary REST APIs with a token delegated for exactly that user, session, school and tool. It is a supporting integration, not a business bounded context, and holds no business data. It is reachable only from the Chat Backend; the Gateway has no `/mcp` route.
 
 ### Authorization and confirmation
 
-- Authenticate the agent caller at `/mcp`; bind every private operation to a verifiable end-user identity and actual enrollment/school permissions. A shared agent identity does not establish user permissions.
-- User identity delegation remains an unresolved integration condition for Vairas's own authentication system. Foundry OAuth passthrough depends on compatible identity-provider and authentication flows. Enable private tools only with a verified authorization context.
-- The backend records explicit user approval bound to the exact arguments for a mutating action. MCP and business APIs validate approval, authorization and business constraints; model-generated statements cannot grant approval.
-- Downstream services enforce tenant isolation and scheduling conflict rules. The model cannot authorize an inferred `userId` or `schoolId`, access databases directly or bypass the canonical APIs.
-- Keep personal data, credentials and private conversation content out of telemetry unless a specific data-protection decision permits it. Validate cross-platform trace propagation before claiming a continuous end-to-end trace.
+- Every tool call is bound to the signed-in person: Authentication exchanges the user's token for a delegated token, and the owning service authorizes the call for the real user and school.
+- A change is prepared as a preview. The Chat Backend stores the exact arguments and their digest; execution requires the conversation owner's explicit approval of that digest before the preview expires, checked again in the database.
+- The owning service asks the Chat Backend whether that exact action was confirmed, then re-checks rules and resources under its write lock. A statement generated by the model can grant nothing.
+- Downstream services enforce tenant isolation and scheduling rules. The model cannot authorize an inferred user or school and has no database access.
+- Personal data, credentials and conversation text are kept out of telemetry.
 
-### Proposed tool interface
+### Tool interface
 
 | Tool | Responsibility |
 |---|---|
-| `get_my_enrollments` | Return only the authenticated user's enrollments |
-| `find_available_lessons` | Find availability within authorized school, instructor and vehicle scope |
-| `get_student_training_progress` | Return training progress after access checks |
-| `preview_lesson_booking` | Preview exact booking arguments and recheck availability |
-| `create_lesson_booking` | Submit an approved booking with authorization, idempotency and conflict protection |
+| `get_my_enrollments` | The signed-in person's enrollments in the selected school |
+| `get_my_lessons` | Their own lessons in a window of up to 31 days, or every lesson of the school for an administrator (`scope: "school"`) |
+| `get_student_training_progress` | Training progress of one enrollment after owner access checks |
+| `find_available_lessons` | Provisional free slots; nothing is reserved |
+| `preview_lesson_booking` | Advisory preview of a practical or a theory lesson booking |
+| `preview_lesson_rescheduling` | Advisory preview of moving a practical or a theory lesson |
 
-The managed Foundry agent is the selected diagram baseline. A runtime hosted in the Chat Backend, using Foundry only for inference, remains an alternative if identity delegation cannot be made compatible. Predictive exam-pass ML is outside this release scope.
+`create_lesson_booking` and `reschedule_lesson_booking` exist only as server-side confirmed actions; they are never offered to the model.
+
+A managed agent runtime (Microsoft Foundry Agent Service calling the MCP Server through a `/mcp` Gateway route) was considered and not adopted; the reasons are given with [diagram 10](assets/diagrams/10-ai-agent-mcp-architecture.md). Prompt, reference dialogues and limits are in the [AI Assistant documentation](../AI%20Assistant/prompt-engineering.md). Predictive exam-pass ML is outside this release scope.
 
 ## Communication and consistency
 
