@@ -21,6 +21,7 @@ Implemented HTTP contract; generated from the current ASP.NET Core application. 
 | POST | `/api/v1/theory-lessons/{lessonId}/completion` | Assigned teacher records physical completion, without awarding learning credit. |
 | PATCH | `/api/v1/lessons/{lessonId}/actual-interval` | Correct a completed physical interval with explicit School correction authority and reason. |
 | GET | `/api/v1/users/me/lessons` | List only the authenticated student's or assigned teacher's lessons. |
+| GET | `/api/v1/schools/{schoolId}/lessons` | List every lesson of the School in a bounded window. Administrators only. |
 | GET | `/api/v1/scheduling-operations/{operationId}` | Reconcile an ambiguous command using the same operation identity. |
 | GET | `/api/v1/schools/{schoolId}/availability` | Find bounded provisional slots without exposing foreign calendars. |
 | POST | `/api/v1/scheduling-requests` | Save an incomplete school-scoped draft without proposing or reserving lessons. |
