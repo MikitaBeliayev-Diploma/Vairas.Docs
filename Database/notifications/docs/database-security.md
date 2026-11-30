@@ -8,7 +8,7 @@ Migration owner `v_notifications_migration` and runtime login `v_notifications_r
 
 These tables contain school-owned records and existing database grants alone allow an omitted-filter raw query to read another school. The task explicitly requires testing that failure mode. This context therefore receives a narrowly documented SQL security overlay, without model/ownership changes. Policies cover: `notification_template`, `notification`, `notification_delivery_attempt`, `notification_inbox`, `notification_operation`. A missing school scope denies rows; child tables without school_id derive scope through their existing local FK parent.
 
-Begin a short transaction and `SET LOCAL vairas.school_id = '<owner-authorized SchoolId>'` after fresh authentication/School authorization, before any query. Pooling must rollback/reset scope and never accept this setting from model/client headers. RLS is defense against omitted predicates, not proof against a compromised trusted service that deliberately changes its GUC. API permission/actor/resource checks remain mandatory; end users receive no database credentials.
+Begin a short transaction and `SET LOCAL app.school_id = '<owner-authorized SchoolId>'` after fresh authentication/School authorization, before any query. Pooling must rollback/reset scope and never accept this setting from model/client headers. RLS is defense against omitted predicates, not proof against a compromised trusted service that deliberately changes its GUC. API permission/actor/resource checks remain mandatory; end users receive no database credentials.
 
 ## Personal data / operations
 

@@ -24,7 +24,7 @@ Already available before this pass and reusable by the frontend (no change): `GE
 `GET /api/v1/training-evidence/{snapshotId}`; Documents `GET /api/v1/enrollments/{id}/documents`, `/documents/{id}/history`.
 
 OpenAPI exports (`Backend/<Service>/api/*.openapi.{json,yaml}`) and the Gateway `routes.json` were updated for the two endpoints
-added in this pass. Gateway test `Every_public_operation_routes_to_its_owner_over_real_HTTP` now expects 173 routes.
+added in this pass. Gateway test `Every_public_operation_routes_to_its_owner_over_real_HTTP` now expects 173 routes (178 on 2026-11-30: scheduling request lists, saved proposals, per-enrollment planning inputs and the school lesson list were added since).
 
 ## Still without a dedicated read endpoint (frontend must not assume support)
 

@@ -1,6 +1,6 @@
 # Implemented Vairas architecture
 
-This is the current local implementation, separate from historical Azure/Foundry proposals. CI/CD, repository orchestration and production deployment are deferred.
+This is the current local implementation, separate from historical Azure/Foundry proposals. Verification workflows exist per repository (build, tests, coverage gate); continuous delivery and production deployment are deferred.
 
 ## System boundaries
 

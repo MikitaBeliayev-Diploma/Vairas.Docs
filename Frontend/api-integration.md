@@ -25,9 +25,9 @@ Scheduling commands retain their operation identity until the backend confirms t
 
 ## Known contract limitations
 
-- Registration is shown in the UI, but the current Authentication OpenAPI source marks `POST /api/v1/auth/registrations` as proposed. The form must not be represented as a confirmed live signup flow until the endpoint is implemented and enabled in the local stack.
+- Registration is a live flow: `POST /api/v1/auth/registrations` is implemented, routed through the Gateway and followed by the e-mail challenge page.
 - Public user-name lookup is limited. Other students, teachers and vehicles may be labelled with short identifiers until an authorized read model supplies display names.
-- Some read models are not listable: practical/theory records and assessment appointments are opened by ID; the UI retains only the identifiers needed to return to records created in the current browser. Historical declaration lists are not available; submitted declaration receipts are stored locally for display.
+- Assessment appointments are listed per enrollment and reporting declarations are read from Learning Tracking; nothing is kept in browser storage except the session and the theme. Practical and theory records are opened from the lesson or the training page.
 - Curriculum visibility is role-limited. Teachers can use topics from existing records or provide the authorized programme topic ID where the contract does not expose the curriculum.
 - The Chat Backend may return a preview-only execution profile. The UI enables writes only when the backend grants `ConfirmedLessonActionsV1`; exact preview arguments, expiry and explicit user approval are sent to the execution endpoint.
 - The local model test double is configured behind Chat Backend. The frontend sends ordinary Chat API requests and contains no scripted assistant replies or fake tool results.

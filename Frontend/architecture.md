@@ -26,7 +26,7 @@ Feature `Resource` objects track a generation and DestroyRef; late completions a
 
 ## Features and forms
 
-Feature folders cover login, dashboard, school administration, invitations/enrollments, programme versions, vehicles, scheduling/planning, practical/theory records, progress/assessments, documents, notifications and assistant conversations. Typed domain models and service clients encode actual Gateway contracts.
+Feature folders cover login, dashboard, school administration, invitations/enrollments, programme versions, vehicles, scheduling/planning, practical/theory records, progress/assessments, documents, the assistant audit and assistant conversations. Notifications are e-mail only and have no page. Typed domain models and service clients encode actual Gateway contracts.
 
 Reactive forms validate required fields, selected authorized resources, intervals and revision identities. Mutations prevent duplicate submissions and retain operation identities until the outcome is resolved. Pending/ReconciliationPending is distinct from completed success; a timeout after possible commit requires authoritative recovery rather than a new unrelated operation.
 
