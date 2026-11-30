@@ -1,6 +1,6 @@
 # Learning Tracking — Data Dictionary
 
-Current source: [learning-tracking-reviewed.dbml](../schema/schema.dbml), SHA-256 `2c31956a7383b14984d0b256698a1f1825e778942d91c8acd43003a4a55239a9`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [learning-tracking-reviewed.dbml](../schema/schema.dbml), SHA-256 `ed7f1d78be0e93c661f570f20c6a727af90370485f85fb9920a262172902b874`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 39 tables / 370 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -1128,14 +1128,14 @@ Supplemental partial indexes, exclusion/trigger/function rules and deployed CHEC
 
 ## document_release_decision
 
-Learning Tracking's verdict on whether Document Management may publish a document version now: the training evidence it was rendered from is still current and complete.
+Learning Tracking's verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. Asked for two purposes: Publication, and CurrentUse - every selection or non-historical download of a published version - so the table grows with downloads.
 
 | Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
 |---|---|---|---|---|---|
 | id | uuid | NOT NULL; default none | PK(id) | Decision id; equals the Document Management operation id. | Technical identifier or metadata; linkable to a person only through other tables |
 | school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
 | enrollment_id | uuid | NOT NULL; default none | Non-key attribute | Enrollment whose evidence was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
-| actor_id | uuid | NOT NULL; default none | Non-key attribute | Administrator on whose behalf the decision was asked. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | User on whose behalf the decision was asked: an administrator for Publication; an administrator, teacher or student for CurrentUse. | Technical identifier or metadata; linkable to a person only through other tables |
 | fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the request. | Technical identifier or metadata; linkable to a person only through other tables |
 | status | text | NOT NULL; default none | Non-key attribute | Accepted or Rejected. | Technical identifier or metadata; linkable to a person only through other tables |
 | evaluated_revision | bigint | NOT NULL; default none | Non-key attribute | Evidence dependency revision that was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
@@ -1202,7 +1202,7 @@ Deduplication record of one consumed integration event (LessonCompleted, LessonP
 
 - `(aggregate_version > 0)` — inbox_message_aggregate_version_check.
 
-**Lifecycle / immutable / audit:** Append-only by grants (SELECT, INSERT). Written in the same transaction as the effect of the event; a known id with another fingerprint is refused as EVENT_ID_REUSED.
+**Lifecycle / immutable / audit:** Append-only by grants (SELECT, INSERT). Written in the transaction that applies the event; for SchoolLearningAuthorityChanged the per-enrollment revalidation commits first and the record is written last. A known id with another fingerprint is refused as EVENT_ID_REUSED.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_learning_tracking_runtime).
 

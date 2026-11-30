@@ -1,6 +1,6 @@
 # School Management — Data Dictionary
 
-Current source: [school-management.dbml](../schema/schema.dbml), SHA-256 `353a6ccce8e36963c2721d0a05c184ee554acfe0428b91cc8067509227e97155`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [school-management.dbml](../schema/schema.dbml), SHA-256 `fed6b6ad40cb8b149d2940dcf6b8b51e60595726bc49ba81bd308c9a6a12a5da`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 17 tables / 183 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -494,7 +494,7 @@ Record of one processed external event; today only UserDeactivated from User Man
 - `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — integration_inbox_fingerprint.
 - `(reviews_raised >= 0)` — integration_inbox_reviews.
 
-**Lifecycle / immutable / audit:** Append-only (trigger; UPDATE and DELETE revoked). Written by SchoolService.ConsumeUserDeactivatedAsync together with the reviews it raised.
+**Lifecycle / immutable / audit:** Append-only (trigger; UPDATE and DELETE revoked). Written by SchoolService.ConsumeUserDeactivatedAsync after the reviews, which are committed school by school in their own transactions; a redelivery after a partial run is harmless because a review is unique per event and target.
 
 **Isolation:** No row-level security: global table without a tenant column.
 
@@ -542,7 +542,7 @@ Durable state of one School change that Scheduling must agree to before it takes
 | operation_id | uuid | NOT NULL; default none | PK(operation_id,school_id) | Operation id of the change; also the correlation id of its events. | Technical identifier or metadata; linkable to a person only through other tables |
 | school_id | uuid | NOT NULL; default none | PK(operation_id,school_id) | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
 | fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the canonical command. | Technical identifier or metadata; linkable to a person only through other tables |
-| command_json | text | NOT NULL; default none | Non-key attribute | The requested change as JSON: identifiers, roles, categories and statuses. | Technical identifier or metadata; linkable to a person only through other tables |
+| command_json | text | NOT NULL; default none | Non-key attribute | The requested change as JSON: identifiers, roles, categories, statuses and, for a permission revocation, the operator's reason (up to 500 characters). | Personal data: free text typed by a person; restricted |
 | transition_json | text | NOT NULL; default none | Non-key attribute | The eligibility transition sent to Scheduling; set once. | Technical identifier or metadata; linkable to a person only through other tables |
 | payload_hash | text | NOT NULL; default none | Non-key attribute | SHA-256 of transition_json. | Technical identifier or metadata; linkable to a person only through other tables |
 | state | text | NOT NULL; default none | Non-key attribute | Pending, LocalApplied, Committed, AbortPending or Aborted. | Technical identifier or metadata; linkable to a person only through other tables |
@@ -558,7 +558,7 @@ Durable state of one School change that Scheduling must agree to before it takes
 
 - PK `(operation_id, school_id)`.
 
-**Lifecycle / immutable / audit:** Pending -> LocalApplied (Scheduling prepared; the change and its events are written in one transaction) -> Committed. Pending -> Aborted when Scheduling refuses; Pending -> AbortPending -> Aborted when an operator aborts after the transition was built. LocalApplied and Committed cannot be aborted. Trigger school_coordination_guard freezes Committed and Aborted rows, lets only the transition, state and lease columns change, and lets the transition be set once. Inserted by SchoolSchedulingService.ChangeAsync, resumed by SchoolCoordinationWorker; Scheduling asks DecisionAsync whether the change was applied.
+**Lifecycle / immutable / audit:** Pending -> LocalApplied (Scheduling prepared; the change and its events are written in one transaction) -> Committed. Pending -> Aborted when Scheduling refuses or an operator aborts before the transition was built; Pending -> AbortPending -> Aborted when an operator aborts after it was built. LocalApplied and Committed cannot be aborted. Trigger school_coordination_guard freezes Committed and Aborted rows, lets only the transition, state and lease columns change, and lets the transition be set once. Inserted by SchoolSchedulingService.ChangeAsync, resumed by SchoolCoordinationWorker; Scheduling asks DecisionAsync whether the change was applied.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_school_management_runtime).
 

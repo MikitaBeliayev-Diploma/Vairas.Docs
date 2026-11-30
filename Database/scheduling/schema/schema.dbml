@@ -479,7 +479,7 @@ Table integration_inbox {
     `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` [name: 'integration_inbox_fingerprint']
     `(reviews_raised >= 0)` [name: 'integration_inbox_reviews']
   }
-  Note: 'Record of one processed external event; today only UserDeactivated from User Management. Global, so a redelivery is recognized whichever school it concerns. Append-only (trigger integration_inbox_guard; UPDATE and DELETE revoked). Written by LessonReviewService.ConsumeUserDeactivatedAsync together with the reviews it raised.'
+  Note: 'Record of one processed external event; today only UserDeactivated from User Management. Global, so a redelivery is recognized whichever school it concerns. Append-only (trigger integration_inbox_guard; UPDATE and DELETE revoked). Written by LessonReviewService.ConsumeUserDeactivatedAsync after the reviews, which are committed school by school in their own transactions; a redelivery after a partial run is harmless because a review is unique per event and target.'
 }
 
 Table lesson_review {

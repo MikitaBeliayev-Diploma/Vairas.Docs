@@ -1,6 +1,6 @@
 # Vehicle Management — Data Dictionary
 
-Current source: [vehicle-management.dbml](../schema/schema.dbml), SHA-256 `e50a570e6487f4984819b65d54a1515753f437b0e13072b28df531a902410f49`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [vehicle-management.dbml](../schema/schema.dbml), SHA-256 `5e96065fba1cebcb56beea24d7eb3331b884777584b05cc7803ed12a8ab07512`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 8 tables / 96 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -223,7 +223,7 @@ Idempotency record of one API command: the same user repeating the same command 
 - `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — command_request_fingerprint_check.
 - `((length((idempotency_key)::text) >= 8) AND (length((idempotency_key)::text) <= 128))` — command_request_idempotency_key_check.
 
-**Lifecycle / immutable / audit:** Immutable (trigger vm_request_immutable). Written by VehicleService.Complete and StartStateChange; Replay returns the stored response, or IDEMPOTENCY_MISMATCH when the fingerprint differs.
+**Lifecycle / immutable / audit:** Immutable (trigger vm_request_immutable). Written by VehicleService.Complete and RequestStateAsync; Replay returns the stored response, or IDEMPOTENCY_MISMATCH when the fingerprint differs.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).
 
@@ -315,6 +315,6 @@ The vehicle deactivation or reactivation Saga. Deactivation first acquires a blo
 - `((resume_status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` — vehicle_state_change_operation_resume_status_check.
 - `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` — vehicle_state_change_operation_status_check.
 
-**Lifecycle / immutable / audit:** Deactivate: Pending -> Blocking -> SchedulingBlocked -> ApplyingVehicleState -> Completed; Blocking -> Rejected when Scheduling refuses. Reactivate: Pending -> ApplyingVehicleState -> ReleasingBlock -> Completed. Compensation: a deactivation refused for good while applying, with its block already held, goes to ReleasingBlock (reason CompensateFailedTransition) and ends Rejected. Any other error -> NeedsRecovery with resume_status naming the step to retry (backoff). Trigger vm_saga_guard keeps the intent columns immutable and freezes Completed and Rejected rows; a unique partial index allows one live Saga per vehicle. Created by VehicleService.StartStateChange, driven by StateChangeProcessor.
+**Lifecycle / immutable / audit:** Deactivate: Pending -> Blocking -> SchedulingBlocked -> ApplyingVehicleState -> Completed; Blocking -> Rejected when Scheduling refuses. Reactivate: Pending -> ApplyingVehicleState -> ReleasingBlock -> Completed. Compensation: a deactivation refused for good while applying, with its block already held, goes to ReleasingBlock (reason CompensateFailedTransition) and ends Rejected. A reactivation without an inherited block goes from ApplyingVehicleState straight to Completed; a reactivation refused for good while applying ends Rejected; a compensation that finds the vehicle already inactive keeps the block and ends Completed. A transient error -> NeedsRecovery with resume_status naming the step to retry (backoff). Trigger vm_saga_guard keeps the intent columns immutable and freezes Completed and Rejected rows; a unique partial index allows one live Saga per vehicle. Created by VehicleService.RequestStateAsync, driven by StateChangeProcessor.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).

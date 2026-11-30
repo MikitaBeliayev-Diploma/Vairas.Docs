@@ -1,3 +1,6 @@
+-- Synthetic fixture written directly to the tables. It uses the action names the service writes, but shortens the
+-- history: the service publishes through PublicationRequested (Indeterminate) after a recorded review and writes
+-- VersionAdded before VersionActivated. The constraints accept the shortened path.
 DO $demo$
 DECLARE n integer; k integer; event_no integer; s uuid; actor uuid; enrollment uuid; student uuid; cmd uuid;
  templates uuid[]; versions uuid[]; files uuid[]; t uuid; v uuid; contract uuid; document uuid; dv uuid; signed_copy uuid;

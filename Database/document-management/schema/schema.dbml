@@ -273,7 +273,7 @@ Table document_job {
     `(kind = ANY (ARRAY['TrainingContract'::text, 'PracticalJournal'::text, 'CompletionReport'::text]))` [name: 'document_job_kind_check']
     `(status = ANY (ARRAY['Pending'::text, 'Generating'::text, 'Completed'::text, 'Failed'::text]))` [name: 'document_job_status_check']
   }
-  Note: 'One asynchronous rendering job started by a generate command (contract, journal or completion report). Its id is the id of the command receipt. Pending -> Generating (5-minute lease) -> Completed; a transient error returns it to Pending while attempts < 5, otherwise -> Failed. Inserted by DocumentService.GenerateContractAsync / GenerateAsync, processed by DocumentWorker through dm_pending_jobs(). The runtime role may update only status, result and lease columns.'
+  Note: 'One asynchronous rendering job started by a generate command (contract, journal or completion report). Its id is the id of the command receipt. Pending -> Generating (5-minute lease) -> Completed; a transient error returns it to Pending while attempts < 5, otherwise -> Failed. Inserted by DocumentService.GenerateContractAsync / GenerateAsync, processed by DocumentWorker through dm_pending_jobs(). The runtime role may update only the status, result, error, attempt and lease columns.'
 }
 
 Table document_review {
@@ -293,7 +293,7 @@ Table download_grant {
   document_id uuid [not null, note: 'Document the file belongs to.']
   file_id uuid [not null, note: 'Exact stored file.']
   version_id uuid [note: 'Document version the file renders, if any.']
-  historical boolean [not null, note: 'True when the grant is for a version that is no longer current; rights are checked against history.']
+  historical boolean [not null, note: 'The caller asked for historical access; rights are then checked against history instead of the current state.']
   expires_at timestamptz [not null, note: 'End of validity.']
   signed_copy_id uuid [note: 'Signed copy being downloaded, if any.']
   Note: 'Short-lived (60 s) permission for one user to fetch one exact file: a rendered artifact or a signed copy. Immutable (trigger dm_grant_immutable); expiry is logical through expires_at. Written by DocumentService.DownloadAsync; ContentAsync checks owner and expiry, re-checks the user\'s rights and only then streams the file.'
@@ -330,7 +330,7 @@ Table publication_decision {
   status text [not null, note: 'Pending, Accepted, Rejected or Stale.']
   reason text [not null, note: 'Reason given by the administrator.']
   created_at timestamptz [not null, note: 'When publication was requested.']
-  decided_at timestamptz [note: 'When the outcome was recorded.']
+  decided_at timestamptz [note: 'Decision time reported by Learning Tracking for Accepted and Rejected; NULL while pending and for a row that became Stale because the version was withdrawn.']
   checks {
     `(status = ANY (ARRAY['Pending'::text, 'Accepted'::text, 'Rejected'::text, 'Stale'::text]))` [name: 'publication_decision_status_check']
   }

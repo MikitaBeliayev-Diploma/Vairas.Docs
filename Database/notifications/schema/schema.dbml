@@ -169,7 +169,7 @@ Table notification_work {
     (school_id, notification_id) [pk]
     (available_at, school_id, notification_id) [name: 'nw_due']
   }
-  Note: 'Delivery queue index: one row per notification that still needs delivery work, with the instant it becomes due. Holds identifiers and timing only, so the delivery worker can find work across schools without reading notification content. Maintained only by the trigger notification_queue on notification: upserted while the notification is Pending, Sending or DeliveryUnknown, deleted when it becomes terminal. The worker role may only move available_at forward. No row-level security by design; revoked from PUBLIC.'
+  Note: 'Delivery queue index: one row per notification that still needs delivery work, with the instant it becomes due. Holds identifiers and timing only, so the delivery worker can find work across schools without reading notification content. Maintained only by the trigger n_queue (function notification_queue) on notification: upserted while the notification is Pending, Sending or DeliveryUnknown, deleted when it becomes terminal. The worker role may only move available_at forward. No row-level security by design; revoked from PUBLIC.'
 }
 
 Ref: notification.(school_id, template_id) > notification_template.(school_id, template_id) [delete: restrict]

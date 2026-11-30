@@ -813,7 +813,7 @@ Table document_release_decision {
   id uuid [pk, not null, note: 'Decision id; equals the Document Management operation id.']
   school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
   enrollment_id uuid [not null, note: 'Enrollment whose evidence was evaluated.']
-  actor_id uuid [not null, note: 'Administrator on whose behalf the decision was asked.']
+  actor_id uuid [not null, note: 'User on whose behalf the decision was asked: an administrator for Publication; an administrator, teacher or student for CurrentUse.']
   fingerprint text [not null, note: 'SHA-256 of the request.']
   status text [not null, note: 'Accepted or Rejected.']
   evaluated_revision bigint [not null, note: 'Evidence dependency revision that was evaluated.']
@@ -823,7 +823,7 @@ Table document_release_decision {
     `(evaluated_revision >= 0)` [name: 'document_release_decision_evaluated_revision_check']
     `(status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))` [name: 'document_release_decision_status_check']
   }
-  Note: 'Learning Tracking\'s verdict on whether Document Management may publish a document version now: the training evidence it was rendered from is still current and complete. Immutable (trigger document_release_immutable). Written by LearningService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.'
+  Note: 'Learning Tracking\'s verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. Asked for two purposes: Publication, and CurrentUse - every selection or non-historical download of a published version - so the table grows with downloads. Immutable (trigger document_release_immutable). Written by LearningService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.'
 }
 
 Table enrollment_source_state {
@@ -850,7 +850,7 @@ Table inbox_message {
   checks {
     `(aggregate_version > 0)` [name: 'inbox_message_aggregate_version_check']
   }
-  Note: 'Deduplication record of one consumed integration event (LessonCompleted, LessonParticipantsChanged from Scheduling; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, SchoolLearningAuthorityChanged from School Management). Append-only by grants (SELECT, INSERT). Written in the same transaction as the effect of the event; a known id with another fingerprint is refused as EVENT_ID_REUSED.'
+  Note: 'Deduplication record of one consumed integration event (LessonCompleted, LessonParticipantsChanged from Scheduling; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, SchoolLearningAuthorityChanged from School Management). Append-only by grants (SELECT, INSERT). Written in the transaction that applies the event; for SchoolLearningAuthorityChanged the per-enrollment revalidation commits first and the record is written last. A known id with another fingerprint is refused as EVENT_ID_REUSED.'
 }
 
 Table learning_operation {

@@ -1,6 +1,6 @@
 # Document Management — Data Dictionary
 
-Current source: [document-management.dbml](../schema/schema.dbml), SHA-256 `3c3f5b0b4bf0c762915a135432ab25a67daf64c2d37ed5f59d8a7870e414feaf`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [document-management.dbml](../schema/schema.dbml), SHA-256 `776a4aeaf848489de85750a5ffcd221e748a822f6ce0f4f53b9294f5a5df31d4`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 17 tables / 167 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -404,7 +404,7 @@ One asynchronous rendering job started by a generate command (contract, journal 
 - `(kind = ANY (ARRAY['TrainingContract'::text, 'PracticalJournal'::text, 'CompletionReport'::text]))` — document_job_kind_check.
 - `(status = ANY (ARRAY['Pending'::text, 'Generating'::text, 'Completed'::text, 'Failed'::text]))` — document_job_status_check.
 
-**Lifecycle / immutable / audit:** Pending -> Generating (5-minute lease) -> Completed; a transient error returns it to Pending while attempts < 5, otherwise -> Failed. Inserted by DocumentService.GenerateContractAsync / GenerateAsync, processed by DocumentWorker through dm_pending_jobs(). The runtime role may update only status, result and lease columns.
+**Lifecycle / immutable / audit:** Pending -> Generating (5-minute lease) -> Completed; a transient error returns it to Pending while attempts < 5, otherwise -> Failed. Inserted by DocumentService.GenerateContractAsync / GenerateAsync, processed by DocumentWorker through dm_pending_jobs(). The runtime role may update only the status, result, error, attempt and lease columns.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_document_management_runtime).
 
@@ -442,7 +442,7 @@ Short-lived (60 s) permission for one user to fetch one exact file: a rendered a
 | document_id | uuid | NOT NULL; default none | Non-key attribute | Document the file belongs to. | Technical identifier or metadata; linkable to a person only through other tables |
 | file_id | uuid | NOT NULL; default none | local FK (school_id,file_id) → file_object(school_id,file_id) | Exact stored file. | Technical identifier or metadata; linkable to a person only through other tables |
 | version_id | uuid | NULL; default none | local FK (school_id,version_id) → document_version(school_id,document_version_id) | Document version the file renders, if any. | Technical identifier or metadata; linkable to a person only through other tables |
-| historical | boolean | NOT NULL; default none | Non-key attribute | True when the grant is for a version that is no longer current; rights are checked against history. | Technical identifier or metadata; linkable to a person only through other tables |
+| historical | boolean | NOT NULL; default none | Non-key attribute | The caller asked for historical access; rights are then checked against history instead of the current state. | Technical identifier or metadata; linkable to a person only through other tables |
 | expires_at | timestamptz | NOT NULL; default none | Non-key attribute | End of validity. | Technical identifier or metadata; linkable to a person only through other tables |
 | signed_copy_id | uuid | NULL; default none | local FK (school_id,signed_copy_id) → contract_signed_copy(school_id,signed_copy_id) | Signed copy being downloaded, if any. | Technical identifier or metadata; linkable to a person only through other tables |
 
@@ -513,7 +513,7 @@ Request to publish one document version as Ready and its outcome. Publication ne
 | status | text | NOT NULL; default none | Non-key attribute | Pending, Accepted, Rejected or Stale. | Technical identifier or metadata; linkable to a person only through other tables |
 | reason | text | NOT NULL; default none | Non-key attribute | Reason given by the administrator. | Personal data: free text typed by a person; restricted |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | When publication was requested. | Technical identifier or metadata; linkable to a person only through other tables |
-| decided_at | timestamptz | NULL; default none | Non-key attribute | When the outcome was recorded. | Technical identifier or metadata; linkable to a person only through other tables |
+| decided_at | timestamptz | NULL; default none | Non-key attribute | Decision time reported by Learning Tracking for Accepted and Rejected; NULL while pending and for a row that became Stale because the version was withdrawn. | Technical identifier or metadata; linkable to a person only through other tables |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
 

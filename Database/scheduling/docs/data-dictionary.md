@@ -2,7 +2,7 @@
 
 # Scheduling — Data Dictionary
 
-Current source: [Vairas_Scheduling_FINAL.dbml](../schema/schema.dbml), SHA-256 `5a3704a4ca9347daa9514ed3d541a63e9835c4a05f4bc562580add27035f1830`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [Vairas_Scheduling_FINAL.dbml](../schema/schema.dbml), SHA-256 `46be7c5243e72a88997273ab5c870816c41eb2efeb1766d6ff52683735a11d50`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 25 tables / 248 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -628,7 +628,7 @@ Record of one processed external event; today only UserDeactivated from User Man
 - `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — integration_inbox_fingerprint.
 - `(reviews_raised >= 0)` — integration_inbox_reviews.
 
-**Lifecycle / immutable / audit:** Append-only (trigger integration_inbox_guard; UPDATE and DELETE revoked). Written by LessonReviewService.ConsumeUserDeactivatedAsync together with the reviews it raised.
+**Lifecycle / immutable / audit:** Append-only (trigger integration_inbox_guard; UPDATE and DELETE revoked). Written by LessonReviewService.ConsumeUserDeactivatedAsync after the reviews, which are committed school by school in their own transactions; a redelivery after a partial run is harmless because a review is unique per event and target.
 
 **Isolation:** No row-level security: global table without a tenant column.
 
@@ -726,7 +726,7 @@ One School Management change of eligibility or roster (school, branch, group, en
 - PK `(id)`.
 - INDEX `IX_school_transition_school_id_status` `(school_id, status)`.
 
-**Lifecycle / immutable / audit:** Prepared -> Committed | Aborted. PrepareAsync records the change, claims the affected reservations and raises the school barrier; TransitionAsync asks School for its authoritative decision, then on commit replaces lesson rosters and writes LessonParticipantsChanged events, on abort releases the claims. A finished row is returned unchanged to a repeat. Status values are enforced in code.
+**Lifecycle / immutable / audit:** Prepared -> Committed | Aborted. PrepareAsync records the change, claims the affected reservations and raises the school barrier; TransitionAsync asks School for its authoritative decision, then on commit replaces lesson rosters and writes LessonParticipantsChanged events, on abort releases the claims. A finished row is returned unchanged to a repeat. When School proves it aborted an operation Scheduling never prepared, the row is inserted directly as Aborted with an empty payload. Status values are enforced in code.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_scheduling_runtime).
 

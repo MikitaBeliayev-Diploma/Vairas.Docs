@@ -225,7 +225,7 @@ Described column by column in the [data dictionary](data-dictionary.md).
 
 | Table | Role | Relationships |
 |---|---|---|
-| `document_release_decision` | Learning Tracking's verdict on whether Document Management may publish a document version now: the training evidence it was rendered from is still current and complete. | No foreign key: standalone, or refers to external identifiers only |
+| `document_release_decision` | Learning Tracking's verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. | No foreign key: standalone, or refers to external identifiers only |
 | `enrollment_source_state` | Last School Management revision and status of one enrollment that Learning Tracking has verified. | No foreign key: standalone, or refers to external identifiers only |
 | `inbox_message` | Deduplication record of one consumed integration event (LessonCompleted, LessonParticipantsChanged from Scheduling; StudentEnrollmentStarted, StudentEnrollmentCompleted, StudentEnrollmentEnded, SchoolLearningAuthorityChanged from School Management). | No foreign key: standalone, or refers to external identifiers only |
 | `learning_operation` | Idempotency record and frozen result of one Learning Tracking command. | No foreign key: standalone, or refers to external identifiers only |

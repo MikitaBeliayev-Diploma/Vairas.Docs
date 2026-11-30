@@ -1,6 +1,6 @@
 # Authentication — Data Dictionary
 
-Current source: [authentication.dbml](../schema/schema.dbml), SHA-256 `3c4307f2fde9d98fd8dec268a29e0d18466abfca531c6ddc2c6f657fb8d0eb80`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [authentication.dbml](../schema/schema.dbml), SHA-256 `316c8975124ffad4759ec7c4231d6ca6dcaa737158c0db7ef2bd724853fbd9dc`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 10 tables / 77 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -297,6 +297,6 @@ Outbound e-mail job for one account challenge (e-mail verification or password r
 - `(((status)::text <> ALL ((ARRAY['Pending'::character varying, 'Sending'::character varying])::text[])) OR (protected_payload IS NOT NULL))` — challenge_delivery_check3.
 - `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Sending'::character varying, 'Sent'::character varying, 'Failed'::character varying, 'Unknown'::character varying, 'Superseded'::character varying, 'Expired'::character varying])::text[]))` — challenge_delivery_status_check.
 
-**Lifecycle / immutable / audit:** Pending -> Sending (claim, 2-minute lease) -> Sent | Failed | Unknown | Superseded, or back to Pending for a retry (up to 8 attempts, backoff up to 300 s). Pending -> Superseded when a newer challenge replaces it, Pending -> Expired after expires_at, Sending -> Unknown when the lease runs out. Written by AuthenticationService.NewChallengeAsync, driven by ChallengeDeliveryWorker. The payload is erased in every terminal state. No DELETE grant.
+**Lifecycle / immutable / audit:** Pending -> Sending (claim, 2-minute lease) -> Sent | Failed | Unknown | Superseded, or back to Pending for a retry (up to 8 attempts, backoff up to 300 s). Pending -> Superseded when the challenge is no longer current (a newer challenge, a disabled identity, a changed e-mail or credential), Pending -> Expired after expires_at, Sending -> Unknown when the lease runs out. Written by AuthenticationService.NewChallengeAsync, driven by ChallengeDeliveryWorker. The payload is erased in every terminal state. No DELETE grant.
 
 **Isolation:** No row-level security: global table without a tenant column.

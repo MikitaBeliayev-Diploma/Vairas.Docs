@@ -1,6 +1,6 @@
 # Notifications — Data Dictionary
 
-Current source: [notifications.dbml](../schema/schema.dbml), SHA-256 `8d39a617cf352df13f62c0e2f04e0fe0b82ef3cbbad298315acf42febe18507c`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
+Current source: [notifications.dbml](../schema/schema.dbml), SHA-256 `de1f5c2d7eb13f3ef460def0aa8576456d62b270b7fa5d8f7c2f987620c95f77`. Implemented: tables and columns equal the migrated database recorded in `schema/implemented-catalogue.json`.
 
 7 tables / 83 columns. The tables are created by the service migrations; the sections after the design baseline describe the tables added during implementation. No cross-service FK.
 
@@ -265,6 +265,6 @@ Delivery queue index: one row per notification that still needs delivery work, w
 - INDEX `nw_due` `(available_at, school_id, notification_id)`.
 - FK `(school_id, notification_id)` → `notification(school_id, notification_id)` ON DELETE CASCADE.
 
-**Lifecycle / immutable / audit:** Maintained only by the trigger notification_queue on notification: upserted while the notification is Pending, Sending or DeliveryUnknown, deleted when it becomes terminal. The worker role may only move available_at forward. No row-level security by design; revoked from PUBLIC.
+**Lifecycle / immutable / audit:** Maintained only by the trigger n_queue (function notification_queue) on notification: upserted while the notification is Pending, Sending or DeliveryUnknown, deleted when it becomes terminal. The worker role may only move available_at forward. No row-level security by design; revoked from PUBLIC.
 
 **Isolation:** No row-level security: identifiers only, read across schools by the delivery worker; access is limited by grants.
