@@ -18,7 +18,7 @@ flowchart TB
         USER["User Management<br/>Profiles, contacts, user status"]
         SCHOOL["School Management<br/>Schools, memberships, enrollments, groups"]
         SCHED["Scheduling<br/>Lessons, proposals, conflicts, reservations"]
-        VEH["Vehicle Management<br/>Vehicles, eligibility, maintenance"]
+        VEH["Vehicle Management<br/>Vehicles, eligibility, activation state"]
         LEARN["Learning Tracking<br/>Practical records, hours, assessments"]
         DOC["Document Management<br/>Contracts, templates, document output"]
     end
@@ -37,12 +37,13 @@ flowchart TB
     DOC -->|Confirmed training facts| LEARN
     SCHED -.->|Lesson events| NOTIF
     LEARN -.->|Assessment events| NOTIF
-    VEH -.->|Maintenance events| NOTIF
 ```
 
 ## 02. Container Architecture
 
 Application containers, external entry points, synchronous and asynchronous integration, persistence and observability.
+
+> **Status:** Target architecture. Today the same services run locally in containers; the assistant is the Chat Backend calling the model deployment and the MCP Server directly (see [14 — implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg)), and Chat owns a ninth database.
 
 [Detailed document](assets/diagrams/02-container-architecture.md)
 
@@ -81,7 +82,7 @@ flowchart TB
     MCP -->|Authorized REST; user and school scope enforced| GW
     GW -->|Business REST endpoints| USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF
     SCHED -->|REST vehicle eligibility| VEH
-    VEH -->|REST maintenance Saga| SCHED
+    VEH -->|REST deactivation Saga| SCHED
     SCHED -->|REST enrollment permission| SCHOOL
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Domain events| ASB
     ASB -.->|Subscriptions| SCHED & LEARN & DOC & NOTIF
@@ -94,6 +95,8 @@ flowchart TB
 ## 03. Service Communications
 
 Inter-service HTTPS/REST calls and asynchronous domain events delivered through Azure Service Bus. Solid arrows denote synchronous calls; dashed arrows denote event publication or consumption.
+
+> **Status:** Target architecture for the agent path (Foundry Agent Service, `/mcp` through the Gateway). Implemented today: Chat Backend → MCP Server → Gateway → owner services. Service Bus uses one topic per publishing service (`vairas.scheduling.events.v1`, `vairas.school.events.v1`, `vairas.learning.events.v1`, `vairas.user.deactivated.v1`, `vairas-vehicle`) with SQL-filtered subscriptions; the per-event addresses in the AsyncAPI files are logical names. The implemented call graph is in [12 — implemented system](assets/diagrams/12-implemented-system.svg).
 
 [Detailed document](assets/diagrams/03-service-communications.md)
 
@@ -113,7 +116,7 @@ flowchart TB
         DOC["Document Management"]
         NOTIF["Notifications"]
     end
-    SB{{"Azure Service Bus<br/>5 topics / 10 subscriptions"}}
+    SB{{"Azure Service Bus<br/>topics with filtered subscriptions"}}
     CHAT -->|Agent request| AGENT
     AGENT -->|MCP HTTPS with authenticated tool caller| GW
     GW -->|Internal /mcp routing| MCP
@@ -125,7 +128,7 @@ flowchart TB
     SCHOOL -->|Profile existence| USER
     SCHED -->|Enrollment permission| SCHOOL
     SCHED -->|Vehicle eligibility| VEH
-    VEH -->|Maintenance Saga block / release| SCHED
+    VEH -->|Deactivation Saga block / release| SCHED
     LEARN -->|Enrollment validation| SCHOOL
     DOC -->|Contract / enrollment| SCHOOL
     DOC -->|Profile fields| USER
@@ -138,6 +141,8 @@ flowchart TB
 ## 04. Azure Deployment
 
 Proposed Azure placement of Foundry, the Chat Backend, gateway, MCP server, business services, storage, messaging and monitoring.
+
+> **Status:** Target deployment architecture. No Azure resource is provisioned yet: the system runs locally in containers (PostgreSQL 17, Service Bus emulator, Azurite, a Gmail test double and a local OTLP collector). Deployment is a separate work item.
 
 [Detailed document](assets/diagrams/04-azure-deployment.md)
 
@@ -280,6 +285,8 @@ sequenceDiagram
 
 Application, agent, model and MCP telemetry connects with business-service spans, asynchronous message processing and centralized monitoring.
 
+> **Status:** Tracing is implemented with OpenTelemetry in all eleven services, including Service Bus publish and process spans. Locally the traces go to an OTLP collector with the Jaeger UI on `http://localhost:16686`; Azure Monitor / Application Insights is the target exporter after deployment.
+
 [Detailed document](assets/diagrams/07-distributed-tracing.md)
 
 ```mermaid
@@ -324,6 +331,8 @@ flowchart TB
 
 Eight independently owned PostgreSQL databases and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys.
 
+> **Status:** Implemented with nine databases: the eight shown plus the Chat Backend database (conversations, runs, tool invocations, confirmations). Each service has separate roles for migration and runtime, and where needed for outbox delivery.
+
 [Detailed document](assets/diagrams/08-database-ownership.md)
 
 ```mermaid
@@ -350,11 +359,11 @@ flowchart TB
     NOTE -.-> PG
 ```
 
-## 09. Planned Maintenance Saga
+## 09. Vehicle Deactivation Saga
 
-Proposed extension: Vehicle Management coordinates a maintenance operation with a Scheduling booking block. This illustrates a distributed consistency pattern; fleet maintenance is not a mandatory deliverable of the approved diploma application.
+Vehicle Management coordinates a vehicle deactivation or reactivation with a Scheduling booking block, so a vehicle is never taken out of service while lessons depend on it. Fleet maintenance is excluded by the business analysis (section 2.3) and is not part of the system; the `maintenance` table and the `UnderMaintenance` status are reserved and unused.
 
-[Detailed document](assets/diagrams/09-maintenance-saga.md)
+[Detailed document](assets/diagrams/09-vehicle-deactivation-saga.md)
 
 ```mermaid
 sequenceDiagram
@@ -365,34 +374,47 @@ sequenceDiagram
     participant SDB as Scheduling DB
     participant MQ as Azure Service Bus
 
-    Admin->>V: Request planned maintenance (operationId, vehicleId, interval)
+    Admin->>V: POST state-change-operations (Deactivate, Idempotency-Key, expectedVehicleRevision)
     V->>VDB: Persist Pending operation
-    V->>S: BlockVehicleBookings(operationId, vehicleId, interval)
+    V-->>Admin: 202 Accepted + operationId
+    Note over V: Background worker advances the operation step by step
+
+    V->>S: POST /internal/v1/vehicle-blocks (schoolId, operationId, vehicleId)
     S->>SDB: BEGIN, lock vehicle guard row
-    S->>SDB: Check conflicting bookings and blocks
+    S->>SDB: Check active reservations ending in the future and existing blocks
 
-    alt Existing bookings conflict
-        S->>SDB: ROLLBACK
-        S-->>V: 409 Bookings require resolution
+    alt Lessons or assessments still use the vehicle
+        S->>SDB: Save Rejected outcome + commit
+        S-->>V: 409 FUTURE_LESSONS_EXIST
         V->>VDB: Mark operation Rejected
-        V-->>Admin: Reschedule affected lessons first
-    else No conflicting bookings
-        S->>SDB: Save block + commit
-        S-->>V: BlockConfirmed (blockId)
-        V->>VDB: Set UnderMaintenance + Completed + Outbox atomically
-        V-->>Admin: Maintenance accepted
-        VDB-->>MQ: Publish MaintenanceStarted from Outbox
+        Note over Admin,V: Administrator reschedules the affected lessons first
+    else Vehicle is free
+        S->>SDB: Save block + outcome + commit
+        S-->>V: 201 Active (blockId)
+        V->>VDB: SchedulingBlocked
+        V->>S: GET block outcome (re-verify before the change)
+        V->>VDB: Vehicle Inactive + Completed + Outbox atomically
+        VDB-->>MQ: Publish VehicleDeactivated from Outbox
     end
 
-    opt Vehicle update fails after block confirmed
-        Note over V,S: Keep protective block, retry with same operationId
-        Note over V,S: Only release after verified safe recovery or compensation
+    opt Reply lost or dependency unavailable
+        Note over V,S: NeedsRecovery: read the stored outcome by operationId, then retry with back-off
+        Note over V,S: The protective block is kept while the outcome is uncertain
     end
+
+    opt Change refused for good after the block (actor lost the right)
+        V->>S: POST vehicle-blocks/{blockId}/release (CompensateFailedTransition)
+        V->>VDB: Mark operation Rejected, vehicle stays Active
+    end
+
+    Note over Admin,MQ: Reactivation: Vehicle Active + Outbox (VehicleActivated) first, then release of the block (Reactivated)
 ```
 
 ## 10. AI Agent and MCP Architecture
 
 Microsoft Foundry Agent Service orchestrates model inference and controlled MCP tools. Vairas enforces authenticated user and tenant permissions through its gateway and business APIs.
+
+> **Status:** Target architecture (Microsoft Foundry Agent Service). Implemented today: the Chat Backend runs the tool loop itself against an Azure OpenAI chat-completions deployment and calls the MCP Server directly; the model sees six read/preview tools and can never execute a write. See [14 — implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg).
 
 [Detailed document](assets/diagrams/10-ai-agent-mcp-architecture.md)
 
@@ -427,6 +449,8 @@ flowchart LR
 ## 11. AI Agent Tool Sequence
 
 A read-only availability request passes through the agent and MCP tools. Booking requires a separate user confirmation validated by the backend before the canonical business API is called.
+
+> **Status:** Target sequence with the Foundry agent. The implemented sequence — preview, exact human confirmation, execution through MCP — is in [14 — implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg).
 
 [Detailed document](assets/diagrams/11-ai-agent-tool-sequence.md)
 
@@ -474,3 +498,13 @@ sequenceDiagram
         BFF-->>UI: Confirmed result or conflict
     end
 ```
+
+## Implemented diagrams
+
+The diagrams above include the target Azure architecture. These three show exactly what the code does today.
+
+| # | Diagram |
+|---|---|
+| 12 | [Implemented system](assets/diagrams/12-implemented-system.svg) |
+| 13 | [Implemented authentication](assets/diagrams/13-implemented-authentication.svg) |
+| 14 | [Implemented MCP confirmation](assets/diagrams/14-implemented-mcp-confirmation.svg) |

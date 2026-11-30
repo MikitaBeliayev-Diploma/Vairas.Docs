@@ -22,7 +22,7 @@ Each linked Markdown document contains a Mermaid diagram and its explanation.
 | 06 | [Correlation ID Propagation](assets/diagrams/06-correlation-id-propagation.md) | A lesson-creation request carries a correlation ID and W3C tracing context through HTTP calls, the transactional Outbox and asynchronous event processing. |
 | 07 | [Distributed Tracing and Observability](assets/diagrams/07-distributed-tracing.md) | Application, agent, model and MCP telemetry connects with business-service spans, asynchronous message processing and centralized monitoring. |
 | 08 | [Database Ownership](assets/diagrams/08-database-ownership.md) | Eight independently owned PostgreSQL databases and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys. |
-| 09 | [Planned Maintenance Saga](assets/diagrams/09-maintenance-saga.md) | Proposed extension: Vehicle Management coordinates a maintenance operation with a Scheduling booking block. This illustrates a distributed consistency pattern; fleet maintenance is not a mandatory deliverable of the approved diploma application. |
+| 09 | [Vehicle Deactivation Saga](assets/diagrams/09-vehicle-deactivation-saga.md) | Vehicle Management coordinates a vehicle deactivation or reactivation with a Scheduling booking block; a refused change gives the block back. Fleet maintenance is out of scope. |
 | 10 | [AI Agent and MCP Architecture](assets/diagrams/10-ai-agent-mcp-architecture.md) | Microsoft Foundry Agent Service orchestrates model inference and controlled MCP tools. Vairas enforces authenticated user and tenant permissions through its gateway and business APIs. |
 | 11 | [AI Agent Tool Sequence](assets/diagrams/11-ai-agent-tool-sequence.md) | A read-only availability request passes through the agent and MCP tools. Booking requires a separate user confirmation validated by the backend before the canonical business API is called. |
 
@@ -75,7 +75,7 @@ The managed Foundry agent is the selected diagram baseline. A runtime hosted in 
 - Azure Service Bus carries domain events using Pub/Sub, filtered subscriptions and dead-letter queues. The proposed topology contains five topics and ten subscriptions.
 - Each service owns its database and credentials. Other services obtain data through contracts or events, without direct database access or cross-service foreign keys.
 - Business changes and outgoing events are persisted atomically through an Outbox. Consumers use an idempotent Inbox to handle at-least-once delivery.
-- The optional planned-maintenance Saga is coordinated by Vehicle Management. Scheduling serializes booking changes and maintenance blocks in its own database. No distributed two-phase commit is used.
+- The vehicle deactivation Saga is coordinated by Vehicle Management. Scheduling serializes booking changes and vehicle blocks in its own database. No distributed two-phase commit is used.
 
 ## Operational design
 

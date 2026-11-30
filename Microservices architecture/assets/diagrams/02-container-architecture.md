@@ -39,7 +39,7 @@ flowchart TB
     MCP -->|Authorized REST; user and school scope enforced| GW
     GW -->|Business REST endpoints| USER & SCHOOL & SCHED & VEH & LEARN & DOC & AUTH & NOTIF
     SCHED -->|REST vehicle eligibility| VEH
-    VEH -->|REST maintenance Saga| SCHED
+    VEH -->|REST deactivation Saga| SCHED
     SCHED -->|REST enrollment permission| SCHOOL
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Domain events| ASB
     ASB -.->|Subscriptions| SCHED & LEARN & DOC & NOTIF

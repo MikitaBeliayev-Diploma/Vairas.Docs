@@ -2,9 +2,8 @@ asyncapi: 3.0.0
 info:
   title: Vairas — Notifications Integration Events
   version: 0.1.0
-  description: PROPOSED AsyncAPI 3.0.0 contract for Notifications. Events are reliable at-least-once messages; see
-    README for exact publishing, ordering, privacy and recovery semantics. This is a proposed inter-service payload,
-    not a claim of implemented integration.
+  description: PROPOSED AsyncAPI 3.0.0 contract for Notifications. Events are reliable at-least-once messages; see README for exact publishing, ordering, privacy
+    and recovery semantics. This is a proposed inter-service payload, not a claim of implemented integration.
 defaultContentType: application/json
 channels:
   assessmentFailed:
@@ -42,14 +41,6 @@ channels:
     messages:
       LessonScheduled:
         $ref: '#/components/messages/LessonScheduled'
-  maintenanceScheduled:
-    address: vairas.vehicle.maintenance-scheduled.v1
-    title: MaintenanceScheduled v1
-    description: Logical integration event channel.
-    messages:
-      MaintenanceScheduled:
-        $ref: '#/components/messages/MaintenanceScheduled'
-    x-status: optional-disabled-pending-owner-amendment-G-04
 operations:
   consumeAssessmentFailed:
     action: receive
@@ -86,14 +77,6 @@ operations:
       $ref: '#/channels/lessonScheduled'
     messages:
     - $ref: '#/channels/lessonScheduled/messages/LessonScheduled'
-  consumeMaintenanceScheduled:
-    action: receive
-    title: Consume MaintenanceScheduled
-    channel:
-      $ref: '#/channels/maintenanceScheduled'
-    messages:
-    - $ref: '#/channels/maintenanceScheduled/messages/MaintenanceScheduled'
-    x-status: optional-disabled-pending-owner-amendment-G-04
 components:
   schemas:
     IntegrationHeaders:
@@ -110,10 +93,10 @@ components:
       - aggregateId
       - aggregateVersion
       properties:
-        eventId: &id002
+        eventId:
           type: string
           format: uuid
-        eventType: &id001
+        eventType:
           type: string
           minLength: 1
         eventVersion:
@@ -132,13 +115,21 @@ components:
           - documents
           - notifications
           - user
-        correlationId: *id001
-        causationId: *id001
-        aggregateId: *id002
+        correlationId:
+          type: string
+          minLength: 1
+        causationId:
+          type: string
+          minLength: 1
+        aggregateId:
+          type: string
+          format: uuid
         aggregateVersion:
           type: integer
           minimum: 1
-        traceparent: *id001
+        traceparent:
+          type: string
+          minLength: 1
     AssessmentFailedPayload:
       type: object
       description: Result recorded with Failed outcome. Distribution restricted to authorized notifications handling.
@@ -149,18 +140,21 @@ components:
       - assessmentId
       - assessedAt
       properties:
-        schoolId: &id003
+        schoolId:
           type: string
           format: uuid
-        enrollmentId: *id003
-        assessmentId: *id003
+        enrollmentId:
+          type: string
+          format: uuid
+        assessmentId:
+          type: string
+          format: uuid
         assessedAt:
           type: string
           format: date-time
     AssessmentPassedPayload:
       type: object
-      description: Result recorded with Passed outcome. Do not include student marks, teacher comments or health
-        data in generic event.
+      description: Result recorded with Passed outcome. Do not include student marks, teacher comments or health data in generic event.
       additionalProperties: false
       required:
       - schoolId
@@ -168,18 +162,21 @@ components:
       - assessmentId
       - assessedAt
       properties:
-        schoolId: &id004
+        schoolId:
           type: string
           format: uuid
-        enrollmentId: *id004
-        assessmentId: *id004
+        enrollmentId:
+          type: string
+          format: uuid
+        assessmentId:
+          type: string
+          format: uuid
         assessedAt:
           type: string
           format: date-time
     LessonCancelledPayload:
       type: object
-      description: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages
-        may still be sent.
+      description: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may still be sent.
       additionalProperties: false
       required:
       - schoolId
@@ -188,19 +185,29 @@ components:
       - teacherId
       - cancelledAt
       properties:
-        schoolId: &id005
+        schoolId:
           type: string
           format: uuid
-        lessonId: *id005
+        lessonId:
+          type: string
+          format: uuid
         lessonKind:
           type: string
           enum:
           - Practical
           - Theory
-        teacherId: *id005
-        enrollmentId: *id005
-        groupId: *id005
-        vehicleId: *id005
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
         cancelledAt:
           type: string
           format: date-time
@@ -220,8 +227,7 @@ components:
           - groupId
     LessonRescheduledPayload:
       type: object
-      description: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events
-        may be ignored.
+      description: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events may be ignored.
       additionalProperties: false
       required:
       - schoolId
@@ -233,25 +239,41 @@ components:
       - previousStartsAt
       - previousEndsAt
       properties:
-        schoolId: &id006
+        schoolId:
           type: string
           format: uuid
-        lessonId: *id006
+        lessonId:
+          type: string
+          format: uuid
         lessonKind:
           type: string
           enum:
           - Practical
           - Theory
-        teacherId: *id006
-        enrollmentId: *id006
-        groupId: *id006
-        vehicleId: *id006
-        startsAt: &id007
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        startsAt:
           type: string
           format: date-time
-        endsAt: *id007
-        previousStartsAt: *id007
-        previousEndsAt: *id007
+        endsAt:
+          type: string
+          format: date-time
+        previousStartsAt:
+          type: string
+          format: date-time
+        previousEndsAt:
+          type: string
+          format: date-time
       allOf:
       - if:
           properties:
@@ -278,23 +300,35 @@ components:
       - endsAt
       - teacherId
       properties:
-        schoolId: &id008
+        schoolId:
           type: string
           format: uuid
-        lessonId: *id008
+        lessonId:
+          type: string
+          format: uuid
         lessonKind:
           type: string
           enum:
           - Practical
           - Theory
-        startsAt: &id009
+        startsAt:
           type: string
           format: date-time
-        endsAt: *id009
-        teacherId: *id008
-        enrollmentId: *id008
-        groupId: *id008
-        vehicleId: *id008
+        endsAt:
+          type: string
+          format: date-time
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
       allOf:
       - if:
           properties:
@@ -309,32 +343,6 @@ components:
         else:
           required:
           - groupId
-    MaintenanceScheduledPayload:
-      type: object
-      description: Maintenance is planned; notification to authorized staff is optional. Scheduling conflicts are
-        managed separately.
-      additionalProperties: false
-      required:
-      - schoolId
-      - vehicleId
-      - maintenanceId
-      - scheduledAt
-      - maintenanceType
-      properties:
-        schoolId: &id010
-          type: string
-          format: uuid
-        vehicleId: *id010
-        maintenanceId: *id010
-        scheduledAt:
-          type: string
-          format: date-time
-        maintenanceType:
-          type: string
-          enum:
-          - Service
-          - Repair
-          - Inspection
   messages:
     AssessmentFailed:
       name: AssessmentFailed
@@ -367,8 +375,7 @@ components:
     AssessmentPassed:
       name: AssessmentPassed
       title: AssessmentPassed v1
-      summary: Result recorded with Passed outcome. Do not include student marks, teacher comments or health data
-        in generic event.
+      summary: Result recorded with Passed outcome. Do not include student marks, teacher comments or health data in generic event.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -396,8 +403,7 @@ components:
     LessonCancelled:
       name: LessonCancelled
       title: LessonCancelled v1
-      summary: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may
-        still be sent.
+      summary: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may still be sent.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -428,8 +434,7 @@ components:
     LessonRescheduled:
       name: LessonRescheduled
       title: LessonRescheduled v1
-      summary: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events
-        may be ignored.
+      summary: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events may be ignored.
       contentType: application/json
       headers:
         $ref: '#/components/schemas/IntegrationHeaders'
@@ -491,34 +496,4 @@ components:
           teacherId: 10000000-0000-4000-8000-000000000005
           enrollmentId: 10000000-0000-4000-8000-000000000002
           vehicleId: 10000000-0000-4000-8000-000000000009
-      x-contract-status: Base DDD event; integration payload proposed
-    MaintenanceScheduled:
-      name: MaintenanceScheduled
-      title: MaintenanceScheduled v1
-      summary: Maintenance is planned; notification to authorized staff is optional. Scheduling conflicts are managed
-        separately.
-      contentType: application/json
-      headers:
-        $ref: '#/components/schemas/IntegrationHeaders'
-      payload:
-        $ref: '#/components/schemas/MaintenanceScheduledPayload'
-      correlationId:
-        location: $message.header#/correlationId
-      examples:
-      - name: sampleMaintenanceScheduled
-        headers:
-          eventId: 20000000-0000-4000-8000-000000000001
-          eventType: MaintenanceScheduled
-          eventVersion: 1
-          occurredAt: '2026-11-15T16:00:00Z'
-          producer: vehicle
-          correlationId: corr-2026-11-15-001
-          aggregateId: 10000000-0000-4000-8000-000000000010
-          aggregateVersion: 3
-        payload:
-          schoolId: 10000000-0000-4000-8000-000000000001
-          vehicleId: 10000000-0000-4000-8000-000000000009
-          maintenanceId: 10000000-0000-4000-8000-000000000010
-          scheduledAt: '2026-11-18T10:00:00Z'
-          maintenanceType: Inspection
       x-contract-status: Base DDD event; integration payload proposed

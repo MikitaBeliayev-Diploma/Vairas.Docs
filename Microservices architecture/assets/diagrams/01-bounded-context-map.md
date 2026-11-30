@@ -10,7 +10,7 @@ flowchart TB
         USER["User Management<br/>Profiles, contacts, user status"]
         SCHOOL["School Management<br/>Schools, memberships, enrollments, groups"]
         SCHED["Scheduling<br/>Lessons, proposals, conflicts, reservations"]
-        VEH["Vehicle Management<br/>Vehicles, eligibility, maintenance"]
+        VEH["Vehicle Management<br/>Vehicles, eligibility, activation state"]
         LEARN["Learning Tracking<br/>Practical records, hours, assessments"]
         DOC["Document Management<br/>Contracts, templates, document output"]
     end
@@ -29,7 +29,6 @@ flowchart TB
     DOC -->|Confirmed training facts| LEARN
     SCHED -.->|Lesson events| NOTIF
     LEARN -.->|Assessment events| NOTIF
-    VEH -.->|Maintenance events| NOTIF
 ```
 
 [Back to architecture overview](../../README.md)

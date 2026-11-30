@@ -1,12 +1,15 @@
 # ADR-007 — Vairas Vehicle State Saga REST Contracts
 
+> **Implementation status (2026-11-30).** Implemented as written for `Deactivate` and `Reactivate` (`Vairas.VehicleManagement.Business/StateChangeProcessor.cs`, `Vairas.Scheduling.Business/GateService.cs`). Fleet maintenance is excluded by the business analysis and has no operation. Compensation is implemented: a deactivation refused for good after its block was acquired releases the block with `CompensateFailedTransition` and ends `Rejected`. Open decision 2 is resolved: categories and teacher assignments can be edited only while the vehicle is `Inactive` and its block is verified active. The public routes carry the school in the path or as `schoolId`; an idempotency mismatch answers `IDEMPOTENCY_MISMATCH` (Vehicle Management) or `COMMAND_PAYLOAD_MISMATCH` (Scheduling block commands).
+
+
 This document defines the Vehicle Management and Scheduling REST contracts for the vehicle-state Saga. [Implementation coverage](../../README.md#implementation-coverage) is tracked separately.
 
 ## Context
 
 Scheduling is the sole owner of `PracticalLesson`, vehicle slot reservations and conflict checking; Vehicle Management is the sole owner of `Vehicle`, operational status (`Active`, `Inactive`, `UnderMaintenance`), allowed licence categories, teacher assignments and `Maintenance`. Their databases are independent. The previously selected **orchestration-based Saga** resides in Vehicle Management; **Scheduling owns a local booking gate**. No 2PC or cross-database queries are permitted.
 
-This ADR formalizes the *planned, immediate, open-ended* maintenance/deactivation workflow and reactivation. It does not yet cover a future interval of downtime because the current `Maintenance` aggregate has a scheduled start, but no formal downtime end. An emergency breakdown is treated separately below.
+This ADR formalizes the *planned, immediate, open-ended* deactivation workflow and reactivation. It does not yet cover a future interval of downtime because the current `Maintenance` aggregate has a scheduled start, but no formal downtime end. An emergency breakdown is treated separately below.
 
 ## Decisions
 
@@ -15,7 +18,7 @@ This ADR formalizes the *planned, immediate, open-ended* maintenance/deactivatio
 3. Scheduling serializes **booking and block creation on the same vehicle guard row**, in a single local database transaction. Its database enforces non-overlapping student/teacher/vehicle reservations as a separate safety net.
 4. For planned availability reduction: **block first, then update Vehicle DB**. A committed block and Vehicle status change are not one ACID transaction; recover by repeating/querying known operation IDs. Do not remove a protective block while vehicle state is uncertain.
 5. When reactivating: **verify operational readiness, commit Vehicle status `Active`, then release the existing Scheduling block**. Leaving an already-active vehicle temporarily blocked is safe; removing the block before Active is unsafe. Coordinate concurrent operations on the same vehicle using a durable Vehicle-side state-operation guard.
-6. `Transactional Outbox` publishes `MaintenanceStarted`, `MaintenanceCompleted`, `VehicleDeactivated` or `VehicleActivated` after local commits. These events are for projections/notifications and do **not** act as the immediate booking gate.
+6. `Transactional Outbox` publishes `VehicleDeactivated` or `VehicleActivated` after local commits. These events are for projections/notifications and do **not** act as the immediate booking gate.
 7. All requests must be tenant/vehicle-owner authorized, and internal errors must not disclose other schools' lessons, students, or IDs.
 
 ## API map
@@ -44,9 +47,9 @@ This ADR formalizes the *planned, immediate, open-ended* maintenance/deactivatio
 | `Rejected` | Deterministic business-rule rejection, no new block created |
 | `NeedsRecovery` | Unknown/failed step; durable worker must reconcile |
 
-The exact transition table in `assets/diagrams/vehicle-state-saga.mmd` is a schematic; the implementation must enforce legal transitions with persisted state/version and retries.
+The exact transition table in [Vehicle Deactivation Saga](../../../Microservices%20architecture/assets/diagrams/09-vehicle-deactivation-saga.md) is a schematic; the implementation must enforce legal transitions with persisted state/version and retries.
 
-## Successful planned maintenance — sequence
+## Successful deactivation — sequence
 
 ```mermaid
 sequenceDiagram
@@ -65,8 +68,8 @@ sequenceDiagram
     alt No future/ongoing lesson conflict
         S->>SDB: Commit block + outcome
         S-->>V: 201 Active block
-        V->>VDB: Commit UnderMaintenance + Completed + Outbox
-        VDB-->>MQ: MaintenanceStarted
+        V->>VDB: Commit Inactive + Completed + Outbox
+        VDB-->>MQ: VehicleDeactivated
     else Booking conflict
         S->>SDB: Commit stable rejected outcome
         S-->>V: 409 FUTURE_LESSONS_EXIST
@@ -74,7 +77,7 @@ sequenceDiagram
     end
 ```
 
-A `202` response means *accepted for processing* — it never means maintenance was already started.
+A `202` response means *accepted for processing* — it never means the vehicle was already deactivated.
 
 ## HTTP error contract and retry policy
 
@@ -131,7 +134,7 @@ COMMIT;
 
 Use a database exclusion constraint on resource ID + half-open time range for overlapping student, teacher and vehicle reservations (e.g., PostgreSQL `tstzrange` + GiST). If a lesson reserves several resource types, insert all of them in one transaction. Canonical student/teacher identities and privacy/legal safeguards are necessary for conflicts across schools. Daily student driving limits require their own student/day serialization key. Acquire multiple locks in a stable sorted order to reduce deadlocks.
 
-A changed vehicle eligibility fact beyond status (teacher assignment/category) can also race with booking; **the chosen block Saga currently covers planned status/maintenance changes, not every possible vehicle edit**. Either coordinate those eligibility-reducing edits or explicitly scope the guarantee until a separate ADR resolves them.
+A changed vehicle eligibility fact beyond status (teacher assignment/category) can also race with booking; **the chosen block Saga currently covers planned status changes, not every possible vehicle edit**. Either coordinate those eligibility-reducing edits or explicitly scope the guarantee until a separate ADR resolves them.
 
 ## Ambiguous-outcome recovery
 
@@ -145,7 +148,7 @@ For a deterministic `409 FUTURE_LESSONS_EXIST`, Scheduling saves the rejected co
 
 ## Reactivation and compensation
 
-- **Reactivation:** verify no maintenance/inspection prevents operation, serialize the Vehicle state transition, commit `Active` locally, then send a release command for the exact known `blockId` and original `operationId`. If release fails, the vehicle remains conservatively blocked for new lessons and the Saga stays recoverable.
+- **Reactivation:** serialize the Vehicle state transition, commit `Active` locally, then send a release command for the exact known `blockId` and original `operationId`. If release fails, the vehicle remains conservatively blocked for new lessons and the Saga stays recoverable.
 - **Compensation of failed planned change:** if the block was acquired but Vehicle's state transition definitively did *not* apply, a compensating release is allowed only after authoritative verification; if the Vehicle DB outcome is uncertain, keep the block. Never release other blocks for the vehicle.
 - **Emergency breakdown:** Vehicle Management may immediately mark the vehicle unsafe and then attempt to block Scheduling and reconcile future lessons. This prioritizes physical safety but does **not** guarantee absence of a fleeting cross-service booking race during network partitions. Strict guarantees would require an additional admission/lease protocol; do not assert that Saga alone solves this.
 
@@ -173,18 +176,18 @@ For a deterministic `409 FUTURE_LESSONS_EXIST`, Scheduling saves the rejected co
 | T08 | Vehicle DB unavailable after successful block | Protective block retained; Saga recovers or reconciles |
 | T09 | Reactivate with Scheduling unreachable | Vehicle may become Active but still blocked; eventual safe release |
 | T10 | Duplicate/out-of-order broker event | Consumer deduplicates/versions; no booking admission based only on event |
-| T11 | Unauthorized school attempts maintenance command | `403`/concealed `404`; zero protected data |
+| T11 | Unauthorized school attempts a state-change command | `403`/concealed `404`; zero protected data |
 | T12 | Emergency breakdown during booking | Safety override + reconciliation; known non-atomicity documented |
 | T13 | Category or teacher assignment changed during booking | Exposes currently open protocol gap; must fail a test only after additional coordination design |
 
 ## Open decisions before implementation
 
-1. Whether to support time-bounded maintenance windows: requires formal `EffectiveFrom`/`EffectiveUntil` and a block-overlap policy.
+1. Fleet maintenance with time-bounded windows is out of scope (business analysis, section 2.3). If it is ever added, it: requires formal `EffectiveFrom`/`EffectiveUntil` and a block-overlap policy.
 2. How to coordinate eligibility-reducing teacher/category edits with Scheduling.
 3. Whether to resolve emergency admission strictly (e.g. a short-lived grant/lease) or treat it as a documented exception with automated reconciliation.
 4. Final JWT/client credential architecture, exact permission claims and scope names.
 5. Final transaction isolation level, schema constraints and load-tested timeout/retry values.
-6. Exact domain meanings of `MaintenanceStatus=InProgress` and `VehicleStatus=UnderMaintenance` during Saga failure/recovery.
+6. The `maintenance` table, `MaintenanceStatus` and `VehicleStatus=UnderMaintenance` are reserved in the schema and unused by any operation.
 
 ## Source alignment
 

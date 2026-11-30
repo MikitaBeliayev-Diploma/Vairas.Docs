@@ -32,7 +32,7 @@ flowchart TB
     SCHOOL -->|Profile existence| USER
     SCHED -->|Enrollment permission| SCHOOL
     SCHED -->|Vehicle eligibility| VEH
-    VEH -->|Maintenance Saga block / release| SCHED
+    VEH -->|Deactivation Saga block / release| SCHED
     LEARN -->|Enrollment validation| SCHOOL
     DOC -->|Contract / enrollment| SCHOOL
     DOC -->|Profile fields| USER
