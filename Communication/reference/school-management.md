@@ -1149,7 +1149,8 @@ Request
     "startsAt": "2026-12-01T10:00:00Z",
     "endsAt": "2026-12-01T10:45:00Z"
   },
-  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+  "allocating": true
 }
 ```
 
