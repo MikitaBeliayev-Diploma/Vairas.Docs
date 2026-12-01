@@ -35,3 +35,10 @@
 - The owner service's own stable code (for example `RESOURCE_UNAVAILABLE`, `BUSINESS_RULE_REJECTED`) reaches the assistant through the MCP server. Denials (403, 404) stay hidden as "not available".
 - A change the owner refused is recorded in the school audit as a rejected attempt with that code: at preparation, at approval and at execution. Such an attempt cannot be opened, confirmed or carried out.
 - One answer may hold one confirmable preview; refused attempts do not count against it, so the assistant can propose another slot in the same answer.
+
+## Staff questions and execution (since 2026-12-01)
+
+- An administrator or instructor may ask about a learner: `get_my_enrollments` with `scope: "school"` lists the enrollments School Management lets that person see (an administrator all, an instructor those of the assigned groups), and `get_student_training_progress` reads one of them. Learning Tracking decides every read again; a refusal is reported, never worked around.
+- The enrollment list carries identifiers, category, status and group, not names. A staff member who names a learner has to be asked which enrollment is meant unless the conversation already identifies it.
+- Execution of a confirmed lesson action is on by default in Chat, MCP, Scheduling and Authentication. It still needs the person's confirmation of the exact preview.
+- The school audit can be narrowed by outcome, tool or one operation and read page by page (`before`).

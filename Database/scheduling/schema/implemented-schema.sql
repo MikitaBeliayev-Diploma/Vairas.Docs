@@ -382,7 +382,7 @@ CREATE TABLE public.lesson (
     CONSTRAINT lesson_completed_requires_actuals CHECK (((status <> 'Completed'::public.lesson_status) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))),
     CONSTRAINT lesson_interval CHECK ((ends_at > starts_at)),
     CONSTRAINT lesson_membership_basis CHECK ((((kind = 'Practical'::public.lesson_kind) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::public.lesson_kind) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0)))),
-    CONSTRAINT lesson_reason CHECK (((reason IS NULL) OR ((kind = 'Practical'::public.lesson_kind) AND ((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text)))),
+    CONSTRAINT lesson_reason CHECK (((reason IS NULL) OR (((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text)))),
     CONSTRAINT lesson_revision_positive CHECK ((revision > 0)),
     CONSTRAINT lesson_type CHECK ((((kind = 'Practical'::public.lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::public.lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))
 );

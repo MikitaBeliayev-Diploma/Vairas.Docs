@@ -2,7 +2,7 @@
 
 School-local organization, target-bound invitations and retained roster evidence. Eligibility activation uses optional durable Scheduling coordination; disabled or missing providers fail closed. No learning hours or credentials are owned here.
 
-Generated from `Communication/Api/school-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 51 operations.
+Generated from `Communication/Api/school-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 52 operations.
 
 Server: `https://localhost:7200` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -24,10 +24,13 @@ Server: `https://localhost:7200` — Local stack started by Backend/local/stack.
 | POST | `/internal/v1/learning/authority` | [getLearningAuthority](#getlearningauthority) | Current scoped Learning authority or read-only integration metadata; no membership is created. |
 | POST | `/internal/v1/learning/planning-resources` | [getLearningPlanningResources](#getlearningplanningresources) | Finite School-owned resources for Learning curriculum demand construction. |
 | GET | `/api/v1/schools/{schoolId}/membership-reviews` | [listMembershipReviews](#listmembershipreviews) | List memberships and enrollments an administrator must review because the user's account was deactivated. |
+| POST | `/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/identity-holds` | [raiseEnrollmentIdentityHold](#raiseenrollmentidentityhold) | Put an enrollment on hold because the identity of its learner is unverified, ambiguous or a suspected duplicate.
+Planning and booking for the enrollment are refused until the hold is resolved. |
 | POST | `/api/v1/schools/{schoolId}/membership-reviews/{reviewId}/resolution` | [resolveMembershipReview](#resolvemembershipreview) | Record the administrator's decision once; end the membership or enrollment through its own coordinated command first. |
 | GET | `/api/v1/users/me/schools` | [getMySchools](#getmyschools) | Discover active schools and current local roles of this user. |
 | GET | `/api/v1/users/me/invitations` | [getMyInvitations](#getmyinvitations) | List only invitations addressed to the authenticated global UserId. |
-| GET | `/api/v1/users/me/enrollments` | [getMyEnrollments](#getmyenrollments) | Read only the caller's enrollments, independently across schools and categories. |
+| GET | `/api/v1/users/me/enrollments` | [getMyEnrollments](#getmyenrollments) | Read the caller's own enrollments; with scope "school" and a schoolId, the enrollments of that school the caller may
+see under the current school relationships (an administrator all, a teacher those of the assigned groups). |
 | POST | `/internal/v1/notifications/recipients` | [resolveNotificationRecipients](#resolvenotificationrecipients) | Resolve current permitted recipients for a trusted lesson or assessment source. |
 | POST | `/internal/v1/scheduling/snapshots` | [readSchedulingSnapshot](#readschedulingsnapshot) | Current School authorization, exact interval and roster for Scheduling. |
 | GET | `/internal/v1/scheduling/access` | [readSchedulingAccess](#readschedulingaccess) | Current school membership and explicit special permission evidence. |
@@ -821,6 +824,60 @@ Response 409
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `410`, `415`, `422`, `500`, `503`
 
+### raiseEnrollmentIdentityHold
+
+`POST /api/v1/schools/{schoolId}/enrollments/{enrollmentId}/identity-holds`
+
+Put an enrollment on hold because the identity of its learner is unverified, ambiguous or a suspected duplicate.
+Planning and booking for the enrollment are refused until the hold is resolved.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `enrollmentId` | path | yes | string (uuid) |
+| `Idempotency-Key` | header | yes | string (uuid) |
+
+Request
+
+```json
+{
+  "reason": "Agreed with the learner."
+}
+```
+
+Response 200
+
+```json
+{
+  "reviewId": "a602e099-bba0-5075-bcac-3ddafe42e93e",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "reasonCode": "Agreed with the learner.",
+  "subjectRole": "example",
+  "subjectUserId": "bd6bd805-fb7b-50f7-b1ec-c9abf9082772",
+  "sourceEventId": "352342fb-e3ef-5927-aa43-e3f45378f2d0",
+  "raisedAt": "2026-12-01T10:00:00Z",
+  "resolvedAt": "2026-12-01T10:00:00Z",
+  "resolvedByUserId": "84ebdcae-28cf-5f35-abd5-eea43e6f8604",
+  "resolutionNote": "Agreed with the learner."
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "57e61e2e-f1e1-509b-8869-74df05873eb5"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `410`, `415`, `422`, `500`, `503`
+
 ### resolveMembershipReview
 
 `POST /api/v1/schools/{schoolId}/membership-reviews/{reviewId}/resolution`
@@ -974,7 +1031,13 @@ Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `410`, `415`, `422`, `500`, 
 
 `GET /api/v1/users/me/enrollments`
 
-Read only the caller's enrollments, independently across schools and categories.
+Read the caller's own enrollments; with scope "school" and a schoolId, the enrollments of that school the caller may
+see under the current school relationships (an administrator all, a teacher those of the assigned groups).
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `scope` | query | no | string |
+| `schoolId` | query | no | string (uuid) |
 
 Response 200
 

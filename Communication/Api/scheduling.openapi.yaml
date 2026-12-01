@@ -2161,6 +2161,78 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
+  /api/v1/lessons/{lessonId}/changes:
+    get:
+      tags:
+      - Lessons
+      summary: 'Read the earlier states of a lesson: what it was before each move, cancellation, completion or correction.'
+      operationId: getLessonChanges
+      parameters:
+      - name: lessonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonChangeResponse'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonChangeResponse'
+              example:
+              - revision: 1
+                changedAt: '2026-12-01T10:00:00Z'
+                previousStatus: Scheduled
+                previousStartsAt: '2026-12-01T10:00:00Z'
+                previousEndsAt: '2026-12-01T10:45:00Z'
+                previousTeacherId: e4610029-9526-5ea9-8a3a-598a9c5d1ecc
+                previousVehicleId: 7d02021e-86a8-5183-86ee-8b932c5401a2
+                previousBranchId: 84a96895-8929-5362-912a-89ce5896ecf6
+                previousActualStart: '2026-12-01T10:00:00Z'
+                previousActualEnd: '2026-12-01T10:45:00Z'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LessonChangeResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '401':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '403':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '404':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '409':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f0f29ee2-cb98-5b8f-b3c2-b80421664be8
+        '422':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '503':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+      security:
+      - bearerAuth: []
   /api/v1/lessons/{lessonId}/actual-interval:
     patch:
       tags:
@@ -2790,6 +2862,8 @@ paths:
                 endsOn: '2026-12-01'
                 occurrenceCount: 1
                 demandId: fccf536d-bc0c-5036-b757-f1e8911e9165
+              issues:
+              - example
           text/json:
             schema:
               $ref: '#/components/schemas/DraftInputs'
@@ -2979,6 +3053,8 @@ paths:
                 endsOn: '2026-12-01'
                 occurrenceCount: 1
                 demandId: fccf536d-bc0c-5036-b757-f1e8911e9165
+              issues:
+              - example
           text/json:
             schema:
               $ref: '#/components/schemas/DraftInputs'
@@ -3148,6 +3224,8 @@ paths:
                   endsOn: '2026-12-01'
                   occurrenceCount: 1
                   demandId: fccf536d-bc0c-5036-b757-f1e8911e9165
+                issues:
+                - example
             text/json:
               schema:
                 $ref: '#/components/schemas/DraftInputs'
@@ -4346,6 +4424,12 @@ components:
           - array
           items:
             $ref: '#/components/schemas/RecurrenceRequest'
+        issues:
+          type:
+          - 'null'
+          - array
+          items:
+            type: string
     JsonElement: {}
     LearningAllocation:
       required:
@@ -4539,6 +4623,58 @@ components:
           - string
           format: int32
           default: 202
+    LessonChangeResponse:
+      required:
+      - revision
+      - changedAt
+      - previousStatus
+      - previousStartsAt
+      - previousEndsAt
+      - previousTeacherId
+      - previousVehicleId
+      - previousBranchId
+      - previousActualStart
+      - previousActualEnd
+      type: object
+      properties:
+        revision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+        changedAt:
+          type: string
+          format: date-time
+        previousStatus:
+          $ref: '#/components/schemas/LessonStatus'
+        previousStartsAt:
+          type: string
+          format: date-time
+        previousEndsAt:
+          type: string
+          format: date-time
+        previousTeacherId:
+          type: string
+          format: uuid
+        previousVehicleId:
+          type:
+          - 'null'
+          - string
+          format: uuid
+        previousBranchId:
+          type: string
+          format: uuid
+        previousActualStart:
+          type:
+          - 'null'
+          - string
+          format: date-time
+        previousActualEnd:
+          type:
+          - 'null'
+          - string
+          format: date-time
     LessonKind:
       enum:
       - Practical

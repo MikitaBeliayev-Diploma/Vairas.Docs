@@ -269,6 +269,7 @@ stale = []
 for directory, files in ((TARGET, outputs), (ROOT / 'Communication' / 'reference', reference_outputs)):
     for filename, text in files.items():
         target = directory / filename
+        text = text.replace(chr(13) + chr(10), chr(10))  # a description copied from a service export may carry CRLF
         current = target.read_text(encoding='utf-8').replace('\r\n', '\n') if target.exists() else None
         if current != text:
             stale.append(filename)

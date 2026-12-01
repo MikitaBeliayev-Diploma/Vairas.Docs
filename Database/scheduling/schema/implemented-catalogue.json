@@ -2691,7 +2691,7 @@
       "table_name": "lesson",
       "conname": "lesson_reason",
       "contype": "c",
-      "definition": "CHECK (((reason IS NULL) OR ((kind = 'Practical'::lesson_kind) AND ((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text))))"
+      "definition": "CHECK (((reason IS NULL) OR (((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text))))"
     },
     {
       "schema_name": "public",

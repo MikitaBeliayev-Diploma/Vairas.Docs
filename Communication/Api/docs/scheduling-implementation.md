@@ -33,3 +33,13 @@ The shared Documentation update explicitly records these amendments and migratio
 - **Refusals of owning services.** A business refusal (400, 409, 422) from School Management, Learning Tracking or Vehicle Management keeps its code and status class instead of becoming `503 DEPENDENCY_UNAVAILABLE`; only an outage is reported as unavailable.
 - **Lost race (AC-083, AC-089).** A booking that loses a concurrent race for a slot answers `409 RESOURCE_UNAVAILABLE`, the same as a slot that was already taken.
 - **Clock.** A release or a resolution is never recorded earlier than the claim or review it closes.
+
+## Decisions recorded on 2026-12-01, second round
+
+- **Lesson not disclosed (AC-045).** Reading a lesson the caller takes no part in answers `404 NOT_FOUND`, the same as a lesson that does not exist.
+- **Lesson history (AC-021).** `GET /api/v1/lessons/{lessonId}/changes` returns what the lesson was before each move, cancellation, completion or correction, to whoever may read the lesson.
+- **Additional theory lesson (AC-024).** A theory lesson may state a reason. It is linked to the enrollments of its participants, and at least one of them must still owe theory training; otherwise the answer is `422 REQUIREMENT_NOT_APPLICABLE`.
+- **Draft problems named at save (AC-007, AC-009).** A draft that has every input is checked against Learning Tracking the way a submission would be. A refusal is kept with the draft in `missingItems` as `Planning:<CODE>` (`CATEGORY_MISMATCH`, `ENROLLMENT_PROGRAMME_MISMATCH`, `NO_ELIGIBLE_PARTICIPANTS`, `IDENTITY_UNRESOLVED`, `PROGRAMME_OR_TRAINING_NOT_FOUND`, `CHECK_UNAVAILABLE`). The draft is saved either way; a submission asks the owners again and does not rely on the stored answer.
+- **Infeasible proposal (US-005).** Besides `HARD_CONSTRAINTS_UNSATISFIED`, generation names why in categories that disclose nothing about another school or person: `TOO_FEW_TIME_OPTIONS`, `TIME_OPTIONS_UNAVAILABLE`, `RULE_LIMIT_REACHED`, `LESSONS_CANNOT_BE_COMBINED`. The categories are returned by the generation call; a later read of the proposal returns the general code only.
+- **Identity hold (AC-087).** School Management refuses booking, availability and planning for an enrollment whose learner identity is on hold or whose learner profile is bound to no active account: `409 IDENTITY_UNRESOLVED`. Scheduling and Learning Tracking pass the code through.
+- **Confirmed assistant actions (AC-049)** are enabled by default (`Scheduling:ConfirmedLessonActionsEnabled`, and the same switch in Chat, MCP and Authentication); set it to `false` to switch the capability off.

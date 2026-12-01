@@ -287,7 +287,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.lesson | lesson_completed_requires_actuals | CHECK (((status <> 'Completed'::lesson_status) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))) |
 | public.lesson | lesson_interval | CHECK ((ends_at > starts_at)) |
 | public.lesson | lesson_membership_basis | CHECK ((((kind = 'Practical'::lesson_kind) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0)))) |
-| public.lesson | lesson_reason | CHECK (((reason IS NULL) OR ((kind = 'Practical'::lesson_kind) AND ((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text)))) |
+| public.lesson | lesson_reason | CHECK (((reason IS NULL) OR (((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text)))) |
 | public.lesson | lesson_revision_positive | CHECK ((revision > 0)) |
 | public.lesson | lesson_type | CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL)))) |
 | public.lesson_change | FK_lesson_change_lesson_lesson_id_school_id | FOREIGN KEY (lesson_id, school_id) REFERENCES lesson(id, school_id) ON DELETE RESTRICT |

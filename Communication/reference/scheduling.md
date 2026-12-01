@@ -2,7 +2,7 @@
 
 School-scoped scheduling, atomic reservations, physical lifecycle and durable owner coordination. Learning credit and vehicle lifecycle belong to their owners.
 
-Generated from `Communication/Api/scheduling.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 49 operations.
+Generated from `Communication/Api/scheduling.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 50 operations.
 
 Server: `https://localhost:7300` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -37,6 +37,7 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 | POST | `/api/v1/theory-lessons/{lessonId}/cancellation` | [cancelTheoryLesson](#canceltheorylesson) | Cancel a scheduled lesson and release reservations with retained history. |
 | POST | `/api/v1/practical-lessons/{lessonId}/completion` | [completePracticalLesson](#completepracticallesson) | Assigned teacher records physical completion, without awarding learning credit. |
 | POST | `/api/v1/theory-lessons/{lessonId}/completion` | [completeTheoryLesson](#completetheorylesson) | Assigned teacher records physical completion, without awarding learning credit. |
+| GET | `/api/v1/lessons/{lessonId}/changes` | [getLessonChanges](#getlessonchanges) | Read the earlier states of a lesson: what it was before each move, cancellation, completion or correction. |
 | PATCH | `/api/v1/lessons/{lessonId}/actual-interval` | [correctLessonActualInterval](#correctlessonactualinterval) | Correct a completed physical interval with explicit School correction authority and reason. |
 | GET | `/api/v1/users/me/lessons` | [getMyLessons](#getmylessons) | List the authenticated student's or assigned teacher's own lessons; with scope "school" an administrator lists every lesson of the School. |
 | GET | `/api/v1/schools/{schoolId}/lessons` | [listSchoolLessons](#listschoollessons) | List every lesson of the School in a bounded window. Administrators only. |
@@ -1477,6 +1478,50 @@ Response 409
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
+### getLessonChanges
+
+`GET /api/v1/lessons/{lessonId}/changes`
+
+Read the earlier states of a lesson: what it was before each move, cancellation, completion or correction.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `lessonId` | path | yes | string (uuid) |
+| `schoolId` | query | no | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "revision": 1,
+    "changedAt": "2026-12-01T10:00:00Z",
+    "previousStatus": "Scheduled",
+    "previousStartsAt": "2026-12-01T10:00:00Z",
+    "previousEndsAt": "2026-12-01T10:45:00Z",
+    "previousTeacherId": "e4610029-9526-5ea9-8a3a-598a9c5d1ecc",
+    "previousVehicleId": "7d02021e-86a8-5183-86ee-8b932c5401a2",
+    "previousBranchId": "84a96895-8929-5362-912a-89ce5896ecf6",
+    "previousActualStart": "2026-12-01T10:00:00Z",
+    "previousActualEnd": "2026-12-01T10:45:00Z"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f0f29ee2-cb98-5b8f-b3c2-b80421664be8"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
 ### correctLessonActualInterval
 
 `PATCH /api/v1/lessons/{lessonId}/actual-interval`
@@ -1885,6 +1930,9 @@ Request
       "occurrenceCount": 1,
       "demandId": "fccf536d-bc0c-5036-b757-f1e8911e9165"
     }
+  ],
+  "issues": [
+    "example"
   ]
 }
 ```
@@ -2033,6 +2081,9 @@ Request
       "occurrenceCount": 1,
       "demandId": "fccf536d-bc0c-5036-b757-f1e8911e9165"
     }
+  ],
+  "issues": [
+    "example"
   ]
 }
 ```
@@ -2158,6 +2209,9 @@ Response 200
       "occurrenceCount": 1,
       "demandId": "fccf536d-bc0c-5036-b757-f1e8911e9165"
     }
+  ],
+  "issues": [
+    "example"
   ]
 }
 ```
