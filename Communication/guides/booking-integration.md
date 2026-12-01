@@ -1,43 +1,100 @@
-# Tutorial: MCP lesson booking
+# Tutorial: booking a lesson
 
-This is an integration design walkthrough using synthetic values. Scheduling, School and MCP providers are not implemented in the supplied Backend. It does not run against the existing User Management server. Use the machine-readable examples for a future sandbox; no working multi-service mock server is claimed.
+Two ways to book the same practical lesson: directly through the Scheduling API, and through the assistant, which prepares the booking and carries it out only after the person confirms it. Both end in the same Scheduling command with the same rules. The calls go through the gateway of a running local stack; see [Getting started](getting-started.md) for starting it and signing in. Values in braces come from your own data (`local/.state/scenario-state.json` after the scenarios have run).
 
-## 1. Establish the authorized context
+The administrator of the school performs these steps. `$ca` and `$auth` are set as in Getting started, step 3.
 
-Authenticate the user through the configured issuer. The MCP adapter must obtain a verifiable user context and School permissions, separate from its own workload identity. Foundry identity delegation compatibility remains unresolved. Private tools stay disabled until that condition is met. No tool accepts a freely chosen actor UserId as authority.
+## Part A — directly
 
-Call `get_my_enrollments` with `{}`. Its REST mapping is `GET /api/v1/users/me/enrollments`; select an enrollment returned for that user. A school administrator must also have booking authority in the selected school. Global student identity and enrollment identity are distinct.
+### 1. Find a free slot
 
-## 2. Query provisional availability
-
-Call `find_available_lessons`:
-
-```json
-{"schoolId":"11111111-1111-4111-8111-111111111111","enrollmentId":"22222222-2222-4222-8222-222222222222","teacherId":"33333333-3333-4333-8333-333333333333","from":"2026-12-01T10:00:00Z","to":"2026-12-01T12:00:00Z"}
+```powershell
+curl.exe -s --cacert $ca -H $auth "https://localhost:7000/api/v1/schools/{schoolId}/availability?branchId={branchId}&teacherId={teacherId}&category=B&enrollmentId={enrollmentId}&studentId={studentId}&vehicleId={vehicleId}&from=2031-03-03T08:00:00Z&to=2031-03-03T16:00:00Z&durationMinutes=45"
 ```
 
-The adapter calls the School-scoped availability REST endpoint. A slot is provisional and holds no reservation. School permissions, instructor/vehicle eligibility, applicable rules and verified global-person bindings must be checked. Cross-school conflicts return generic unavailability, never another school's calendar. AC-099 privacy/legal clearance is required before real-data activation.
+The answer lists slots in which the learner, the teacher and the vehicle are all free and no scheduling rule is broken. A slot is provisional: nothing is reserved yet. The window may span at most 31 days. If the learner is busy in another school at that time the slot is simply absent; no calendar of another school is shown.
 
-## 3. Preview exact arguments
+### 2. Book it
 
-Call `preview_lesson_booking` with the selected school, branch, enrollment, student, instructor, vehicle, category and UTC interval from [tools.json](../mcp/tools.json). The adapter checks availability and records an expiring preview bound to those exact values. In the Chat UI show the human the school, participants, resources and interval. The preview tool does not grant approval.
+```powershell
+$key = [guid]::NewGuid()
+curl.exe -s --cacert $ca -H $auth -H "Idempotency-Key: $key" -H "Content-Type: application/json" `
+  -X POST https://localhost:7000/api/v1/practical-lessons -d '{
+    "schoolId":"{schoolId}","branchId":"{branchId}","teacherId":"{teacherId}","category":"B",
+    "startsAt":"2031-03-03T10:00:00Z","endsAt":"2031-03-03T10:45:00Z",
+    "enrollmentId":"{enrollmentId}","studentId":"{studentId}","vehicleId":"{vehicleId}" }'
+```
 
-The Chat Backend must record a fresh authenticated human approval. Changing an argument, user, school or operation identity invalidates that approval. Approval allocation/storage is a proposed Chat capability; the existing profile-confirmation validator does not automatically authorize Scheduling commands.
+`201` — the lesson exists and the learner, the teacher and the vehicle are reserved in one transaction. Keep `$key`.
 
-## 4. Commit once
+### 3. React to the other outcomes
 
-Call `create_lesson_booking` with `previewId`, `confirmationId`, a stable `operationId` and the exact `arguments` object. The adapter validates the stored approval and delegates to `POST /api/v1/practical-lessons` through the gateway with `Idempotency-Key: operationId`. The owning API must independently enforce authorization and concurrency protection.
+| Answer | Meaning | What to do |
+|---|---|---|
+| `409 RESOURCE_UNAVAILABLE` | someone is no longer free at that time | return to step 1 and choose another slot |
+| `409 BUSINESS_RULE_REJECTED` | a legal or school rule forbids the lesson | choose another time |
+| `403` / `404` | no booking permission, or the resource is not in this school | do not retry |
+| `503` | a dependency could not be verified | retry later with the **same** key |
+| `202` or no answer | the outcome is not known yet | `GET /api/v1/scheduling-operations/{key}` until it says `Committed` or `Rejected`; never send a new key for the same intent |
 
-On 201 the lesson is committed. On 409 refetch availability and request a fresh preview and approval. On 403 do not retry under a more privileged identity. On 202 `ReconciliationPending`, or a lost acknowledgement, query `GET /api/v1/scheduling-operations/{operationId}` and reconcile the same operation; do not create a replacement operation or assume rollback. The protective reservation remains until its authoritative outcome is known.
+Repeating step 2 with the same key and the same body returns the first outcome and books nothing twice. The same key with a different body is `409 IDEMPOTENCY_KEY_REUSED`.
 
-## 5. Observe downstream effects
+## Part B — through the assistant
 
-The local transaction writes the lesson and outgoing event atomically when an Outbox is implemented. `LessonScheduled` reaches Notifications at least once; its consumer deduplicates event and semantic delivery intent. A notification failure does not roll back the booking. `LessonCompleted` later reconciles the source lifecycle into Learning Tracking, but awards no practical minutes. Only valid same-version instructor and student confirmations establish credit.
+The assistant can read and can prepare a change. It cannot write: the change is carried out only when the person who asked confirms exactly what was shown.
 
-## 6. Exercise rejection cases before rollout
+### 1. Open a conversation and ask
 
-Verify foreign enrollment, expired/mismatched confirmation, another school booking concurrently, stale revision, dependency outage and ambiguous commit. Tests must prove no unauthorized disclosure, no duplicate reservation and no optimistic success after uncertainty. See the [error and recovery requirements](errors-and-reliability.md).
+```powershell
+$session = curl.exe -s --cacert $ca -H $auth -H "Idempotency-Key: $([guid]::NewGuid())" -H "Content-Type: application/json" `
+  -X POST https://localhost:7000/api/v1/chat/sessions -d '{"schoolId":"{schoolId}","executionProfile":"ConfirmedLessonActionsV1"}' | ConvertFrom-Json
 
-## Actual interval (G-01)
+$reply = curl.exe -s --cacert $ca -H $auth -H "Idempotency-Key: $([guid]::NewGuid())" -H "Content-Type: application/json" `
+  -X POST "https://localhost:7000/api/v1/chat/sessions/$($session.sessionId)/messages?schoolId={schoolId}" `
+  -d '{"text":"Book a practical lesson for the learner on 3 March 2031 at 10:00"}' | ConvertFrom-Json
+```
 
-The local [storage/lifecycle amendment](../../Database/scheduling/docs/actual-interval.md) covers physical completion for practical and theory lessons, audited interval correction and exact source identity. LessonCompleted also signals a completed-source correction at a new aggregateVersion. Consumers fetch current training-source and reconcile before credit; planned event times never supply actuals. Provider/Outbox implementation remains required.
+A conversation opened without `executionProfile` can prepare previews but never carry them out. The assistant calls its read tools (`get_my_enrollments`, `find_available_lessons`) and then `preview_lesson_booking`. When a preview was prepared, `$reply.previewId` is set.
+
+If Scheduling refuses the booking already at this point — the slot is taken, a rule forbids it — no preview is created. The assistant explains the reason in its answer, and the refused attempt is recorded in the school's assistant audit with the refusal code.
+
+### 2. Show the person exactly what will happen
+
+```powershell
+$preview = curl.exe -s --cacert $ca -H $auth "https://localhost:7000/api/v1/chat/action-previews/$($reply.previewId)?schoolId={schoolId}" | ConvertFrom-Json
+```
+
+The preview holds the exact arguments, a display version for the screen, a fingerprint of the arguments and an expiry time five minutes ahead. The web application shows it as a confirmation card.
+
+### 3. Confirm and carry out
+
+```powershell
+curl.exe -s --cacert $ca -H $auth -H "Origin: https://localhost:4200" -H "Idempotency-Key: $([guid]::NewGuid())" -H "Content-Type: application/json" `
+  -X POST "https://localhost:7000/api/v1/chat/action-previews/$($preview.previewId)/executions?schoolId={schoolId}" `
+  -d "{`"operationId`":`"$($preview.operationId)`",`"argumentsFingerprint`":`"$($preview.argumentsFingerprint)`",`"approved`":true}"
+```
+
+Chat prepares the same booking once more and compares it with what was shown; records the confirmation; and sends the action through the MCP server to Scheduling. Scheduling asks Chat whether this exact action was confirmed by this user and then books under its own rules, as in part A.
+
+| Answer | Meaning |
+|---|---|
+| `200`, status `Committed` | the lesson is booked |
+| `200`, status `Rejected` | Scheduling refused at the last moment; the code says why |
+| `409 PREVIEW_STALE` | something changed since the preview; ask the assistant again |
+| `409 PREVIEW_NOT_EXECUTABLE` | the preview expired or was replaced |
+| `409 CONFIRMATION_MISMATCH` | the fingerprint is not the one of the shown preview |
+| `503 LESSON_ACTIONS_DISABLED` | carrying out actions is switched off in this environment (`ConfirmedLessonActionsEnabled`) |
+
+After an unclear outcome read `GET /api/v1/chat/action-previews/{previewId}/execution`; Chat reconciles with Scheduling by itself.
+
+### 4. See it in the audit
+
+```powershell
+curl.exe -s --cacert $ca -H $auth "https://localhost:7000/api/v1/schools/{schoolId}/assistant-audit"
+```
+
+Each prepared, confirmed, refused or failed action is listed with who asked, the channel, the fingerprint of the request, who confirmed and when, and the outcome. Message text and arguments are not part of the audit.
+
+## What happens next
+
+The booking and its event are written in one transaction. `LessonScheduled` reaches Notifications, which e-mails the participants; a failed e-mail does not undo the booking. Completing the lesson later does not by itself add training hours: hours count only when the instructor and the learner both confirm the same version of the lesson record.

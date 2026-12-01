@@ -58,10 +58,10 @@ npx @redocly/cli@1.34.3 lint Communication/Api/*.openapi.yaml
 |---|---|
 | Documents | 12 |
 | Errors | 0 |
-| Operations | 233 in the ten service contracts and the shared probes — all with `operationId` and `summary` |
-| Request examples | 124 of 124 JSON request bodies |
-| Success-response examples | 228 of 233 (the remaining operations return a file, a non-JSON document or the plain-text probes) |
-| Error-response examples | 231 of 233 (the two probes have none) |
+| Operations | 234 in the ten service contracts and the shared probes — all with `operationId` and `summary` |
+| Request examples | 125 of 125 JSON request bodies |
+| Success-response examples | 229 of 234 (the remaining operations return a file, a non-JSON document or the plain-text probes) |
+| Error-response examples | 232 of 234 (the two probes have none) |
 | Warnings | 6 — explained below |
 
 Remaining warnings, kept deliberately:

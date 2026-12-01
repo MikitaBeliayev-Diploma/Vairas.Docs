@@ -28,3 +28,10 @@
 | Behaviour with a real model (quality of answers, Lithuanian and Russian, latency under 10 s, 10 parallel users) | **Not run** — no model deployment was available. The protocol, the dialogue set and the script are ready: [evaluation.md](evaluation.md) |
 | Prompt-injection resistance of a real model | Not run. The server-side guarantees in [prompt-engineering.md](prompt-engineering.md) section 6 do not depend on it |
 | Everything else in this folder | Verified with a deterministic model double: tool loop, MCP delegation, previews, exact confirmation, execution, audit (`Backend/local/scenarios.py`, service and unit tests) |
+
+## Refusals (since 2026-12-01)
+
+- A refusal the person can act on — invalid or missing tool arguments, a denied or unknown resource, a taken slot, a broken rule — does not end the answer. The assistant receives the refusal code as the tool result and explains it or asks for the missing detail. Only a failure of the assistant itself (model, MCP server or an owner service unavailable, time limit) ends the run with an error.
+- The owner service's own stable code (for example `RESOURCE_UNAVAILABLE`, `BUSINESS_RULE_REJECTED`) reaches the assistant through the MCP server. Denials (403, 404) stay hidden as "not available".
+- A change the owner refused is recorded in the school audit as a rejected attempt with that code: at preparation, at approval and at execution. Such an attempt cannot be opened, confirmed or carried out.
+- One answer may hold one confirmable preview; refused attempts do not count against it, so the assistant can propose another slot in the same answer.

@@ -4,7 +4,7 @@ Current implementation: [Implemented architecture](IMPLEMENTED-ARCHITECTURE.md).
 
 Architecture documentation for **Vairas: SaaS Platform for Driving School Training Process Management with an MCP-Based AI Assistant**.
 
-**Status:** Proposed architecture. These documents describe design decisions and do not establish implementation or deployment completion.
+**Status:** Implemented. The services, contracts and data stores described here exist and run locally; deployment to Azure (diagrams 04 and 07) is the target and has not been carried out. The as-built summary is [Implemented architecture](IMPLEMENTED-ARCHITECTURE.md).
 
 ## Diagrams
 
@@ -102,7 +102,7 @@ Expert: Pavlo Andriiash, pavlo.andriiash@esdc.lt. [Book a review](https://bookin
 
 | Requirement | Documentation | Implementation evidence still needed |
 |---|---|---|
-| At least three business services; frontend/backend/database separation alone is insufficient | Six business contexts and decomposition rationale above; diagrams 01 and 02 | At least three working business services; only User Management is present in the supplied Backend |
+| At least three business services; frontend/backend/database separation alone is insufficient | Six business contexts and decomposition rationale above; diagrams 01 and 02 | Six business services are implemented (School Management, Scheduling, Learning Tracking, Vehicle Management, Document Management, User Management), plus Authentication, Notifications, Gateway, Chat Backend and MCP Server |
 | Architecture, decomposition, service contracts and deployment diagram | Diagrams 01, 02 and 04; [OpenAPI/AsyncAPI](../Communication/README.md) | Deployed service interactions matching the contracts |
 | A database or schema per service | Diagram 08 and [Database](../Database/README.md) | Separate service credentials and ownership in the running environment |
 | Health endpoints and correlation ID logging | Diagrams 05 and 06 | Probe responses and correlated logs from each running service |
@@ -119,3 +119,19 @@ These materials document the design; they do not certify a running multi-service
 - [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 - [Remote MCP server](https://learn.microsoft.com/en-us/azure/foundry/mcp/build-your-own-mcp-server)
 - [MCP server authentication](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/mcp-authentication)
+
+## Resilience of calls between services
+
+Every outbound HTTP call has a timeout (5 seconds between services; 20 seconds for an assistant tool call and for the model call) and is made once; there is no automatic retry inside a request. This is deliberate:
+
+- A command is safe to repeat only under its owner's rules. Each command carries an idempotency key, and the caller — the browser, the assistant or a background worker — repeats it with the same key after a timeout. A blind retry in the middle of a chain would multiply load exactly when a dependency is struggling, and could not tell a slow answer from a lost one.
+- Work that must eventually complete does not depend on a request staying open. The vehicle deactivation Saga, the two-phase change between School Management and Scheduling, event publication and e-mail delivery are stored first and driven by workers that retry with exponential backoff (up to 300 seconds) until the outcome is known. An unknown outcome is kept as `ReconciliationPending` and resolved by asking the owner.
+- A dependency that cannot be verified fails closed: the caller answers `503` with a stable code and nothing is written.
+
+The gateway limits requests per client address and per user; the assistant is limited to 20 messages per minute per user.
+
+## Depth of synchronous calls
+
+The rule is that a user request should not pass through more than three services in a row. Ordinary requests satisfy it: browser, Gateway, owner; the owner asks at most School Management or Authentication for evidence.
+
+The assistant's path is longer by design: Chat, MCP server, Gateway, Scheduling, and Scheduling asks Chat whether the action was confirmed. Each hop exists for a separate guarantee. The MCP server is the only component allowed to turn a tool call into a business call. The Gateway applies the same delegation policy as for a browser. Scheduling must not trust a confirmation it did not verify with the service that recorded it. The cost is bounded: every hop has its own timeout, the whole assistant run has a 60-second deadline, the action is idempotent by its operation identifier, and an unclear outcome is reconciled later instead of being retried through the chain.

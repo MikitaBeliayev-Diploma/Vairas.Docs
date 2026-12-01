@@ -16,6 +16,7 @@ This repository contains documentation, machine-readable contracts, database sch
 | Microservices | Pavlo Andriiash, pavlo.andriiash@esdc.lt | [Architecture requirements and materials](<Microservices architecture/README.md>). [Book a review](https://bookings.cloud.microsoft/book/Microservices@esdc.lt/). |
 
 - [Contract review and backend integration guide](Communication/guides/getting-started.md)
+- [Test strategy](Testing/test-strategy.md)
 - [API reference](Communication/reference/README.md), [OpenAPI/AsyncAPI/MCP contracts](Communication/README.md)
 - [Architecture and diagrams](<Microservices architecture/README.md>)
 - [Database documentation](Database/README.md)

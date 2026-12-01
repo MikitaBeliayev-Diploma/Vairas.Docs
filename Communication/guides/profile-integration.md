@@ -1,16 +1,13 @@
 # Tutorial: authenticate and integrate User Management
 
-This tutorial obtains a user JWT, creates a profile, reads it and updates it with concurrency protection. User Management routes are implemented. The login step requires a separately deployed Authentication provider implementing the [Vairas Authentication contract](../Api/authentication.openapi.yaml); that provider is proposed and is not included as a running service in the supplied Backend. The commands document the integration workflow; no successful live login or cross-service execution is claimed.
+This tutorial signs a user in, creates a profile, reads it and updates it with concurrency protection. Authentication and User Management are both implemented and reached through the gateway; with the local stack running ([Getting started](getting-started.md)) every command below can be executed as written.
 
 ## Prerequisites
 
-- Follow [Getting Started](getting-started.md) and the backend README to install/configure User Management.
-- Provision a synthetic account in the actual Authentication provider. Its identity must not yet have a User Management profile for the create step below.
-- Set `VAIRAS_AUTH_BASE_URL` to the deployed HTTPS origin implementing the Vairas login contract. The documentation placeholder `api.vairas.example` is not a running server.
-- Configure User Management to trust that provider's issuer, signing keys and user audience, and to reach its session-validation endpoint using the configured workload credential. A JWT signature alone does not satisfy current-session admission.
-- Use the known local User Management origin `http://localhost:5151` below, or replace `$base` with its configured HTTPS deployment origin.
-
-If Authentication is not deployed, stop before these calls. User Management does not provide a built-in test login or issue user tokens. When using a different identity provider, obtain a user access token through that provider's supported flow and assign it to `$accessToken` before step 2; the Vairas-specific login URL below is not a generic OAuth endpoint.
+- The local stack is running and its gateway answers at `https://localhost:7000` ([Getting started](getting-started.md), step 1).
+- A verified synthetic account without a profile. Register one with `POST /api/v1/auth/registrations` and open the verification link from the e-mail in the local mail catcher, or use the web application at `https://localhost:4200`, which performs both steps. An account created by the scenarios already has a profile; for it start at step 3.
+- Set `VAIRAS_AUTH_BASE_URL` to `https://localhost:7000` and use the same value as `$base` for the User Management calls below: both services are published by the gateway.
+- PowerShell must trust the local certificate authority `Backend/local/.state/localhost.crt` (import it into the current user's trusted roots), or use `curl.exe --cacert` as in Getting started.
 
 ## 1. Authenticate and obtain the user access token
 
@@ -59,7 +56,7 @@ For invalid credentials, expect a rejected login such as 401; do not call profil
 ## 2. Create the authenticated user's profile
 
 ```powershell
-$base = 'http://localhost:5151'
+$base = 'https://localhost:7000'
 $operationId = [guid]::NewGuid().ToString()
 $headers = @{
   Authorization = "Bearer $accessToken"

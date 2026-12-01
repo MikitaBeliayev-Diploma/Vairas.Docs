@@ -1,31 +1,82 @@
-# Contract review and backend integration
+# Getting started
 
-This repository contains documentation, OpenAPI/AsyncAPI contracts, MCP schemas and database artifacts. Start with the [contract index](../README.md), [architecture](<../../Microservices architecture/README.md>) and [implementation coverage](../README.md#implementation-coverage).
+Vairas is eleven services behind one gateway. Every public operation is reached through the gateway at one origin and is described by an OpenAPI contract in [Api](../Api/); the same contracts are rendered as a readable [HTTP reference](../reference/README.md). Events are in [Async Api](<../Async Api/>), the assistant's tools in [mcp](../mcp/README.md).
 
-## Review the contracts
+This guide starts the system locally, signs a user in and makes the first calls. It uses synthetic data only.
 
-Read the [HTTP reference](../reference/README.md) together with its canonical YAML. Review request/response examples, authentication, tenant scope, errors, versioning and provider status. Event views and examples are in [Async Api](<../Async Api/>); MCP tool schemas are in [mcp](../mcp/README.md). No Python or Node installation is required to read these materials.
+## What runs where
 
-Executable test suites, validation utilities and dependency caches are maintained outside this documentation repository. Changes to a contract require matching updates to reference pages, examples, producer/consumer views and relevant diagrams. Artifact consistency does not establish live interoperability.
+| Part | Local address | Notes |
+|---|---|---|
+| Gateway (all public routes) | `https://localhost:7000` | routes `/api/v1/...` to the owning service, applies rate limits |
+| Web application | `https://localhost:4200` | `npm start` in `Frontend` |
+| Services | `https://localhost:7001`–`7900` | reachable directly only for diagnostics; clients use the gateway |
+| Traces | `http://localhost:16686` | Jaeger UI of the local OpenTelemetry collector |
 
-## Existing User Management backend
+The service-to-service routes under `/internal/v1/...` are not published by the gateway. They require a workload token and are documented for completeness.
 
-The separate `Backend/Vairas.UserManagement` checkout contains the implemented service and its build, database installation, configuration and test instructions. Use its README as the operational source. The Documentation repository contains no backend solution.
+## 1. Start the system
 
-Use an empty development database with a migration owner and a separate non-superuser runtime identity. Apply either the backend EF migrations or the documented fresh-install SQL path; never run initial SQL over an EF-initialized database. Configure credentials, Authentication issuer/audiences, workload clients and Auth/School/Chat origins outside Git. These dependencies are expected providers, not running services supplied by this guide.
+Prerequisites: Docker Desktop, .NET SDK 10, Python 3, Node.js 22.
 
-The documented loopback address is `http://localhost:5151`; Development exports OpenAPI at `/openapi/v1.json`. The canonical [User Management contract](../Api/user-management.openapi.yaml) corrects known export metadata defects, so review raw exports before replacing it.
+From the `Backend` folder of the workspace:
 
-A valid user token needs an Authentication identity UUID in `sub`, an active session UUID in `sid`, current session admission and endpoint-specific authorization. A UserId cannot replace the Authentication identity. Without reachable authoritative providers, protected workflows cannot succeed. A missing profile returns 404; creation is described in the [profile guide](profile-integration.md).
+```powershell
+py -3 local/stack.py start
+```
 
-Follow [Profile integration, step 1](profile-integration.md) for the complete authentication-to-profile sequence: configure the deployed Authentication origin, obtain a user access token and pass it as a Bearer token to User Management. The Vairas login operation requires its separately implemented provider; the backend does not supply a local Auth server or an application test-token issuer.
+The launcher builds the eleven services, creates one PostgreSQL database per service with separate owner and runtime roles, applies the migrations, starts the Service Bus emulator, a mail catcher and the trace collector, and waits until every service answers its readiness probe. It ends with `All local APIs ready. Gateway: https://localhost:7000`. The development certificate authority is written to `local/.state/localhost.crt`.
 
-## Other service implementations
+Stop everything with `docker compose -f local/.state/compose.json down`.
 
-Scheduling, Learning Tracking, School, Vehicle, Document, Notifications, gateway, Chat/MCP and Foundry integration require their documented implementations and deployment evidence. A schema or a successful local health response does not prove a working multi-service system. Outbox dispatch additionally requires broker configuration.
+## 2. Create synthetic data
+
+```powershell
+py -3 local/scenarios.py --reuse-stack
+```
+
+This walks through the main business flows through the gateway — registration and e-mail verification, a school with a branch, a group, teachers, learners and a vehicle, a programme, a planned and confirmed schedule, practical records, readiness, an assessment, documents and the assistant — and prints one `PASS` line per flow. The accounts it created (e-mail, password, identifiers) are saved in `local/.state/scenario-state.json` under the keys `administrator:credentials`, `teacher:credentials` and `student:credentials`.
+
+## 3. Sign in
+
+```powershell
+$ca = "local/.state/localhost.crt"
+$state = Get-Content local/.state/scenario-state.json -Raw | ConvertFrom-Json
+$login = $state.'administrator:credentials' | ConvertTo-Json
+$tokens = curl.exe -s --cacert $ca -X POST https://localhost:7000/api/v1/auth/login `
+  -H "Content-Type: application/json" -d $login | ConvertFrom-Json
+$auth = "Authorization: Bearer $($tokens.accessToken)"
+```
+
+The answer contains an access token valid for 15 minutes, a refresh token, and the identity and session identifiers. Every later call carries the access token; `POST /api/v1/auth/refresh` exchanges the refresh token for a new pair.
+
+## 4. Make the first calls
+
+```powershell
+# Who am I
+curl.exe -s --cacert $ca https://localhost:7000/api/v1/users/me -H $auth
+
+# The schools I belong to, with my role in each
+curl.exe -s --cacert $ca https://localhost:7000/api/v1/users/me/schools -H $auth
+```
+
+Almost every other operation is scoped to a school: the school identifier is part of the path or the `schoolId` query parameter, and the service checks the caller's membership in that school on every request. A resource of another school answers `404`, never `403`, so its existence is not revealed.
+
+A command that changes data needs an `Idempotency-Key` header with a new UUID. Repeating the request with the same key returns the first outcome instead of executing again; that makes a retry after a timeout safe.
+
+## 5. Read an error
+
+Errors use one shape (RFC 9457 problem details) with a stable machine `code` and a `correlationId` that also appears in logs and traces:
+
+```json
+{ "title": "The operation conflicts with the current state.", "status": 409, "code": "RESOURCE_UNAVAILABLE", "correlationId": "…" }
+```
+
+Decide on `code`, not on the text. The codes and how to react to each status are in [errors and reliability](errors-and-reliability.md).
 
 ## Continue
 
-- [Profile integration](profile-integration.md): implemented routes and expected dependencies.
-- [Booking integration](booking-integration.md): proposed MCP/REST workflow.
+- [Profile integration](profile-integration.md) — step by step: sign in, create a profile, read it, update it with concurrency protection.
+- [Booking integration](booking-integration.md) — step by step: find a free slot and book a lesson, directly and through the assistant with a confirmation.
 - [Security](security.md), [errors and reliability](errors-and-reliability.md), [versioning](versioning.md).
+- Contracts are validated with Redocly (`redocly.yaml` in the documentation root) and generated from the services' own exports by `tools/publish_openapi.py`; see the [contract index](../README.md).

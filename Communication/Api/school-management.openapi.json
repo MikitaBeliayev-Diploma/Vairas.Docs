@@ -4216,6 +4216,188 @@
         ]
       }
     },
+    "/internal/v1/scheduling/planning-references": {
+      "post": {
+        "tags": [
+          "SchedulingIntegration"
+        ],
+        "summary": "Confirm that every resource named by a scheduling draft belongs to the administrator's school.",
+        "description": " Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.",
+        "operationId": "authorizePlanningReferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningReferencesRequest"
+              },
+              "example": {
+                "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+                "enrollmentIds": [
+                  "2cc78201-af41-5d29-baaf-1963161de06a"
+                ],
+                "groupIds": [
+                  "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9"
+                ],
+                "teacherIds": [
+                  "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningReferencesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningReferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningReferencesResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningReferencesResponse"
+                },
+                "example": {
+                  "allowed": true,
+                  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+                  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningReferencesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "d812c6c9-01b1-5549-8543-3db9904d89b9"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "workloadBearer": []
+          }
+        ]
+      }
+    },
     "/internal/v1/scheduling/coordination/{operationId}": {
       "get": {
         "tags": [
@@ -11070,6 +11252,77 @@
             "items": {
               "$ref": "#/components/schemas/EnrollmentPlanningInputsResponse"
             }
+          }
+        }
+      },
+      "PlanningReferencesRequest": {
+        "required": [
+          "schoolId",
+          "actorUserId",
+          "enrollmentIds",
+          "groupIds",
+          "teacherIds"
+        ],
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enrollmentIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "groupIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "teacherIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "PlanningReferencesResponse": {
+        "required": [
+          "allowed",
+          "schoolId",
+          "actorUserId"
+        ],
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorUserId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },

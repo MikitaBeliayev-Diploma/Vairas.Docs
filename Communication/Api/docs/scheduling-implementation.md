@@ -24,3 +24,12 @@ The shared Documentation update explicitly records these amendments and migratio
 - **Soft preferences (US-007, AC-017)** are School rules with severity `Preference`. A draft has no free-text preference field; a proposal reports the preferences it could not meet in `unmetPreferences`.
 - **Assistant previews and confirmed actions** accept a practical lesson (learner, vehicle) or a theory lesson (group) on the same routes: `/api/v1/lessons/booking-previews`, `/api/v1/lessons/{lessonId}/rescheduling-previews`, `/api/v1/lessons/confirmed-bookings` and `/api/v1/lessons/confirmed-reschedulings`.
 - **Correlation.** Every event written to the outbox carries the correlation ID of the request or message that caused it and its W3C trace context; subscribers receive both as message properties.
+
+## Decisions recorded on 2026-12-01
+
+- **Draft references (AC-010).** Saving or revising a draft confirms with School Management that every named enrollment, group and teacher belongs to the school (`POST /internal/v1/scheduling/planning-references`), with Vehicle Management that every vehicle does, and locally that every rule version is the school's or a mandatory one. A foreign or unknown identifier is denied without saying which it was. The programme version is verified by Learning Tracking at submission.
+- **Invalid drafts (AC-009, AC-084).** A draft with a wrong time window or a reversed period is saved; `missingItems` names `InvalidTimeWindow` or `PlanningPeriod`, and such a draft cannot be submitted.
+- **Request states (AC-088).** Generation and confirmation answer `REQUEST_NOT_SUBMITTED`, `REQUEST_STALE`, `PROPOSAL_ALREADY_GENERATED` or `REQUEST_CONFIRMED`.
+- **Refusals of owning services.** A business refusal (400, 409, 422) from School Management, Learning Tracking or Vehicle Management keeps its code and status class instead of becoming `503 DEPENDENCY_UNAVAILABLE`; only an outage is reported as unavailable.
+- **Lost race (AC-083, AC-089).** A booking that loses a concurrent race for a slot answers `409 RESOURCE_UNAVAILABLE`, the same as a slot that was already taken.
+- **Clock.** A release or a resolution is never recorded earlier than the claim or review it closes.

@@ -16,7 +16,7 @@ Business APIs document `application/problem+json`: `title`, numeric HTTP `status
 | 503 | `DEPENDENCY_UNAVAILABLE`, `DATABASE_UNAVAILABLE` | Restore authority and reconcile mutations before retrying |
 | 500 | `INTERNAL_ERROR` | Preserve correlation ID; investigate and reconcile |
 
-Other services' error codes are proposed contract vocabulary, not proof of server handlers. User Management response lists and examples are operation-specific: reads have no revision/idempotency or human-confirmation errors; public writes have no MCP-confirmation errors. Bootstrap can reject an inactive target with 422 `USER_INACTIVE`. Problem details must not expose other schools' identifiers, database messages or secrets.
+Every service returns the same problem shape with its own stable codes; the codes of each operation are listed in the HTTP reference. User Management response lists and examples are operation-specific: reads have no revision/idempotency or human-confirmation errors; public writes have no MCP-confirmation errors. Bootstrap can reject an inactive target with 422 `USER_INACTIVE`. Problem details must not expose other schools' identifiers, database messages or secrets.
 
 ## Idempotency and revisions
 
@@ -26,7 +26,7 @@ Profile revision is a positive integer for update/deactivation. Creation require
 
 Scheduling request revision freezes input/proposal identity. Lesson concurrency revision, practical fact version, practical aggregate revision and event aggregateVersion are separate counters. Confirming a stale proposal must not silently update its basis. Current resources, verified legal rules and global reservations are rechecked atomically at commit. Intervals use UTC instants; school-local planning dates use Europe/Vilnius and require DST-aware conversion.
 
-An ambiguous commit is not a rollback. Proposed Scheduling commands return/retain `ReconciliationPending`; query by the same operation identity and keep protective reservations while uncertain. Vehicle Saga must block first, then reduce availability; activate first, then release a block. Unknown outcomes must never trigger unsafe compensation.
+An ambiguous commit is not a rollback. Scheduling commands return/retain `ReconciliationPending`; query by the same operation identity and keep protective reservations while uncertain. Vehicle Saga must block first, then reduce availability; activate first, then release a block. Unknown outcomes must never trigger unsafe compensation.
 
 ## Events and notifications
 

@@ -2,7 +2,7 @@
 
 School-local organization, target-bound invitations and retained roster evidence. Eligibility activation uses optional durable Scheduling coordination; disabled or missing providers fail closed. No learning hours or credentials are owned here.
 
-Generated from `Communication/Api/school-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 50 operations.
+Generated from `Communication/Api/school-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 51 operations.
 
 Server: `https://localhost:7200` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -32,6 +32,7 @@ Server: `https://localhost:7200` — Local stack started by Backend/local/stack.
 | POST | `/internal/v1/scheduling/snapshots` | [readSchedulingSnapshot](#readschedulingsnapshot) | Current School authorization, exact interval and roster for Scheduling. |
 | GET | `/internal/v1/scheduling/access` | [readSchedulingAccess](#readschedulingaccess) | Current school membership and explicit special permission evidence. |
 | POST | `/internal/v1/scheduling/rule-scope` | [authorizeRuleScope](#authorizerulescope) | Authorize the exact School rule resource scope. |
+| POST | `/internal/v1/scheduling/planning-references` | [authorizePlanningReferences](#authorizeplanningreferences) | Confirm that every resource named by a scheduling draft belongs to the administrator's school. |
 | GET | `/internal/v1/scheduling/coordination/{operationId}` | [getCoordinationDecision](#getcoordinationdecision) | Return the durable local decision for Scheduling finalize/abort reconciliation. |
 | POST | `/api/v1/schools/{schoolId}/memberships/{membershipId}/permissions` | [grantMembershipPermission](#grantmembershippermission) | Platform operator grants SchoolRuleOwner to an Administrator or Assessor to a Teacher. |
 | POST | `/api/v1/schools/{schoolId}/permission-grants/{grantId}/revocation` | [revokePermissionGrant](#revokepermissiongrant) | Revoke an exact permission grant with an accountable reason. |
@@ -1234,6 +1235,56 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "216e912f-f566-59e1-844e-5f3a780b5dd9"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `410`, `415`, `422`, `500`, `503`
+
+### authorizePlanningReferences
+
+`POST /internal/v1/scheduling/planning-references`
+
+Confirm that every resource named by a scheduling draft belongs to the administrator's school.
+
+Required scope: school.scheduling.read. Both signed scope and local workload-client allowlist are mandatory.
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+  "enrollmentIds": [
+    "2cc78201-af41-5d29-baaf-1963161de06a"
+  ],
+  "groupIds": [
+    "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9"
+  ],
+  "teacherIds": [
+    "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "allowed": true,
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "d812c6c9-01b1-5549-8543-3db9904d89b9"
 }
 ```
 

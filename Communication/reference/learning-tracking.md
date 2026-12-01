@@ -128,7 +128,10 @@ Response 200
       "verifiedBy": "91fea80a-b003-535e-b69b-c69172bc8560",
       "verifiedAt": "2026-12-01T10:00:00Z"
     }
-  ]
+  ],
+  "preparedBy": "917ad323-f240-5abf-8569-20c0b11fab3c",
+  "confirmedTheoryMinutes": 1,
+  "confirmedPracticalMinutes": 1
 }
 ```
 
@@ -2303,7 +2306,9 @@ Response 200
   "practicalDeficitMinutes": 1,
   "dependencyRevision": 1,
   "sourcesVerified": true,
-  "state": "example"
+  "state": "example",
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "programVersion": 1
 }
 ```
 
