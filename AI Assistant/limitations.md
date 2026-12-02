@@ -42,3 +42,9 @@
 - The enrollment list carries identifiers, category, status and group, not names. A staff member who names a learner has to be asked which enrollment is meant unless the conversation already identifies it.
 - Execution of a confirmed lesson action is on by default in Chat, MCP, Scheduling and Authentication. It still needs the person's confirmation of the exact preview.
 - The school audit can be narrowed by outcome, tool or one operation and read page by page (`before`).
+
+## Since 2026-12-02
+
+- `find_available_lessons` answers administrators and teachers only; for a learner the owner refuses, and the assistant says that free slots are looked up by the school.
+- People other than the caller are identified by enrollment and short reference, not by name. The Web does the same: School Management holds no names.
+- The audit page boundary is the pair of request time and operation, so no entry is skipped between pages.

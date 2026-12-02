@@ -12,6 +12,7 @@ Table notification_template {
   revision bigint [not null, default: 1]
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
+  audience varchar(12) [not null, default: 'All', note: 'All, Student or Teacher']
   indexes { (school_id, template_id) [pk] }
   checks {
     `status IN ('Active','Archived')` [name: 'nt_status']

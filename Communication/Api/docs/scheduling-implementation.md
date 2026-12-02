@@ -43,3 +43,10 @@ The shared Documentation update explicitly records these amendments and migratio
 - **Infeasible proposal (US-005).** Besides `HARD_CONSTRAINTS_UNSATISFIED`, generation names why in categories that disclose nothing about another school or person: `TOO_FEW_TIME_OPTIONS`, `TIME_OPTIONS_UNAVAILABLE`, `RULE_LIMIT_REACHED`, `LESSONS_CANNOT_BE_COMBINED`. The categories are returned by the generation call; a later read of the proposal returns the general code only.
 - **Identity hold (AC-087).** School Management refuses booking, availability and planning for an enrollment whose learner identity is on hold or whose learner profile is bound to no active account: `409 IDENTITY_UNRESOLVED`. Scheduling and Learning Tracking pass the code through.
 - **Confirmed assistant actions (AC-049)** are enabled by default (`Scheduling:ConfirmedLessonActionsEnabled`, and the same switch in Chat, MCP and Authentication); set it to `false` to switch the capability off.
+
+## Decisions recorded on 2026-12-02
+
+- **Availability is a staff function (AC-090).** `GET /api/v1/schools/{schoolId}/availability` first verifies that the caller is an administrator or a teacher of the school; a learner is denied before any learner, instructor or vehicle is evaluated.
+- **Identity hold and existing lessons (AC-087).** Scheduling tells School Management whether it is making a new allocation. A hold refuses bookings, reschedulings, previews, planning and availability; reading or completing an existing lesson is not affected. Only an administrator is told `IDENTITY_UNRESOLVED`; anyone else is denied without a reason.
+- **Infeasibility reasons are kept.** A later read of an infeasible proposal returns the reasons established when it was generated.
+- **Draft problems are advice.** Items `Planning:<CODE>` in `missingItems` do not block submission and are not shown for a submitted request; the owners are asked again on submission.

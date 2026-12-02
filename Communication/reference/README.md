@@ -8,8 +8,8 @@ Every operation lists its parameters, a request example, response examples and t
 | [authentication](authentication.md) | 13 |
 | [chat](chat.md) | 14 |
 | [document-management](document-management.md) | 28 |
-| [learning-tracking](learning-tracking.md) | 45 |
-| [notifications](notifications.md) | 7 |
+| [learning-tracking](learning-tracking.md) | 46 |
+| [notifications](notifications.md) | 8 |
 | [operations](operations.md) | 2 |
 | [scheduling](scheduling.md) | 50 |
 | [scheduling-internal](scheduling-internal.md) | 12 |
@@ -18,4 +18,4 @@ Every operation lists its parameters, a request example, response examples and t
 | [user-management-dependencies](user-management-dependencies.md) | 3 |
 | [vehicle-management](vehicle-management.md) | 11 |
 
-236 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.
+238 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.

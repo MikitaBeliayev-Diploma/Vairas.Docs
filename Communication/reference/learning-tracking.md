@@ -2,7 +2,7 @@
 
 Versioned curricula, confirmed practical records, teacher-confirmed attendance, derived progress, assessor readiness and immutable journal/completion evidence.
 
-Generated from `Communication/Api/learning-tracking.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 45 operations.
+Generated from `Communication/Api/learning-tracking.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 46 operations.
 
 Server: `https://localhost:7500` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -42,6 +42,7 @@ Server: `https://localhost:7500` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/training-program-versions/{versionId}` | [getProgramVersion](#getprogramversion) | Read the complete exact curriculum version. |
 | POST | `/api/v1/training-program-versions/{versionId}/{transition}` | [changeProgramLifecycle](#changeprogramlifecycle) | Publish or retire a version with current verified applicability and explicit revision. |
 | GET | `/api/v1/student-trainings/{enrollmentId}/assessment-definitions` | [getEnrollmentAssessmentDefinitions](#getenrollmentassessmentdefinitions) | Read the exact assessment definitions and prerequisites pinned to an authorized enrollment. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/topics` | [getEnrollmentTopics](#getenrollmenttopics) | Read the topics of the programme version an authorized enrollment follows. |
 | POST | `/api/v1/student-trainings` | [startStudentTraining](#startstudenttraining) | Pin a verified published programme to one School-owned enrollment. |
 | GET | `/api/v1/student-trainings/{enrollmentId}/progress` | [getStudentProgress](#getstudentprogress) | Get derived current hours, deficits, pending records and verification state. |
 | POST | `/api/v1/student-trainings/{enrollmentId}/readiness-evaluations` | [evaluateReadiness](#evaluatereadiness) | Evaluate the selected final assessment's formal pre-assessment prerequisites. |
@@ -2227,6 +2228,43 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "7506799b-c433-5e01-a0a5-9f00b9b2f972"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getEnrollmentTopics
+
+`GET /api/v1/student-trainings/{enrollmentId}/topics`
+
+Read the topics of the programme version an authorized enrollment follows.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "topicId": "c821a626-f655-53cb-92e5-32acb8e6b227",
+    "key": "example",
+    "name": "Example"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "b460c0d5-fb88-5a48-a08f-aa8945143f36"
 }
 ```
 

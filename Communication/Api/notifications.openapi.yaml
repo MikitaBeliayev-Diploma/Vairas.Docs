@@ -47,6 +47,7 @@ paths:
                 revision: 1
                 createdAt: '2026-12-01T10:00:00Z'
                 updatedAt: '2026-12-01T10:00:00Z'
+                audience: example
             text/json:
               schema:
                 type: array
@@ -136,6 +137,7 @@ paths:
               type: LessonScheduled
               subjectTemplate: example
               bodyTemplate: example
+              audience: example
           text/json:
             schema:
               $ref: '#/components/schemas/CreateTemplateRequest'
@@ -181,6 +183,7 @@ paths:
                   revision: 1
                   createdAt: '2026-12-01T10:00:00Z'
                   updatedAt: '2026-12-01T10:00:00Z'
+                  audience: example
                 replayed: true
             text/json:
               schema:
@@ -279,6 +282,7 @@ paths:
                 revision: 1
                 createdAt: '2026-12-01T10:00:00Z'
                 updatedAt: '2026-12-01T10:00:00Z'
+                audience: example
             text/json:
               schema:
                 $ref: '#/components/schemas/TemplateResponse'
@@ -400,6 +404,7 @@ paths:
                   revision: 1
                   createdAt: '2026-12-01T10:00:00Z'
                   updatedAt: '2026-12-01T10:00:00Z'
+                  audience: example
                 replayed: true
             text/json:
               schema:
@@ -521,6 +526,7 @@ paths:
                   revision: 1
                   createdAt: '2026-12-01T10:00:00Z'
                   updatedAt: '2026-12-01T10:00:00Z'
+                  audience: example
                 replayed: true
             text/json:
               schema:
@@ -561,6 +567,117 @@ paths:
                 status: 409
                 code: REVISION_CONFLICT
                 correlationId: 06ab9d65-fc51-5577-aa70-a9f8c79a02ba
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/schools/{schoolId}/notifications:
+    get:
+      tags:
+      - Notifications
+      summary: List the school's recent notifications with their delivery state, newest first; no text and no address.
+      operationId: listNotifications
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+      - name: before
+        in: query
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationListItem'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationListItem'
+              example:
+              - notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
+                type: LessonScheduled
+                recipientUserId: ea617a67-e357-5438-928f-8bcea557e2dc
+                status: Pending
+                attemptCount: 1
+                scheduledAt: '2026-12-01T10:00:00Z'
+                sentAt: '2026-12-01T10:00:00Z'
+                failureCode: EXAMPLE_CODE
+                updatedAt: '2026-12-01T10:00:00Z'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationListItem'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 3ec9059b-0d12-564b-95fe-c8a7d5b7624a
         '415':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -836,6 +953,54 @@ components:
           type: string
         bodyTemplate:
           type: string
+        audience:
+          type:
+          - 'null'
+          - string
+    NotificationListItem:
+      required:
+      - notificationId
+      - type
+      - recipientUserId
+      - status
+      - attemptCount
+      - scheduledAt
+      - sentAt
+      - failureCode
+      - updatedAt
+      type: object
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        recipientUserId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/NotificationStatus'
+        attemptCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+        scheduledAt:
+          type: string
+          format: date-time
+        sentAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+        failureCode:
+          type:
+          - 'null'
+          - string
+        updatedAt:
+          type: string
+          format: date-time
     NotificationStatus:
       enum:
       - Pending
@@ -916,6 +1081,9 @@ components:
         updatedAt:
           type: string
           format: date-time
+        audience:
+          type: string
+          default: All
     TemplateStatus:
       enum:
       - Active

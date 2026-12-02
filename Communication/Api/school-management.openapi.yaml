@@ -1407,6 +1407,7 @@ paths:
               teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
               groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
               evidenceRevalidation: true
+              lessonInstructor: true
           text/json:
             schema:
               $ref: '#/components/schemas/LearningAuthorityRequest'
@@ -2392,6 +2393,8 @@ paths:
                 userIds:
                 - edc978de-7662-5375-8a62-3b7df78c7a53
                 validUntil: '2026-12-01T10:45:00Z'
+                teacherUserIds:
+                - 5769e129-a4c8-5835-81f4-87f8a3e4a7a6
             text/json:
               schema:
                 $ref: '#/components/schemas/NotificationRecipientsResponse'
@@ -6944,6 +6947,9 @@ components:
         evidenceRevalidation:
           type: boolean
           default: false
+        lessonInstructor:
+          type: boolean
+          default: false
     LearningAuthorityResponse:
       required:
       - schoolId
@@ -7311,6 +7317,13 @@ components:
         validUntil:
           type: string
           format: date-time
+        teacherUserIds:
+          type:
+          - 'null'
+          - array
+          items:
+            type: string
+            format: uuid
     OperationStatus:
       enum:
       - Pending

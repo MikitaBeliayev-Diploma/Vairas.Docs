@@ -2859,6 +2859,72 @@ paths:
           description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
       security:
       - bearerAuth: []
+  /api/v1/student-trainings/{enrollmentId}/topics:
+    get:
+      tags:
+      - Training
+      summary: Read the topics of the programme version an authorized enrollment follows.
+      operationId: getEnrollmentTopics
+      parameters:
+      - name: enrollmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopicInput'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopicInput'
+              example:
+              - topicId: c821a626-f655-53cb-92e5-32acb8e6b227
+                key: example
+                name: Example
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopicInput'
+        '400':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '401':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '403':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '404':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '409':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: b460c0d5-fb88-5a48-a08f-aa8945143f36
+        '422':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+        '503':
+          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+      security:
+      - bearerAuth: []
   /api/v1/student-trainings:
     post:
       tags:

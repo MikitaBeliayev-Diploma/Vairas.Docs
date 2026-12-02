@@ -2,7 +2,7 @@
 
 School templates, authorized status and Pending cancellation. Durable Scheduling/Learning consumption, current owner/contact revalidation and Gmail API delivery run through configured background workers. Workers default to disabled until external credentials are supplied.
 
-Generated from `Communication/Api/notifications.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 7 operations.
+Generated from `Communication/Api/notifications.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 8 operations.
 
 Server: `https://localhost:7600` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -15,6 +15,7 @@ Server: `https://localhost:7600` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/schools/{schoolId}/notification-templates/{templateId}` | [getNotificationTemplate](#getnotificationtemplate) | Read one school template. |
 | PUT | `/api/v1/schools/{schoolId}/notification-templates/{templateId}` | [updateNotificationTemplate](#updatenotificationtemplate) | Update template content with its expected revision. |
 | POST | `/api/v1/schools/{schoolId}/notification-templates/{templateId}/archive` | [archiveNotificationTemplate](#archivenotificationtemplate) | Archive an active template without changing historical notifications. |
+| GET | `/api/v1/schools/{schoolId}/notifications` | [listNotifications](#listnotifications) | List the school's recent notifications with their delivery state, newest first; no text and no address. |
 | GET | `/api/v1/schools/{schoolId}/notifications/{notificationId}` | [getNotificationStatus](#getnotificationstatus) | Read status as the recipient or a current school administrator. |
 | POST | `/api/v1/schools/{schoolId}/notifications/{notificationId}/cancel` | [cancelPendingNotification](#cancelpendingnotification) | Cancel a Pending notification. Sending and DeliveryUnknown cannot be recalled. |
 
@@ -44,7 +45,8 @@ Response 200
     "status": "Active",
     "revision": 1,
     "createdAt": "2026-12-01T10:00:00Z",
-    "updatedAt": "2026-12-01T10:00:00Z"
+    "updatedAt": "2026-12-01T10:00:00Z",
+    "audience": "example"
   }
 ]
 ```
@@ -80,7 +82,8 @@ Request
 {
   "type": "LessonScheduled",
   "subjectTemplate": "example",
-  "bodyTemplate": "example"
+  "bodyTemplate": "example",
+  "audience": "example"
 }
 ```
 
@@ -97,7 +100,8 @@ Response 200
     "status": "Active",
     "revision": 1,
     "createdAt": "2026-12-01T10:00:00Z",
-    "updatedAt": "2026-12-01T10:00:00Z"
+    "updatedAt": "2026-12-01T10:00:00Z",
+    "audience": "example"
   },
   "replayed": true
 }
@@ -139,7 +143,8 @@ Response 200
   "status": "Active",
   "revision": 1,
   "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z"
+  "updatedAt": "2026-12-01T10:00:00Z",
+  "audience": "example"
 }
 ```
 
@@ -192,7 +197,8 @@ Response 200
     "status": "Active",
     "revision": 1,
     "createdAt": "2026-12-01T10:00:00Z",
-    "updatedAt": "2026-12-01T10:00:00Z"
+    "updatedAt": "2026-12-01T10:00:00Z",
+    "audience": "example"
   },
   "replayed": true
 }
@@ -245,7 +251,8 @@ Response 200
     "status": "Active",
     "revision": 1,
     "createdAt": "2026-12-01T10:00:00Z",
-    "updatedAt": "2026-12-01T10:00:00Z"
+    "updatedAt": "2026-12-01T10:00:00Z",
+    "audience": "example"
   },
   "replayed": true
 }
@@ -260,6 +267,50 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "06ab9d65-fc51-5577-aa70-a9f8c79a02ba"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+### listNotifications
+
+`GET /api/v1/schools/{schoolId}/notifications`
+
+List the school's recent notifications with their delivery state, newest first; no text and no address.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `limit` | query | no | integer/string (int32) |
+| `before` | query | no | string (date-time) |
+
+Response 200
+
+```json
+[
+  {
+    "notificationId": "209acf40-7bb5-52b8-b36b-b55363a56342",
+    "type": "LessonScheduled",
+    "recipientUserId": "ea617a67-e357-5438-928f-8bcea557e2dc",
+    "status": "Pending",
+    "attemptCount": 1,
+    "scheduledAt": "2026-12-01T10:00:00Z",
+    "sentAt": "2026-12-01T10:00:00Z",
+    "failureCode": "EXAMPLE_CODE",
+    "updatedAt": "2026-12-01T10:00:00Z"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "3ec9059b-0d12-564b-95fe-c8a7d5b7624a"
 }
 ```
 

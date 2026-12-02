@@ -23,6 +23,7 @@ Source model note: Aggregate root. No Channel. Supplemental partial unique index
 | revision | bigint | NOT NULL; default 1 | Non-key attribute | Template optimistic-concurrency/current-content revision. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for notification_template; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | updated_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded updated instant for notification_template; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
+| audience | varchar(12) | NOT NULL; default 'All' | Non-key attribute; CHECK nt_audience | Who receives this wording: All, Student or Teacher. One active text per school, type and audience; the text for All is used when the recipient's own audience has none (AC-027). | Operational/configuration metadata |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
 
