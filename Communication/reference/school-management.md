@@ -2,7 +2,7 @@
 
 School-local organization, target-bound invitations and retained roster evidence. Eligibility activation uses optional durable Scheduling coordination; disabled or missing providers fail closed. No learning hours or credentials are owned here.
 
-Generated from `Communication/Api/school-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 52 operations.
+Generated from `Communication/Api/school-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 53 operations.
 
 Server: `https://localhost:7200` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -56,6 +56,7 @@ see under the current school relationships (an administrator all, a teacher thos
 | GET | `/api/v1/schools/{schoolId}/groups/{groupId}` | [getGroup](#getgroup) | Read one authorized group. |
 | PATCH | `/api/v1/schools/{schoolId}/groups/{groupId}/name` | [renameGroup](#renamegroup) | Rename a group; branch, category and periods remain outside this command. |
 | GET | `/api/v1/schools/{schoolId}/memberships` | [getMemberships](#getmemberships) | Read school-local roles; global profiles do not imply these roles. |
+| GET | `/api/v1/schools/{schoolId}/people` | [listSchoolPeople](#listschoolpeople) | Read the names and role identifiers of the people of the school; current school administrator only. No contacts. |
 | GET | `/api/v1/schools/{schoolId}/enrollments/{enrollmentId}` | [getEnrollment](#getenrollment) | Read a specific enrollment under self, school administrator or assigned-teacher authority. |
 | GET | `/api/v1/schools/{schoolId}/planning-inputs` | [getPlanningInputs](#getplanninginputs) | Check actual missing school planning dependencies; absent providers never produce complete=true. |
 | PUT | `/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/group-assignment` | [assignEnrollmentGroup](#assignenrollmentgroup) | Assign group/programme. Requires Scheduling coordination and verified Learning programme applicability; missing integration is absent. |
@@ -2268,6 +2269,47 @@ Response 409
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `410`, `415`, `422`, `500`, `503`
 
+### listSchoolPeople
+
+`GET /api/v1/schools/{schoolId}/people`
+
+Read the names and role identifiers of the people of the school; current school administrator only. No contacts.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+    "firstName": "Jonas",
+    "lastName": "Jonaitis",
+    "roles": [
+      "example"
+    ],
+    "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+    "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "b5312108-4885-524d-ad52-dbe7f8f7339b"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `410`, `415`, `422`, `500`, `503`
+
 ### getEnrollment
 
 `GET /api/v1/schools/{schoolId}/enrollments/{enrollmentId}`
@@ -2292,7 +2334,8 @@ Response 200
   "startedAt": "2026-12-01T10:00:00Z",
   "endedAt": "2026-12-01T10:45:00Z",
   "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285"
+  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+  "studentName": "Example"
 }
 ```
 

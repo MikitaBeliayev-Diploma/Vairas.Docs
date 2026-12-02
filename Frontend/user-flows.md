@@ -126,3 +126,11 @@ flowchart TD
 ```
 
 The assistant uses the configured local Chat Backend. It never treats model text as authorization; writes require an exact backend preview and explicit approval. The local model test double is configured behind Chat Backend, outside the frontend runtime.
+
+
+## Изменения 03.12
+
+- Администратор видит имена людей своей школы: в зачислениях, людях и приглашениях, филиалах, автомобилях, расписании, аудите ассистента и уведомлениях. Источник — `GET /schools/{id}/people` (только действующий администратор). Инструктор и ученик по-прежнему видят короткие идентификаторы.
+- Ученик, уже подтвердивший версию практической записи, не видит формы спора; вместо неё — подсказка обратиться в школу (AC-032, ответ сервера `CONFIRMATION_NOT_PENDING`).
+- В расписании у практического занятия есть ссылка «Training record» на страницу обучения ученика: так её открывает и инструктор, проводивший занятие, но не ведущий группу ученика (AC-028, AC-059).
+- «Save incomplete draft» в планировании сохраняет черновик и с неверным окном или периодом; проблемы перечисляются у черновика (AC-084).

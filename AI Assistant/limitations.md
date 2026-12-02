@@ -46,5 +46,5 @@
 ## Since 2026-12-02
 
 - `find_available_lessons` answers administrators and teachers only; for a learner the owner refuses, and the assistant says that free slots are looked up by the school.
-- People other than the caller are identified by enrollment and short reference, not by name. The Web does the same: School Management holds no names.
+- People other than the caller are identified by enrollment and short reference, not by name — except for a current school administrator (decision of 2026-12-02): `get_my_enrollments` with `scope: "school"` carries `studentName`, and the Web shows the administrator names of the people of the school. Names come from User Management through School Management (`GET /schools/{id}/people`, workload scope `profiles.names.read`), without contacts; instructors and learners still see short references.
 - The audit page boundary is the pair of request time and operation, so no entry is skipped between pages.

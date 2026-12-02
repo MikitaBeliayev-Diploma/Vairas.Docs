@@ -28,7 +28,7 @@ Server: `https://localhost:7500` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/practical-records/{recordId}` | [getPracticalRecord](#getpracticalrecord) | Read the authorized practical version and participant response history. |
 | POST | `/api/v1/practical-records/{recordId}/versions` | [revisePracticalRecord](#revisepracticalrecord) | Append corrected facts. Both participants must confirm the new version. |
 | POST | `/api/v1/practical-records/{recordId}/confirmations` | [confirmPracticalRecord](#confirmpracticalrecord) | Assigned instructor or enrolled student confirms the exact current revision. |
-| POST | `/api/v1/practical-records/{recordId}/disputes` | [disputePracticalRecord](#disputepracticalrecord) | Dispute the current fact version, permanently closing its credit. |
+| POST | `/api/v1/practical-records/{recordId}/disputes` | [disputePracticalRecord](#disputepracticalrecord) | Dispute the current fact version while the caller has not confirmed it, permanently closing its credit. |
 | POST | `/api/v1/theory-records` | [recordTheoryAttendance](#recordtheoryattendance) | Create a whole-group theory record with a complete frozen roster. |
 | GET | `/api/v1/theory-records/{recordId}` | [getTheoryRecord](#gettheoryrecord) | Read the full roster only under assigned-teacher or administrator journal authority. |
 | POST | `/api/v1/theory-records/{recordId}/versions` | [reviseTheoryRecord](#revisetheoryrecord) | Append a complete corrected theory version without retaining its former confirmation. |
@@ -1052,7 +1052,7 @@ Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
 `POST /api/v1/practical-records/{recordId}/disputes`
 
-Dispute the current fact version, permanently closing its credit.
+Dispute the current fact version while the caller has not confirmed it, permanently closing its credit.
 
 | Parameter | In | Required | Type |
 |---|---|---|---|

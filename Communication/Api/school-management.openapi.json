@@ -8442,6 +8442,181 @@
         ]
       }
     },
+    "/api/v1/schools/{schoolId}/people": {
+      "get": {
+        "tags": [
+          "Schools"
+        ],
+        "summary": "Read the names and role identifiers of the people of the school; current school administrator only. No contacts.",
+        "operationId": "listSchoolPeople",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolPersonResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolPersonResponse"
+                  }
+                },
+                "example": [
+                  {
+                    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+                    "firstName": "Jonas",
+                    "lastName": "Jonaitis",
+                    "roles": [
+                      "example"
+                    ],
+                    "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+                    "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+                  }
+                ]
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolPersonResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "b5312108-4885-524d-ad52-dbe7f8f7339b"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ProblemDetails with stable code and correlationId; foreign existence and secrets are not disclosed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}": {
       "get": {
         "tags": [
@@ -8492,7 +8667,8 @@
                   "startedAt": "2026-12-01T10:00:00Z",
                   "endedAt": "2026-12-01T10:45:00Z",
                   "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-                  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285"
+                  "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+                  "studentName": "Example"
                 }
               },
               "text/json": {
@@ -10565,6 +10741,12 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "studentName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -12141,6 +12323,49 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "SchoolPersonResponse": {
+        "required": [
+          "userId",
+          "firstName",
+          "lastName",
+          "roles",
+          "studentId",
+          "teacherId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "studentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "teacherId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },

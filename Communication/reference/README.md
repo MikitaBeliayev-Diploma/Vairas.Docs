@@ -13,9 +13,9 @@ Every operation lists its parameters, a request example, response examples and t
 | [operations](operations.md) | 2 |
 | [scheduling](scheduling.md) | 50 |
 | [scheduling-internal](scheduling-internal.md) | 12 |
-| [school-management](school-management.md) | 52 |
-| [user-management](user-management.md) | 14 |
+| [school-management](school-management.md) | 53 |
+| [user-management](user-management.md) | 15 |
 | [user-management-dependencies](user-management-dependencies.md) | 3 |
 | [vehicle-management](vehicle-management.md) | 11 |
 
-238 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.
+240 operations in the service contracts and the shared probes; `scheduling-internal` repeats the internal part of `scheduling`, and `user-management-dependencies` is a consumer view of operations owned by other services.

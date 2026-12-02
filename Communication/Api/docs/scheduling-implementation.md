@@ -50,3 +50,11 @@ The shared Documentation update explicitly records these amendments and migratio
 - **Identity hold and existing lessons (AC-087).** Scheduling tells School Management whether it is making a new allocation. A hold refuses bookings, reschedulings, previews, planning and availability; reading or completing an existing lesson is not affected. Only an administrator is told `IDENTITY_UNRESOLVED`; anyone else is denied without a reason.
 - **Infeasibility reasons are kept.** A later read of an infeasible proposal returns the reasons established when it was generated.
 - **Draft problems are advice.** Items `Planning:<CODE>` in `missingItems` do not block submission and are not shown for a submitted request; the owners are asked again on submission.
+
+## Decisions recorded on 2026-12-03
+
+- **Reservation authority outage (AC-096).** Any failure to read the cross-school reservation authority (connection, credentials, permissions) is a non-disclosing 503 `RESERVATION_AUTHORITY_UNAVAILABLE`; the caller's transaction is rolled back and nothing is allocated.
+- **Vehicles in a draft (AC-009).** When a draft is saved, every vehicle/instructor/branch/category combination the plan would use is checked with Vehicle Management; an ineligible one is kept with the draft as `Planning:VEHICLE_NOT_ELIGIBLE`. As with other draft problems this is advice: the submission asks again.
+- **Unverified programme version (AC-054).** Learning Tracking answers 422 `PROGRAMME_VERSION_UNVERIFIED` when the draft's programme version is not legally verified, not in effect or lacks its journal checklist; the draft keeps it as `Planning:PROGRAMME_VERSION_UNVERIFIED`. 503 remains for sources that could not be read.
+- **Group and programme association (AC-006).** School Management checks that the caller administers the school before it asks any owner about the referenced student, teacher, group or programme; anyone else receives the same 404.
+- **Partial drafts from the Web (AC-084).** "Save incomplete draft" sends what was entered, including a reversed window or period and learners on different programme versions; the server stores the draft with its named problems. "Save draft" (for submission) still stops these in the form.

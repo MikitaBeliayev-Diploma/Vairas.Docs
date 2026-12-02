@@ -2,7 +2,7 @@
 
 Global profiles and idempotent commands. Internal operations require a workload JWT. Delegated and platform mutations additionally require a user JWT in X-User-Authorization. Mutations return operation receipts; fetch current resource state separately.
 
-Generated from `Communication/Api/user-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 14 operations.
+Generated from `Communication/Api/user-management.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 15 operations.
 
 Server: `https://localhost:7001` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -14,6 +14,7 @@ Server: `https://localhost:7001` — Local stack started by Backend/local/stack.
 | GET | `/internal/v1/users/{userId}/document-profile` | [getDocumentProfile](#getdocumentprofile) | Read current name and profile revision without contacts or credentials. |
 | GET | `/internal/v1/users/{userId}/status` | [getUserStatus](#getuserstatus) | Read operational status using a permitted workload identity. |
 | GET | `/internal/v1/users/{userId}/contact` | [getUserContact](#getusercontact) | Read a minimal contact projection for a configured notification/document workload. |
+| POST | `/internal/v1/users/names` | [listUserNames](#listusernames) | Read display names and role identifiers of up to 500 users for a configured School workload. No contacts or credentials; unknown users are left out. |
 | GET | `/internal/v1/users/{userId}/role-profiles` | [getUserRoleProfiles](#getuserroleprofiles) | Resolve a global user to its role identifiers and current status, for deactivation reconciliation. |
 | GET | `/internal/v1/profiles/{kind}/{profileId}` | [getProfileBinding](#getprofilebinding) | Resolve a role identifier to its global user and active state. |
 | POST | `/internal/v1/users/{userId}/deactivate` | [deactivateUser](#deactivateuser) | Deactivate a global user using both platform-operator and workload authorization. |
@@ -82,7 +83,7 @@ Personal fields Document Management needs for a generated document.
 
 Read current name and profile revision without contacts or credentials.
 
-Required workload scope and local client allowlist: profiles.binding.read.
+Required workload scope and local client allowlist: profiles.documents.read.
 
 | Parameter | In | Required | Type |
 |---|---|---|---|
@@ -184,6 +185,51 @@ Response 404
 ```
 
 Statuses: `200`, `401`, `403`, `404`, `500`, `503`
+
+### listUserNames
+
+`POST /internal/v1/users/names`
+
+Read display names and role identifiers of up to 500 users for a configured School workload. No contacts or credentials; unknown users are left out.
+
+Required workload scope and local client allowlist: profiles.names.read.
+
+Request
+
+```json
+{
+  "userIds": [
+    "edc978de-7662-5375-8a62-3b7df78c7a53"
+  ]
+}
+```
+
+Response 200
+
+```json
+[
+  {
+    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+    "firstName": "Jonas",
+    "lastName": "Jonaitis",
+    "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
+    "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800"
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "47e4bd84-b750-5999-92f8-0c9a936b18ce"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
 
 ### getUserRoleProfiles
 
