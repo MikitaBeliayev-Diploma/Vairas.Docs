@@ -17,3 +17,4 @@ sequenceDiagram
   Gateway->>Auth: Rotate exact refresh token
   Auth->>Auth: Atomic consume predecessor / create successor
   Auth-->>Web: New token pair or safe rejection
+  Note over Web,Gateway: no connection, 429, 502 or 503 on reload: retried after Retry-After (each wait at most 25 s, up to 4 tries), the unused refresh token is kept

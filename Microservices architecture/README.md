@@ -21,7 +21,7 @@ Each linked Markdown document contains a Mermaid diagram and its explanation.
 | 05 | [Service Health and Readiness](assets/diagrams/05-health-endpoints.md) | Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. Azure Container Apps configures probes per application. |
 | 06 | [Correlation ID Propagation](assets/diagrams/06-correlation-id-propagation.md) | A lesson-creation request carries a correlation ID and W3C tracing context through HTTP calls, the transactional Outbox and asynchronous event processing. |
 | 07 | [Distributed Tracing and Observability](assets/diagrams/07-distributed-tracing.md) | Application, agent, model and MCP telemetry connects with business-service spans, asynchronous message processing and centralized monitoring. |
-| 08 | [Database Ownership](assets/diagrams/08-database-ownership.md) | Eight independently owned PostgreSQL databases and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys. |
+| 08 | [Database Ownership](assets/diagrams/08-database-ownership.md) | Nine independently owned PostgreSQL databases (eight business services and the Chat Backend) and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys. |
 | 09 | [Vehicle Deactivation Saga](assets/diagrams/09-vehicle-deactivation-saga.md) | Vehicle Management coordinates a vehicle deactivation or reactivation with a Scheduling booking block; a refused change gives the block back. Fleet maintenance is out of scope. |
 | 10 | [AI Assistant and MCP Architecture](assets/diagrams/10-ai-agent-mcp-architecture.md) | The Chat Backend runs the tool loop against an Azure OpenAI deployment and calls the MCP Server; owners authorize every call for the real user. |
 | 11 | [AI Assistant Tool Sequence](assets/diagrams/11-ai-agent-tool-sequence.md) | A read answers at once; a change is previewed, confirmed by the person and only then executed by the owning service. |
@@ -45,9 +45,9 @@ Boundaries follow business responsibilities and data ownership. They allow chang
 
 ## AI assistant and MCP integration
 
-The Angular assistant page enters through YARP. The Chat Backend owns conversations and runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for. The model never calls Vairas APIs itself and never receives a tool that writes.
+The Angular assistant page enters through YARP. The Chat Backend owns conversations and runs the assistant: it sends the recent user messages of the conversation (up to 10, at most 16 KiB; the assistant's own earlier replies are not sent) and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for. The model never calls Vairas APIs itself and never receives a tool that writes.
 
-The Vairas MCP Server exposes the controlled business tools and forwards each business call through YARP to the ordinary REST APIs with a token delegated for exactly that user, session, school and tool; its admission checks in Authentication and School Management are direct calls. It is a supporting integration, not a business bounded context, and holds no business data. It is reachable only from the Chat Backend; the Gateway has no `/mcp` route.
+The Vairas MCP Server exposes the controlled business tools and forwards each business call through YARP to the ordinary REST APIs with a token delegated for exactly that user, session, school and tool; its admission checks in Authentication and School Management are direct calls. It is a supporting integration, not a business bounded context, and holds no business data. Only the Chat Backend can use it: MCP accepts only tokens that Authentication delegated to its audience for the Chat Backend (and the Chat Backend's own recovery token), and the Gateway has no `/mcp` route. Network placement is the deployment's concern; locally the port listens on the loopback address.
 
 ### Authorization and confirmation
 
@@ -61,7 +61,7 @@ The Vairas MCP Server exposes the controlled business tools and forwards each bu
 
 | Tool | Responsibility |
 |---|---|
-| `get_my_enrollments` | The signed-in person's enrollments in the selected school |
+| `get_my_enrollments` | The signed-in person's enrollments in the selected school; with `scope: "school"` the enrollments a staff member may see (an administrator all, an instructor those of the assigned groups), with the learner's name for an administrator only |
 | `get_my_lessons` | Their own lessons in a window of up to 31 days, or every lesson of the school for an administrator (`scope: "school"`) |
 | `get_student_training_progress` | Training progress of one enrollment after owner access checks |
 | `find_available_lessons` | Provisional free slots; nothing is reserved |
@@ -75,7 +75,7 @@ A managed agent runtime (Microsoft Foundry Agent Service calling the MCP Server 
 ## Communication and consistency
 
 - HTTPS/REST handles checks that require an immediate decision, such as enrollment authorization and vehicle eligibility. Synchronous call chains must not exceed three business services.
-- Azure Service Bus carries domain events using Pub/Sub, filtered subscriptions and dead-letter queues. The proposed topology contains five topics and ten subscriptions.
+- Azure Service Bus carries domain events using Pub/Sub, filtered subscriptions and dead-letter queues. The implemented topology has five topics (one per publishing service) and eight filtered consumer subscriptions (plus one local audit subscription per topic); the Vehicle topic has no consumer yet.
 - Each service owns its database and credentials. Other services obtain data through contracts or events, without direct database access or cross-service foreign keys.
 - Business changes and outgoing events are persisted atomically through an Outbox. Consumers use an idempotent Inbox to handle at-least-once delivery.
 - The vehicle deactivation Saga is coordinated by Vehicle Management. Scheduling serializes booking changes and vehicle blocks in its own database. No distributed two-phase commit is used.
@@ -92,7 +92,7 @@ The [communication contract index](../Communication/README.md) includes:
 
 - [12 OpenAPI 3.1 specifications](../Communication/Api/) for REST/HTTP interfaces.
 - [7 AsyncAPI 3.0 specifications](<../Communication/Async Api/>) for integration events.
-- [21 JSON event examples](<../Communication/Async Api/examples/>), an [event catalog](<../Communication/Async Api/docs/EVENT_CATALOG.md>) and [Saga REST contracts](../Communication/Api/docs/ADR-007-saga-rest-contracts.md).
+- [22 JSON event examples](<../Communication/Async Api/examples/>), an [event catalog](<../Communication/Async Api/docs/EVENT_CATALOG.md>) and [Saga REST contracts](../Communication/Api/docs/ADR-007-saga-rest-contracts.md).
 
 Contract status and implementation coverage are documented in the [Communication index](../Communication/README.md). [MCP tool-definition schemas](../Communication/mcp/README.md) remain a separate artifact.
 
@@ -125,13 +125,13 @@ These materials document the design; they do not certify a running multi-service
 Every outbound HTTP call has a timeout (5 seconds between services; 20 seconds for an assistant tool call and for the model call) and is made once; there is no automatic retry inside a request. This is deliberate:
 
 - A command is safe to repeat only under its owner's rules. Each command carries an idempotency key, and the caller — the browser, the assistant or a background worker — repeats it with the same key after a timeout. A blind retry in the middle of a chain would multiply load exactly when a dependency is struggling, and could not tell a slow answer from a lost one.
-- Work that must eventually complete does not depend on a request staying open. The vehicle deactivation Saga, the two-phase change between School Management and Scheduling, event publication and e-mail delivery are stored first and driven by workers that retry with exponential backoff (up to 300 seconds) until the outcome is known. An unknown outcome is kept as `ReconciliationPending` and resolved by asking the owner.
-- A dependency that cannot be verified fails closed: the caller answers `503` with a stable code and nothing is written.
+- Work that must eventually complete does not depend on a request staying open. The vehicle deactivation Saga, the two-phase change between School Management and Scheduling, event publication and e-mail delivery are stored first and driven by workers. The Saga and the outboxes retry with exponential backoff (at most about 4.5 minutes between attempts); School coordination re-polls pending operations every 5 seconds; e-mail makes up to three attempts (after 1 and 5 minutes). An unknown outcome is kept in a service-specific uncertain state (`ReconciliationPending`, `NeedsRecovery`, `Unknown`, `DeliveryUnknown`) and resolved by asking the owner.
+- A dependency that cannot be verified fails closed: the caller answers `503` with a stable code and nothing is written. Two exceptions: a dependency that only decorates an answer (display names) is left out of it, and a confirmed assistant action whose outcome is already uncertain is recorded as `Unknown` and reconciled.
 
-The gateway limits requests per client address and per user; the assistant is limited to 20 messages per minute per user.
+The gateway limits requests per minute: 300 per client address, 20 for the anonymous authentication routes per address and 120 per signed-in user; the Chat Backend accepts 20 assistant messages per minute per user, and other owners keep their own limits (see the implemented architecture). A rejected request carries `Retry-After`; the Web retries only the session restore on reload (no connection, 429, 502 or 503, up to four tries), every other request is left to the person.
 
 ## Depth of synchronous calls
 
-The rule is that a user request should not pass through more than three services in a row. Ordinary requests satisfy it: browser, Gateway, owner; the owner asks at most School Management or Authentication for evidence.
+The rule is that a user request should not pass through more than three services in a row. Ordinary requests mostly satisfy it: browser, Gateway, owner, and the owner asks Authentication, User Management or School Management for evidence. Owners may also ask each other: Scheduling asks Vehicle Management and Learning Tracking, and Learning Tracking asks School Management, so a planning request crosses three business services (Scheduling, Learning Tracking, School Management).
 
 The assistant's path is longer by design: Chat, MCP server, Gateway, Scheduling, and Scheduling asks Chat whether the action was confirmed. Each hop exists for a separate guarantee. The MCP server is the only component allowed to turn a tool call into a business call. The Gateway applies the same delegation policy as for a browser. Scheduling must not trust a confirmation it did not verify with the service that recorded it. The cost is bounded: every hop has its own timeout, the whole assistant run has a 60-second deadline, the action is idempotent by its operation identifier, and an unclear outcome is reconciled later instead of being retried through the chain.

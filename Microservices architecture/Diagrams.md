@@ -1,6 +1,6 @@
 # Architecture Diagrams
 
-**Status:** Proposed architecture.
+**Status:** Implemented locally; diagrams 04 and 07 describe the target Azure deployment, which has not been carried out.
 
 The following diagrams describe the Vairas microservices and MCP-based AI assistant.
 
@@ -90,17 +90,17 @@ flowchart TB
 
 Inter-service HTTPS/REST calls and asynchronous domain events delivered through Azure Service Bus. Solid arrows denote synchronous calls; dashed arrows denote event publication or consumption.
 
-> **Status:** Service Bus uses one topic per publishing service (`vairas.scheduling.events.v1`, `vairas.school.events.v1`, `vairas.learning.events.v1`, `vairas.user.deactivated.v1`, `vairas-vehicle`) with SQL-filtered subscriptions; the per-event addresses in the AsyncAPI files are logical names. The implemented call graph is in [12 — implemented system](assets/diagrams/12-implemented-system.svg).
+> **Status:** Service Bus uses one topic per publishing service (`vairas.scheduling.events.v1`, `vairas.school.events.v1`, `vairas.learning.events.v1`, `vairas.user.deactivated.v1`, `vairas-vehicle`) with SQL-filtered subscriptions; the per-event addresses in the AsyncAPI files are logical names. The graph below is the implemented call graph (the edges follow the HTTP clients in each service (`Integrations/`), checked on 2026-12-03. Vehicle Management publishes to `vairas-vehicle`, which has no consumer yet; the other four topics have two consumer subscriptions each (the local emulator adds one audit subscription per topic).)
 
 [Detailed document](assets/diagrams/03-service-communications.md)
 
 ```mermaid
 flowchart TB
     CHAT["Chat Backend"]
-    MODEL["Azure OpenAI deployment"]
+    MODEL["Azure OpenAI deployment<br/>(local: deterministic double)"]
     MCP["Vairas MCP Server<br/>Tool allowlist and auth context"]
-    GW["YARP Gateway<br/>/api routes"]
-    subgraph CORE["Service-to-service HTTPS / REST"]
+    GW["YARP Gateway<br/>184 public routes"]
+    subgraph CORE["Service-to-service HTTPS / REST (every service also asks Authentication for workload tokens and session validation, and User Management for the caller's profile)"]
         SCHOOL["School Management"]
         USER["User Management"]
         AUTH["Authentication"]
@@ -110,23 +110,35 @@ flowchart TB
         DOC["Document Management"]
         NOTIF["Notifications"]
     end
-    SB{{"Azure Service Bus<br/>topics with filtered subscriptions"}}
+    SB{{"Azure Service Bus<br/>5 topics / 8 consumer subscriptions"}}
     CHAT <-->|Model inference| MODEL
     CHAT -->|MCP tools, delegated user token| MCP
+    CHAT -->|Assistant access| SCHOOL
     MCP -->|Business REST via gateway; principal and school scope| GW
+    MCP -->|Assistant access| SCHOOL
+    MCP -->|Recovery lookup of a confirmed action| SCHED
+    CHAT -->|Caller profile via the Gateway| GW
     GW -->|Authorized API routing| SCHOOL & USER & AUTH & SCHED & VEH & LEARN & DOC & NOTIF
-    USER -->|JWKS, workload tokens, current session validation| AUTH
-    USER -->|Invitation and bootstrap authority validation| SCHOOL
+    USER -->|Profile provisioning authority| SCHOOL
+    SCHOOL -->|Status, role bindings, display names for administrators| USER
+    SCHOOL -->|Two-phase eligibility change, lesson impacts| SCHED
+    SCHOOL -->|Programme applicability, completion evidence| LEARN
+    SCHED -->|Access, snapshots, coordination, draft references| SCHOOL
+    SCHED -->|Vehicle ownership and eligibility| VEH
+    SCHED -->|Planning inputs, training requirement, assessment evidence| LEARN
     SCHED -->|Was this exact lesson action confirmed?| CHAT
-    SCHOOL -->|Profile existence| USER
-    SCHED -->|Enrollment permission| SCHOOL
-    SCHED -->|Vehicle eligibility| VEH
+    VEH -->|Vehicle authority| SCHOOL
     VEH -->|Deactivation Saga block / release| SCHED
-    LEARN -->|Enrollment validation| SCHOOL
-    DOC -->|Contract / enrollment| SCHOOL
+    VEH -->|Teacher binding, user status| USER
+    LEARN -->|Learning authority, roster, planning resources| SCHOOL
+    LEARN -->|Lesson sources, allocations, assessment appointments| SCHED
+    DOC -->|Document authority| SCHOOL
     DOC -->|Profile fields| USER
-    DOC -->|Confirmed training facts| LEARN
-    NOTIF -->|Recipient contacts| USER
+    DOC -->|Evidence and owner decisions| LEARN
+    NOTIF -->|Recipients, school| SCHOOL
+    NOTIF -->|Lesson and assessment sources| SCHED & LEARN
+    NOTIF -->|Notification binding| USER
+    NOTIF -->|Verified e-mail| AUTH
     SCHOOL & USER & SCHED & VEH & LEARN -.->|Publish domain events| SB
     SB -.->|Filtered subscriptions| SCHOOL & SCHED & LEARN & DOC & NOTIF
 ```
@@ -322,9 +334,9 @@ flowchart TB
 
 ## 08. Database Ownership
 
-Eight independently owned PostgreSQL databases and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys.
+Nine independently owned PostgreSQL databases (eight business services and the Chat Backend) and service credentials on one proposed PostgreSQL Flexible Server. Each service has its own roles: `<prefix>_migration` owns the schema, `<prefix>_runtime` is what the service runs with, and some services add a worker, outbox or delivery role; Scheduling adds `v_scheduling_reservation_authority` for the cross-school availability read and Chat adds `vairas_chat_operator`. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys.
 
-> **Status:** Implemented with nine databases: the eight shown plus the Chat Backend database (conversations, runs, tool invocations, confirmations). Each service has separate roles for migration and runtime, and where needed for outbox delivery.
+> **Status:** Implemented with the nine databases shown; the Chat Backend database holds conversations, runs, tool invocations and confirmations. Each service has separate roles for migration and runtime, and where needed for outbox delivery.
 
 [Detailed document](assets/diagrams/08-database-ownership.md)
 
@@ -339,15 +351,17 @@ flowchart TB
         DDB[("Document DB")]
         ADB[("Authentication DB")]
         NDB[("Notifications DB")]
+        CDB[("Chat DB")]
     end
-    U["User Management"] -->|user_db_role| UDB
-    SM["School Management"] -->|school_db_role| SDB
-    S["Scheduling"] -->|scheduling_db_role| BDB
-    V["Vehicle Management"] -->|vehicle_db_role| VDB
-    L["Learning Tracking"] -->|learning_db_role| LDB
-    D["Document Management"] -->|document_db_role| DDB
-    A["Authentication"] -->|auth_db_role| ADB
-    N["Notifications"] -->|notifications_db_role| NDB
+    U["User Management"] -->|v_user_management_runtime| UDB
+    SM["School Management"] -->|v_school_management_runtime| SDB
+    S["Scheduling"] -->|v_scheduling_runtime| BDB
+    V["Vehicle Management"] -->|v_vehicle_management_runtime| VDB
+    L["Learning Tracking"] -->|v_learning_tracking_runtime| LDB
+    D["Document Management"] -->|v_document_management_runtime| DDB
+    A["Authentication"] -->|v_authentication_runtime| ADB
+    N["Notifications"] -->|v_notifications_runtime| NDB
+    C["Chat Backend"] -->|vairas_chat_runtime| CDB
     NOTE["No access to another service DB<br/>Cross-service IDs are logical only"]
     NOTE -.-> PG
 ```
@@ -466,7 +480,7 @@ sequenceDiagram
 
     alt Read tool (lessons, enrollments, progress, free slots)
         Chat->>MCP: tools/call with delegated token
-        MCP->>Owner: REST through Gateway; owner authorizes the real user
+        MCP->>Owner: REST through Gateway, owner authorizes the real user
         Owner-->>MCP: Facts
         MCP-->>Chat: Schema-validated result
         Chat->>LLM: Tool result

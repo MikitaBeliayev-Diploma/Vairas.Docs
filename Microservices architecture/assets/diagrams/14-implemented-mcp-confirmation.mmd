@@ -8,12 +8,19 @@ sequenceDiagram
   Web->>Chat: Scoped message
   Chat->>MCP: Delegated preview arguments
   MCP->>Owner: Authorized preview
-  Owner-->>Web: Advisory preview, no business write
+  Owner-->>MCP: Advisory preview, no business write
+  MCP-->>Chat: Preview
+  Chat->>Chat: Store exact arguments, digest and 5-minute expiry
+  Chat-->>Web: Preview to review
   Human->>Web: Review exact details and explicitly confirm
   Web->>Chat: Exact preview/fingerprint/operation consent
   Chat->>Chat: Expiry, session, chain, integrity and replay checks
+  Chat->>MCP: Repeat the preview (a difference ends in 409 PREVIEW_STALE)
   Chat->>MCP: Confirmed action delegation
   MCP->>Owner: Exact confirmed action
+  Owner->>Chat: Was this exact action confirmed?
+  Chat-->>Owner: Confirmation evidence
   Owner->>Owner: Current rules/resources and atomic reservations
-  Owner-->>Chat: Committed / rejected / reconciliation pending
-  Chat-->>Web: Authoritative outcome
+  Owner-->>MCP: Committed / rejected
+  MCP-->>Chat: Owner receipt
+  Chat-->>Web: Authoritative outcome (or Unknown, settled later by recovery)

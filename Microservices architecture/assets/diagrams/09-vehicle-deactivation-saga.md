@@ -12,8 +12,10 @@ Vehicle Management coordinates a vehicle deactivation or reactivation with a Sch
 | `ApplyingVehicleState` | Authority and the block are re-verified; the vehicle state and the outbox event are written in one transaction |
 | `ReleasingBlock` | Reactivation: the block is released after the vehicle is active. Deactivation: the block is given back after a final refusal |
 | `Completed` | The requested state is in effect |
-| `Rejected` | Scheduling found lessons that still use the vehicle, or the change was refused for good; the vehicle is unchanged |
-| `NeedsRecovery` | A step failed transiently; it is retried from the same step with exponential back-off (up to 5 minutes) |
+| `Rejected` | Scheduling found lessons that still use the vehicle, the vehicle already has an active block (`VEHICLE_ALREADY_BLOCKED`), or the change was refused for good; the vehicle is unchanged |
+| `NeedsRecovery` | A step failed transiently; it is retried from the same step with exponential back-off (at most about 4.5 minutes between attempts) |
+
+Before blocking, Scheduling asks Vehicle Management to confirm the vehicle's ownership; each step first reads the outcome by operation and only then sends the command. The Scheduling steps need `Scheduling:Enabled` in Vehicle Management and `VehicleDeactivated` is published only with `Workers:OutboxEnabled`; both are off in the service's settings and on in the local stack.
 
 Implementation: `Vairas.VehicleManagement.Business/StateChangeProcessor.cs`, `Vairas.Scheduling.Business/GateService.cs`. Contract: [ADR-007](../../../Communication/Api/docs/ADR-007-saga-rest-contracts.md).
 

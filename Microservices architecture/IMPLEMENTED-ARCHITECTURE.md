@@ -79,6 +79,7 @@ sequenceDiagram
   Gateway->>Auth: Rotate exact refresh token
   Auth->>Auth: Atomic consume predecessor / create successor
   Auth-->>Web: New token pair or safe rejection
+  Note over Web,Gateway: no connection, 429, 502 or 503 on reload: retried after Retry-After (each wait at most 25 s, up to 4 tries), the unused refresh token is kept
 ```
 
 ```mermaid
@@ -92,18 +93,25 @@ sequenceDiagram
   Web->>Chat: Scoped message
   Chat->>MCP: Delegated preview arguments
   MCP->>Owner: Authorized preview
-  Owner-->>Web: Advisory preview, no business write
+  Owner-->>MCP: Advisory preview, no business write
+  MCP-->>Chat: Preview
+  Chat->>Chat: Store exact arguments, digest and 5-minute expiry
+  Chat-->>Web: Preview to review
   Human->>Web: Review exact details and explicitly confirm
   Web->>Chat: Exact preview/fingerprint/operation consent
   Chat->>Chat: Expiry, session, chain, integrity and replay checks
+  Chat->>MCP: Repeat the preview (a difference ends in 409 PREVIEW_STALE)
   Chat->>MCP: Confirmed action delegation
   MCP->>Owner: Exact confirmed action
+  Owner->>Chat: Was this exact action confirmed?
+  Chat-->>Owner: Confirmation evidence
   Owner->>Owner: Current rules/resources and atomic reservations
-  Owner-->>Chat: Committed / rejected / reconciliation pending
-  Chat-->>Web: Authoritative outcome
+  Owner-->>MCP: Committed / rejected
+  MCP-->>Chat: Owner receipt
+  Chat-->>Web: Authoritative outcome (or Unknown, settled later by recovery)
 ```
 
-Chat and MCP confirmed writes are disabled by default. The synthetic profile enables ConfirmedLessonActionsV1. Replicated delegation policies remain synchronized; no shared business-logic library is introduced. Audience, school/session binding, delegation chain, expiry, exact payload, human consent, replay and idempotency remain server responsibilities.
+Confirmed lesson actions (US-019) are switched by `ConfirmedLessonActionsEnabled` in Authentication, Chat, MCP and Scheduling; the setting defaults to on in each service. Authentication additionally issues delegated tokens only with `Authentication:Delegation:Enabled`, which defaults to off, so the assistant as a whole must be enabled per deployment. The local stack enables delegation and turns confirmed actions on in Authentication in e2e mode. Chat's switch answers 503 `LESSON_ACTIONS_DISABLED`; if only Authentication, MCP or Scheduling has it off, the execution is refused downstream and Chat records the outcome as `Unknown` (`EXECUTION_OUTCOME_UNKNOWN`), which recovery settles. A conversation uses confirmed actions only with the execution profile ConfirmedLessonActionsV1. Replicated delegation policies remain synchronized; no shared business-logic library is introduced. Audience, school/session binding, delegation chain, expiry, exact payload, human consent, replay and idempotency remain server responsibilities.
 
 ## Scheduling, learning and documents
 
@@ -111,13 +119,13 @@ Editable Draft Input Set â†’ immutable validated request â†’ unconfirm
 
 School owns enrollment/group/programme association and its durable Scheduling gate. Learning revalidates that association before pinning the exact programme version. Partial failures remain pending/rejected and recover using the same operation identity. The UI verifies both authoritative outcomes.
 
-Physical completion, validated teaching facts and credited training are separate. Practical credit is zero until instructor and student confirm the same current version. Corrections/disputes invalidate obsolete confirmation/readiness. Theory uses historical rosters, not current membership. Automated readiness and human approval are separate; historical review echoes the authoritative invalidation timestamp.
+Physical completion, validated teaching facts and credited training are separate. Practical credit is zero until instructor and student confirm the same current version. A party that has confirmed a version can neither confirm it again nor dispute it (409 `CONFIRMATION_NOT_PENDING`); a wrong record is corrected by a new version, which asks both parties again. Corrections/disputes invalidate obsolete confirmation/readiness. Theory uses historical rosters, not current membership. Automated readiness and human approval are separate; historical review echoes the authoritative invalidation timestamp.
 
 Document states distinguish Prepared, human-reviewed, PublishedReview and PublishedReady. Immutable artifacts trace to evidence snapshots. Manual external reporting records an administrator declaration, not Regitra acknowledgement. No direct Regitra integration exists.
 
 ## Runtime and limitations
 
-The isolated local runtime contains PostgreSQL 17, Service Bus Emulator plus SQL dependency, Azurite, ClamAV, all APIs, HTTPS and synthetic mail/model doubles. Generated Compose, broker settings, credentials, certificates and volumes remain outside repositories. Service READMEs describe their runtime dependencies and configuration.
+The isolated local runtime contains PostgreSQL 17, Azurite, ClamAV, all APIs over HTTPS and the synthetic model double; in e2e mode it adds the Service Bus Emulator with its SQL dependency and the synthetic mail doubles. Broker publication, outboxes and several workers are off in the services' own settings and are switched on by the local configuration. Generated Compose, broker settings, credentials, certificates and volumes remain outside repositories. Service READMEs describe their runtime dependencies and configuration.
 
 Synthetic local evidence does not establish production availability, GDPR/legal approvals, real-model quality or cloud deployment. Historical Azure/Foundry/fleet-maintenance diagrams remain proposals where they differ from this document. All measurable NFRs and governance gates require separate evidence.
 
@@ -125,9 +133,23 @@ Synthetic local evidence does not establish production availability, GDPR/legal 
 
 - **Assistant.** The system prompt is loaded from versioned template files; the model can read the school schedule for an administrator and prepare bookings and moves of practical and theory lessons; the school audit names requester, channel and confirmer. Architecture and sequence: diagrams 10 and 11.
 - **Vehicle deactivation Saga.** A deactivation refused for good after its block was acquired gives the block back (`CompensateFailedTransition`) and ends `Rejected`. Diagram 09.
-- **Events.** School Management publishes `StudentAssignedToGroup`, `StudentRemovedFromGroup`, `TeacherAssignedToGroup` and `SchoolMembershipEnded`. Scheduling events carry the caller's correlation ID and trace context through the outbox (diagram 06 now holds for Scheduling as drawn).
-- **Observability.** All eleven services export OpenTelemetry traces and metrics over OTLP, including Service Bus publish and process spans. The local stack runs a collector with the Jaeger UI on `http://localhost:16686`; Azure Monitor is the target after deployment (diagram 07).
+- **Events.** School Management publishes `StudentAssignedToGroup`, `StudentRemovedFromGroup`, `TeacherAssignedToGroup` and `SchoolMembershipEnded`; no service subscribes to them yet. Scheduling events carry the caller's correlation ID and trace context through the outbox (diagram 06 now holds for Scheduling as drawn).
+- **Observability.** All eleven services export OpenTelemetry traces and metrics over OTLP, including Service Bus publish and process spans. Locally Jaeger (`http://localhost:16686`) receives OTLP directly and shows the traces; metrics are exported but not stored locally. Azure Monitor is the target after deployment (diagram 07).
 - **Mandatory rules** are imported from a versioned catalogue by the schema owner.
 - **Capacity of the assistant path.** Authentication remembers a verified workload secret for ten minutes; the Gateway does not count the platform's own workloads against the per-address limit (`Gateway:WorkloadAddresses`).
 
 Design choice worth knowing: Scheduling serializes every write transaction with one advisory lock (`pg_advisory_xact_lock` in `SchedulingStore`). It makes cross-school conflict checks trivially consistent and removes whole classes of races; the price is that write throughput of Scheduling is bounded by one transaction at a time. Reads are not affected.
+
+## Implemented since 2026-12-02
+
+- **Names of people for the school administrator.** School Management reads display names from User Management (`POST internal/v1/users/names`, workload scope `profiles.names.read`, requested in a separate token so that a deployment without it loses only the names) and answers `GET /schools/{id}/people` to a current administrator only; the school-wide enrollment list carries `studentName` for the administrator. Instructors, learners and a platform operator without membership see short references. No contacts are returned.
+- **Identity holds (AC-087).** A hold on an enrollment blocks new allocations only (booking, rescheduling, previews, planning, availability); reading and completing existing lessons continue. Only an administrator is told `IDENTITY_UNRESOLVED`.
+- **Readiness decision history (AC-064).** `GET /student-trainings/{id}/readiness-decisions` lists every decision with actor, time, reason, basis and later invalidation.
+- **Instructor of a lesson.** The instructor named by the latest valid state of a lesson is connected to that learner for the record and progress, also without a group assignment. The school's `Assessor` permission is the school-wide assessor assignment (US-024).
+- **Scheduling drafts.** Problems named by the owners (programme, references, period, vehicles) are kept with the draft as advice; the submission asks again. The cross-school reservation authority failing is 503 `RESERVATION_AUTHORITY_UNAVAILABLE`. Availability is a staff function.
+- **Notifications.** Templates per audience (all, learners, instructors); administrators list recent notifications with their delivery state, without text or address.
+- **Assistant audit.** Filtered by outcome, tool and operation; pages are bounded by the pair of request time and operation.
+- **Time between containers.** Delegated tokens (MCP, token exchange) keep a strict expiry but accept a start up to 30 seconds ahead, like every other service; Chat never records a finish time before the start. Containers started together can briefly disagree about the time.
+- **Rate limits.** The Gateway has 184 public routes (182 under `/api`, 2 under `/.well-known`) and limits per minute 300 requests per client address, 20 for the anonymous authentication routes per address (login, refresh, registration, challenges, OIDC) and 120 per signed-in user. Owners add their own limits: the Chat Backend accepts 20 messages per minute per user; Authentication 30 per minute per caller address on `/api/v1/auth/*` and 600 on `connect/token`; Learning Tracking 300 and Document Management 120 per user; MCP 120 per user; Scheduling limits availability searches per user and per school. Gateway timeouts: 30 s for APIs, 120 s for file transfer, 75 s for assistant messages (504 `UPSTREAM_TIMEOUT`).
+- **Documents.** Generated journals and reports are read by administrators only; a learner reads their own published training contract.
+
