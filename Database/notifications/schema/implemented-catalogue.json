@@ -784,6 +784,16 @@
     },
     {
       "table_schema": "notifications",
+      "table_name": "notification_template",
+      "ordinal_position": 10,
+      "column_name": "audience",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": "'All'::character varying",
+      "character_maximum_length": 12
+    },
+    {
+      "table_schema": "notifications",
       "table_name": "notification_work",
       "ordinal_position": 1,
       "column_name": "school_id",
@@ -1133,6 +1143,13 @@
     {
       "schema_name": "notifications",
       "table_name": "notification_template",
+      "conname": "nt_audience",
+      "contype": "c",
+      "definition": "CHECK (((audience)::text = ANY ((ARRAY['All'::character varying, 'Student'::character varying, 'Teacher'::character varying])::text[])))"
+    },
+    {
+      "schema_name": "notifications",
+      "table_name": "notification_template",
       "conname": "nt_content",
       "contype": "c",
       "definition": "CHECK (((length(TRIM(BOTH FROM subject_template)) > 0) AND (length(TRIM(BOTH FROM body_template)) > 0)))"
@@ -1277,7 +1294,7 @@
       "tablename": "notification_template",
       "indexname": "nt_one_active",
       "tablespace": null,
-      "indexdef": "CREATE UNIQUE INDEX nt_one_active ON notifications.notification_template USING btree (school_id, notification_type) WHERE ((status)::text = 'Active'::text)"
+      "indexdef": "CREATE UNIQUE INDEX nt_one_active ON notifications.notification_template USING btree (school_id, notification_type, audience) WHERE ((status)::text = 'Active'::text)"
     },
     {
       "schemaname": "notifications",
@@ -1304,31 +1321,19 @@
   "policies": [
     {
       "schemaname": "notifications",
-      "tablename": "notification_template",
-      "policyname": "tenant",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "public"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "notifications",
-      "tablename": "notification_operation",
-      "policyname": "tenant",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "public"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "notifications",
       "tablename": "notification",
+      "policyname": "tenant",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "notifications",
+      "tablename": "notification_delivery_attempt",
       "policyname": "tenant",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -1352,7 +1357,19 @@
     },
     {
       "schemaname": "notifications",
-      "tablename": "notification_delivery_attempt",
+      "tablename": "notification_operation",
+      "policyname": "tenant",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('app.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "notifications",
+      "tablename": "notification_template",
       "policyname": "tenant",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -1366,15 +1383,21 @@
   "rowLevelSecurity": [
     {
       "schema_name": "notifications",
-      "table_name": "notification_template",
+      "table_name": "notification",
       "enabled": true,
       "forced": true
     },
     {
       "schema_name": "notifications",
-      "table_name": "schema_history",
-      "enabled": false,
-      "forced": false
+      "table_name": "notification_delivery_attempt",
+      "enabled": true,
+      "forced": true
+    },
+    {
+      "schema_name": "notifications",
+      "table_name": "notification_inbox",
+      "enabled": true,
+      "forced": true
     },
     {
       "schema_name": "notifications",
@@ -1390,7 +1413,7 @@
     },
     {
       "schema_name": "notifications",
-      "table_name": "notification",
+      "table_name": "notification_template",
       "enabled": true,
       "forced": true
     },
@@ -1402,29 +1425,12 @@
     },
     {
       "schema_name": "notifications",
-      "table_name": "notification_inbox",
-      "enabled": true,
-      "forced": true
-    },
-    {
-      "schema_name": "notifications",
-      "table_name": "notification_delivery_attempt",
-      "enabled": true,
-      "forced": true
+      "table_name": "schema_history",
+      "enabled": false,
+      "forced": false
     }
   ],
   "relationships": [
-    {
-      "child_schema": "notifications",
-      "child_table": "notification_delivery_attempt",
-      "parent_schema": "notifications",
-      "parent_table": "notification",
-      "conname": "notification_delivery_attempt_school_id_notification_id_fkey",
-      "child_columns": [
-        "school_id",
-        "notification_id"
-      ]
-    },
     {
       "child_schema": "notifications",
       "child_table": "notification",
@@ -1434,6 +1440,17 @@
       "child_columns": [
         "school_id",
         "template_id"
+      ]
+    },
+    {
+      "child_schema": "notifications",
+      "child_table": "notification_delivery_attempt",
+      "parent_schema": "notifications",
+      "parent_table": "notification",
+      "conname": "notification_delivery_attempt_school_id_notification_id_fkey",
+      "child_columns": [
+        "school_id",
+        "notification_id"
       ]
     },
     {

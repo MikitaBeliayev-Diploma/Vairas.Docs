@@ -2,7 +2,7 @@
 
 Versioned curricula, confirmed practical records, teacher-confirmed attendance, derived progress, assessor readiness and immutable journal/completion evidence.
 
-Generated from `Communication/Api/learning-tracking.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 46 operations.
+Generated from `Communication/Api/learning-tracking.openapi.yaml` by `tools/publish_openapi.py`; do not edit by hand. 47 operations.
 
 Server: `https://localhost:7500` — Local stack started by Backend/local/stack.py; replace with the deployed origin.
 
@@ -47,6 +47,7 @@ Server: `https://localhost:7500` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/student-trainings/{enrollmentId}/progress` | [getStudentProgress](#getstudentprogress) | Get derived current hours, deficits, pending records and verification state. |
 | POST | `/api/v1/student-trainings/{enrollmentId}/readiness-evaluations` | [evaluateReadiness](#evaluatereadiness) | Evaluate the selected final assessment's formal pre-assessment prerequisites. |
 | POST | `/api/v1/student-trainings/{enrollmentId}/readiness-decisions` | [decideReadiness](#decidereadiness) | Qualified assessor records a separate decision after current prerequisite validation. |
+| GET | `/api/v1/student-trainings/{enrollmentId}/readiness-decisions` | [listReadinessDecisions](#listreadinessdecisions) | Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first. |
 | GET | `/api/v1/student-trainings/{enrollmentId}/readiness` | [getReadiness](#getreadiness) | Read current evaluations, decisions and invalidation state. |
 | POST | `/api/v1/student-trainings/{enrollmentId}/assessments` | [recordAssessmentResult](#recordassessmentresult) | Record a performed assessment attempt separately from scheduling and readiness. |
 | GET | `/api/v1/student-trainings/{enrollmentId}/assessments` | [getAssessmentResults](#getassessmentresults) | Read each attempt's latest result with current historical validity. |
@@ -2473,6 +2474,53 @@ Response 200
   "invalidated": true,
   "decisionInvalidatedAt": "2026-12-01T10:00:00Z"
 }
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "c096cfcd-6e3f-57f6-ba0f-d2c6c5a549af"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### listReadinessDecisions
+
+`GET /api/v1/student-trainings/{enrollmentId}/readiness-decisions`
+
+Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `enrollmentId` | path | yes | string (uuid) |
+| `schoolId` | query | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "decisionId": "929355ea-fc12-55b1-9317-677e5d88a939",
+    "readinessId": "e8f16bf3-756d-500f-b5d9-457041def0ba",
+    "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+    "evaluationId": "e0eb2f2b-cbb2-5ac1-b26f-f765d0722083",
+    "decision": "Approved",
+    "reason": "Agreed with the learner.",
+    "actorId": "204dde1c-d19c-5fe9-b7b7-c909fe31706d",
+    "decidedAt": "2026-12-01T10:00:00Z",
+    "authorityBasis": "example",
+    "current": true,
+    "invalidatedAt": "2026-12-01T10:00:00Z",
+    "invalidationReason": "Agreed with the learner."
+  }
+]
 ```
 
 Response 409

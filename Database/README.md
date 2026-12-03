@@ -38,3 +38,14 @@ Fixed status/type vocabularies are created through enum/CHECK definitions. Conte
 | Higher-grade features: indexes, views, triggers or procedures, personal-data masking | `docs/database-optimizations.md`, DDL and security documentation; availability differs by service |
 
 DDL, migrations, role/bootstrap SQL and seed scripts are submission materials and remain here. Executable test suites, validation utilities and their dependencies are maintained outside the documentation repository. A documented schema or role definition is not proof that a live application uses it; the expert demonstration must show the installed schema and restricted runtime identity. Synthetic data avoids real personal data in examples; it is not production masking.
+
+## Regenerating the implemented schema documents
+
+With the local stack running (`py -3 local/stack.py start` in `Backend/`), from `Documentation/`:
+
+```
+py -3 tools/export_implemented_schema.py <service>          # e.g. notifications
+npx @mermaid-js/mermaid-cli -i Database/<service>/schema/implemented-erd.mmd -o Database/<service>/schema/implemented-erd.svg -b white
+```
+
+The first command rewrites `schema/implemented-catalogue.json`, `schema/implemented-schema.sql`, `schema/implemented-erd.mmd` and `docs/implemented-data-dictionary.md` from the migrated database (schema only, no rows); the second renders the diagram.

@@ -4887,6 +4887,118 @@
             "bearerAuth": []
           }
         ]
+      },
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first.",
+        "operationId": "listReadinessDecisions",
+        "parameters": [
+          {
+            "name": "enrollmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "schoolId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessDecisionHistoryItem"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessDecisionHistoryItem"
+                  }
+                },
+                "example": [
+                  {
+                    "decisionId": "929355ea-fc12-55b1-9317-677e5d88a939",
+                    "readinessId": "e8f16bf3-756d-500f-b5d9-457041def0ba",
+                    "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+                    "programVersionId": "801a0ab9-f04f-5bef-bed6-91c7a2763285",
+                    "evaluationId": "e0eb2f2b-cbb2-5ac1-b26f-f765d0722083",
+                    "decision": "Approved",
+                    "reason": "Agreed with the learner.",
+                    "actorId": "204dde1c-d19c-5fe9-b7b7-c909fe31706d",
+                    "decidedAt": "2026-12-01T10:00:00Z",
+                    "authorityBasis": "example",
+                    "current": true,
+                    "invalidatedAt": "2026-12-01T10:00:00Z",
+                    "invalidationReason": "Agreed with the learner."
+                  }
+                ]
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReadinessDecisionHistoryItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "401": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "403": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "404": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "409": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "content": {
+              "application/problem+json": {
+                "example": {
+                  "type": "about:blank",
+                  "title": "The operation conflicts with the current state.",
+                  "status": 409,
+                  "code": "REVISION_CONFLICT",
+                  "correlationId": "c096cfcd-6e3f-57f6-ba0f-d2c6c5a549af"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          },
+          "503": {
+            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/student-trainings/{enrollmentId}/readiness": {
@@ -8236,6 +8348,79 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ReadinessDecisionHistoryItem": {
+        "required": [
+          "decisionId",
+          "readinessId",
+          "definitionVersionId",
+          "programVersionId",
+          "evaluationId",
+          "decision",
+          "reason",
+          "actorId",
+          "decidedAt",
+          "authorityBasis",
+          "current",
+          "invalidatedAt",
+          "invalidationReason"
+        ],
+        "type": "object",
+        "properties": {
+          "decisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readinessId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "definitionVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "programVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "evaluationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorityBasis": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "invalidatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "invalidationReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

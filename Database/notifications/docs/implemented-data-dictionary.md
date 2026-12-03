@@ -1,6 +1,6 @@
 # Implemented data dictionary — notifications
 
-Observed synthetic PostgreSQL database: `vairas_notifications`. Exported from migrated local runtime on 2026-11-25. Schema-only evidence; no business rows are included.
+Observed synthetic PostgreSQL database: `vairas_notifications`. Exported from migrated local runtime on 2026-12-03. Schema-only evidence; no business rows are included.
 
 Migrations in the owning service remain the schema evolution authority. Existing design dictionaries are preserved separately. Cross-service UUID references are not physical foreign keys unless listed below.
 
@@ -84,6 +84,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | notifications | notification_template | revision | int8 | NO | 1 |  |
 | notifications | notification_template | created_at | timestamptz | NO |  |  |
 | notifications | notification_template | updated_at | timestamptz | NO |  |  |
+| notifications | notification_template | audience | varchar | NO | 'All'::character varying | 12 |
 | notifications | notification_work | school_id | uuid | NO |  |  |
 | notifications | notification_work | notification_id | uuid | NO |  |  |
 | notifications | notification_work | status | varchar | NO |  | 20 |
@@ -135,6 +136,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | notifications.notification_retention_run | notification_retention_run_pkey | PRIMARY KEY (run_id) |
 | notifications.notification_retention_run | notification_retention_run_reason_check | CHECK ((length(TRIM(BOTH FROM reason)) > 0)) |
 | notifications.notification_template | notification_template_pkey | PRIMARY KEY (school_id, template_id) |
+| notifications.notification_template | nt_audience | CHECK (((audience)::text = ANY ((ARRAY['All'::character varying, 'Student'::character varying, 'Teacher'::character varying])::text[]))) |
 | notifications.notification_template | nt_content | CHECK (((length(TRIM(BOTH FROM subject_template)) > 0) AND (length(TRIM(BOTH FROM body_template)) > 0))) |
 | notifications.notification_template | nt_revision_time | CHECK (((revision > 0) AND (updated_at >= created_at))) |
 | notifications.notification_template | nt_status | CHECK (((status)::text = ANY ((ARRAY['Active'::character varying, 'Archived'::character varying])::text[]))) |
@@ -160,7 +162,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | notifications.notification_operation | notification_operation_pkey | CREATE UNIQUE INDEX notification_operation_pkey ON notifications.notification_operation USING btree (school_id, operation_id) |
 | notifications.notification_retention_run | notification_retention_run_pkey | CREATE UNIQUE INDEX notification_retention_run_pkey ON notifications.notification_retention_run USING btree (run_id) |
 | notifications.notification_template | notification_template_pkey | CREATE UNIQUE INDEX notification_template_pkey ON notifications.notification_template USING btree (school_id, template_id) |
-| notifications.notification_template | nt_one_active | CREATE UNIQUE INDEX nt_one_active ON notifications.notification_template USING btree (school_id, notification_type) WHERE ((status)::text = 'Active'::text) |
+| notifications.notification_template | nt_one_active | CREATE UNIQUE INDEX nt_one_active ON notifications.notification_template USING btree (school_id, notification_type, audience) WHERE ((status)::text = 'Active'::text) |
 | notifications.notification_work | notification_work_pkey | CREATE UNIQUE INDEX notification_work_pkey ON notifications.notification_work USING btree (school_id, notification_id) |
 | notifications.notification_work | nw_due | CREATE INDEX nw_due ON notifications.notification_work USING btree (available_at, school_id, notification_id) |
 | notifications.schema_history | schema_history_pkey | CREATE UNIQUE INDEX schema_history_pkey ON notifications.schema_history USING btree (version) |
@@ -169,13 +171,13 @@ Migrations in the owning service remain the schema evolution authority. Existing
 
 | Schema / table | Enabled | Forced |
 |---|---|---|
-| notifications.notification_template | True | True |
-| notifications.schema_history | False | False |
+| notifications.notification | True | True |
+| notifications.notification_delivery_attempt | True | True |
+| notifications.notification_inbox | True | True |
 | notifications.notification_operation | True | True |
 | notifications.notification_retention_run | False | False |
-| notifications.notification | True | True |
+| notifications.notification_template | True | True |
 | notifications.notification_work | False | False |
-| notifications.notification_inbox | True | True |
-| notifications.notification_delivery_attempt | True | True |
+| notifications.schema_history | False | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

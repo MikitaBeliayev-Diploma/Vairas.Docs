@@ -88,6 +88,7 @@ erDiagram
     int8 revision
     timestamptz created_at
     timestamptz updated_at
+    varchar audience
   }
   notifications_notification_work {
     uuid school_id
@@ -101,6 +102,6 @@ erDiagram
     text checksum
     timestamptz applied_at
   }
-  notifications_notification ||--o{ notifications_notification_delivery_attempt : "notification_delivery_attempt_school_id_notification_id_fkey"
   notifications_notification_template o|--o{ notifications_notification : "notification_school_id_template_id_fkey"
+  notifications_notification ||--o{ notifications_notification_delivery_attempt : "notification_delivery_attempt_school_id_notification_id_fkey"
   notifications_notification ||--o{ notifications_notification_work : "notification_work_school_id_notification_id_fkey"

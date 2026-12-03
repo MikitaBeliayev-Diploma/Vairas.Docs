@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ePx9VuwarTlF5Et3eRA6QbKdhtVYsjemC4chVURCayh4biYvRO1LXiz2UOX0fmH
+\restrict ZkKeE6zm2YYDyObeXAJ9IRuHFpMbUgp6sYkvhwYu9GN1OX4WkVG48OH5bxUfsr1
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -24,13 +24,6 @@ SET row_security = off;
 --
 
 CREATE SCHEMA notifications;
-
-
---
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
---
-
--- *not* creating schema, since initdb creates it
 
 
 --
@@ -266,6 +259,8 @@ CREATE TABLE notifications.notification_template (
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
+    audience character varying(12) DEFAULT 'All'::character varying NOT NULL,
+    CONSTRAINT nt_audience CHECK (((audience)::text = ANY ((ARRAY['All'::character varying, 'Student'::character varying, 'Teacher'::character varying])::text[]))),
     CONSTRAINT nt_content CHECK (((length(TRIM(BOTH FROM subject_template)) > 0) AND (length(TRIM(BOTH FROM body_template)) > 0))),
     CONSTRAINT nt_revision_time CHECK (((revision > 0) AND (updated_at >= created_at))),
     CONSTRAINT nt_status CHECK (((status)::text = ANY ((ARRAY['Active'::character varying, 'Archived'::character varying])::text[]))),
@@ -416,7 +411,7 @@ CREATE INDEX notification_status_next_attempt_at_scheduled_at_idx ON notificatio
 -- Name: nt_one_active; Type: INDEX; Schema: notifications; Owner: -
 --
 
-CREATE UNIQUE INDEX nt_one_active ON notifications.notification_template USING btree (school_id, notification_type) WHERE ((status)::text = 'Active'::text);
+CREATE UNIQUE INDEX nt_one_active ON notifications.notification_template USING btree (school_id, notification_type, audience) WHERE ((status)::text = 'Active'::text);
 
 
 --
@@ -561,5 +556,5 @@ CREATE POLICY tenant ON notifications.notification_template USING ((school_id = 
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ePx9VuwarTlF5Et3eRA6QbKdhtVYsjemC4chVURCayh4biYvRO1LXiz2UOX0fmH
+\unrestrict ZkKeE6zm2YYDyObeXAJ9IRuHFpMbUgp6sYkvhwYu9GN1OX4WkVG48OH5bxUfsr1
 
