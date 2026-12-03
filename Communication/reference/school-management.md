@@ -1341,7 +1341,10 @@ Response 200
 {
   "allowed": true,
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572"
+  "actorUserId": "d32b8f93-0037-5958-add7-d8b6cd80b572",
+  "ineligibleTeacherIds": [
+    "f9e26557-9245-5a21-ab3b-d7fd38885d47"
+  ]
 }
 ```
 
