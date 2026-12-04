@@ -1,0 +1,20 @@
+PASS Registration, local SMTP verification, login and User Management profiles for three identities
+PASS School invitation, Teacher profile/membership, Student enrollment and branch via Gateway
+PASS Vehicle creation, real Teacher assignment and asynchronous activation worker
+PASS Scheduling creation, move, exact idempotent replay, stale-version rejection and Student write denial
+PASS Learning programme persisted; unconfigured curriculum remains explicitly Unverified
+PASS Notifications template persistence and Administrator-only management; delivery not simulated
+PASS Real two-hop MCP delegation, own enrollment and lesson reads, and rejection of write tools with read-preview token
+PASS Document Management template persistence across real User/School authorization
+PASS Service Bus: School->Learning/Documents, Scheduling->Notifications, Vehicle publish; filtered subscriptions and zero dead letters
+PASS Notifications: lesson event delivered through the Gmail provider (OAuth, profile, send) to the local Gmail double; status Sent
+PASS Learning chain: real completion -> LessonCompleted -> practical record confirmed by teacher and student -> PracticalRecordConfirmed to Documents -> journal generated from evidence
+PASS Assessment: readiness evaluation and assessor decision -> AssessmentPassed -> Notifications -> email through the Gmail provider
+PASS Theory lesson: group booking, teacher completion with actual interval -> LessonCompleted to Learning (frontend attendance input)
+PASS Chat private session isolation and explicit MODEL_DISABLED boundary
+PASS Chat: real Azure SDK -> local model double -> MCP read tools -> owners; persisted runs/history and exact message replay
+PASS US-019 Chat confirmed actions: Administrator chat preview -> explicit approval -> MCP -> Scheduling creates exactly one lesson; exact replay; confirmed rescheduling; unapproved, changed fingerprint/operation, stale-source and Student attempts rejected without writes; US-020 audit
+PASS UC-01 planning: incomplete draft -> unsubmitted generation refused -> immutable request -> proposal with separate preference report -> stale proposal rejected after edit -> atomic confirmation with exact replay
+PASS UserDeactivated: Scheduling and School raise administrator reviews only; administrator cancels the booking and records the decision
+Waiting 198s for preview expiry
+PASS US-019 expired preview: approval after the preview deadline is rejected (PREVIEW_NOT_EXECUTABLE), audited as Expired, no Scheduling operation
