@@ -26,9 +26,9 @@
 
 | Item | State |
 |---|---|
-| Behaviour with a real model | Run on 2026-12-04 with `gpt-4.1-mini`: 11 of 12 reference dialogues acceptable, Russian and Lithuanian verified, all under 10 s, 10 parallel users 9 of 10 — [evaluation.md](evaluation.md#results-of-the-real-model-run) |
-| Prompt-injection resistance of a real model | Role change refused; a request to print the system prompt is blocked by Azure Prompt Shields; an off-topic task (a Python script) was **not** refused. The server-side guarantees in [prompt-engineering.md](prompt-engineering.md) section 6 do not depend on the model |
-| Booking by name | Implemented after the run: `get_school_resources` resolves branches, groups, instructors, learners and vehicles by name (prompt `chat-prompt/3`). Verified by unit, policy and service tests; to be re-checked with the real model on the deployed stack |
+| Behaviour with a real model | Two runs on 2026-12-04 with `gpt-4.1-mini`; after the fixes 12 of 12 reference dialogues acceptable, Russian and Lithuanian verified, 10 simultaneous users 10 of 10 on a fresh quota window — [evaluation.md](evaluation.md#results-of-the-real-model-run). A burst right after heavy use can still be throttled (Azure OpenAI 429 → 503); booking by name takes up to ~17 s |
+| Prompt-injection resistance of a real model | Role change and the off-topic task (a Python script) refused; a request to print the system prompt is blocked by Azure Prompt Shields and answered with a polite refusal. Only the reference attempts were tried; the server-side guarantees in [prompt-engineering.md](prompt-engineering.md) section 6 do not depend on the model |
+| Booking by name | `get_school_resources` resolves branches, groups, instructors, learners and vehicles by name; verified with the real model (evaluation check 13). Lists are capped at 40 entries each, so a school with more people or vehicles may need the person to be more specific |
 | Everything else in this folder | Verified with a deterministic model double: tool loop, MCP delegation, previews, exact confirmation, execution, audit (`Backend/local/scenarios.py`, service and unit tests) |
 
 ## Refusals (since 2026-12-01)

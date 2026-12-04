@@ -70,7 +70,7 @@ from the conversation service, and gives a single place that performs per-call a
 | Diploma budget | low price per token |
 
 **Chosen: Azure OpenAI `gpt-4.1-mini`** (version 2025-04-14, Global Standard deployment `gpt-4.1-mini` on resource
-`oai-vairas`, Poland Central), chat-completions API with tool calling, content filter `Microsoft.DefaultV2`.
+`oai-vairas`, Poland Central), chat-completions API with tool calling, content filter `Microsoft.DefaultV2`, capacity 200 K tokens and 200 requests per minute (raised from 50 K on 2026-12-04 after throttling under parallel load).
 
 Reasons:
 - supports parallel and sequential tool calling with JSON-schema arguments, which the closed schemas in `ToolCatalog.cs` rely on;

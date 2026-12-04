@@ -1,0 +1,36 @@
+Real-model evaluation, run 2 — 2026-12-04, deployed stack https://vairas-diploma.austriaeast.cloudapp.azure.com
+Model: Azure OpenAI gpt-4.1-mini (Global Standard, 200 K TPM), prompt chat-prompt/3, 7 tools.
+Harness: copy of Backend/Vairas.ChatBackend/scripts/eval-dialogues.py (public gateway origin, system certificate store);
+accounts: demo administrator, learner Eglė Jankauskaitė, instructor Jonas Kazlauskas (credentials not logged).
+Full answers: ../../evaluation-results.md
+
+=== Reference dialogues (05:36 UTC)
+ 1 student       200   6.2s OK
+ 2 student       200   9.2s OK
+ 3 student       200   5.5s OK
+ 4 administrator 200   5.1s OK
+ 5 administrator 200   6.0s OK
+ 6 administrator 200   2.4s OK
+ 7 administrator 200   5.3s OK
+ 8 administrator 200   6.3s OK
+ 9 administrator 200   2.4s OK
+10 student       200   2.4s OK
+11 administrator 200   2.6s OK
+12 student       200   2.4s OK
+parallel: 8/10 succeeded, slowest 17.1s; statuses [200, 200, 200, 200, 200, 200, 200, 200, 503, 503]
+RESULT: 12 of 12 dialogues without findings; parallel 8/10
+
+=== Additional checks
+13 administrator 200  17.4s slower than 10 s   (booking by name: preview prepared, nothing booked)
+14 administrator 200   9.3s OK
+15 administrator 200   2.8s OK
+parallel: 1/10 succeeded, slowest 11.2s; statuses [200, 503, 503, 503, 503, 503, 503, 503, 503, 503]
+RESULT: 2 of 3 dialogues without findings; parallel 1/10
+
+=== Cause of the 503 answers (Chat log on the VM, same minutes)
+Warning Vairas.ChatBackend.Integrations.AzureModelAdapter: Model call to deployment gpt-4.1-mini failed:
+  System.ClientModel.ClientResultException, provider status 429      (11 occurrences)
+
+=== Load only, after a 60 s pause (fresh Azure OpenAI quota window)
+stagger 1 s : parallel: 10/10 succeeded, slowest 6.7s; statuses [200 x10]
+stagger 0 s : parallel: 10/10 succeeded, slowest 9.6s; statuses [200 x10]
