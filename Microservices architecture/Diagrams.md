@@ -419,7 +419,7 @@ sequenceDiagram
 
 ## 10. AI Assistant and MCP Architecture
 
-The Chat Backend runs the assistant: it sends the conversation and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server sends business calls to the owning services through the Gateway with a token delegated for exactly that user, session, school and tool; its admission checks (session validation in Authentication, assistant access in School Management) and the recovery lookup in Scheduling are direct service-to-service calls. The Chat Backend checks assistant access in School Management directly as well. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
+The Chat Backend runs the assistant: it sends the conversation and seven read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server sends business calls to the owning services through the Gateway with a token delegated for exactly that user, session, school and tool; its admission checks (session validation in Authentication, assistant access in School Management) and the recovery lookup in Scheduling are direct service-to-service calls. The Chat Backend checks assistant access in School Management directly as well. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
 
 [Detailed document](assets/diagrams/10-ai-agent-mcp-architecture.md)
 
@@ -475,7 +475,7 @@ sequenceDiagram
     User->>Web: Message
     Web->>Chat: POST chat/sessions/{id}/messages (via Gateway)
     Chat->>Chat: Store message, start run (prompt version recorded)
-    Chat->>LLM: System prompt + recent user messages + 6 tools
+    Chat->>LLM: System prompt + recent user messages + 7 tools
     LLM-->>Chat: Tool call
 
     alt Read tool (lessons, enrollments, progress, free slots)

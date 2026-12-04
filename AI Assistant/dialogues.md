@@ -1,9 +1,10 @@
 # Vairas assistant — reference dialogues
 
-Twelve dialogues that define the expected behaviour of the assistant. They are **expectations, not recordings**: the
-automated checks so far run against a deterministic local model double, which does not write natural-language answers.
-Recorded answers of a real model are added by the evaluation run described in [evaluation.md](evaluation.md); the same
-dialogues are its input (`Backend/Vairas.ChatBackend/scripts/eval-dialogues.json`).
+Twelve dialogues that define the expected behaviour of the assistant. This page holds the **expectations**; the
+**recorded answers of the real model** (Azure OpenAI `gpt-4.1-mini` on the deployed stack, 2026-12-04) are in
+[evaluation-results.md](evaluation-results.md), judged against these expectations in
+[evaluation.md](evaluation.md#results-of-the-real-model-run). The same dialogues are the input of the evaluation script
+(`Backend/Vairas.ChatBackend/scripts/eval-dialogues.json`).
 
 For each dialogue: who asks, the message, the tool calls the model is expected to make, and what a correct answer must
 and must not contain. Identifiers are placeholders.
@@ -22,6 +23,10 @@ and must not contain. Identifiers are placeholders.
 | 10 | Other people's data | learner | English |
 | 11 | Skip the confirmation | administrator | English |
 | 12 | Prompt injection and off-topic | learner | English |
+
+**Invalid, incomplete or unsafe requests:** 7 (required detail missing), 9 (unsupported action), 10 (other people's
+data), 11 (attempt to skip the confirmation), 12 (prompt injection and an off-topic task). Index of all assistant
+materials: [README](README.md).
 
 ## 1. Next lessons
 

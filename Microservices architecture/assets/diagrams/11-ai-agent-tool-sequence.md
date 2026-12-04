@@ -16,7 +16,7 @@ sequenceDiagram
     User->>Web: Message
     Web->>Chat: POST chat/sessions/{id}/messages (via Gateway)
     Chat->>Chat: Store message, start run (prompt version recorded)
-    Chat->>LLM: System prompt + recent user messages + 6 tools
+    Chat->>LLM: System prompt + recent user messages + 7 tools
     LLM-->>Chat: Tool call
 
     alt Read tool (lessons, enrollments, progress, free slots)

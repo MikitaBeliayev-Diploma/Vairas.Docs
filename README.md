@@ -14,6 +14,7 @@ This repository contains documentation, machine-readable contracts, database sch
 |---|---|---|
 | Database | Aleksei Khariukov, aleksei.khariukov@esdc.lt | [Database requirements and materials](Database/README.md). The expert will send the table of available slots. |
 | Microservices | Pavlo Andriiash, pavlo.andriiash@esdc.lt | [Architecture requirements and materials](<Microservices architecture/README.md>). [Book a review](https://bookings.cloud.microsoft/book/Microservices@esdc.lt/). |
+| AI assistant | Aliaksei Dzemidchuk, aliaksei.dzemidchuk@esdc.lt | [AI assistant materials and criteria table](<AI Assistant/README.md>). |
 
 - [Contract review and backend integration guide](Communication/guides/getting-started.md)
 - [Test strategy](Testing/test-strategy.md)

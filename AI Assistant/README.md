@@ -1,0 +1,62 @@
+# Vairas AI assistant — criterion materials
+
+Vairas is a platform for driving schools. Its AI assistant lets learners, instructors and administrators ask about
+lessons and training progress in natural language (English, Lithuanian, Russian) and lets an administrator **prepare**
+lesson bookings and moves that are executed only after an explicit human confirmation. The assistant is an LLM with
+**seven tools exposed through an MCP server**; every tool call is authorised by the owning microservice for the real user.
+
+| Document | Contents |
+|---|---|
+| [overview.md](overview.md) | purpose, capabilities by role, how a request is handled |
+| [architecture.md](architecture.md) | components, diagrams, **model choice with justification**, safety, monitoring |
+| [prompt-engineering.md](prompt-engineering.md) | system prompt part by part, **three scenario templates**, placeholders, versioning |
+| [dialogues.md](dialogues.md) | **12 reference dialogues**, including 5 invalid or unsafe requests |
+| [api.md](api.md) | Chat API, MCP tools and their schemas, error codes |
+| [limitations.md](limitations.md) | what the assistant cannot and must not do; what is not verified |
+| [user-guide.md](user-guide.md) | user guide for the **AI Assistance** page |
+| [evaluation.md](evaluation.md) | evaluation protocol and judged results of the real-model run |
+| [evaluation-results.md](evaluation-results.md) | recorded answers of `gpt-4.1-mini` to the 12 dialogues on the deployed stack |
+| [proofs/](proofs/README.md) | test logs, live-run logs, screenshots |
+
+## Criteria → implementation → verification
+
+| Requirement | Where it is implemented / documented | How to verify |
+|---|---|---|
+| Description: purpose and capabilities | [overview.md](overview.md), [user-guide.md](user-guide.md) | read |
+| Architecture diagram | [architecture.md §1](architecture.md#1-components); sequence: [diagram 11](<../Microservices architecture/assets/diagrams/11-ai-agent-tool-sequence.md>); implemented flow: [diagram 14](<../Microservices architecture/assets/diagrams/14-implemented-mcp-confirmation.svg>) | Mermaid renders on GitHub |
+| Model choice with justification | [architecture.md §2](architecture.md#2-model-choice); adapter `Backend/Vairas.ChatBackend/Vairas.ChatBackend/Integrations/AzureModelAdapter.cs` | `AdapterTests.Real_Azure_SDK_wire_adapter_advertises_only_read_preview_tools_and_decodes_calls` |
+| System prompt with explanations | [prompt-engineering.md §2–3](prompt-engineering.md#3-systemmd-part-by-part); source `Backend/Vairas.ChatBackend/Vairas.ChatBackend/Prompts/system.md` | `dotnet test --filter FullyQualifiedName~PromptTests` |
+| ≥ 3 prompt templates | `Prompts/scenario-read.md`, `scenario-change.md`, `scenario-refusal.md`; [prompt-engineering.md §4](prompt-engineering.md#4-the-three-scenario-templates) | `PromptTests.Shipped_templates_compose_the_base_rules_and_the_three_scenarios_with_the_server_limits` |
+| Typical dialogues, ≥ 10 examples incl. invalid requests | [dialogues.md](dialogues.md) — 12 dialogues; invalid: 7, 9, 10, 11, 12; real answers: [evaluation-results.md](evaluation-results.md) | judged 11 of 12 acceptable — [evaluation.md](evaluation.md#results-of-the-real-model-run) |
+| API description | [api.md](api.md); OpenAPI [`Communication/Api/chat.openapi.yaml`](../Communication/Api/chat.openapi.yaml) | Redocly lint, 0 errors |
+| Limitations | [limitations.md](limitations.md), [user-guide.md — what the assistant does not do](user-guide.md#what-the-assistant-does-not-do) | `RefusedActionTests` |
+| User guide | [user-guide.md](user-guide.md) | screenshots in [proofs/](proofs/README.md#screenshots) |
+| **Tool use (7 tools, ≥ 3 required)** | `ToolCatalog.cs` (Chat and MCP), MCP Server `Backend/Vairas.McpServer`; [api.md §2](api.md#2-tools-available-to-the-model-mcp) | Chat tests 114/114, MCP tests 98/98, Chat real-owner service tests 2/2; live run [live-theory-booking.log](proofs/logs/live-theory-booking.txt) 10/10 |
+| Human-in-the-loop for every change | preview → exact confirmation → execution: `ChatService.Confirmation.cs`, `ChatService.LessonExecutionService.cs` | `LessonExecutionTests`, MCP `ConfirmedActionPolicyTests`, e2e `Frontend/e2e/live.spec.mjs` |
+| Monitoring and audit | OpenTelemetry → Jaeger / Application Insights; `assistant_run` (prompt version, tokens, status), `tool_invocation`; school audit page — [architecture.md §4](architecture.md#4-monitoring-and-audit) | Jaeger `http://localhost:16686` on the local stack; **Administration → Reviews & audit** |
+| Parallel users | 10 simultaneous conversations | [eval-harness-final.log](proofs/logs/eval-harness-final.txt): 10/10, slowest 2.5 s |
+
+## Repositories
+
+GitHub organisation `MikitaBeliayev-Diploma`:
+
+| Repository | Role for the assistant |
+|---|---|
+| `Vairas.ChatBackend` | conversations, tool loop, prompts, model adapter, confirmations, audit |
+| `Vairas.McpServer` | MCP tool server, delegation, confirmed-action transport |
+| `Vairas.Frontend` | **AI Assistance** page and confirmation card |
+| `Vairas.Docs` | this documentation |
+| `Vairas.Authentication`, `Vairas.Gateway`, `Vairas.Scheduling`, `Vairas.SchoolManagement`, `Vairas.LearningTracking`, `Vairas.UserManagement` | token delegation, routing, and the owner services the tools read from and write to |
+
+No keys or secrets are stored in the repositories; model credentials are passed through environment variables
+(`Model__ApiKey`) or managed identity.
+
+## Status and known gaps
+
+| Item | State |
+|---|---|
+| Public deployment | **https://vairas-diploma.austriaeast.cloudapp.azure.com** — Azure VM (Docker Compose behind Caddy, Let's Encrypt), Azure Database for PostgreSQL, Azure Service Bus, Blob Storage, Key Vault, Application Insights |
+| Model | Azure OpenAI `gpt-4.1-mini` (Global Standard), accessed with the VM's managed identity — no API key |
+| Tool loop, MCP delegation, previews, confirmation, execution, audit | verified by tests and live runs with the local model double |
+| Real-model run, 12 dialogues | 2026-12-04 on the deployed stack: 11 of 12 acceptable, all under 10 s; 10 parallel users 9 of 10 — [evaluation.md](evaluation.md#results-of-the-real-model-run) |
+| Known weaknesses found by that run | off-topic task not always refused; booking asks for identifiers (no look-up tools); content-filter block shown as a generic error; one throttled request under a burst — all four fixed in code afterwards (`chat-prompt/3`, `get_school_resources`, `ContentRefusal`, throttling retry), to be re-checked after redeployment |

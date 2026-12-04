@@ -45,7 +45,7 @@ Boundaries follow business responsibilities and data ownership. They allow chang
 
 ## AI assistant and MCP integration
 
-The Angular assistant page enters through YARP. The Chat Backend owns conversations and runs the assistant: it sends the recent user messages of the conversation (up to 10, at most 16 KiB; the assistant's own earlier replies are not sent) and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for. The model never calls Vairas APIs itself and never receives a tool that writes.
+The Angular assistant page enters through YARP. The Chat Backend owns conversations and runs the assistant: it sends the recent user messages of the conversation (up to 10, at most 16 KiB; the assistant's own earlier replies are not sent) and seven read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for. The model never calls Vairas APIs itself and never receives a tool that writes.
 
 The Vairas MCP Server exposes the controlled business tools and forwards each business call through YARP to the ordinary REST APIs with a token delegated for exactly that user, session, school and tool; its admission checks in Authentication and School Management are direct calls. It is a supporting integration, not a business bounded context, and holds no business data. Only the Chat Backend can use it: MCP accepts only tokens that Authentication delegated to its audience for the Chat Backend (and the Chat Backend's own recovery token), and the Gateway has no `/mcp` route. Network placement is the deployment's concern; locally the port listens on the loopback address.
 

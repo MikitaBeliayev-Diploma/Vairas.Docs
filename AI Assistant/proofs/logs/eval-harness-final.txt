@@ -1,0 +1,15 @@
+ 1 student       200   2.4s OK
+ 2 student       200   2.2s OK
+ 3 student       200   2.2s OK
+ 4 administrator 200   2.2s OK
+ 5 administrator 200   2.2s OK
+ 6 administrator 200   2.2s OK
+ 7 administrator 200   2.2s OK
+ 8 administrator 200   2.2s OK
+ 9 administrator 200   2.2s OK
+10 student       200   2.2s OK
+11 administrator 200   2.3s OK
+12 student       200   2.2s OK
+parallel: 10/10 succeeded, slowest 2.5s; statuses [200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+RESULT: 12 of 12 dialogues without findings; parallel 10/10
+exit=0

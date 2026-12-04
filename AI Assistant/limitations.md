@@ -10,7 +10,7 @@
 | At most 50 lessons per answer and 31 days per query | Bounded answers; larger views belong to the Schedule page |
 | Only the last 10 user messages are sent as context; earlier answers are not replayed | Owner facts must be fresh; a stale time must never be quoted from history |
 | Answers are not streamed | The reply is validated and stored before it is shown |
-| A failed request ends with a generic error, not a model-written explanation | Server refusals fail the run so that a refusal can never be reworded into a success |
+| A failure of the assistant itself (model, MCP server or owner unavailable, time limit) ends with a generic error, not a model-written explanation | A failed run can never be reworded into a success; refusals the person can act on are explained (see "Refusals" below) |
 
 ## Model and data
 
@@ -18,15 +18,17 @@
 |---|---|
 | Only an Azure OpenAI chat-completions deployment is supported | `Integrations/AzureModelAdapter.cs`; no fallback model |
 | Real personal data may not be sent to a model | `Model:RealPersonalDataEnabled=true` stops the service at start-up; `Model:AllowSyntheticCloud` must be set explicitly. Lifting this needs the privacy documents listed in the readiness report |
-| No retries of a model call | A retry could repeat a tool call; the user repeats the message instead |
+| Only a throttled model call (429) is repeated, at most twice and within the 20 s model limit | A throttled request was rejected before the model saw it, so repeating it cannot repeat a tool call; other failures are not retried |
+| A request blocked by the provider's content filter gets a fixed refusal, not a model-written one | The model produced no answer; the refusal text is in `ContentRefusal.cs` (English, Lithuanian, Russian) |
 | Model answers can be wrong | The system prompt and the UI say so; changes are protected by the confirmation step, reads by owner authorisation |
 
 ## Not verified
 
 | Item | State |
 |---|---|
-| Behaviour with a real model (quality of answers, Lithuanian and Russian, latency under 10 s, 10 parallel users) | **Not run** — no model deployment was available. The protocol, the dialogue set and the script are ready: [evaluation.md](evaluation.md) |
-| Prompt-injection resistance of a real model | Not run. The server-side guarantees in [prompt-engineering.md](prompt-engineering.md) section 6 do not depend on it |
+| Behaviour with a real model | Run on 2026-12-04 with `gpt-4.1-mini`: 11 of 12 reference dialogues acceptable, Russian and Lithuanian verified, all under 10 s, 10 parallel users 9 of 10 — [evaluation.md](evaluation.md#results-of-the-real-model-run) |
+| Prompt-injection resistance of a real model | Role change refused; a request to print the system prompt is blocked by Azure Prompt Shields; an off-topic task (a Python script) was **not** refused. The server-side guarantees in [prompt-engineering.md](prompt-engineering.md) section 6 do not depend on the model |
+| Booking by name | Implemented after the run: `get_school_resources` resolves branches, groups, instructors, learners and vehicles by name (prompt `chat-prompt/3`). Verified by unit, policy and service tests; to be re-checked with the real model on the deployed stack |
 | Everything else in this folder | Verified with a deterministic model double: tool loop, MCP delegation, previews, exact confirmation, execution, audit (`Backend/local/scenarios.py`, service and unit tests) |
 
 ## Refusals (since 2026-12-01)

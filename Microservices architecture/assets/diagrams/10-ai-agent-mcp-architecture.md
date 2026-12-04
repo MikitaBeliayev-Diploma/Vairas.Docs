@@ -1,6 +1,6 @@
 # AI Assistant and MCP Architecture
 
-The Chat Backend runs the assistant: it sends the recent user messages of the conversation (up to 10, at most 16 KiB) and six read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server sends business calls to the owning services through the Gateway with a token delegated for exactly that user, session, school and tool; its admission checks (session validation in Authentication, assistant access in School Management, the caller's active profile in User Management through the Gateway) and the recovery lookup in Scheduling are direct service-to-service calls. The Chat Backend checks assistant access in School Management directly as well. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
+The Chat Backend runs the assistant: it sends the recent user messages of the conversation (up to 10, at most 16 KiB) and seven read/preview tools to an Azure OpenAI chat-completions deployment and executes the tool calls the model asks for through the MCP Server. The MCP Server sends business calls to the owning services through the Gateway with a token delegated for exactly that user, session, school and tool; its admission checks (session validation in Authentication, assistant access in School Management, the caller's active profile in User Management through the Gateway) and the recovery lookup in Scheduling are direct service-to-service calls. The Chat Backend checks assistant access in School Management directly as well. The model never receives a write tool: a change is prepared as a preview and executed only after the person confirms exactly that preview.
 
 ## Diagram
 
@@ -42,7 +42,7 @@ flowchart LR
 |---|---|---|
 | Chat Backend | Conversations, the tool loop (at most four tool calls and one preview per message), previews, confirmations, audit | `Vairas.ChatBackend.Business/ChatService*.cs` |
 | Prompt templates | Versioned system prompt: base rules and three scenario templates | `Vairas.ChatBackend/Prompts/*.md`, `Integrations/PromptLibrary.cs` |
-| Model adapter | One chat-completions call per step, no retries, 20 s limit | `Integrations/AzureModelAdapter.cs` |
+| Model adapter | One chat-completions call per step, 20 s limit; a throttled call is repeated at most twice; a content-filter block becomes a refusal | `Integrations/AzureModelAdapter.cs` |
 | MCP Server | Tool catalogue identical to Chat's, fresh admission before and after every call, delegated tokens per owner | `Vairas.McpServer.Business/ToolExecutor.cs`, `Integrations/McpOwners.cs` |
 | Confirmed actions | Execution of an approved booking or move, bound to the exact preview | `Vairas.McpServer/Integrations/ConfirmedLessonTransport.cs`, `Vairas.Scheduling.Business/SchedulingService.ConfirmedLessonService.cs` |
 | Delegation policy | Which route a delegated token may call, for which school | `ReadPreviewDelegation.cs` (identical copies in Authentication, Gateway, MCP Server, Scheduling, School Management, User Management, Learning Tracking) and `LessonActions.cs` (the same services and Chat) |
