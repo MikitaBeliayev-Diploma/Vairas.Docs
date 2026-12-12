@@ -507,7 +507,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PersonName"
+                    "$ref": "#/components/schemas/PersonNameResponse"
                   }
                 },
                 "example": [
@@ -524,7 +524,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/PersonName"
+                    "$ref": "#/components/schemas/PersonNameResponse"
                   }
                 }
               }
@@ -639,7 +639,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserRoleProfilesResult"
+                  "$ref": "#/components/schemas/UserRoleProfilesResponse"
                 },
                 "example": {
                   "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
@@ -652,7 +652,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserRoleProfilesResult"
+                  "$ref": "#/components/schemas/UserRoleProfilesResponse"
                 }
               }
             }
@@ -754,7 +754,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleProfileResult"
+                  "$ref": "#/components/schemas/RoleProfileResponse"
                 },
                 "example": {
                   "kind": "Student",
@@ -765,7 +765,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleProfileResult"
+                  "$ref": "#/components/schemas/RoleProfileResponse"
                 }
               }
             }
@@ -891,7 +891,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 },
                 "example": {
                   "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
@@ -905,7 +905,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -1061,7 +1061,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 },
                 "example": {
                   "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
@@ -1075,7 +1075,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -1085,12 +1085,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -1318,7 +1318,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserProfileResult"
+                  "$ref": "#/components/schemas/UserProfileResponse"
                 },
                 "example": {
                   "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
@@ -1337,7 +1337,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserProfileResult"
+                  "$ref": "#/components/schemas/UserProfileResponse"
                 }
               }
             }
@@ -1454,7 +1454,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 },
                 "example": {
                   "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
@@ -1468,7 +1468,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -1605,7 +1605,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 },
                 "example": {
                   "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
@@ -1619,7 +1619,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -1731,7 +1731,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleProfileResult"
+                  "$ref": "#/components/schemas/RoleProfileResponse"
                 },
                 "example": {
                   "kind": "Student",
@@ -1742,7 +1742,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoleProfileResult"
+                  "$ref": "#/components/schemas/RoleProfileResponse"
                 }
               }
             }
@@ -1864,12 +1864,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -1879,7 +1879,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 },
                 "example": {
                   "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
@@ -1893,7 +1893,7 @@
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OperationReceipt"
+                  "$ref": "#/components/schemas/OperationReceiptResponse"
                 }
               }
             }
@@ -2180,7 +2180,7 @@
           "Rejected"
         ]
       },
-      "OperationReceipt": {
+      "OperationReceiptResponse": {
         "required": [
           "operationId",
           "outcome",
@@ -2222,9 +2222,10 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "description": "Stable command result; the current resource is fetched separately."
       },
-      "PersonName": {
+      "PersonNameResponse": {
         "required": [
           "userId",
           "firstName",
@@ -2258,7 +2259,8 @@
             ],
             "format": "uuid"
           }
-        }
+        },
+        "description": "Display name of a user with the role identifiers other services refer to. No contacts or credentials."
       },
       "ProfileKind": {
         "enum": [
@@ -2306,7 +2308,7 @@
         },
         "description": "Personal information for creating or replacing the authenticated profile."
       },
-      "RoleProfileResult": {
+      "RoleProfileResponse": {
         "required": [
           "kind",
           "profileId",
@@ -2329,7 +2331,8 @@
           "active": {
             "type": "boolean"
           }
-        }
+        },
+        "description": "Minimal role profile binding; existence does not grant school permissions."
       },
       "RoleRequest": {
         "type": "object",
@@ -2384,9 +2387,10 @@
               "format": "uuid"
             }
           }
-        }
+        },
+        "description": "Users whose display names are requested; 1 to 500 distinct identifiers."
       },
-      "UserProfileResult": {
+      "UserProfileResponse": {
         "required": [
           "userId",
           "firstName",
@@ -2465,9 +2469,10 @@
             ],
             "format": "uuid"
           }
-        }
+        },
+        "description": "The authenticated user's global business profile."
       },
-      "UserRoleProfilesResult": {
+      "UserRoleProfilesResponse": {
         "required": [
           "userId",
           "status",
@@ -2514,7 +2519,8 @@
             ],
             "format": "uuid"
           }
-        }
+        },
+        "description": "Role identifiers bound to one global user, used by consumers reconciling a deactivation; no contact data."
       },
       "UserStatus": {
         "enum": [
