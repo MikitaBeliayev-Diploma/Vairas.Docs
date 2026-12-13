@@ -10,8 +10,12 @@ Server: `https://localhost:7001` — Local stack started by Backend/local/stack.
 
 | Method | Path | Operation | Summary |
 |---|---|---|---|
-| POST | `/internal/v1/profiles/assistant-actor` | [readAssistantActorBinding](#readassistantactorbinding) | Resolve the profile and role identifiers bound to an authenticated identity for the assistant. |
-| GET | `/internal/v1/users/{userId}/document-profile` | [getDocumentProfile](#getdocumentprofile) | Read current name and profile revision without contacts or credentials. |
+| GET | `/api/v1/users/me` | [getMyProfile](#getmyprofile) | Read the current user's global profile and role bindings. |
+| POST | `/api/v1/users/me` | [createMyProfile](#createmyprofile) | Create a profile bound to the authenticated identity. |
+| PUT | `/api/v1/users/me` | [replaceMyProfile](#replacemyprofile) | Replace personal information using the expected resource revision. |
+| GET | `/api/v1/users/me/{role}-profile` | [getMyRoleProfile](#getmyroleprofile) | Read a role profile; it does not establish school membership. |
+| POST | `/api/v1/users/me/{role}-profile` | [createMyRoleProfile](#createmyroleprofile) | Create or reuse a stable role profile after current authorization checks. |
+| GET | `/internal/v1/users/{userId}/notification-binding` | [getNotificationContactBinding](#getnotificationcontactbinding) | Resolve the canonical user's immutable Authentication binding and current activity. |
 | GET | `/internal/v1/users/{userId}/status` | [getUserStatus](#getuserstatus) | Read operational status using a permitted workload identity. |
 | GET | `/internal/v1/users/{userId}/contact` | [getUserContact](#getusercontact) | Read a minimal contact projection for a configured notification/document workload. |
 | POST | `/internal/v1/users/names` | [listUserNames](#listusernames) | Read display names and role identifiers of up to 500 users for a configured School workload. No contacts or credentials; unknown users are left out. |
@@ -19,43 +23,84 @@ Server: `https://localhost:7001` — Local stack started by Backend/local/stack.
 | GET | `/internal/v1/profiles/{kind}/{profileId}` | [getProfileBinding](#getprofilebinding) | Resolve a role identifier to its global user and active state. |
 | POST | `/internal/v1/users/{userId}/deactivate` | [deactivateUser](#deactivateuser) | Deactivate a global user using both platform-operator and workload authorization. |
 | POST | `/internal/v1/users/{userId}/administrator-profile/bootstrap` | [bootstrapAdministratorProfile](#bootstrapadministratorprofile) | Bootstrap an administrator after checking platform and school authority. |
-| GET | `/internal/v1/users/{userId}/notification-binding` | [getNotificationContactBinding](#getnotificationcontactbinding) | Resolve the canonical user's immutable Authentication binding and current activity. |
-| GET | `/api/v1/users/me` | [getMyProfile](#getmyprofile) | Read the current user's global profile and role bindings. |
-| POST | `/api/v1/users/me` | [createMyProfile](#createmyprofile) | Create a profile bound to the authenticated identity. |
-| PUT | `/api/v1/users/me` | [replaceMyProfile](#replacemyprofile) | Replace personal information using the expected resource revision. |
-| GET | `/api/v1/users/me/{role}-profile` | [getMyRoleProfile](#getmyroleprofile) | Read a role profile; it does not establish school membership. |
-| POST | `/api/v1/users/me/{role}-profile` | [createMyRoleProfile](#createmyroleprofile) | Create or reuse a stable role profile after current authorization checks. |
+| GET | `/internal/v1/users/{userId}/document-profile` | [getDocumentProfile](#getdocumentprofile) | Read current name and profile revision without contacts or credentials. |
+| POST | `/internal/v1/profiles/assistant-actor` | [readAssistantActorBinding](#readassistantactorbinding) | Resolve the profile and role identifiers bound to an authenticated identity for the assistant. |
 
-## AssistantActor
+## Profiles
 
-Resolves the profile and role identifiers bound to an identity for the assistant.
+The signed-in person's global profile and their student, teacher or administrator role profiles.
 
-### readAssistantActorBinding
+### getMyProfile
 
-`POST /internal/v1/profiles/assistant-actor`
+`GET /api/v1/users/me`
 
-Resolve the profile and role identifiers bound to an authenticated identity for the assistant.
-
-Required workload scope and local client allowlist: profiles.binding.read.
-
-Request
-
-```json
-{
-  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
-  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
-}
-```
+Read the current user's global profile and role bindings.
 
 Response 200
 
 ```json
 {
   "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "status": "example",
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "status": "Active",
+  "revision": 1,
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z",
   "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
   "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
   "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
+}
+```
+
+Response 404
+
+```json
+{
+  "title": "The resource was not found.",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
+}
+```
+
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
+
+### createMyProfile
+
+`POST /api/v1/users/me`
+
+Create a profile bound to the authenticated identity.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | no | string (uuid) |
+
+Request
+
+```json
+{
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "expectedRevision": 1
+}
+```
+
+Response 201
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "outcome": "Applied",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
+  "recordedAt": "2026-12-01T10:00:00Z"
 }
 ```
 
@@ -66,24 +111,154 @@ Response 409
   "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "6de3926d-7e79-5022-85ee-96a9c8e46b6b"
+  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
+}
+```
+
+Statuses: `201`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
+
+### replaceMyProfile
+
+`PUT /api/v1/users/me`
+
+Replace personal information using the expected resource revision.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `Idempotency-Key` | header | no | string (uuid) |
+
+Request
+
+```json
+{
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
+  "emailAddress": "learner@example.test",
+  "phoneNumber": "+37060000000",
+  "expectedRevision": 1
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "outcome": "Applied",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
+  "recordedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
 
+### getMyRoleProfile
 
-## DocumentProfile
+`GET /api/v1/users/me/{role}-profile`
 
-Personal fields Document Management needs for a generated document.
+Read a role profile; it does not establish school membership.
 
-### getDocumentProfile
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `role` | path | yes | string |
 
-`GET /internal/v1/users/{userId}/document-profile`
+Response 200
 
-Read current name and profile revision without contacts or credentials.
+```json
+{
+  "kind": "Student",
+  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
+  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+  "active": true
+}
+```
 
-Required workload scope and local client allowlist: profiles.documents.read.
+Response 404
+
+```json
+{
+  "title": "The resource was not found.",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
+}
+```
+
+Statuses: `200`, `401`, `403`, `404`, `500`, `503`
+
+### createMyRoleProfile
+
+`POST /api/v1/users/me/{role}-profile`
+
+Create or reuse a stable role profile after current authorization checks.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `role` | path | yes | string |
+| `Idempotency-Key` | header | no | string (uuid) |
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663"
+}
+```
+
+Response 200
+
+```json
+{
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "outcome": "Applied",
+  "code": "EXAMPLE_CODE",
+  "targetKind": "example",
+  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
+  "resultingRevision": 1,
+  "recordedAt": "2026-12-01T10:00:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
+}
+```
+
+Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`
+
+
+## NotificationBinding
+
+Contact binding the Notifications service needs to deliver a message.
+
+### getNotificationContactBinding
+
+`GET /internal/v1/users/{userId}/notification-binding`
+
+Resolve the canonical user's immutable Authentication binding and current activity.
+
+Required workload scope and local client allowlist: profiles.binding.read.
 
 | Parameter | In | Required | Type |
 |---|---|---|---|
@@ -94,8 +269,8 @@ Response 200
 ```json
 {
   "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "active": true,
   "revision": 1
 }
 ```
@@ -107,7 +282,7 @@ Response 404
   "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "57a5ffa8-7d0c-57cb-bab3-01d1f82a48d0"
+  "correlationId": "9c53f93a-028a-5ab7-99be-6955ae94f559"
 }
 ```
 
@@ -404,17 +579,17 @@ Response 409
 Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `422`, `500`, `503`
 
 
-## NotificationBinding
+## DocumentProfile
 
-Contact binding the Notifications service needs to deliver a message.
+Personal fields Document Management needs for a generated document.
 
-### getNotificationContactBinding
+### getDocumentProfile
 
-`GET /internal/v1/users/{userId}/notification-binding`
+`GET /internal/v1/users/{userId}/document-profile`
 
-Resolve the canonical user's immutable Authentication binding and current activity.
+Read current name and profile revision without contacts or credentials.
 
-Required workload scope and local client allowlist: profiles.binding.read.
+Required workload scope and local client allowlist: profiles.documents.read.
 
 | Parameter | In | Required | Type |
 |---|---|---|---|
@@ -425,8 +600,8 @@ Response 200
 ```json
 {
   "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
-  "active": true,
+  "firstName": "Jonas",
+  "lastName": "Jonaitis",
   "revision": 1
 }
 ```
@@ -438,91 +613,46 @@ Response 404
   "title": "The resource was not found.",
   "status": 404,
   "code": "NOT_FOUND",
-  "correlationId": "9c53f93a-028a-5ab7-99be-6955ae94f559"
+  "correlationId": "57a5ffa8-7d0c-57cb-bab3-01d1f82a48d0"
 }
 ```
 
 Statuses: `200`, `401`, `403`, `404`, `500`, `503`
 
 
-## Profiles
+## AssistantActor
 
-The signed-in person's global profile and their student, teacher or administrator role profiles.
+Resolves the profile and role identifiers bound to an identity for the assistant.
 
-### getMyProfile
+### readAssistantActorBinding
 
-`GET /api/v1/users/me`
+`POST /internal/v1/profiles/assistant-actor`
 
-Read the current user's global profile and role bindings.
+Resolve the profile and role identifiers bound to an authenticated identity for the assistant.
+
+Required workload scope and local client allowlist: profiles.binding.read.
+
+Request
+
+```json
+{
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
 
 Response 200
 
 ```json
 {
   "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
-  "emailAddress": "learner@example.test",
-  "phoneNumber": "+37060000000",
-  "status": "Active",
-  "revision": 1,
-  "createdAt": "2026-12-01T10:00:00Z",
-  "updatedAt": "2026-12-01T10:00:00Z",
+  "status": "example",
   "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
   "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
   "administratorId": "30dd6e46-250e-5930-8f67-4a9fb40410e1"
 }
 ```
 
-Response 404
-
-```json
-{
-  "title": "The resource was not found.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
-}
-```
-
-Statuses: `200`, `401`, `403`, `404`, `500`, `503`
-
-### createMyProfile
-
-`POST /api/v1/users/me`
-
-Create a profile bound to the authenticated identity.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `Idempotency-Key` | header | no | string (uuid) |
-
-Request
-
-```json
-{
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
-  "emailAddress": "learner@example.test",
-  "phoneNumber": "+37060000000",
-  "expectedRevision": 1
-}
-```
-
-Response 201
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "outcome": "Applied",
-  "code": "EXAMPLE_CODE",
-  "targetKind": "example",
-  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
 Response 409
 
 ```json
@@ -530,138 +660,8 @@ Response 409
   "title": "The operation conflicts with the current state.",
   "status": 409,
   "code": "REVISION_CONFLICT",
-  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
-}
-```
-
-Statuses: `201`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
-
-### replaceMyProfile
-
-`PUT /api/v1/users/me`
-
-Replace personal information using the expected resource revision.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `Idempotency-Key` | header | no | string (uuid) |
-
-Request
-
-```json
-{
-  "firstName": "Jonas",
-  "lastName": "Jonaitis",
-  "emailAddress": "learner@example.test",
-  "phoneNumber": "+37060000000",
-  "expectedRevision": 1
-}
-```
-
-Response 200
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "outcome": "Applied",
-  "code": "EXAMPLE_CODE",
-  "targetKind": "example",
-  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "fb0022ae-419b-530a-accf-8ca261970d69"
+  "correlationId": "6de3926d-7e79-5022-85ee-96a9c8e46b6b"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `409`, `415`, `500`, `503`
-
-### getMyRoleProfile
-
-`GET /api/v1/users/me/{role}-profile`
-
-Read a role profile; it does not establish school membership.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `role` | path | yes | string |
-
-Response 200
-
-```json
-{
-  "kind": "Student",
-  "profileId": "0ab3a27d-7c67-57be-ba76-bd35dc851f69",
-  "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-  "active": true
-}
-```
-
-Response 404
-
-```json
-{
-  "title": "The resource was not found.",
-  "status": 404,
-  "code": "NOT_FOUND",
-  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
-}
-```
-
-Statuses: `200`, `401`, `403`, `404`, `500`, `503`
-
-### createMyRoleProfile
-
-`POST /api/v1/users/me/{role}-profile`
-
-Create or reuse a stable role profile after current authorization checks.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `role` | path | yes | string |
-| `Idempotency-Key` | header | no | string (uuid) |
-
-Request
-
-```json
-{
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "invitationId": "5ad12489-f1a9-5554-82b3-76107fab9663"
-}
-```
-
-Response 200
-
-```json
-{
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-  "outcome": "Applied",
-  "code": "EXAMPLE_CODE",
-  "targetKind": "example",
-  "targetId": "d615ba36-081d-5315-8e37-45256818f629",
-  "resultingRevision": 1,
-  "recordedAt": "2026-12-01T10:00:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "0449e0e7-ae0f-54cf-8c9e-afc58178ee38"
-}
-```
-
-Statuses: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `415`, `500`, `503`

@@ -20,7 +20,7 @@ Source model note: UserProfile root. Active/Inactive is global account-linked op
 | last_name | varchar(100) | NOT NULL; default none | Non-key attribute | Last name belonging to user_profile; set by the owning application command/source contract, constrained below. | Personal/contact |
 | email_address | varchar(254) | NULL; default none | Non-key attribute | Optional nonunique business contact, not Authentication login email. | Personal/contact |
 | phone_number | varchar(32) | NULL; default none | Non-key attribute | Optional contact; not identity proof. | Personal/contact |
-| status | um_user_status | NOT NULL; default Active | Non-key attribute | Global Active/Inactive admission, independent of school membership/security Enabled/Disabled. | Operational/configuration metadata; restricted if linked to a person |
+| status | um_user_status | NOT NULL; default active | Non-key attribute | Global Active/Inactive admission, independent of school membership/security Enabled/Disabled. | Operational/configuration metadata; restricted if linked to a person |
 | revision | bigint | NOT NULL; default 1 | Non-key attribute | Positive version of this user_profile consistency basis; handlers use exact expected revision/CAS, not CHECK alone. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for user_profile; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | updated_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded updated instant for user_profile; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
@@ -155,7 +155,7 @@ Source model note: Local append-only outcome/idempotency record, not domain root
 - `resulting_revision IS NULL OR resulting_revision > 0` — um_result_revision.
 - `length(request_fingerprint) = 64 AND length(trim(authority_basis)) > 0 AND length(trim(command_name)) > 0 AND length(trim(target_kind)) > 0 AND length(trim(outcome_code)) > 0` — um_operation_basis.
 - `(confirmation_id IS NULL) = (confirmed_at IS NULL)` — um_confirmation_pair.
-- `channel <> 'MCP' OR outcome <> 'Applied' OR confirmation_id IS NOT NULL` — um_mcp_write_confirmation.
+- `channel <> 'mcp' OR outcome <> 'applied' OR confirmation_id IS NOT NULL` — um_mcp_write_confirmation.
 
 **Lifecycle / immutable / audit:** Domain design only unless an actual companion trigger or restricted writer test demonstrates enforcement; a CHECK does not enforce history.
 
@@ -186,9 +186,11 @@ Runtime can select/insert rows and update only delivery fields. No automatic cle
 
 ## Enum vocabulary
 
-- `um_user_status`: Active, Inactive.
-- `um_operation_outcome`: Applied, Rejected.
-- `um_channel`: Web, MCP, Internal.
+- `um_user_status`: active, inactive.
+- `um_operation_outcome`: applied, rejected.
+- `um_channel`: web, mcp, internal.
+
+The labels are the snake_case form of the C# enumeration names (`ddl/003-lowercase-enum-labels.sql`); the API still returns the C# names.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
 

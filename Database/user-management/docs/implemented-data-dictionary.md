@@ -55,7 +55,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | user_profile | last_name | varchar | NO |  | 100 |
 | public | user_profile | email_address | varchar | YES |  | 254 |
 | public | user_profile | phone_number | varchar | YES |  | 32 |
-| public | user_profile | status | um_user_status | NO | 'Active'::um_user_status |  |
+| public | user_profile | status | um_user_status | NO | 'active'::um_user_status |  |
 | public | user_profile | revision | int8 | NO | 1 |  |
 | public | user_profile | created_at | timestamptz | NO |  |  |
 | public | user_profile | updated_at | timestamptz | NO |  |  |
@@ -75,7 +75,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.profile_operation | um_accountable_actor | CHECK (((actor_user_id IS NOT NULL) OR ((actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0)))) |
 | public.profile_operation | um_confirmation_pair | CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))) |
 | public.profile_operation | um_expected_revision | CHECK (((expected_revision IS NULL) OR (expected_revision > 0))) |
-| public.profile_operation | um_mcp_write_confirmation | CHECK (((channel <> 'MCP'::um_channel) OR (outcome <> 'Applied'::um_operation_outcome) OR (confirmation_id IS NOT NULL))) |
+| public.profile_operation | um_mcp_write_confirmation | CHECK (((channel <> 'mcp'::um_channel) OR (outcome <> 'applied'::um_operation_outcome) OR (confirmation_id IS NOT NULL))) |
 | public.profile_operation | um_operation_basis | CHECK (((length((request_fingerprint)::text) = 64) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM target_kind)) > 0) AND (length(TRIM(BOTH FROM outcome_code)) > 0))) |
 | public.profile_operation | um_result_revision | CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0))) |
 | public.student_profile | student_profile_pkey | PRIMARY KEY (student_id) |
@@ -114,11 +114,11 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | Schema / table | Enabled | Forced |
 |---|---|---|
 | public.__EFMigrationsHistory | False | False |
+| public.profile_operation | False | False |
 | public.user_profile | False | False |
 | public.student_profile | False | False |
 | public.teacher_profile | False | False |
 | public.administrator_profile | False | False |
-| public.profile_operation | False | False |
 | public.outbox_message | False | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

@@ -15,7 +15,7 @@ Each service has four projects. A project may reference only the ones below it i
 | `Vairas.<Service>` (API) | Controllers, requests, responses, HTTP host configuration, security, outgoing HTTP clients, background workers | Business rules, EF Core queries |
 | `Vairas.<Service>.Persistence` | `DbContext`, entity configurations, repositories, unit of work, migrations | Business rules, business exceptions thrown by hand |
 | `Vairas.<Service>.Business` | Services, commands, DTOs, validators, interfaces of everything the services depend on | ASP.NET Core, EF Core, HTTP or SQL details |
-| `Vairas.<Service>.Domain` | Entities with their behaviour, enumerations | References to any other project |
+| `Vairas.<Service>.Domain` | Entities with their behaviour, enumerations, exceptions, entity metadata, error codes | References to any other project |
 
 The project is spelled `Persistence`. The older spelling `Persistance` is a typo and is corrected when a service is
 refactored.
@@ -28,20 +28,30 @@ Types are grouped by kind. The namespace of a type equals its folder. One type p
 Vairas.<Service>
   DependencyInjection.cs
   Program.cs
-  Controllers/  Requests/  Responses/  Mappings/
-  Configuration/  Security/  Integrations/  Middleware/  Workers/  HealthChecks/
+  Controllers/
+    BaseApiController.cs
+    <Feature>/            <Feature>Controller.cs, Requests/, Responses/
+    Common/Responses/     responses returned by more than one controller
+  Mappings/
+  Configuration/  Integrations/  Middleware/  Workers/  HealthChecks/
+  Security/
+    Authorization/        policies, requirements, handlers
+    Actors/               who is calling: interface and implementation together
 Vairas.<Service>.Business
   DependencyInjection.cs
-  BusinessErrors.cs
   Commands/  Dtos/  Mappings/  Interfaces/  Services/
-  Models/  Events/  Constants/  Exceptions/  Options/  Requests/
+  Models/  Events/  Constants/  Options/  Requests/
 Vairas.<Service>.Domain
-  Entities/
+  Entities/  Exceptions/  Metadata/  Constants/
 Vairas.<Service>.Persistence
   DependencyInjection.cs
   UnitOfWork.cs
   Repositories/  Configurations/  DataAccess/  Migrations/
 ```
+
+Requests and responses live next to the controller that uses them, not in one folder for the whole API. The files
+in the root of `Security/` are copies of the policies shared by all services (`Vairas.McpServer/security`); they are
+synchronised by `sync-policy.py` and are not edited or moved in a service.
 
 `Business/Models` is for types that stay inside the business layer or describe the caller (`ActorContext`).
 `Business/Requests` is for the body of an outgoing call to another service, not for incoming HTTP requests.
@@ -77,7 +87,9 @@ Data crosses a layer boundary as a type that belongs to the layer it enters.
 | Mapping class | `<Subject>Mappings` | `ResponseMappings` |
 | Health check | `<Subject>HealthCheck` | `DatabaseHealthCheck` |
 | Authorization | `<Subject>Requirement`, `<Subject>AuthorizationHandler` | `ProfileEntryRequirement` |
-| Exception factory | `BusinessErrors` | `BusinessErrors.Forbidden()` |
+| Exception | `<Category>Exception`, all derived from `VairasBaseException` | `NotFoundException` |
+| Entity metadata | `<Entity>Metadata` | `UserProfileMetadata` |
+| Middleware | `<Subject>Middleware` | `ReadPreviewDelegationMiddleware` |
 
 Avoid `Store`, `Manager`, `Helper`, `Result` and `Info` in type names: they do not say which pattern the type follows.
 Asynchronous methods end with `Async`. Repository reads start with `Find` when the result may be missing.
@@ -101,8 +113,9 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
 - A repository may return a DTO for a read that joins several tables; it returns entities for anything that is
   changed afterwards.
 - Entity mapping is one `IEntityTypeConfiguration<T>` per entity in `Configurations/`, applied with
-  `ApplyConfigurationsFromAssembly`. Rules for the whole model (column naming, PostgreSQL enumerations) are extension
-  methods in `DataAccess/`.
+  `ApplyConfigurationsFromAssembly`. Rules for the whole model (column naming) are extension methods in `DataAccess/`.
+- PostgreSQL enum types are mapped once, with `MapEnum<T>("type_name")` in the `UseNpgsql` options, and use the
+  default Npgsql naming: the labels are the snake_case form of the C# names. No custom name translator.
 - The persistence layer translates database failures to business exceptions in one place
   (`DatabaseExceptionTranslator`) and does not throw them anywhere else.
 - After any change to the mapping, `dotnet ef migrations has-pending-model-changes` must report no changes.
@@ -112,16 +125,45 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
 Each layer registers its own services in `DependencyInjection.cs` at the root of its project:
 
 ```csharp
-builder.Services.AddBusiness().AddPersistence(builder.Configuration).AddApi(builder.Configuration);
+builder.Services.AddBusiness().AddPersistence(connectionString).AddApi(builder.Configuration);
 ```
 
-`AddApi` calls the `Configure*` classes in `Configuration/`, one per concern.
+`AddPersistence` receives the connection string; `Program.cs` reads it from configuration and fails at startup when
+it is missing. No connection string is kept in code. `AddApi` calls the `Configure*` classes in `Configuration/`,
+one per concern.
+
+## Errors
+
+- Expected failures are exceptions from `Domain/Exceptions`. Each category (`NotFoundException`, `ConflictException`,
+  `ForbiddenException`, ...) derives from `VairasBaseException`; `ApiExceptionHandler` chooses the HTTP status from
+  the category.
+- Throw the concrete exception where the failure is detected:
+  `throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound)`. No factory class between the code and
+  the exception.
+- Codes and messages are constants in `Domain/Constants` (`ErrorCodes`, `ErrorMessages`), so every layer names the
+  same failure the same way.
+
+## Entity metadata
+
+`Domain/Metadata/<Entity>Metadata` holds what both the database mapping and validation need to know about an entity:
+the table name, constraint names and maximum lengths. `IEntityTypeConfiguration<T>` and the FluentValidation
+validators read the same constants, so a limit is written once. The SQL text of check constraints stays in the
+configuration.
 
 ## Constants
 
-Strings that are part of a contract are named constants, grouped in `Constants/` (outcome codes, target kinds) or
-next to their only user (authorization policy names in `Security/AuthorizationPolicies`). Error codes that appear
-once stay inside the `BusinessErrors` factory method that produces them.
+Strings that are part of a contract are named constants: `Domain/Constants` for what every layer uses,
+`Business/Constants` for business-only vocabularies (outcome codes, target kinds), or next to their only user
+(authorization policy names in `Security/Authorization/AuthorizationPolicies`).
+
+## HTTP pipeline
+
+- Every step of the pipeline is a middleware class in `Middleware/`, added with `app.UseMiddleware<T>()`. No inline
+  `app.Use(...)` lambdas in `Program.cs`.
+- Environment checks use the built-in `IsDevelopment()` / `IsProduction()`. Custom environment names are not compared
+  as strings; a feature that must be off in production is written as `!IsProduction()`.
+- A health check says in its names and comments what it proves. Queries whose result is discarded (a permission
+  probe) are wrapped in a method that says so.
 
 ## Integration events
 

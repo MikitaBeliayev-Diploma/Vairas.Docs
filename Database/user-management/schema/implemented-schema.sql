@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ARZolgONYi7cmtdZLqMDwdQ37Zi4IXOBH0OBAxrqZ6pPPW9sJ2wpUuK6acYYLCk
+\restrict 9A0DtOBWtJtMflKFPD0l81YQoXhXb3CxVo5LMP1F1IVnusmt0mgx7qDP8oQEUmk
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -20,20 +20,13 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
---
-
--- *not* creating schema, since initdb creates it
-
-
---
 -- Name: um_channel; Type: TYPE; Schema: public; Owner: -
 --
 
 CREATE TYPE public.um_channel AS ENUM (
-    'Web',
-    'MCP',
-    'Internal'
+    'web',
+    'mcp',
+    'internal'
 );
 
 
@@ -42,8 +35,8 @@ CREATE TYPE public.um_channel AS ENUM (
 --
 
 CREATE TYPE public.um_operation_outcome AS ENUM (
-    'Applied',
-    'Rejected'
+    'applied',
+    'rejected'
 );
 
 
@@ -52,8 +45,8 @@ CREATE TYPE public.um_operation_outcome AS ENUM (
 --
 
 CREATE TYPE public.um_user_status AS ENUM (
-    'Active',
-    'Inactive'
+    'active',
+    'inactive'
 );
 
 
@@ -132,7 +125,7 @@ CREATE TABLE public.profile_operation (
     CONSTRAINT um_accountable_actor CHECK (((actor_user_id IS NOT NULL) OR ((actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0)))),
     CONSTRAINT um_confirmation_pair CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))),
     CONSTRAINT um_expected_revision CHECK (((expected_revision IS NULL) OR (expected_revision > 0))),
-    CONSTRAINT um_mcp_write_confirmation CHECK (((channel <> 'MCP'::public.um_channel) OR (outcome <> 'Applied'::public.um_operation_outcome) OR (confirmation_id IS NOT NULL))),
+    CONSTRAINT um_mcp_write_confirmation CHECK (((channel <> 'mcp'::public.um_channel) OR (outcome <> 'applied'::public.um_operation_outcome) OR (confirmation_id IS NOT NULL))),
     CONSTRAINT um_operation_basis CHECK (((length((request_fingerprint)::text) = 64) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM target_kind)) > 0) AND (length(TRIM(BOTH FROM outcome_code)) > 0))),
     CONSTRAINT um_result_revision CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0)))
 );
@@ -171,7 +164,7 @@ CREATE TABLE public.user_profile (
     last_name character varying(100) NOT NULL,
     email_address character varying(254),
     phone_number character varying(32),
-    status public.um_user_status DEFAULT 'Active'::public.um_user_status NOT NULL,
+    status public.um_user_status DEFAULT 'active'::public.um_user_status NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -312,5 +305,5 @@ ALTER TABLE ONLY public.teacher_profile
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ARZolgONYi7cmtdZLqMDwdQ37Zi4IXOBH0OBAxrqZ6pPPW9sJ2wpUuK6acYYLCk
+\unrestrict 9A0DtOBWtJtMflKFPD0l81YQoXhXb3CxVo5LMP1F1IVnusmt0mgx7qDP8oQEUmk
 
