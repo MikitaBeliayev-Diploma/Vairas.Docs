@@ -22,7 +22,8 @@ refactored.
 
 ## Folders
 
-Types are grouped by kind. The namespace of a type equals its folder. One type per file, the file named after the type.
+Types are grouped by kind. The namespace of a type equals its folder, with no exceptions (`Program.cs` has top-level
+statements and no namespace). One type per file, the file named after the type.
 
 ```
 Vairas.<Service>
@@ -37,6 +38,8 @@ Vairas.<Service>
   Security/
     Authorization/        policies, requirements, handlers
     Actors/               who is calling: interface and implementation together
+    Delegation/           shared read-preview delegation policy (copy)
+    ConfirmedActions/     shared confirmed-action contract (copy)
 Vairas.<Service>.Business
   DependencyInjection.cs
   Commands/  Dtos/  Mappings/  Interfaces/  Services/
@@ -49,9 +52,15 @@ Vairas.<Service>.Persistence
   Repositories/  Configurations/  DataAccess/  Migrations/
 ```
 
-Requests and responses live next to the controller that uses them, not in one folder for the whole API. The files
-in the root of `Security/` are copies of the policies shared by all services (`Vairas.McpServer/security`); they are
-synchronised by `sync-policy.py` and are not edited or moved in a service.
+Requests and responses live next to the controller that uses them, not in one folder for the whole API. Nothing lies
+directly in `Security/`: every file belongs to a topic folder.
+
+`Security/Delegation` and `Security/ConfirmedActions` are copies of the policies shared by all services. The source
+is `Vairas.McpServer/security`; `python Vairas.McpServer/scripts/sync-policy.py --write` distributes it and the same
+script without `--write` checks the copies. A copy takes the namespace of its folder
+(`Vairas.<Service>.Security.Delegation`), and that is the only difference from the source the script allows. These
+files are never edited in a service: change the source, then sync. A service is switched to this layout by adding it
+to `BY_TOPIC` in the script.
 
 `Business/Models` is for types that stay inside the business layer or describe the caller (`ActorContext`).
 `Business/Requests` is for the body of an outgoing call to another service, not for incoming HTTP requests.
@@ -175,7 +184,7 @@ the contract with the consuming services, so a test pins the exact JSON of every
 - CSharpier with `printWidth: 120` (`dotnet csharpier format .`); settings in `.csharpierrc.yaml` and `.editorconfig`.
 - Braces on every block; no unused `using` directives.
 - Migrations and the security files shared between services are excluded from formatting (`.csharpierignore`): the
-  shared files must stay byte-identical across services.
+  shared files are formatted in their source, not in a service.
 - Comments are English and explain why, not what.
 
 ## Not used
