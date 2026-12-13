@@ -41,7 +41,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserProfileResponse'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -70,7 +70,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -131,7 +131,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -166,7 +166,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -227,7 +227,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -262,7 +262,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -297,7 +297,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/RoleProfileResponse'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -326,7 +326,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -398,7 +398,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -439,7 +439,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -505,7 +505,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          description: Owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -569,7 +569,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          description: Owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -633,7 +633,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          description: Owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -690,7 +690,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -725,7 +725,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -793,7 +793,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          description: Owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -864,7 +864,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          description: Owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -930,7 +930,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -971,7 +971,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -1046,7 +1046,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -1093,7 +1093,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -1160,7 +1160,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Owned database unavailable (DATABASE_UNAVAILABLE).
+          description: Owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:
@@ -1212,7 +1212,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '401':
-          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED, INVALID_IDENTITY, SESSION_INVALID).
+          description: Authentication required or user identity/session invalid (AUTHENTICATION_REQUIRED).
           content:
             application/problem+json:
               schema:
@@ -1247,7 +1247,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiProblem'
         '503':
-          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE, DATABASE_UNAVAILABLE).
+          description: Authoritative dependency or owned database unavailable (DEPENDENCY_UNAVAILABLE).
           content:
             application/problem+json:
               schema:

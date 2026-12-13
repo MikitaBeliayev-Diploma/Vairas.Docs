@@ -108,7 +108,7 @@ Data crosses a layer boundary as a type that belongs to the layer it enters.
 | Mapping class | `<Entity>Mappings` | `UserProfileMappings` |
 | Health check | `<Subject>HealthCheck` | `DatabaseHealthCheck` |
 | Authorization | `<Subject>Requirement`, `<Subject>AuthorizationHandler` | `ProfileEntryRequirement` |
-| Exception | `<What went wrong>Exception`, all derived from `VairasBaseException` | `RevisionConflictException` |
+| Exception | `<Category>Exception`, all derived from `VairasBaseException` | `NotFoundException` |
 | Entity metadata | `<Entity>Metadata` | `UserProfileMetadata` |
 | Middleware | `<Subject>Middleware` | `ReadPreviewDelegationMiddleware` |
 
@@ -155,14 +155,16 @@ it is missing. No connection string is kept in code. `AddApi` calls the `<Subjec
 
 ## Errors
 
-- Expected failures are exceptions from `Domain/Exceptions`, all derived from `VairasBaseException`. The type alone
-  says what went wrong: a category (`NotFoundException`, `ForbiddenException`, `ConflictException`) or, where one
-  category has several meanings, a subclass of it (`RevisionConflictException`, `SessionInvalidException`).
-- Throw the exception where the failure is detected: `throw new NotFoundException()`. No factory class, no error
-  code at the throw site. The default message of each exception comes from `Domain/Constants/ErrorMessages`.
-- Error codes exist only in the API (`Constants/ApiErrorCodes`). `Utils/ExceptionExtensions` chooses the HTTP status
-  and the code from the exception type; `ApiExceptionHandler` writes the problem response. A new meaning for clients
-  is a new exception type plus one line in that mapping.
+- Expected failures are exceptions from `Domain/Exceptions`, all derived from `VairasBaseException`. There is one
+  exception per kind of answer and no more: `BadRequestException`, `UnauthorizedException`, `ForbiddenException`,
+  `NotFoundException`, `ConflictException`, `UnprocessableEntityException`, `ServiceUnavailableException`. Do not add
+  a subclass for every cause; the cause goes into the message.
+- Throw the exception where the failure is detected: `throw new NotFoundException()`, or with a more precise message
+  from `Domain/Constants/ErrorMessages`: `throw new ConflictException(ErrorMessages.RevisionConflict)`. No factory
+  class, no error code at the throw site.
+- Error codes exist only in the API (`Constants/ApiErrorCodes`), one per exception type. `Utils/ExceptionExtensions`
+  chooses the HTTP status and the code from the type; anything that is not a `VairasBaseException` is 500
+  `INTERNAL_ERROR`.
 - Every problem response is written by `HttpContext.WriteProblemAsync` (`Utils/HttpContextExtensions`), also for
   authentication challenges and bare status codes, which never pass through an exception.
 
@@ -208,7 +210,7 @@ lines. Exceptions: generated migrations and the shared security copies, which ar
   implements an interface from `Business/Interfaces` and is registered with `AddTypedClient`. The class lives in
   `Integrations/` of the API project.
 - Clients of Vairas services derive from `DependencyClient`, which adds the workload token and turns every transport
-  failure into `DependencyUnavailableException`.
+  failure into `ServiceUnavailableException`.
 - No `IHttpClientFactory.CreateClient(name)` in a client class. The one exception is `WorkloadTokenProvider`: it is a
   singleton that caches the token, and a singleton must not hold an `HttpClient`.
 
