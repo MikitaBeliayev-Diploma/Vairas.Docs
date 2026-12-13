@@ -29,12 +29,17 @@ statements and no namespace). One type per file, the file named after the type.
 Vairas.<Service>
   DependencyInjection.cs
   Program.cs
+  Usings.cs
   Controllers/
-    BaseApiController.cs
+    VairasApiBaseController.cs
     <Feature>/            <Feature>Controller.cs, Requests/, Responses/
     Common/Responses/     responses returned by more than one controller
-  Mappings/
-  Configuration/  Integrations/  Middleware/  Workers/  HealthChecks/
+  Mappings/               one file per entity
+  Constants/              one class per topic
+  Configuration/          <Subject>Configuration.cs, one per concern
+  Integrations/           typed HTTP clients of other services
+  Utils/                  extension methods
+  Middleware/  Workers/  HealthChecks/
   Security/
     Authorization/        policies, requirements, handlers
     Actors/               who is calling: interface and implementation together
@@ -42,14 +47,17 @@ Vairas.<Service>
     ConfirmedActions/     shared confirmed-action contract (copy)
 Vairas.<Service>.Business
   DependencyInjection.cs
+  Usings.cs
   Commands/  Dtos/  Mappings/  Interfaces/  Services/
   Models/  Events/  Constants/  Options/  Requests/
 Vairas.<Service>.Domain
+  Usings.cs
   Entities/  Exceptions/  Metadata/  Constants/
 Vairas.<Service>.Persistence
   DependencyInjection.cs
   UnitOfWork.cs
-  Repositories/  Configurations/  DataAccess/  Migrations/
+  Usings.cs
+  Repositories/  EntityTypeConfigurations/  DataAccess/  Migrations/
 ```
 
 Requests and responses live next to the controller that uses them, not in one folder for the whole API. Nothing lies
@@ -89,14 +97,18 @@ Data crosses a layer boundary as a type that belongs to the layer it enters.
 | Service | `<Noun>Service` / `I<Noun>Service` | `UserProfileService` |
 | Repository | `<Entity>Repository` / `I<Entity>Repository` | `UserProfileRepository` |
 | Unit of work | `UnitOfWork` / `IUnitOfWork` | |
-| Entity configuration | `<Entity>Configuration` | `UserProfileConfiguration` |
+| Entity configuration | `<Entity>EntityTypeConfiguration` | `UserProfileEntityTypeConfiguration` |
+| Host configuration | `<Subject>Configuration` | `AuthenticationConfiguration` |
+| Constants | `<Topic>Constants`, `ApiErrorCodes` | `SecurityConstants` |
+| Typed HTTP client | `<Service or subject>Client` | `SchoolAuthorityClient` |
+| Base controller | `VairasApiBaseController` | |
 | Command | `<Verb><Noun>Command` | `DeactivateUserCommand` |
 | DTO | `<Name>Dto` | `UserProfileDto` |
 | HTTP models | `<Name>Request`, `<Name>Response` | `ProfileRequest`, `UserProfileResponse` |
-| Mapping class | `<Subject>Mappings` | `ResponseMappings` |
+| Mapping class | `<Entity>Mappings` | `UserProfileMappings` |
 | Health check | `<Subject>HealthCheck` | `DatabaseHealthCheck` |
 | Authorization | `<Subject>Requirement`, `<Subject>AuthorizationHandler` | `ProfileEntryRequirement` |
-| Exception | `<Category>Exception`, all derived from `VairasBaseException` | `NotFoundException` |
+| Exception | `<What went wrong>Exception`, all derived from `VairasBaseException` | `RevisionConflictException` |
 | Entity metadata | `<Entity>Metadata` | `UserProfileMetadata` |
 | Middleware | `<Subject>Middleware` | `ReadPreviewDelegationMiddleware` |
 
@@ -121,7 +133,7 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
 - `IUnitOfWork` owns the transaction, `SaveChangesAsync` and locks. A repository never saves or commits.
 - A repository may return a DTO for a read that joins several tables; it returns entities for anything that is
   changed afterwards.
-- Entity mapping is one `IEntityTypeConfiguration<T>` per entity in `Configurations/`, applied with
+- Entity mapping is one `IEntityTypeConfiguration<T>` per entity in `EntityTypeConfigurations/`, applied with
   `ApplyConfigurationsFromAssembly`. Rules for the whole model (column naming) are extension methods in `DataAccess/`.
 - PostgreSQL enum types are mapped once, with `MapEnum<T>("type_name")` in the `UseNpgsql` options, and use the
   default Npgsql naming: the labels are the snake_case form of the C# names. No custom name translator.
@@ -138,19 +150,21 @@ builder.Services.AddBusiness().AddPersistence(connectionString).AddApi(builder.C
 ```
 
 `AddPersistence` receives the connection string; `Program.cs` reads it from configuration and fails at startup when
-it is missing. No connection string is kept in code. `AddApi` calls the `Configure*` classes in `Configuration/`,
-one per concern.
+it is missing. No connection string is kept in code. `AddApi` calls the `<Subject>Configuration` classes in
+`Configuration/`, one per concern.
 
 ## Errors
 
-- Expected failures are exceptions from `Domain/Exceptions`. Each category (`NotFoundException`, `ConflictException`,
-  `ForbiddenException`, ...) derives from `VairasBaseException`; `ApiExceptionHandler` chooses the HTTP status from
-  the category.
-- Throw the concrete exception where the failure is detected:
-  `throw new NotFoundException(ErrorCodes.NotFound, ErrorMessages.NotFound)`. No factory class between the code and
-  the exception.
-- Codes and messages are constants in `Domain/Constants` (`ErrorCodes`, `ErrorMessages`), so every layer names the
-  same failure the same way.
+- Expected failures are exceptions from `Domain/Exceptions`, all derived from `VairasBaseException`. The type alone
+  says what went wrong: a category (`NotFoundException`, `ForbiddenException`, `ConflictException`) or, where one
+  category has several meanings, a subclass of it (`RevisionConflictException`, `SessionInvalidException`).
+- Throw the exception where the failure is detected: `throw new NotFoundException()`. No factory class, no error
+  code at the throw site. The default message of each exception comes from `Domain/Constants/ErrorMessages`.
+- Error codes exist only in the API (`Constants/ApiErrorCodes`). `Utils/ExceptionExtensions` chooses the HTTP status
+  and the code from the exception type; `ApiExceptionHandler` writes the problem response. A new meaning for clients
+  is a new exception type plus one line in that mapping.
+- Every problem response is written by `HttpContext.WriteProblemAsync` (`Utils/HttpContextExtensions`), also for
+  authentication challenges and bare status codes, which never pass through an exception.
 
 ## Entity metadata
 
@@ -161,9 +175,47 @@ configuration.
 
 ## Constants
 
-Strings that are part of a contract are named constants: `Domain/Constants` for what every layer uses,
-`Business/Constants` for business-only vocabularies (outcome codes, target kinds), or next to their only user
-(authorization policy names in `Security/Authorization/AuthorizationPolicies`).
+A string that is part of a contract or is written in more than one place is a named constant. Constants are grouped by
+what they mean, one class per topic, in the `Constants/` folder of the layer that owns them:
+
+| Class | Holds |
+|---|---|
+| `ApiConstants` | header names, problem fields and titles |
+| `ApiErrorCodes` | the `code` values of problem responses |
+| `ConfigurationConstants` | configuration section and key names |
+| `SecurityConstants` | authentication schemes, claim names |
+| `AuthorizationPolicies` | policy names and workload scopes |
+| `IntegrationConstants` | the outgoing HTTP client and the routes it calls |
+| `TelemetryConstants` | names of traces and metrics |
+
+`Business/Constants` holds business vocabularies (outcome codes, target kinds); `Domain/Constants` holds the error
+messages. Routes stay on the controller attributes.
+
+## Usings
+
+Every project has a `Usings.cs` in its root with all its `global using` directives. Source files have no `using`
+lines. Exceptions: generated migrations and the shared security copies, which are not edited in a service.
+
+## Controllers
+
+- Controllers derive from `VairasApiBaseController`. A helper needed by more than one controller (reading a claim,
+  the correlation id, turning a command receipt into a response) is a protected member of the base class.
+- A controller maps the request to a command, calls one service method and maps the result. No business rules.
+
+## Outgoing HTTP calls
+
+- Another service is called through a typed client: a class that receives `HttpClient` in its constructor,
+  implements an interface from `Business/Interfaces` and is registered with `AddTypedClient`. The class lives in
+  `Integrations/` of the API project.
+- Clients of Vairas services derive from `DependencyClient`, which adds the workload token and turns every transport
+  failure into `DependencyUnavailableException`.
+- No `IHttpClientFactory.CreateClient(name)` in a client class. The one exception is `WorkloadTokenProvider`: it is a
+  singleton that caches the token, and a singleton must not hold an `HttpClient`.
+
+## Mappings
+
+Hand-written extension methods, one class per entity in `Mappings/` of each layer: everything that converts to or
+from `UserProfile` data is in `UserProfileMappings`. Not grouped by direction (requests, responses).
 
 ## HTTP pipeline
 
@@ -182,7 +234,7 @@ the contract with the consuming services, so a test pins the exact JSON of every
 ## Formatting
 
 - CSharpier with `printWidth: 120` (`dotnet csharpier format .`); settings in `.csharpierrc.yaml` and `.editorconfig`.
-- Braces on every block; no unused `using` directives.
+- Braces on every block.
 - Migrations and the security files shared between services are excluded from formatting (`.csharpierignore`): the
   shared files are formatted in their source, not in a service.
 - Comments are English and explain why, not what.
