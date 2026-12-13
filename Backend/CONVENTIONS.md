@@ -39,7 +39,7 @@ Vairas.<Service>
   Configuration/          <Subject>Configuration.cs, one per concern
   Integrations/           typed HTTP clients of other services
   Utils/                  extension methods
-  Middleware/  Workers/  HealthChecks/
+  Middleware/  Workers/
   Security/
     Authorization/        policies, requirements, handlers
     Actors/               who is calling: interface and implementation together
@@ -106,7 +106,6 @@ Data crosses a layer boundary as a type that belongs to the layer it enters.
 | DTO | `<Name>Dto` | `UserProfileDto` |
 | HTTP models | `<Name>Request`, `<Name>Response` | `ProfileRequest`, `UserProfileResponse` |
 | Mapping class | `<Entity>Mappings` | `UserProfileMappings` |
-| Health check | `<Subject>HealthCheck` | `DatabaseHealthCheck` |
 | Authorization | `<Subject>Requirement`, `<Subject>AuthorizationHandler` | `ProfileEntryRequirement` |
 | Exception | `<Category>Exception`, all derived from `VairasBaseException` | `NotFoundException` |
 | Entity metadata | `<Entity>Metadata` | `UserProfileMetadata` |
@@ -225,8 +224,9 @@ from `UserProfile` data is in `UserProfileMappings`. Not grouped by direction (r
   `app.Use(...)` lambdas in `Program.cs`.
 - Environment checks use the built-in `IsDevelopment()` / `IsProduction()`. Custom environment names are not compared
   as strings; a feature that must be off in production is written as `!IsProduction()`.
-- A health check says in its names and comments what it proves. Queries whose result is discarded (a permission
-  probe) are wrapped in a method that says so.
+- Health checks use the built-in ones: `AddDbContextCheck<VairasDbContext>` for the database, tagged `ready`. Its
+  test query reads every table of the service, so readiness also fails when migrations are missing or a grant is
+  lost. The check does not inspect database roles; those are set up and verified by the SQL scripts in `database/`.
 
 ## Integration events
 
