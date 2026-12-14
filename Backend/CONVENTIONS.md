@@ -233,6 +233,32 @@ from `UserProfile` data is in `UserProfileMappings`. Not grouped by direction (r
 An event is a typed record serialized by a factory in `Business/Events`. Property names and their order are part of
 the contract with the consuming services, so a test pins the exact JSON of every event.
 
+## Tests
+
+Every project that is tested has its own test project named after it:
+
+| Test project | Kind | What it uses |
+|---|---|---|
+| `Vairas.X.Domain.Tests` | Unit | The entities only, nothing mocked |
+| `Vairas.X.Business.Tests` | Unit | Services, validators and mappings; repositories, the unit of work and outgoing clients are Moq mocks |
+| `Vairas.X.Tests` | Integration | The API over HTTP (`WebApplicationFactory`) against PostgreSQL in a Testcontainers container |
+
+- `Business.Tests` references only Business and Domain, so a unit test cannot open a database or an HTTP
+  connection. Unit tests run without Docker.
+- A dependency is replaced by a Moq mock set up in the test or in the shared base class of the test fixture. A
+  hand-written substitute of a repository or of the database (an in-memory store) is not written.
+- A unit test asserts the decision of the service: the returned value or the exception type, and what was handed
+  to the repositories. HTTP statuses and error codes belong to the integration tests.
+- Persistence has no test project. Repositories, the schema, grants and transactions are exercised through the API
+  integration tests; the few tests that look at the database directly live in the `Database/` folder of
+  `Vairas.X.Tests`.
+- `Vairas.X.Tests` is laid out as `Api/` (one class per topic), `Database/`, `Infrastructure/` (the shared
+  environment, the API factory, doubles of the neighbouring services) and folders mirroring the API project for unit
+  tests of its own classes. All integration tests of a run share one container; every test starts from empty tables.
+- Unit tests carry `Category("Unit")`, integration tests `Category("Integration")`. `scripts/verify.ps1` runs the
+  unit tests first and checks the line coverage of Business by its unit tests (at least 70%), then the integration
+  tests.
+
 ## Formatting
 
 - CSharpier with `printWidth: 120` (`dotnet csharpier format .`); settings in `.csharpierrc.yaml` and `.editorconfig`.
