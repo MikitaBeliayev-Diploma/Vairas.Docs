@@ -272,6 +272,9 @@ Every project that is tested has its own test project named after it:
 
 - CSharpier with `printWidth: 120` (`dotnet csharpier format .`); settings in `.csharpierrc.yaml` and `.editorconfig`.
 - Braces on every block.
+- Methods, constructors, operators and local functions have a block body with braces, never `=>`. Only properties
+  and lambdas use `=>`. The rule is in `.editorconfig` as a warning; `dotnet format style --diagnostics IDE0022
+  IDE0021 IDE0023 IDE0024 IDE0061 --severity warn` converts what is left.
 - Migrations and the security files shared between services are excluded from formatting (`.csharpierignore`): the
   shared files are formatted in their source, not in a service.
 - Comments are English and explain why, not what.
