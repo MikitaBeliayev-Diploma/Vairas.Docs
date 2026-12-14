@@ -136,8 +136,9 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
   `ApplyConfigurationsFromAssembly`. Rules for the whole model (column naming) are extension methods in `DataAccess/`.
 - PostgreSQL enum types are mapped once, with `MapEnum<T>("type_name")` in the `UseNpgsql` options, and use the
   default Npgsql naming: the labels are the snake_case form of the C# names. No custom name translator.
-- The persistence layer translates database failures to business exceptions in one place
-  (`DatabaseExceptionTranslator`) and does not throw them anywhere else.
+- Database failures are not translated: an exception from EF Core or Npgsql leaves the persistence layer as it is
+  and becomes 500 `INTERNAL_ERROR`. Conflicts a client can cause are detected by the service before saving (locks,
+  revision check, the operation journal), not by catching a constraint violation.
 - After any change to the mapping, `dotnet ef migrations has-pending-model-changes` must report no changes.
 
 ## Dependency registration
@@ -159,11 +160,14 @@ it is missing. No connection string is kept in code. `AddApi` calls the `<Subjec
   `NotFoundException`, `ConflictException`, `UnprocessableEntityException`, `ServiceUnavailableException`. Do not add
   a subclass for every cause; the cause goes into the message.
 - Throw the exception where the failure is detected: `throw new NotFoundException()`, or with a more precise message
-  from `Domain/Constants/ErrorMessages`: `throw new ConflictException(ErrorMessages.RevisionConflict)`. No factory
+  from `Domain/Constants/ErrorMessages`: `throw new ConflictException(ErrorMessages.IdempotencyKeyReused)`. No factory
   class, no error code at the throw site.
 - Error codes exist only in the API (`Constants/ApiErrorCodes`), one per exception type. `Utils/ExceptionExtensions`
   chooses the HTTP status and the code from the type; anything that is not a `VairasBaseException` is 500
   `INTERNAL_ERROR`.
+- `ApiExceptionHandler` logs every exception whole (type, message, stack trace, inner exceptions) with the
+  correlation ID: as an error for 5xx, as a warning otherwise. Background workers log their failures the same way.
+  The client sees only the status, the code and the title.
 - Every problem response is written by `HttpContext.WriteProblemAsync` (`Utils/HttpContextExtensions`), also for
   authentication challenges and bare status codes, which never pass through an exception.
 
