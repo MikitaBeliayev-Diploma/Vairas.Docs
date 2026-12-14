@@ -135,7 +135,8 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
 - Entity mapping is one `IEntityTypeConfiguration<T>` per entity in `EntityTypeConfigurations/`, applied with
   `ApplyConfigurationsFromAssembly`.
 - An enumeration is stored as text holding the C# name of the value: `HasConversion<string>()` on the property in
-  its entity configuration. There are no PostgreSQL enum types and no `MapEnum`.
+  its entity configuration. There are no PostgreSQL enum types and no `MapEnum`. Earlier migrations must apply to an
+  empty database without `MapEnum` too: a default written as an enum value becomes `defaultValueSql`.
 - Columns are the snake_case form of the property names. The `DbContext` sets them in `OnModelCreating`, after
   the entity configurations are applied, with `NpgsqlSnakeCaseNameTranslator.ConvertToSnakeCase`; there is no
   separate conventions class. The package `EFCore.NamingConventions` is not used: it also renames the columns of
@@ -145,6 +146,21 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
   and becomes 500 `INTERNAL_ERROR`. Conflicts a client can cause are detected by the service before saving (locks,
   revision check, the operation journal), not by catching a constraint violation.
 - After any change to the mapping, `dotnet ef migrations has-pending-model-changes` must report no changes.
+
+A service whose rows are separated by school with row-level security (reference: VehicleManagement):
+
+- A transaction is opened with `IUnitOfWork.BeginTransactionAsync(schoolId, write, ct)`. It sets the school for
+  row-level security, a lock timeout and, for a write, the lock of the school. This raw SQL lives only in
+  `UnitOfWork`.
+- One operation may run several short transactions in a row on the same `DbContext` (read, call another service,
+  write). Closing a transaction clears the change tracker, so the next transaction reads the current rows and
+  changes of a rolled-back transaction are never saved later. An entity read in a closed transaction is a snapshot:
+  read it again before changing it.
+- A query does not see unsaved changes. The service calls `SaveChangesAsync` inside the transaction before it
+  builds the answer from a query.
+- Leases and retry times use the database clock: `IUnitOfWork.GetDatabaseTimeAsync`.
+- The work queue of a background worker, read through database functions that bypass row-level security, has its
+  own repository (`IWorkQueueRepository`).
 
 ## Dependency registration
 
@@ -175,6 +191,10 @@ it is missing. No connection string is kept in code. `AddApi` calls the `<Subjec
   The client sees only the status, the code and the title.
 - Every problem response is written by `HttpContext.WriteProblemAsync` (`Utils/HttpContextExtensions`), also for
   authentication challenges and bare status codes, which never pass through an exception.
+- A reason code that is stored in the database and returned to the client (the `errorCode` of a state change
+  operation) is not an API error code. Its vocabulary is a class in `Business/Constants`
+  (`StateChangeFailureCodes`); the value is chosen from the exception type. A code sent by another service is
+  stored as it came.
 
 ## Entity metadata
 
@@ -241,6 +261,19 @@ from `UserProfile` data is in `UserProfileMappings`. Not grouped by direction (r
 
 An event is a typed record serialized by a factory in `Business/Events`. Property names and their order are part of
 the contract with the consuming services, so a test pins the exact JSON of every event.
+
+## Stored formats
+
+Some JSON is written to the database and read back by later versions of the code: the fingerprint of a command and
+the saved answer of a command that is replayed for a repeated request.
+
+- A command carries everything its operation needs (school, vehicle, idempotency key). The fingerprint is computed
+  from an explicit list of fields in `CommandFingerprint`, never by serializing the whole command: a new property
+  must not change the hash of an old request.
+- The saved answer is the business DTO. The names and the order of its properties do not change.
+- All stored JSON uses one set of serializer options (`StoredJson.Options`).
+- A test pins every fingerprint, the exact JSON of a saved answer and the reading of a row written by an earlier
+  version.
 
 ## Tests
 
