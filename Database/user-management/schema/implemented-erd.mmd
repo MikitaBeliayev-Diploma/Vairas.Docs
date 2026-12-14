@@ -30,14 +30,14 @@ erDiagram
     varchar actor_service
     uuid requesting_school_id
     varchar authority_basis
-    um_channel channel
+    text channel
     varchar command_name
     varchar target_kind
     uuid target_id
     int8 expected_revision
     int8 resulting_revision
     varchar request_fingerprint
-    um_operation_outcome outcome
+    text outcome
     varchar outcome_code
     timestamptz recorded_at
     text reason
@@ -61,11 +61,11 @@ erDiagram
     varchar last_name
     varchar email_address
     varchar phone_number
-    um_user_status status
+    text status
     int8 revision
     timestamptz created_at
     timestamptz updated_at
   }
+  public_user_profile ||--o{ public_administrator_profile : "administrator_profile_user_id_fkey"
   public_user_profile ||--o{ public_student_profile : "student_profile_user_id_fkey"
   public_user_profile ||--o{ public_teacher_profile : "teacher_profile_user_id_fkey"
-  public_user_profile ||--o{ public_administrator_profile : "administrator_profile_user_id_fkey"

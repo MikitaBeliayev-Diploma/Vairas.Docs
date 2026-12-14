@@ -1,6 +1,6 @@
 # Implemented data dictionary — user-management
 
-Observed synthetic PostgreSQL database: `vairas_user_management`. Exported from migrated local runtime on 2026-11-25. Schema-only evidence; no business rows are included.
+Observed synthetic PostgreSQL database: `vairas_user_management`. Exported from migrated local runtime on 2026-12-14. Schema-only evidence; no business rows are included.
 
 Migrations in the owning service remain the schema evolution authority. Existing design dictionaries are preserved separately. Cross-service UUID references are not physical foreign keys unless listed below.
 
@@ -30,14 +30,14 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | profile_operation | actor_service | varchar | YES |  | 120 |
 | public | profile_operation | requesting_school_id | uuid | YES |  |  |
 | public | profile_operation | authority_basis | varchar | NO |  | 250 |
-| public | profile_operation | channel | um_channel | NO |  |  |
+| public | profile_operation | channel | text | NO |  |  |
 | public | profile_operation | command_name | varchar | NO |  | 80 |
 | public | profile_operation | target_kind | varchar | NO |  | 80 |
 | public | profile_operation | target_id | uuid | NO |  |  |
 | public | profile_operation | expected_revision | int8 | YES |  |  |
 | public | profile_operation | resulting_revision | int8 | YES |  |  |
 | public | profile_operation | request_fingerprint | varchar | NO |  | 64 |
-| public | profile_operation | outcome | um_operation_outcome | NO |  |  |
+| public | profile_operation | outcome | text | NO |  |  |
 | public | profile_operation | outcome_code | varchar | NO |  | 80 |
 | public | profile_operation | recorded_at | timestamptz | NO |  |  |
 | public | profile_operation | reason | text | YES |  |  |
@@ -55,7 +55,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | user_profile | last_name | varchar | NO |  | 100 |
 | public | user_profile | email_address | varchar | YES |  | 254 |
 | public | user_profile | phone_number | varchar | YES |  | 32 |
-| public | user_profile | status | um_user_status | NO | 'active'::um_user_status |  |
+| public | user_profile | status | text | NO | 'Active'::text |  |
 | public | user_profile | revision | int8 | NO | 1 |  |
 | public | user_profile | created_at | timestamptz | NO |  |  |
 | public | user_profile | updated_at | timestamptz | NO |  |  |
@@ -75,7 +75,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.profile_operation | um_accountable_actor | CHECK (((actor_user_id IS NOT NULL) OR ((actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0)))) |
 | public.profile_operation | um_confirmation_pair | CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))) |
 | public.profile_operation | um_expected_revision | CHECK (((expected_revision IS NULL) OR (expected_revision > 0))) |
-| public.profile_operation | um_mcp_write_confirmation | CHECK (((channel <> 'mcp'::um_channel) OR (outcome <> 'applied'::um_operation_outcome) OR (confirmation_id IS NOT NULL))) |
+| public.profile_operation | um_mcp_write_confirmation | CHECK (((channel <> 'MCP'::text) OR (outcome <> 'Applied'::text) OR (confirmation_id IS NOT NULL))) |
 | public.profile_operation | um_operation_basis | CHECK (((length((request_fingerprint)::text) = 64) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM target_kind)) > 0) AND (length(TRIM(BOTH FROM outcome_code)) > 0))) |
 | public.profile_operation | um_result_revision | CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0))) |
 | public.student_profile | student_profile_pkey | PRIMARY KEY (student_id) |
@@ -114,11 +114,11 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | Schema / table | Enabled | Forced |
 |---|---|---|
 | public.__EFMigrationsHistory | False | False |
-| public.profile_operation | False | False |
-| public.user_profile | False | False |
-| public.student_profile | False | False |
-| public.teacher_profile | False | False |
 | public.administrator_profile | False | False |
 | public.outbox_message | False | False |
+| public.profile_operation | False | False |
+| public.student_profile | False | False |
+| public.teacher_profile | False | False |
+| public.user_profile | False | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

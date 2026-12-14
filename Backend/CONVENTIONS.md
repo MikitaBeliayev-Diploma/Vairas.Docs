@@ -133,10 +133,14 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
 - A repository may return a DTO for a read that joins several tables; it returns entities for anything that is
   changed afterwards.
 - Entity mapping is one `IEntityTypeConfiguration<T>` per entity in `EntityTypeConfigurations/`, applied with
-  `ApplyConfigurationsFromAssembly`. Rules for the whole model (column naming) are extension methods in `DataAccess/`.
-- PostgreSQL enum types are mapped once, with `MapEnum<T>("type_name")` in `OnConfiguring` of the `DbContext`, so
-  every caller connects with a plain `UseNpgsql(connection)`. The types use the default Npgsql naming: the labels
-  are the snake_case form of the C# names. No custom name translator.
+  `ApplyConfigurationsFromAssembly`.
+- An enumeration is stored as text holding the C# name of the value: `HasConversion<string>()` on the property in
+  its entity configuration. There are no PostgreSQL enum types and no `MapEnum`.
+- Columns are the snake_case form of the property names. The `DbContext` sets them in `OnModelCreating`, after
+  the entity configurations are applied, with `NpgsqlSnakeCaseNameTranslator.ConvertToSnakeCase`; there is no
+  separate conventions class. The package `EFCore.NamingConventions` is not used: it also renames the columns of
+  the EF migration history table, and migrations then fail on a database created before it was added.
+- Identifiers are assigned by the application: every `Guid` identifier of an entity is `required`.
 - Database failures are not translated: an exception from EF Core or Npgsql leaves the persistence layer as it is
   and becomes 500 `INTERNAL_ERROR`. Conflicts a client can cause are detected by the service before saving (locks,
   revision check, the operation journal), not by catching a constraint violation.

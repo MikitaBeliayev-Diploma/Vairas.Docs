@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict 9A0DtOBWtJtMflKFPD0l81YQoXhXb3CxVo5LMP1F1IVnusmt0mgx7qDP8oQEUmk
+\restrict 7hXNUjU2vwWQasUh8vdW4miBfHk23bf4PPt0B9MuBXSplgY057ZwWha8UO6Vtjp
 
--- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
--- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
+-- Dumped from database version 17.12
+-- Dumped by pg_dump version 17.12
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -20,34 +20,17 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- Name: um_channel; Type: TYPE; Schema: public; Owner: -
+-- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
-CREATE TYPE public.um_channel AS ENUM (
-    'web',
-    'mcp',
-    'internal'
-);
+CREATE SCHEMA public;
 
 
 --
--- Name: um_operation_outcome; Type: TYPE; Schema: public; Owner: -
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
 --
 
-CREATE TYPE public.um_operation_outcome AS ENUM (
-    'applied',
-    'rejected'
-);
-
-
---
--- Name: um_user_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.um_user_status AS ENUM (
-    'active',
-    'inactive'
-);
+COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 SET default_tablespace = '';
@@ -109,14 +92,14 @@ CREATE TABLE public.profile_operation (
     actor_service character varying(120),
     requesting_school_id uuid,
     authority_basis character varying(250) NOT NULL,
-    channel public.um_channel NOT NULL,
+    channel text NOT NULL,
     command_name character varying(80) NOT NULL,
     target_kind character varying(80) NOT NULL,
     target_id uuid NOT NULL,
     expected_revision bigint,
     resulting_revision bigint,
     request_fingerprint character varying(64) NOT NULL,
-    outcome public.um_operation_outcome NOT NULL,
+    outcome text NOT NULL,
     outcome_code character varying(80) NOT NULL,
     recorded_at timestamp with time zone NOT NULL,
     reason text,
@@ -125,7 +108,7 @@ CREATE TABLE public.profile_operation (
     CONSTRAINT um_accountable_actor CHECK (((actor_user_id IS NOT NULL) OR ((actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0)))),
     CONSTRAINT um_confirmation_pair CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))),
     CONSTRAINT um_expected_revision CHECK (((expected_revision IS NULL) OR (expected_revision > 0))),
-    CONSTRAINT um_mcp_write_confirmation CHECK (((channel <> 'mcp'::public.um_channel) OR (outcome <> 'applied'::public.um_operation_outcome) OR (confirmation_id IS NOT NULL))),
+    CONSTRAINT um_mcp_write_confirmation CHECK (((channel <> 'MCP'::text) OR (outcome <> 'Applied'::text) OR (confirmation_id IS NOT NULL))),
     CONSTRAINT um_operation_basis CHECK (((length((request_fingerprint)::text) = 64) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM target_kind)) > 0) AND (length(TRIM(BOTH FROM outcome_code)) > 0))),
     CONSTRAINT um_result_revision CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0)))
 );
@@ -164,7 +147,7 @@ CREATE TABLE public.user_profile (
     last_name character varying(100) NOT NULL,
     email_address character varying(254),
     phone_number character varying(32),
-    status public.um_user_status DEFAULT 'active'::public.um_user_status NOT NULL,
+    status text DEFAULT 'Active'::text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -305,5 +288,5 @@ ALTER TABLE ONLY public.teacher_profile
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 9A0DtOBWtJtMflKFPD0l81YQoXhXb3CxVo5LMP1F1IVnusmt0mgx7qDP8oQEUmk
+\unrestrict 7hXNUjU2vwWQasUh8vdW4miBfHk23bf4PPt0B9MuBXSplgY057ZwWha8UO6Vtjp
 
