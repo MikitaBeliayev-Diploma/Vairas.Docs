@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict QPDMfaDG5fzVTnUFx7WCz2hacuwkYVvkMKQoqonXzbjGTwkh2hOHt1kCCTqtKez
+\restrict xownxIiDsTCbutn56OMeSxe3SeHJuVFLGVaUndla67mmI1yDZ2tr7wcElF64k55
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -23,62 +23,14 @@ SET row_security = off;
 -- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
+CREATE SCHEMA public;
 
 
 --
--- Name: vm_channel; Type: TYPE; Schema: public; Owner: -
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
 --
 
-CREATE TYPE public.vm_channel AS ENUM (
-    'Web',
-    'MCP',
-    'Internal'
-);
-
-
---
--- Name: vm_maintenance_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.vm_maintenance_status AS ENUM (
-    'Scheduled',
-    'InProgress',
-    'Completed',
-    'Cancelled'
-);
-
-
---
--- Name: vm_maintenance_type; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.vm_maintenance_type AS ENUM (
-    'Service',
-    'Repair',
-    'Inspection'
-);
-
-
---
--- Name: vm_transmission; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.vm_transmission AS ENUM (
-    'Manual',
-    'Automatic'
-);
-
-
---
--- Name: vm_vehicle_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.vm_vehicle_status AS ENUM (
-    'Active',
-    'Inactive',
-    'UnderMaintenance'
-);
+COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 --
@@ -89,14 +41,14 @@ CREATE FUNCTION public.vm_due_work(is_outbox boolean, batch_size integer) RETURN
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-     SELECT w.school_id,w.item_id FROM (
-       SELECT o.school_id,o.message_id AS item_id,o.next_attempt_at FROM public.outbox_message o
-       WHERE is_outbox AND o.published_at IS NULL AND o.next_attempt_at<=clock_timestamp() AND (o.lease_until IS NULL OR o.lease_until<=clock_timestamp())
-       UNION ALL
-       SELECT s.school_id,s.operation_id AS item_id,s.next_attempt_at FROM public.vehicle_state_change_operation s
-       WHERE NOT is_outbox AND s.status NOT IN ('Completed','Rejected') AND s.next_attempt_at<=clock_timestamp() AND (s.lease_until IS NULL OR s.lease_until<=clock_timestamp())
-     ) w ORDER BY w.next_attempt_at,w.item_id LIMIT LEAST(GREATEST(batch_size,1),100)
-    $$;
+ SELECT w.school_id,w.item_id FROM (
+   SELECT o.school_id,o.message_id AS item_id,o.next_attempt_at FROM public.outbox_message o
+   WHERE is_outbox AND o.published_at IS NULL AND o.next_attempt_at<=clock_timestamp() AND (o.lease_until IS NULL OR o.lease_until<=clock_timestamp())
+   UNION ALL
+   SELECT s.school_id,s.operation_id AS item_id,s.next_attempt_at FROM public.vehicle_state_change_operation s
+   WHERE NOT is_outbox AND s.status NOT IN ('Completed','Rejected') AND s.next_attempt_at<=clock_timestamp() AND (s.lease_until IS NULL OR s.lease_until<=clock_timestamp())
+ ) w ORDER BY w.next_attempt_at,w.item_id LIMIT LEAST(GREATEST(batch_size,1),100)
+$$;
 
 
 --
@@ -107,7 +59,7 @@ CREATE FUNCTION public.vm_immutable() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN RAISE EXCEPTION 'Immutable evidence' USING ERRCODE='23514'; END $$;
+BEGIN RAISE EXCEPTION 'Immutable evidence' USING ERRCODE='23514'; END $$;
 
 
 --
@@ -118,12 +70,12 @@ CREATE FUNCTION public.vm_outbox_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF ROW(NEW.message_id,NEW.school_id,NEW.vehicle_id,NEW.aggregate_version,NEW.event_type,NEW.payload_json,NEW.correlation_id,NEW.occurred_at)
-     IS DISTINCT FROM ROW(OLD.message_id,OLD.school_id,OLD.vehicle_id,OLD.aggregate_version,OLD.event_type,OLD.payload_json,OLD.correlation_id,OLD.occurred_at)
-     OR OLD.published_at IS NOT NULL THEN RAISE EXCEPTION 'Immutable outbox content or delivered result' USING ERRCODE='23514'; END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF ROW(NEW.message_id,NEW.school_id,NEW.vehicle_id,NEW.aggregate_version,NEW.event_type,NEW.payload_json,NEW.correlation_id,NEW.occurred_at)
+ IS DISTINCT FROM ROW(OLD.message_id,OLD.school_id,OLD.vehicle_id,OLD.aggregate_version,OLD.event_type,OLD.payload_json,OLD.correlation_id,OLD.occurred_at)
+ OR OLD.published_at IS NOT NULL THEN RAISE EXCEPTION 'Immutable outbox content or delivered result' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -134,12 +86,12 @@ CREATE FUNCTION public.vm_saga_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF ROW(NEW.operation_id,NEW.school_id,NEW.vehicle_id,NEW.actor_user_id,NEW.branch_id,NEW.operation_type,NEW.expected_vehicle_revision,NEW.fingerprint,NEW.reason,NEW.correlation_id,NEW.release_operation_id,NEW.created_at)
-     IS DISTINCT FROM ROW(OLD.operation_id,OLD.school_id,OLD.vehicle_id,OLD.actor_user_id,OLD.branch_id,OLD.operation_type,OLD.expected_vehicle_revision,OLD.fingerprint,OLD.reason,OLD.correlation_id,OLD.release_operation_id,OLD.created_at)
-     OR OLD.status IN ('Completed','Rejected') THEN RAISE EXCEPTION 'Immutable Saga intent or terminal result' USING ERRCODE='23514'; END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF ROW(NEW.operation_id,NEW.school_id,NEW.vehicle_id,NEW.actor_user_id,NEW.branch_id,NEW.operation_type,NEW.expected_vehicle_revision,NEW.fingerprint,NEW.reason,NEW.correlation_id,NEW.release_operation_id,NEW.created_at)
+ IS DISTINCT FROM ROW(OLD.operation_id,OLD.school_id,OLD.vehicle_id,OLD.actor_user_id,OLD.branch_id,OLD.operation_type,OLD.expected_vehicle_revision,OLD.fingerprint,OLD.reason,OLD.correlation_id,OLD.release_operation_id,OLD.created_at)
+ OR OLD.status IN ('Completed','Rejected') THEN RAISE EXCEPTION 'Immutable Saga intent or terminal result' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -150,11 +102,11 @@ CREATE FUNCTION public.vm_vehicle_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF NEW.vehicle_id<>OLD.vehicle_id OR NEW.school_id<>OLD.school_id OR NEW.branch_id<>OLD.branch_id OR NEW.created_at<>OLD.created_at
-     OR NEW.revision<>OLD.revision+1 THEN RAISE EXCEPTION 'Vehicle identity or revision conflict' USING ERRCODE='23514'; END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF NEW.vehicle_id<>OLD.vehicle_id OR NEW.school_id<>OLD.school_id OR NEW.branch_id<>OLD.branch_id OR NEW.created_at<>OLD.created_at
+ OR NEW.revision<>OLD.revision+1 THEN RAISE EXCEPTION 'Vehicle identity or revision conflict' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -165,13 +117,13 @@ CREATE FUNCTION public.vm_work_health() RETURNS TABLE("PendingSagas" bigint, "Re
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-     SELECT
-     (SELECT count(*) FROM public.vehicle_state_change_operation WHERE status NOT IN ('Completed','Rejected')),
-     (SELECT count(*) FROM public.vehicle_state_change_operation WHERE status='NeedsRecovery'),
-     (SELECT COALESCE(GREATEST(EXTRACT(epoch FROM clock_timestamp()-min(created_at)),0),0)::double precision FROM public.vehicle_state_change_operation WHERE status NOT IN ('Completed','Rejected')),
-     (SELECT count(*) FROM public.outbox_message WHERE published_at IS NULL),
-     (SELECT COALESCE(GREATEST(EXTRACT(epoch FROM clock_timestamp()-min(occurred_at)),0),0)::double precision FROM public.outbox_message WHERE published_at IS NULL)
-    $$;
+ SELECT
+ (SELECT count(*) FROM public.vehicle_state_change_operation WHERE status NOT IN ('Completed','Rejected')),
+ (SELECT count(*) FROM public.vehicle_state_change_operation WHERE status='NeedsRecovery'),
+ (SELECT COALESCE(GREATEST(EXTRACT(epoch FROM clock_timestamp()-min(created_at)),0),0)::double precision FROM public.vehicle_state_change_operation WHERE status NOT IN ('Completed','Rejected')),
+ (SELECT count(*) FROM public.outbox_message WHERE published_at IS NULL),
+ (SELECT COALESCE(GREATEST(EXTRACT(epoch FROM clock_timestamp()-min(occurred_at)),0),0)::double precision FROM public.outbox_message WHERE published_at IS NULL)
+$$;
 
 
 SET default_tablespace = '';
@@ -215,17 +167,17 @@ CREATE TABLE public.maintenance (
     maintenance_id uuid NOT NULL,
     school_id uuid NOT NULL,
     vehicle_id uuid NOT NULL,
-    type public.vm_maintenance_type NOT NULL,
+    type text NOT NULL,
     scheduled_at timestamp with time zone NOT NULL,
     started_at timestamp with time zone,
     completed_at timestamp with time zone,
     cancelled_at timestamp with time zone,
-    status public.vm_maintenance_status DEFAULT 'Scheduled'::public.vm_maintenance_status NOT NULL,
+    status text DEFAULT 'Scheduled'::text NOT NULL,
     comment text,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT vm_maintenance_lifecycle_shape CHECK ((((status = 'Scheduled'::public.vm_maintenance_status) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'InProgress'::public.vm_maintenance_status) AND (started_at IS NOT NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'Completed'::public.vm_maintenance_status) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL)) OR ((status = 'Cancelled'::public.vm_maintenance_status) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NOT NULL)))),
+    CONSTRAINT vm_maintenance_lifecycle_shape CHECK ((((status = 'Scheduled'::text) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'InProgress'::text) AND (started_at IS NOT NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'Completed'::text) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL)) OR ((status = 'Cancelled'::text) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NOT NULL)))),
     CONSTRAINT vm_maintenance_revision_time CHECK (((revision > 0) AND (updated_at >= created_at))),
     CONSTRAINT vm_maintenance_time_order CHECK ((((started_at IS NULL) OR (started_at >= created_at)) AND ((completed_at IS NULL) OR (completed_at >= started_at)) AND ((cancelled_at IS NULL) OR (cancelled_at >= created_at)))),
     CONSTRAINT vm_maintenance_updated_time CHECK ((((started_at IS NULL) OR (updated_at >= started_at)) AND ((completed_at IS NULL) OR (updated_at >= completed_at)) AND ((cancelled_at IS NULL) OR (updated_at >= cancelled_at))))
@@ -271,8 +223,8 @@ CREATE TABLE public.vehicle (
     manufacturer character varying(100) NOT NULL,
     model character varying(100) NOT NULL,
     manufacture_year smallint NOT NULL,
-    transmission public.vm_transmission NOT NULL,
-    status public.vm_vehicle_status DEFAULT 'Inactive'::public.vm_vehicle_status NOT NULL,
+    transmission text NOT NULL,
+    status text DEFAULT 'Inactive'::text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -295,7 +247,7 @@ CREATE TABLE public.vehicle_operation (
     maintenance_id uuid,
     actor_user_id uuid,
     actor_service character varying(120),
-    channel public.vm_channel NOT NULL,
+    channel text NOT NULL,
     command_name character varying(80) NOT NULL,
     request_fingerprint character varying(64) NOT NULL,
     expected_vehicle_revision bigint,
@@ -308,8 +260,8 @@ CREATE TABLE public.vehicle_operation (
     recorded_at timestamp with time zone NOT NULL,
     CONSTRAINT vm_confirmation_pair CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))),
     CONSTRAINT vm_confirmation_time CHECK (((confirmed_at IS NULL) OR (confirmed_at <= recorded_at))),
-    CONSTRAINT vm_mcp_confirmation CHECK (((channel <> 'MCP'::public.vm_channel) OR (confirmation_id IS NOT NULL))),
-    CONSTRAINT vm_operation_actor CHECK ((((actor_user_id IS NOT NULL) AND (actor_service IS NULL)) OR ((actor_user_id IS NULL) AND (actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0) AND (channel = 'Internal'::public.vm_channel)))),
+    CONSTRAINT vm_mcp_confirmation CHECK (((channel <> 'MCP'::text) OR (confirmation_id IS NOT NULL))),
+    CONSTRAINT vm_operation_actor CHECK ((((actor_user_id IS NOT NULL) AND (actor_service IS NULL)) OR ((actor_user_id IS NULL) AND (actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0) AND (channel = 'Internal'::text)))),
     CONSTRAINT vm_operation_maintenance_shape CHECK ((((maintenance_id IS NULL) AND (expected_maintenance_revision IS NULL) AND (resulting_maintenance_revision IS NULL)) OR ((maintenance_id IS NOT NULL) AND (resulting_maintenance_revision IS NOT NULL) AND ((expected_maintenance_revision IS NULL) OR (expected_maintenance_revision > 0))))),
     CONSTRAINT vm_operation_revision_order CHECK ((((expected_vehicle_revision IS NULL) OR (resulting_vehicle_revision >= expected_vehicle_revision)) AND ((expected_maintenance_revision IS NULL) OR (resulting_maintenance_revision > expected_maintenance_revision)))),
     CONSTRAINT vm_operation_revisions CHECK ((((expected_vehicle_revision IS NULL) OR (expected_vehicle_revision > 0)) AND (resulting_vehicle_revision > 0) AND ((resulting_maintenance_revision IS NULL) OR (resulting_maintenance_revision > 0)))),
@@ -337,7 +289,7 @@ CREATE TABLE public.vehicle_state_change_operation (
     block_id uuid,
     block_operation_id uuid,
     release_operation_id uuid NOT NULL,
-    result_vehicle_status public.vm_vehicle_status,
+    result_vehicle_status text,
     error_code character varying(120),
     attempts integer NOT NULL,
     next_attempt_at timestamp with time zone NOT NULL,
@@ -523,7 +475,7 @@ CREATE UNIQUE INDEX vehicle_vehicle_id_school_id_idx ON public.vehicle USING btr
 -- Name: vm_one_inprogress_per_vehicle; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX vm_one_inprogress_per_vehicle ON public.maintenance USING btree (vehicle_id, school_id) WHERE (status = 'InProgress'::public.vm_maintenance_status);
+CREATE UNIQUE INDEX vm_one_inprogress_per_vehicle ON public.maintenance USING btree (vehicle_id, school_id) WHERE (status = 'InProgress'::text);
 
 
 --
@@ -754,5 +706,5 @@ ALTER TABLE public.vehicle_teacher_assignment ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict QPDMfaDG5fzVTnUFx7WCz2hacuwkYVvkMKQoqonXzbjGTwkh2hOHt1kCCTqtKez
+\unrestrict xownxIiDsTCbutn56OMeSxe3SeHJuVFLGVaUndla67mmI1yDZ2tr7wcElF64k55
 

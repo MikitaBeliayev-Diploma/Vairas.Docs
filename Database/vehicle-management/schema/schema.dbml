@@ -1,32 +1,6 @@
 Project Vairas_Vehicle_Management {
   database_type: 'PostgreSQL'
-  Note: 'Design baseline refined 2026-11-15. Vehicle root with its children; local FKs only. The maintenance table, the vm_maintenance_* enums and the UnderMaintenance status are RESERVED and unused: the business analysis excludes fleet maintenance, so no command writes them. Scheduling owns reservations and rescheduling. Maintenance is an operational record, not a calendar reservation. Apply the companion PostgreSQL partial unique index for at most one InProgress maintenance per vehicle. Authorization, external validation, lifecycle, CAS, append-only audit and cross-service ordering require handlers; no deployed implementation is claimed. Implemented; extended 2026-11-30 with the tables added during implementation: command_request, outbox_message, vehicle_state_change_operation.'
-}
-
-Enum vm_vehicle_status {
-  Active
-  Inactive
-  UnderMaintenance
-}
-Enum vm_transmission {
-  Manual
-  Automatic
-}
-Enum vm_maintenance_type {
-  Service
-  Repair
-  Inspection
-}
-Enum vm_maintenance_status {
-  Scheduled
-  InProgress
-  Completed
-  Cancelled
-}
-Enum vm_channel {
-  Web
-  MCP
-  Internal
+  Note: 'Design baseline refined 2026-11-15. Vehicle root with its children; local FKs only. The maintenance table, the maintenance type and status values and the UnderMaintenance status are RESERVED and unused: the business analysis excludes fleet maintenance, so no command writes them. Scheduling owns reservations and rescheduling. Maintenance is an operational record, not a calendar reservation. Apply the companion PostgreSQL partial unique index for at most one InProgress maintenance per vehicle. Authorization, external validation, lifecycle, CAS, append-only audit and cross-service ordering require handlers; no deployed implementation is claimed. Implemented; extended 2026-11-30 with the tables added during implementation: command_request, outbox_message, vehicle_state_change_operation.'
 }
 
 Table vehicle {
@@ -38,8 +12,8 @@ Table vehicle {
   manufacturer varchar(100) [not null]
   model varchar(100) [not null]
   manufacture_year smallint [not null]
-  transmission vm_transmission [not null]
-  status vm_vehicle_status [not null, default: 'Inactive']
+  transmission text [not null, note: 'Manual, Automatic']
+  status text [not null, default: 'Inactive', note: 'Active, Inactive, UnderMaintenance']
   revision bigint [not null, default: 1]
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
@@ -89,12 +63,12 @@ Table maintenance {
   maintenance_id uuid [pk, not null]
   school_id uuid [not null]
   vehicle_id uuid [not null]
-  type vm_maintenance_type [not null]
+  type text [not null, note: 'Service, Repair, Inspection']
   scheduled_at timestamptz [not null, note: 'Planned instant only; no duration/calendar blocking guarantee.']
   started_at timestamptz
   completed_at timestamptz
   cancelled_at timestamptz
-  status vm_maintenance_status [not null, default: 'Scheduled']
+  status text [not null, default: 'Scheduled', note: 'Scheduled, InProgress, Completed, Cancelled']
   comment text
   revision bigint [not null, default: 1]
   created_at timestamptz [not null]
@@ -119,7 +93,7 @@ Table vehicle_operation {
   maintenance_id uuid [note: 'Optional local maintenance target; composite FK preserves same vehicle and school.']
   actor_user_id uuid [note: 'External authenticated/delegated UserId for human commands, including MCP.']
   actor_service varchar(120) [note: 'Authenticated service principal for automated internal cleanup; exclusive with actor_user_id. No fabricated human actor.']
-  channel vm_channel [not null]
+  channel text [not null, note: 'Web, MCP, Internal']
   command_name varchar(80) [not null]
   request_fingerprint varchar(64) [not null]
   expected_vehicle_revision bigint
@@ -209,8 +183,8 @@ Table vehicle_state_change_operation {
   block_id uuid [note: 'Scheduling block held for the vehicle.']
   block_operation_id uuid [note: 'Idempotency id of the block request to Scheduling.']
   release_operation_id uuid [not null, note: 'Idempotency id of the release request to Scheduling.']
-  result_vehicle_status vm_vehicle_status [note: 'Vehicle status the Saga produced.']
-  error_code varchar(120) [note: 'Machine code of the refusal or last failure.']
+  result_vehicle_status text [note: 'Vehicle status the Saga produced: Active, Inactive, UnderMaintenance.']
+  error_code varchar(120) [note: 'Machine code of the refusal or last failure: the error category (RESOURCE_CONFLICT, DEPENDENCY_UNAVAILABLE, ...) or the code Scheduling sent (SCHEDULING_CONFLICT).']
   attempts int [not null, note: 'Number of delivery or processing attempts so far.']
   next_attempt_at timestamptz [not null, note: 'Earliest instant of the next attempt.']
   lease_token uuid [note: 'Token of the processor holding the row.']
