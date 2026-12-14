@@ -134,8 +134,8 @@ Asynchronous methods end with `Async`. Repository reads start with `Find` when t
   changed afterwards.
 - Entity mapping is one `IEntityTypeConfiguration<T>` per entity in `EntityTypeConfigurations/`, applied with
   `ApplyConfigurationsFromAssembly`. Rules for the whole model (column naming) are extension methods in `DataAccess/`.
-- PostgreSQL enum types are mapped once, with `MapEnum<T>("type_name")` in the `UseNpgsql` options, and use the
-  default Npgsql naming: the labels are the snake_case form of the C# names. No custom name translator.
+- PostgreSQL enum types are mapped once, with `MapEnum<T>("type_name")` in `OnConfiguring` of the `DbContext`, so
+  every caller connects with a plain `UseNpgsql(connection)`. The types use the default Npgsql naming: the labels are the snake_case form of the C# names. No custom name translator.
 - Database failures are not translated: an exception from EF Core or Npgsql leaves the persistence layer as it is
   and becomes 500 `INTERNAL_ERROR`. Conflicts a client can cause are detected by the service before saving (locks,
   revision check, the operation journal), not by catching a constraint violation.
