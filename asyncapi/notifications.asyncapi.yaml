@@ -1,0 +1,738 @@
+asyncapi: 3.0.0
+info:
+  title: Vairas — Notifications Integration Events
+  version: 0.1.0
+  description: 'AsyncAPI 3.0.0 contract of Notifications, matching the implementation. Events are reliable at-least-once
+    messages written through a transactional outbox; consumers deduplicate by eventId. Channel addresses are logical
+    event names: the publishers use one Service Bus topic per service and this service subscribes with a filter
+    on the eventType application property. LessonNoShow is accepted by the message policy but reserved: no service
+    publishes it.'
+defaultContentType: application/json
+channels:
+  assessmentFailed:
+    address: vairas.learning.assessment-failed.v1
+    title: AssessmentFailed v1
+    description: Logical integration event channel.
+    messages:
+      AssessmentFailed:
+        $ref: '#/components/messages/AssessmentFailed'
+  assessmentPassed:
+    address: vairas.learning.assessment-passed.v1
+    title: AssessmentPassed v1
+    description: Logical integration event channel.
+    messages:
+      AssessmentPassed:
+        $ref: '#/components/messages/AssessmentPassed'
+  lessonCancelled:
+    address: vairas.scheduling.lesson-cancelled.v1
+    title: LessonCancelled v1
+    description: Logical integration event channel.
+    messages:
+      LessonCancelled:
+        $ref: '#/components/messages/LessonCancelled'
+  lessonRescheduled:
+    address: vairas.scheduling.lesson-rescheduled.v1
+    title: LessonRescheduled v1
+    description: Logical integration event channel.
+    messages:
+      LessonRescheduled:
+        $ref: '#/components/messages/LessonRescheduled'
+  lessonScheduled:
+    address: vairas.scheduling.lesson-scheduled.v1
+    title: LessonScheduled v1
+    description: Logical integration event channel.
+    messages:
+      LessonScheduled:
+        $ref: '#/components/messages/LessonScheduled'
+  lessonCompleted:
+    address: vairas.scheduling.lesson-completed.v1
+    title: LessonCompleted v1
+    description: Logical integration event channel.
+    messages:
+      LessonCompleted:
+        $ref: '#/components/messages/LessonCompleted'
+  lessonParticipantsChanged:
+    address: vairas.scheduling.lesson-participants-changed.v1
+    messages:
+      LessonParticipantsChanged:
+        $ref: '#/components/messages/LessonParticipantsChanged'
+  assessmentResultRevised:
+    address: vairas.learning.assessment-result-revised.v1
+    title: AssessmentResultRevised v1
+    description: Logical integration event channel.
+    messages:
+      AssessmentResultRevised:
+        $ref: '#/components/messages/AssessmentResultRevised'
+operations:
+  consumeLessonScheduled:
+    action: receive
+    title: Consume LessonScheduled
+    channel:
+      $ref: '#/channels/lessonScheduled'
+    messages:
+    - $ref: '#/channels/lessonScheduled/messages/LessonScheduled'
+  consumeLessonRescheduled:
+    action: receive
+    title: Consume LessonRescheduled
+    channel:
+      $ref: '#/channels/lessonRescheduled'
+    messages:
+    - $ref: '#/channels/lessonRescheduled/messages/LessonRescheduled'
+  consumeLessonCancelled:
+    action: receive
+    title: Consume LessonCancelled
+    channel:
+      $ref: '#/channels/lessonCancelled'
+    messages:
+    - $ref: '#/channels/lessonCancelled/messages/LessonCancelled'
+  consumeLessonCompleted:
+    action: receive
+    title: Consume LessonCompleted
+    channel:
+      $ref: '#/channels/lessonCompleted'
+    messages:
+    - $ref: '#/channels/lessonCompleted/messages/LessonCompleted'
+  consumeLessonParticipantsChanged:
+    action: receive
+    title: Consume LessonParticipantsChanged
+    channel:
+      $ref: '#/channels/lessonParticipantsChanged'
+    messages:
+    - $ref: '#/channels/lessonParticipantsChanged/messages/LessonParticipantsChanged'
+  consumeAssessmentPassed:
+    action: receive
+    title: Consume AssessmentPassed
+    channel:
+      $ref: '#/channels/assessmentPassed'
+    messages:
+    - $ref: '#/channels/assessmentPassed/messages/AssessmentPassed'
+  consumeAssessmentFailed:
+    action: receive
+    title: Consume AssessmentFailed
+    channel:
+      $ref: '#/channels/assessmentFailed'
+    messages:
+    - $ref: '#/channels/assessmentFailed/messages/AssessmentFailed'
+  consumeAssessmentResultRevised:
+    action: receive
+    title: Consume AssessmentResultRevised
+    channel:
+      $ref: '#/channels/assessmentResultRevised'
+    messages:
+    - $ref: '#/channels/assessmentResultRevised/messages/AssessmentResultRevised'
+components:
+  schemas:
+    IntegrationHeaders:
+      type: object
+      additionalProperties: false
+      description: Application headers only; broker protocol-level delivery headers are transport-specific.
+      required:
+      - eventId
+      - eventType
+      - eventVersion
+      - occurredAt
+      - producer
+      - correlationId
+      - aggregateId
+      - aggregateVersion
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          minLength: 1
+        eventVersion:
+          type: integer
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        producer:
+          type: string
+          enum:
+          - school
+          - scheduling
+          - vehicle
+          - learning
+          - documents
+          - notifications
+          - user
+        correlationId:
+          type: string
+          minLength: 1
+        causationId:
+          type: string
+          minLength: 1
+        aggregateId:
+          type: string
+          format: uuid
+        aggregateVersion:
+          type: integer
+          minimum: 1
+        traceparent:
+          type: string
+          minLength: 1
+    AssessmentFailedPayload:
+      type: object
+      description: Result recorded with Failed outcome. Distribution restricted to authorized notifications handling.
+      additionalProperties: false
+      required:
+      - schoolId
+      - enrollmentId
+      - assessmentId
+      - assessedAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        assessmentId:
+          type: string
+          format: uuid
+        assessedAt:
+          type: string
+          format: date-time
+    AssessmentPassedPayload:
+      type: object
+      description: Result recorded with Passed outcome. Do not include student marks, teacher comments or health
+        data in generic event.
+      additionalProperties: false
+      required:
+      - schoolId
+      - enrollmentId
+      - assessmentId
+      - assessedAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        assessmentId:
+          type: string
+          format: uuid
+        assessedAt:
+          type: string
+          format: date-time
+    LessonCancelledPayload:
+      type: object
+      description: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages
+        may still be sent.
+      additionalProperties: false
+      required:
+      - schoolId
+      - lessonId
+      - lessonKind
+      - teacherId
+      - cancelledAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonKind:
+          type: string
+          enum:
+          - Practical
+          - Theory
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        cancelledAt:
+          type: string
+          format: date-time
+      allOf:
+      - if:
+          properties:
+            lessonKind:
+              const: Practical
+          required:
+          - lessonKind
+        then:
+          required:
+          - enrollmentId
+          - vehicleId
+        else:
+          required:
+          - groupId
+    LessonRescheduledPayload:
+      type: object
+      description: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events
+        may be ignored.
+      additionalProperties: false
+      required:
+      - schoolId
+      - lessonId
+      - lessonKind
+      - teacherId
+      - startsAt
+      - endsAt
+      - previousStartsAt
+      - previousEndsAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonKind:
+          type: string
+          enum:
+          - Practical
+          - Theory
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        previousStartsAt:
+          type: string
+          format: date-time
+        previousEndsAt:
+          type: string
+          format: date-time
+      allOf:
+      - if:
+          properties:
+            lessonKind:
+              const: Practical
+          required:
+          - lessonKind
+        then:
+          required:
+          - enrollmentId
+          - vehicleId
+        else:
+          required:
+          - groupId
+    LessonScheduledPayload:
+      type: object
+      description: Scheduled lesson persisted. Participant identifiers only; recipients resolved with school authorization.
+      additionalProperties: false
+      required:
+      - schoolId
+      - lessonId
+      - lessonKind
+      - startsAt
+      - endsAt
+      - teacherId
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonKind:
+          type: string
+          enum:
+          - Practical
+          - Theory
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+      allOf:
+      - if:
+          properties:
+            lessonKind:
+              const: Practical
+          required:
+          - lessonKind
+        then:
+          required:
+          - enrollmentId
+          - vehicleId
+        else:
+          required:
+          - groupId
+    LessonCompletedPayload:
+      type: object
+      description: Scheduling completed lifecycle, also emitted at a new aggregateVersion after an actual-interval
+        correction. Fetch current training-source for actual bounds and identity; planned startsAt/endsAt are not
+        actuals. Never grants credit. Theory additionally requires verified attendance and confirmation.
+      additionalProperties: false
+      required:
+      - schoolId
+      - lessonId
+      - lessonKind
+      - teacherId
+      - startsAt
+      - endsAt
+      - scheduledDurationMinutes
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonKind:
+          type: string
+          enum:
+          - Practical
+          - Theory
+        teacherId:
+          type: string
+          format: uuid
+        enrollmentId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        scheduledDurationMinutes:
+          type: integer
+          minimum: 1
+      allOf:
+      - if:
+          properties:
+            lessonKind:
+              const: Practical
+          required:
+          - lessonKind
+        then:
+          required:
+          - enrollmentId
+          - vehicleId
+        else:
+          required:
+          - groupId
+    LessonParticipantsChangedPayload:
+      type: object
+      required:
+      - schoolId
+      - lessonId
+      - lessonKind
+      - teacherId
+      - groupId
+      - groupMembershipRevision
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        lessonKind:
+          type: string
+          enum:
+          - Theory
+        teacherId:
+          type: string
+          format: uuid
+        groupId:
+          type: string
+          format: uuid
+        groupMembershipRevision:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    AssessmentResultRevisedPayload:
+      type: object
+      description: 'A recorded assessment result was revised: corrected, sent to review or annulled. Carries the
+        new version and status only, no marks or comments.'
+      additionalProperties: false
+      required:
+      - schoolId
+      - enrollmentId
+      - assessmentId
+      - version
+      - status
+      properties:
+        schoolId: &id001
+          type: string
+          format: uuid
+        enrollmentId: *id001
+        assessmentId: *id001
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - Recorded
+          - ReviewRequired
+          - Annulled
+  messages:
+    AssessmentFailed:
+      name: AssessmentFailed
+      title: AssessmentFailed v1
+      summary: Result recorded with Failed outcome. Distribution restricted to authorized notifications handling.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/AssessmentFailedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleAssessmentFailed
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: AssessmentFailed
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: learning
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000013
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          assessmentId: 10000000-0000-4000-8000-000000000013
+          assessedAt: '2026-11-15T13:00:00Z'
+      x-contract-status: Base DDD event; integration payload proposed
+    AssessmentPassed:
+      name: AssessmentPassed
+      title: AssessmentPassed v1
+      summary: Result recorded with Passed outcome. Do not include student marks, teacher comments or health data
+        in generic event.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/AssessmentPassedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleAssessmentPassed
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: AssessmentPassed
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: learning
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000013
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          assessmentId: 10000000-0000-4000-8000-000000000013
+          assessedAt: '2026-11-15T13:00:00Z'
+      x-contract-status: Base DDD event; integration payload proposed
+    LessonCancelled:
+      name: LessonCancelled
+      title: LessonCancelled v1
+      summary: Lesson cancelled. Recipients must suppress older queued reminders; already-in-flight messages may
+        still be sent.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/LessonCancelledPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleLessonCancelled
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: LessonCancelled
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: scheduling
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000012
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          lessonId: 10000000-0000-4000-8000-000000000012
+          lessonKind: Practical
+          teacherId: 10000000-0000-4000-8000-000000000005
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          vehicleId: 10000000-0000-4000-8000-000000000009
+          cancelledAt: '2026-11-18T14:00:00Z'
+      x-contract-status: Base DDD event; integration payload proposed
+    LessonRescheduled:
+      name: LessonRescheduled
+      title: LessonRescheduled v1
+      summary: A lesson has a new time slot. Source aggregateVersion strictly increases, so stale reminder events
+        may be ignored.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/LessonRescheduledPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleLessonRescheduled
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: LessonRescheduled
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: scheduling
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000012
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          lessonId: 10000000-0000-4000-8000-000000000012
+          lessonKind: Practical
+          teacherId: 10000000-0000-4000-8000-000000000005
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          vehicleId: 10000000-0000-4000-8000-000000000009
+          startsAt: '2026-11-20T10:00:00Z'
+          endsAt: '2026-11-20T11:30:00Z'
+          previousStartsAt: '2026-11-19T10:00:00Z'
+          previousEndsAt: '2026-11-19T11:30:00Z'
+      x-contract-status: Base DDD event; integration payload proposed
+    LessonScheduled:
+      name: LessonScheduled
+      title: LessonScheduled v1
+      summary: Scheduled lesson persisted. Participant identifiers only; recipients resolved with school authorization.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/LessonScheduledPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleLessonScheduled
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: LessonScheduled
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: scheduling
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000012
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          lessonId: 10000000-0000-4000-8000-000000000012
+          lessonKind: Practical
+          startsAt: '2026-11-19T10:00:00Z'
+          endsAt: '2026-11-19T11:30:00Z'
+          teacherId: 10000000-0000-4000-8000-000000000005
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          vehicleId: 10000000-0000-4000-8000-000000000009
+      x-contract-status: Base DDD event; integration payload proposed
+    LessonCompleted:
+      name: LessonCompleted
+      title: LessonCompleted v1
+      summary: Scheduling lesson lifecycle completed. NOT proof of confirmed practical hours. Theory credit additionally
+        requires the verified full roster and current-version assigned-teacher confirmation.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/LessonCompletedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleLessonCompleted
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: LessonCompleted
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: scheduling
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000012
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          lessonId: 10000000-0000-4000-8000-000000000012
+          lessonKind: Practical
+          teacherId: 10000000-0000-4000-8000-000000000005
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          vehicleId: 10000000-0000-4000-8000-000000000009
+          startsAt: '2026-11-20T10:00:00Z'
+          endsAt: '2026-11-20T11:30:00Z'
+          scheduledDurationMinutes: 90
+      x-contract-status: Base DDD event; integration payload proposed
+    LessonParticipantsChanged:
+      name: LessonParticipantsChanged
+      title: LessonParticipantsChanged v1
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/LessonParticipantsChangedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+    AssessmentResultRevised:
+      name: AssessmentResultRevised
+      title: AssessmentResultRevised v1
+      summary: 'A recorded assessment result was revised: corrected, sent to review or annulled. Carries the new
+        version and status only, no marks or comments.'
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/AssessmentResultRevisedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleAssessmentResultRevised
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000040
+          eventType: AssessmentResultRevised
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: learning
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000013
+          aggregateVersion: 4
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          enrollmentId: 10000000-0000-4000-8000-000000000002
+          assessmentId: 10000000-0000-4000-8000-000000000013
+          version: 2
+          status: Annulled

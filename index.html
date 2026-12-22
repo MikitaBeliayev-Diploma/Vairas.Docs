@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vairas API reference</title>
+<meta name="description" content="Interactive reference of the REST and event contracts of the Vairas driving-school platform.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --scalar-custom-header-height: 44px; }
+  body { margin: 0; }
+  .site-bar { position: sticky; top: 0; z-index: 1000; height: var(--scalar-custom-header-height); box-sizing: border-box;
+    display: flex; align-items: center; gap: 20px; padding: 0 18px; background: #0f172a; color: #e2e8f0;
+    font: 14px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap; overflow-x: auto; }
+  .site-bar strong { color: #fff; font-weight: 600; }
+  .site-bar a { color: #cbd5e1; text-decoration: none; }
+  .site-bar a:hover, .site-bar a.current { color: #fff; text-decoration: underline; }
+  .site-bar .note { margin-left: auto; color: #94a3b8; font-size: 12px; }
+</style>
+</head>
+<body>
+<nav class="site-bar"><strong>Vairas</strong><a href="index.html" class="current">REST and event contracts</a><a href="mcp.html">MCP tools</a><a href="https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/tree/main/Communication">Contracts in the repository</a><span class="note">OpenAPI 3.1 and AsyncAPI 3.0 contracts of Vairas.Docs, main branch at d6d19d0</span></nav>
+<div id="app"></div>
+<script type="module">
+import { createApiReference } from 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.89.0/esm.js'
+createApiReference('#app', {
+  "sources": [
+    {
+      "title": "Authentication",
+      "slug": "authentication",
+      "url": "openapi/authentication.openapi.yaml"
+    },
+    {
+      "title": "User Management",
+      "slug": "user-management",
+      "url": "openapi/user-management.openapi.yaml"
+    },
+    {
+      "title": "School Management",
+      "slug": "school-management",
+      "url": "openapi/school-management.openapi.yaml"
+    },
+    {
+      "title": "Vehicle Management",
+      "slug": "vehicle-management",
+      "url": "openapi/vehicle-management.openapi.yaml"
+    },
+    {
+      "title": "Scheduling",
+      "slug": "scheduling",
+      "url": "openapi/scheduling.openapi.yaml"
+    },
+    {
+      "title": "Learning Tracking",
+      "slug": "learning-tracking",
+      "url": "openapi/learning-tracking.openapi.yaml"
+    },
+    {
+      "title": "Document Management",
+      "slug": "document-management",
+      "url": "openapi/document-management.openapi.yaml"
+    },
+    {
+      "title": "Notifications",
+      "slug": "notifications",
+      "url": "openapi/notifications.openapi.yaml"
+    },
+    {
+      "title": "Chat Backend",
+      "slug": "chat",
+      "url": "openapi/chat.openapi.yaml"
+    },
+    {
+      "title": "operational probes",
+      "slug": "operations",
+      "url": "openapi/operations.openapi.yaml"
+    },
+    {
+      "title": "Scheduling — internal operations",
+      "slug": "scheduling-internal",
+      "url": "openapi/scheduling-internal.openapi.yaml"
+    },
+    {
+      "title": "User Management dependency contracts",
+      "slug": "user-management-dependencies",
+      "url": "openapi/user-management-dependencies.openapi.yaml"
+    },
+    {
+      "title": "Events: Document Management",
+      "slug": "events-document-management",
+      "url": "asyncapi/document-management.asyncapi.yaml"
+    },
+    {
+      "title": "Events: Learning Tracking",
+      "slug": "events-learning-tracking",
+      "url": "asyncapi/learning-tracking.asyncapi.yaml"
+    },
+    {
+      "title": "Events: Notifications",
+      "slug": "events-notifications",
+      "url": "asyncapi/notifications.asyncapi.yaml"
+    },
+    {
+      "title": "Events: Scheduling",
+      "slug": "events-scheduling",
+      "url": "asyncapi/scheduling.asyncapi.yaml"
+    },
+    {
+      "title": "Events: School Management",
+      "slug": "events-school-management",
+      "url": "asyncapi/school-management.asyncapi.yaml"
+    },
+    {
+      "title": "Events: User Management",
+      "slug": "events-user-management",
+      "url": "asyncapi/user-management.asyncapi.yaml"
+    },
+    {
+      "title": "Events: Vehicle Management",
+      "slug": "events-vehicle-management",
+      "url": "asyncapi/vehicle-management.asyncapi.yaml"
+    }
+  ],
+  "agent": {
+    "disabled": true
+  },
+  "telemetry": false,
+  "hideOpenInAiLinks": true,
+  "hideTestRequestButton": true,
+  "hideClientButton": true,
+  "showOperationId": true,
+  "showDeveloperTools": "never",
+  "defaultOpenFirstTag": false,
+  "metaData": {
+    "title": "Vairas API reference"
+  }
+})
+</script>
+<noscript>This page needs JavaScript. The OpenAPI documents are in the <a href="https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/tree/main/Communication/Api">repository</a>.</noscript>
+</body>
+</html>

@@ -1,0 +1,1115 @@
+openapi: 3.1.1
+info:
+  title: Vairas Notifications API
+  description: School templates, authorized status and Pending cancellation. Durable Scheduling/Learning consumption, current owner/contact revalidation
+    and Gmail API delivery run through configured background workers. Workers default to disabled until external credentials are supplied.
+  version: 0.2.0
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
+servers:
+- url: https://localhost:7600
+  description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
+paths:
+  /api/v1/schools/{schoolId}/notification-templates:
+    get:
+      tags:
+      - Notifications
+      summary: List school templates under current school administrator authority.
+      operationId: getNotificationTemplates
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateResponse'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateResponse'
+              example:
+              - templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                type: LessonScheduled
+                subjectTemplate: example
+                bodyTemplate: example
+                status: Active
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                updatedAt: '2026-12-01T10:00:00Z'
+                audience: example
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 67f1ffb2-9f68-5fe2-93b5-482eb2ea3421
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Notifications
+      summary: Create an active template. One active template per school and type.
+      operationId: createNotificationTemplate
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTemplateRequest'
+            example:
+              type: LessonScheduled
+              subjectTemplate: example
+              bodyTemplate: example
+              audience: example
+          text/json:
+            schema:
+              $ref: '#/components/schemas/CreateTemplateRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/CreateTemplateRequest'
+        required: true
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: Created template URL
+              schema:
+                type: string
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                  type: LessonScheduled
+                  subjectTemplate: example
+                  bodyTemplate: example
+                  status: Active
+                  revision: 1
+                  createdAt: '2026-12-01T10:00:00Z'
+                  updatedAt: '2026-12-01T10:00:00Z'
+                  audience: example
+                replayed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 67f1ffb2-9f68-5fe2-93b5-482eb2ea3421
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/schools/{schoolId}/notification-templates/{templateId}:
+    get:
+      tags:
+      - Notifications
+      summary: Read one school template.
+      operationId: getNotificationTemplate
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+              example:
+                templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                type: LessonScheduled
+                subjectTemplate: example
+                bodyTemplate: example
+                status: Active
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                updatedAt: '2026-12-01T10:00:00Z'
+                audience: example
+            text/json:
+              schema:
+                $ref: '#/components/schemas/TemplateResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f3dd1a4a-f332-54b0-a9b9-c7ddc2991442
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Notifications
+      summary: Update template content with its expected revision.
+      operationId: updateNotificationTemplate
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTemplateRequest'
+            example:
+              subjectTemplate: example
+              bodyTemplate: example
+              expectedRevision: 1
+          text/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTemplateRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/UpdateTemplateRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                  type: LessonScheduled
+                  subjectTemplate: example
+                  bodyTemplate: example
+                  status: Active
+                  revision: 1
+                  createdAt: '2026-12-01T10:00:00Z'
+                  updatedAt: '2026-12-01T10:00:00Z'
+                  audience: example
+                replayed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f3dd1a4a-f332-54b0-a9b9-c7ddc2991442
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/schools/{schoolId}/notification-templates/{templateId}/archive:
+    post:
+      tags:
+      - Notifications
+      summary: Archive an active template without changing historical notifications.
+      operationId: archiveNotificationTemplate
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+            example:
+              expectedRevision: 1
+          text/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
+                  type: LessonScheduled
+                  subjectTemplate: example
+                  bodyTemplate: example
+                  status: Active
+                  revision: 1
+                  createdAt: '2026-12-01T10:00:00Z'
+                  updatedAt: '2026-12-01T10:00:00Z'
+                  audience: example
+                replayed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfTemplateResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 06ab9d65-fc51-5577-aa70-a9f8c79a02ba
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/schools/{schoolId}/notifications:
+    get:
+      tags:
+      - Notifications
+      summary: List the school's recent notifications with their delivery state, newest first; no text and no address.
+      operationId: listNotifications
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+      - name: before
+        in: query
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationListItem'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationListItem'
+              example:
+              - notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
+                type: LessonScheduled
+                recipientUserId: ea617a67-e357-5438-928f-8bcea557e2dc
+                status: Pending
+                attemptCount: 1
+                scheduledAt: '2026-12-01T10:00:00Z'
+                sentAt: '2026-12-01T10:00:00Z'
+                failureCode: EXAMPLE_CODE
+                updatedAt: '2026-12-01T10:00:00Z'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationListItem'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 3ec9059b-0d12-564b-95fe-c8a7d5b7624a
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/schools/{schoolId}/notifications/{notificationId}:
+    get:
+      tags:
+      - Notifications
+      summary: Read status as the recipient or a current school administrator.
+      operationId: getNotificationStatus
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NotificationStatusResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationStatusResponse'
+              example:
+                notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
+                status: Pending
+                revision: 1
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NotificationStatusResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 3e065fb4-7673-5b12-8b30-93d613374121
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/schools/{schoolId}/notifications/{notificationId}/cancel:
+    post:
+      tags:
+      - Notifications
+      summary: Cancel a Pending notification. Sending and DeliveryUnknown cannot be recalled.
+      operationId: cancelPendingNotification
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: notificationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        description: Nonempty UUID. School-scoped, bound to actor, command, target and payload. Replays reauthorize and return the original resource.
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+            example:
+              expectedRevision: 1
+          text/json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/RevisionRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfNotificationStatusResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfNotificationStatusResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                resource:
+                  notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
+                  status: Pending
+                  revision: 1
+                replayed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CommandResponseOfNotificationStatusResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 4b9ba954-eb15-5cfc-af5f-5655bae6b488
+        '415':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    CommandResponseOfNotificationStatusResponse:
+      required:
+      - operationId
+      - resource
+      - replayed
+      type: object
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        resource:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/NotificationStatusResponse'
+        replayed:
+          type: boolean
+    CommandResponseOfTemplateResponse:
+      required:
+      - operationId
+      - resource
+      - replayed
+      type: object
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        resource:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TemplateResponse'
+        replayed:
+          type: boolean
+    CreateTemplateRequest:
+      required:
+      - type
+      - subjectTemplate
+      - bodyTemplate
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        subjectTemplate:
+          type: string
+        bodyTemplate:
+          type: string
+        audience:
+          type:
+          - 'null'
+          - string
+    NotificationListItem:
+      required:
+      - notificationId
+      - type
+      - recipientUserId
+      - status
+      - attemptCount
+      - scheduledAt
+      - sentAt
+      - failureCode
+      - updatedAt
+      type: object
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        recipientUserId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/NotificationStatus'
+        attemptCount:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+        scheduledAt:
+          type: string
+          format: date-time
+        sentAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+        failureCode:
+          type:
+          - 'null'
+          - string
+        updatedAt:
+          type: string
+          format: date-time
+    NotificationStatus:
+      enum:
+      - Pending
+      - Sending
+      - Sent
+      - Failed
+      - Cancelled
+      - DeliveryUnknown
+    NotificationStatusResponse:
+      required:
+      - notificationId
+      - status
+      - revision
+      type: object
+      properties:
+        notificationId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/NotificationStatus'
+        revision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+    NotificationType:
+      enum:
+      - LessonScheduled
+      - LessonRescheduled
+      - LessonCancelled
+      - LessonReminder
+      - AssessmentPassed
+      - AssessmentFailed
+    RevisionRequest:
+      required:
+      - expectedRevision
+      type: object
+      properties:
+        expectedRevision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+    TemplateResponse:
+      required:
+      - templateId
+      - type
+      - subjectTemplate
+      - bodyTemplate
+      - status
+      - revision
+      - createdAt
+      - updatedAt
+      type: object
+      properties:
+        templateId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        subjectTemplate:
+          type: string
+        bodyTemplate:
+          type: string
+        status:
+          $ref: '#/components/schemas/TemplateStatus'
+        revision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        audience:
+          type: string
+          default: All
+    TemplateStatus:
+      enum:
+      - Active
+      - Archived
+    UpdateTemplateRequest:
+      required:
+      - subjectTemplate
+      - bodyTemplate
+      - expectedRevision
+      type: object
+      properties:
+        subjectTemplate:
+          type: string
+        bodyTemplate:
+          type: string
+        expectedRevision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: Notifications
+  description: Notification templates of a school and the delivery state of individual notifications.

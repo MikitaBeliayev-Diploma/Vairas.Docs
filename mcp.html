@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vairas MCP tools</title>
+<meta name="description" content="Tool catalogue of the Vairas MCP Server.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --scalar-custom-header-height: 44px; }
+  body { margin: 0; }
+  .site-bar { position: sticky; top: 0; z-index: 1000; height: var(--scalar-custom-header-height); box-sizing: border-box;
+    display: flex; align-items: center; gap: 20px; padding: 0 18px; background: #0f172a; color: #e2e8f0;
+    font: 14px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap; overflow-x: auto; }
+  .site-bar strong { color: #fff; font-weight: 600; }
+  .site-bar a { color: #cbd5e1; text-decoration: none; }
+  .site-bar a:hover, .site-bar a.current { color: #fff; text-decoration: underline; }
+  .site-bar .note { margin-left: auto; color: #94a3b8; font-size: 12px; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; color: #1e293b;
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 8px; } h2 { font-size: 21px; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+  h3 { font-size: 17px; margin: 0 0 6px; }
+  a { color: #0f766e; } .muted { color: #64748b; }
+  code { font: 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+  ul.toc { columns: 2; padding-left: 18px; }
+  .tool { border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin: 16px 0; scroll-margin-top: 60px; }
+  .badges { margin: 0 0 8px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; margin-right: 6px; }
+  .badge.read { background: #dbeafe; color: #1e40af; } .badge.preview { background: #fef3c7; color: #92400e; }
+  .badge.write { background: #fee2e2; color: #991b1b; } .badge.model { background: #dcfce7; color: #166534; }
+  .badge.server { background: #ede9fe; color: #5b21b6; } .badge.warn { background: #ffedd5; color: #9a3412; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f8fafc; font-weight: 600; }
+  details { margin-top: 8px; } summary { cursor: pointer; color: #0f766e; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow: auto; font: 12.5px/1.45 ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<nav class="site-bar"><strong>Vairas</strong><a href="index.html">REST and event contracts</a><a href="mcp.html" class="current">MCP tools</a><a href="https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/tree/main/Communication">Contracts in the repository</a><span class="note">Tool contracts exported by the MCP Server, main branch at 414c4a6</span></nav>
+<main>
+<h1>MCP Server: tool catalogue</h1>
+<p>The assistant of the platform reaches school data only through the tools of the Vairas MCP Server
+(<a href="https://modelcontextprotocol.io/">Model Context Protocol</a>, Streamable HTTP at <code>/mcp</code>).
+The server lists 7 tools for the language model and keeps 3 tools for the Chat Backend alone.
+Every call carries a delegated token of the signed-in user, and the service that owns the data checks the school, the role and the
+resource again, exactly as it does for the Web application.</p>
+<p>A change is made in three steps: the model asks for a <em>preview</em>, the user confirms the exact details on a card within five minutes,
+and only then the Chat Backend calls the matching write tool, which the owning service validates once more.
+The steps are described in the <a href="https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/blob/main/AI%20Assistant/architecture.md">architecture of the assistant</a>;
+the REST routes behind the tools are in the <a href="index.html">REST API reference</a>.</p>
+<ul class="toc"><li><a href="#get_my_enrollments"><code>get_my_enrollments</code></a></li><li><a href="#get_my_lessons"><code>get_my_lessons</code></a></li><li><a href="#get_student_training_progress"><code>get_student_training_progress</code></a></li><li><a href="#find_available_lessons"><code>find_available_lessons</code></a></li><li><a href="#get_school_resources"><code>get_school_resources</code></a></li><li><a href="#preview_lesson_booking"><code>preview_lesson_booking</code></a></li><li><a href="#preview_lesson_rescheduling"><code>preview_lesson_rescheduling</code></a></li><li><a href="#create_lesson_booking"><code>create_lesson_booking</code></a></li><li><a href="#reschedule_lesson_booking"><code>reschedule_lesson_booking</code></a></li><li><a href="#resolve_lesson_action"><code>resolve_lesson_action</code></a></li></ul>
+<h2>Tools offered to the language model</h2><p>The Chat Backend lists these tools for the model. They read data or prepare a preview of a lesson action; none of them changes data.</p><p class="muted">Contract <code>chat-tools/1</code>, execution profile <code>PreviewOnlyV1</code>, source file <a href="mcp/tools.json"><code>tools.json</code></a>.</p><section class="tool" id="get_my_enrollments"><h3><code>get_my_enrollments</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read enrollments in the selected school: my own by default, or with scope &quot;school&quot; those I may see as staff (an administrator all, a teacher those of the assigned groups).</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td>string</td><td>no</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [],
+  &quot;properties&quot;: {
+    &quot;scope&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;enrollments&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;enrollments&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;required&quot;: [
+          &quot;enrollmentId&quot;,
+          &quot;schoolId&quot;,
+          &quot;studentId&quot;,
+          &quot;licenseCategory&quot;,
+          &quot;status&quot;,
+          &quot;version&quot;,
+          &quot;startedAt&quot;,
+          &quot;endedAt&quot;
+        ],
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;enrollmentId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;schoolId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;studentId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;licenseCategory&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;status&quot;: {
+            &quot;enum&quot;: [
+              &quot;Active&quot;,
+              &quot;Completed&quot;,
+              &quot;Withdrawn&quot;,
+              &quot;Transferred&quot;,
+              &quot;Cancelled&quot;
+            ]
+          },
+          &quot;version&quot;: {
+            &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+            &quot;type&quot;: [
+              &quot;integer&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;int64&quot;
+          },
+          &quot;startedAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;endedAt&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;groupId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;programVersionId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;studentName&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          }
+        }
+      }
+    }
+  },
+  &quot;additionalProperties&quot;: false
+}</pre></details></section><section class="tool" id="get_my_lessons"><h3><code>get_my_lessons</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read lessons in a UTC window of at most 31 days: my own by default, or every lesson of the selected school with scope &quot;school&quot; (administrators only).</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>from</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>to</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>scope</code></td><td>string</td><td>no</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;from&quot;,
+    &quot;to&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;scope&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;lessons&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;lessons&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;required&quot;: [
+          &quot;lessonId&quot;,
+          &quot;schoolId&quot;,
+          &quot;kind&quot;,
+          &quot;status&quot;,
+          &quot;version&quot;,
+          &quot;startsAt&quot;,
+          &quot;endsAt&quot;,
+          &quot;actualStart&quot;,
+          &quot;actualEnd&quot;,
+          &quot;teacherId&quot;,
+          &quot;enrollmentId&quot;,
+          &quot;studentId&quot;,
+          &quot;vehicleId&quot;,
+          &quot;groupId&quot;,
+          &quot;groupMembershipRevision&quot;
+        ],
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;lessonId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;schoolId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;kind&quot;: {
+            &quot;enum&quot;: [
+              &quot;Practical&quot;,
+              &quot;Theory&quot;
+            ]
+          },
+          &quot;status&quot;: {
+            &quot;enum&quot;: [
+              &quot;Scheduled&quot;,
+              &quot;Completed&quot;,
+              &quot;Cancelled&quot;,
+              &quot;NoShow&quot;
+            ]
+          },
+          &quot;version&quot;: {
+            &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+            &quot;type&quot;: [
+              &quot;integer&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;int32&quot;
+          },
+          &quot;startsAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;endsAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;actualStart&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;actualEnd&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;teacherId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;enrollmentId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;studentId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;vehicleId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;groupId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;groupMembershipRevision&quot;: {
+            &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;integer&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;int64&quot;
+          },
+          &quot;reason&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;description&quot;: &quot;Immutable reason recorded when the practical lesson was scheduled; null when none was given.&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;additionalProperties&quot;: false
+}</pre></details></section><section class="tool" id="get_student_training_progress"><h3><code>get_student_training_progress</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read owner-authorized training progress. Unknown values remain unknown.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>enrollmentId</code></td><td>string</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;enrollmentId&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;enrollmentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;required&quot;: [
+    &quot;enrollmentId&quot;,
+    &quot;theoryMinutes&quot;,
+    &quot;practicalMinutes&quot;,
+    &quot;percent&quot;,
+    &quot;outstandingRequirements&quot;,
+    &quot;pendingRecordCount&quot;,
+    &quot;disputedRecordCount&quot;,
+    &quot;theoryDeficitMinutes&quot;,
+    &quot;practicalDeficitMinutes&quot;,
+    &quot;dependencyRevision&quot;,
+    &quot;sourcesVerified&quot;
+  ],
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;enrollmentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;theoryMinutes&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    },
+    &quot;practicalMinutes&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    },
+    &quot;percent&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$&quot;,
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;number&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;double&quot;
+    },
+    &quot;outstandingRequirements&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    },
+    &quot;pendingRecordCount&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    },
+    &quot;disputedRecordCount&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    },
+    &quot;theoryDeficitMinutes&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    },
+    &quot;practicalDeficitMinutes&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    },
+    &quot;dependencyRevision&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int64&quot;
+    },
+    &quot;sourcesVerified&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;state&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;default&quot;: &quot;Assigned&quot;
+    },
+    &quot;programVersionId&quot;: {
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;programVersion&quot;: {
+      &quot;pattern&quot;: &quot;^-?(?:0|[1-9]\\d*)$&quot;,
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;integer&quot;,
+        &quot;string&quot;
+      ],
+      &quot;format&quot;: &quot;int32&quot;
+    }
+  }
+}</pre></details></section><section class="tool" id="find_available_lessons"><h3><code>find_available_lessons</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read provisional slots. Never holds a reservation.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>schoolId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>branchId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>teacherId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>category</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>from</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>to</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>durationMinutes</code></td><td>integer</td><td>yes</td><td></td></tr><tr><td><code>enrollmentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>studentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>vehicleId</code></td><td>string</td><td>no</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;branchId&quot;,
+    &quot;teacherId&quot;,
+    &quot;category&quot;,
+    &quot;from&quot;,
+    &quot;to&quot;,
+    &quot;durationMinutes&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;schoolId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;branchId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;teacherId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;category&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;from&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;to&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;durationMinutes&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;enrollmentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;studentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;vehicleId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;required&quot;: [
+    &quot;schoolId&quot;,
+    &quot;slots&quot;
+  ],
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;schoolId&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;
+    },
+    &quot;slots&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;required&quot;: [
+          &quot;startsAt&quot;,
+          &quot;endsAt&quot;
+        ],
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;startsAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;date-time&quot;
+          },
+          &quot;endsAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;date-time&quot;
+          }
+        }
+      }
+    }
+  }
+}</pre></details></section><section class="tool" id="get_school_resources"><h3><code>get_school_resources</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read the selected school&#x27;s branches, groups, people (names with their studentId and teacherId) and vehicles, so names such as an instructor, a learner, a group or a registration number can be turned into the identifiers other tools need. Parts the caller may not see are listed in &quot;unavailable&quot;.</p><p class="muted">No arguments.</p><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [],
+  &quot;properties&quot;: {}
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;branches&quot;,
+    &quot;groups&quot;,
+    &quot;people&quot;,
+    &quot;vehicles&quot;,
+    &quot;unavailable&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;branches&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 40,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;branchId&quot;,
+          &quot;name&quot;,
+          &quot;city&quot;,
+          &quot;status&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;branchId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;city&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;status&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          }
+        },
+        &quot;additionalProperties&quot;: false
+      }
+    },
+    &quot;groups&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 40,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;groupId&quot;,
+          &quot;branchId&quot;,
+          &quot;name&quot;,
+          &quot;categoryCode&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;groupId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;branchId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;categoryCode&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          }
+        },
+        &quot;additionalProperties&quot;: false
+      }
+    },
+    &quot;people&quot;: {
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;array&quot;
+      ],
+      &quot;maxItems&quot;: 40,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;userId&quot;,
+          &quot;firstName&quot;,
+          &quot;lastName&quot;,
+          &quot;roles&quot;,
+          &quot;studentId&quot;,
+          &quot;teacherId&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;userId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;firstName&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;lastName&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;roles&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;studentId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;teacherId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          }
+        },
+        &quot;additionalProperties&quot;: false
+      }
+    },
+    &quot;vehicles&quot;: {
+      &quot;type&quot;: [
+        &quot;null&quot;,
+        &quot;array&quot;
+      ],
+      &quot;maxItems&quot;: 40,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;vehicleId&quot;,
+          &quot;branchId&quot;,
+          &quot;registrationNumber&quot;,
+          &quot;manufacturer&quot;,
+          &quot;model&quot;,
+          &quot;transmission&quot;,
+          &quot;status&quot;,
+          &quot;categories&quot;,
+          &quot;teacherIds&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;vehicleId&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;branchId&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ],
+            &quot;format&quot;: &quot;uuid&quot;
+          },
+          &quot;registrationNumber&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;manufacturer&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;model&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;transmission&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;status&quot;: {
+            &quot;type&quot;: [
+              &quot;null&quot;,
+              &quot;string&quot;
+            ]
+          },
+          &quot;categories&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;teacherIds&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;format&quot;: &quot;uuid&quot;
+            }
+          }
+        },
+        &quot;additionalProperties&quot;: false
+      }
+    },
+    &quot;unavailable&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;enum&quot;: [
+          &quot;branches&quot;,
+          &quot;groups&quot;,
+          &quot;people&quot;,
+          &quot;vehicles&quot;
+        ]
+      }
+    }
+  },
+  &quot;additionalProperties&quot;: false
+}</pre></details></section><section class="tool" id="preview_lesson_booking"><h3><code>preview_lesson_booking</code></h3><p class="badges"><span class="badge preview">Preview</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Prepare an exact advisory booking preview. A practical lesson needs enrollmentId, studentId and vehicleId; a theory lesson needs groupId instead. Only users with the owner&#x27;s booking permission can use it.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>schoolId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>branchId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>enrollmentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>studentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>groupId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>teacherId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>vehicleId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>category</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>startsAt</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>endsAt</code></td><td>string</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;branchId&quot;,
+    &quot;teacherId&quot;,
+    &quot;category&quot;,
+    &quot;startsAt&quot;,
+    &quot;endsAt&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;schoolId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;branchId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;enrollmentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;studentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;groupId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;teacherId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;vehicleId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;category&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;startsAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;endsAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;required&quot;: [
+    &quot;previewVersion&quot;,
+    &quot;kind&quot;,
+    &quot;arguments&quot;,
+    &quot;sourceRevisions&quot;,
+    &quot;display&quot;
+  ],
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;previewVersion&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;arguments&quot;: {},
+    &quot;sourceRevisions&quot;: {},
+    &quot;display&quot;: {}
+  }
+}</pre></details></section><section class="tool" id="preview_lesson_rescheduling"><h3><code>preview_lesson_rescheduling</code></h3><p class="badges"><span class="badge preview">Preview</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Prepare an exact advisory move preview of a practical lesson (enrollmentId) or a theory lesson (groupId). No lesson is moved.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>schoolId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>lessonId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>enrollmentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>groupId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>expectedVersion</code></td><td>integer</td><td>yes</td><td></td></tr><tr><td><code>startsAt</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>endsAt</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>reason</code></td><td>string</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;lessonId&quot;,
+    &quot;expectedVersion&quot;,
+    &quot;startsAt&quot;,
+    &quot;endsAt&quot;,
+    &quot;reason&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;schoolId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;lessonId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;enrollmentId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;groupId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;expectedVersion&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    },
+    &quot;startsAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;endsAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;required&quot;: [
+    &quot;previewVersion&quot;,
+    &quot;kind&quot;,
+    &quot;arguments&quot;,
+    &quot;sourceRevisions&quot;,
+    &quot;display&quot;
+  ],
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;previewVersion&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;arguments&quot;: {},
+    &quot;sourceRevisions&quot;: {},
+    &quot;display&quot;: {}
+  }
+}</pre></details></section><h2>Server-only tools</h2><p>These tools are never listed for the model. The Chat Backend calls them itself after the user has confirmed the exact preview, with a token that is bound to that one action, or to find the outcome of an action whose result was lost.</p><p class="muted">Contract <code>confirmed-lesson-actions/1</code>, execution profile <code>ConfirmedLessonActionsV1</code>, source file <a href="mcp/confirmed-lesson-tools.json"><code>confirmed-lesson-tools.json</code></a>.</p><section class="tool" id="create_lesson_booking"><h3><code>create_lesson_booking</code></h3><p class="badges"><span class="badge write">Write</span><span class="badge server">Server only</span><span class="badge">Idempotent</span></p><p>Execute or recover one exact server-persisted human-confirmed lesson action. Never available to the language model.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>binding</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>binding.schoolId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.conversationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.previewId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.operationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.identityId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.userId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.sessionId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.kind</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.actionDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.commandDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>arguments</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>sourceRevisions</code></td><td>object</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;binding&quot;,
+    &quot;arguments&quot;,
+    &quot;sourceRevisions&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;binding&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;schoolId&quot;,
+        &quot;conversationId&quot;,
+        &quot;previewId&quot;,
+        &quot;operationId&quot;,
+        &quot;identityId&quot;,
+        &quot;userId&quot;,
+        &quot;sessionId&quot;,
+        &quot;kind&quot;,
+        &quot;actionDigest&quot;,
+        &quot;commandDigest&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;schoolId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;conversationId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;previewId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;operationId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;identityId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;userId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;sessionId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;kind&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;actionDigest&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;commandDigest&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        }
+      }
+    },
+    &quot;arguments&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;sourceRevisions&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;operationId&quot;,
+    &quot;status&quot;,
+    &quot;lessonId&quot;,
+    &quot;version&quot;,
+    &quot;code&quot;,
+    &quot;httpStatus&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;operationId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;Committed&quot;,
+        &quot;Rejected&quot;,
+        &quot;Unknown&quot;
+      ]
+    },
+    &quot;lessonId&quot;: {
+      &quot;type&quot;: [
+        &quot;string&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;code&quot;: {
+      &quot;type&quot;: [
+        &quot;string&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;httpStatus&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  }
+}</pre></details></section><section class="tool" id="reschedule_lesson_booking"><h3><code>reschedule_lesson_booking</code></h3><p class="badges"><span class="badge write">Write</span><span class="badge server">Server only</span><span class="badge warn">Changes existing data</span><span class="badge">Idempotent</span></p><p>Execute or recover one exact server-persisted human-confirmed lesson action. Never available to the language model.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>binding</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>binding.schoolId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.conversationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.previewId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.operationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.identityId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.userId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.sessionId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.kind</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.actionDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.commandDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>arguments</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>sourceRevisions</code></td><td>object</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;binding&quot;,
+    &quot;arguments&quot;,
+    &quot;sourceRevisions&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;binding&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;schoolId&quot;,
+        &quot;conversationId&quot;,
+        &quot;previewId&quot;,
+        &quot;operationId&quot;,
+        &quot;identityId&quot;,
+        &quot;userId&quot;,
+        &quot;sessionId&quot;,
+        &quot;kind&quot;,
+        &quot;actionDigest&quot;,
+        &quot;commandDigest&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;schoolId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;conversationId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;previewId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;operationId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;identityId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;userId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;sessionId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;kind&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;actionDigest&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;commandDigest&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        }
+      }
+    },
+    &quot;arguments&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;sourceRevisions&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;operationId&quot;,
+    &quot;status&quot;,
+    &quot;lessonId&quot;,
+    &quot;version&quot;,
+    &quot;code&quot;,
+    &quot;httpStatus&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;operationId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;Committed&quot;,
+        &quot;Rejected&quot;,
+        &quot;Unknown&quot;
+      ]
+    },
+    &quot;lessonId&quot;: {
+      &quot;type&quot;: [
+        &quot;string&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;code&quot;: {
+      &quot;type&quot;: [
+        &quot;string&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;httpStatus&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  }
+}</pre></details></section><section class="tool" id="resolve_lesson_action"><h3><code>resolve_lesson_action</code></h3><p class="badges"><span class="badge write">Write</span><span class="badge server">Server only</span><span class="badge warn">Changes existing data</span><span class="badge">Idempotent</span></p><p>Execute or recover one exact server-persisted human-confirmed lesson action. Never available to the language model.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>binding</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>binding.schoolId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.conversationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.previewId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.operationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.identityId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.userId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.sessionId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.kind</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.actionDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.commandDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>arguments</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>sourceRevisions</code></td><td>object</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;binding&quot;,
+    &quot;arguments&quot;,
+    &quot;sourceRevisions&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;binding&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;additionalProperties&quot;: false,
+      &quot;required&quot;: [
+        &quot;schoolId&quot;,
+        &quot;conversationId&quot;,
+        &quot;previewId&quot;,
+        &quot;operationId&quot;,
+        &quot;identityId&quot;,
+        &quot;userId&quot;,
+        &quot;sessionId&quot;,
+        &quot;kind&quot;,
+        &quot;actionDigest&quot;,
+        &quot;commandDigest&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;schoolId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;conversationId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;previewId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;operationId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;identityId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;userId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;sessionId&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;kind&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;actionDigest&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;commandDigest&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        }
+      }
+    },
+    &quot;arguments&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;sourceRevisions&quot;: {
+      &quot;type&quot;: &quot;object&quot;
+    }
+  }
+}</pre></details><details><summary>Output schema (JSON Schema)</summary><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;additionalProperties&quot;: false,
+  &quot;required&quot;: [
+    &quot;operationId&quot;,
+    &quot;status&quot;,
+    &quot;lessonId&quot;,
+    &quot;version&quot;,
+    &quot;code&quot;,
+    &quot;httpStatus&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;operationId&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;Committed&quot;,
+        &quot;Rejected&quot;,
+        &quot;Unknown&quot;
+      ]
+    },
+    &quot;lessonId&quot;: {
+      &quot;type&quot;: [
+        &quot;string&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;version&quot;: {
+      &quot;type&quot;: [
+        &quot;integer&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;code&quot;: {
+      &quot;type&quot;: [
+        &quot;string&quot;,
+        &quot;null&quot;
+      ]
+    },
+    &quot;httpStatus&quot;: {
+      &quot;type&quot;: &quot;integer&quot;
+    }
+  }
+}</pre></details></section>
+<p class="muted">Generated from the contracts that the MCP Server exports
+(<a href="https://github.com/MikitaBeliayev-Diploma/Vairas.McpServer/tree/main/api">Vairas.McpServer, <code>api/</code></a>).</p>
+</main>
+</body>
+</html>

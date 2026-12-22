@@ -1,0 +1,1861 @@
+openapi: 3.1.1
+info:
+  title: Vairas Chat Backend API
+  description: Private school-scoped conversations. PreviewOnlyV1 records consent only. Explicitly enabled ConfirmedLessonActionsV1 executes exact
+    Administrator-approved practical booking and rescheduling with owner receipts and uncertainty recovery. Recorded-evidence queries always report
+    executionAllowed=false; separate Scheduling-only authorization binds one command.
+  version: 1.0.0
+  license:
+    name: Proprietary — diploma project, all rights reserved
+    identifier: LicenseRef-Vairas-Diploma
+servers:
+- url: https://localhost:7800
+  description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
+paths:
+  /api/v1/chat/sessions:
+    post:
+      tags:
+      - chat
+      summary: Start a private conversation with the assistant in the selected school.
+      operationId: createChatSession
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              executionProfile: example
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+              example:
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                status: example
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                executionProfile: example
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 0c005159-7051-522a-b441-8ac2f3197283
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+    get:
+      tags:
+      - chat
+      summary: List the caller's own conversations in the selected school.
+      operationId: listChatSessions
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: before
+        in: query
+        schema:
+          type: string
+          format: date-time
+      - name: beforeId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionResponse'
+              example:
+              - sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                status: example
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                executionProfile: example
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 0c005159-7051-522a-b441-8ac2f3197283
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/sessions/{sessionId}:
+    get:
+      tags:
+      - chat
+      summary: Read one of the caller's conversations.
+      operationId: getChatSession
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+              example:
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                status: example
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                executionProfile: example
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 78207ea3-898c-57b8-af08-caadda276b16
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/sessions/{sessionId}/messages:
+    get:
+      tags:
+      - chat
+      summary: Read the messages of one of the caller's conversations in order.
+      operationId: getChatHistory
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: after
+        in: query
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+      - name: limit
+        in: query
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MessageResponse'
+              example:
+              - messageId: 4ad37420-ebb8-5439-8591-38a64fb1b9ce
+                sequenceNo: 1
+                role: example
+                text: Example text.
+                createdAt: '2026-12-01T10:00:00Z'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: ff938424-1da5-580a-b591-75b58081428b
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - chat
+      summary: Send a message; the assistant answers from fresh owner facts and may prepare one change preview.
+      operationId: sendChatMessage
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+            example:
+              text: What lessons do I have this week?
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatReply'
+              example:
+                messageId: 4ad37420-ebb8-5439-8591-38a64fb1b9ce
+                text: Example text.
+                previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
+                runId: 0a5acd03-d1b4-558c-b1d8-8d1dfdd2937e
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The chat request could not be completed.
+                status: 409
+                code: RUN_ALREADY_ACTIVE
+                correlationId: 635a940a-f71b-5440-9bee-b7e811fbce6c
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/sessions/{sessionId}/runs/{runId}:
+    get:
+      tags:
+      - chat
+      summary: Read the state of one assistant run.
+      operationId: getAssistantRun
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunResponse'
+              example:
+                runId: 0a5acd03-d1b4-558c-b1d8-8d1dfdd2937e
+                status: example
+                errorCode: EXAMPLE_CODE
+                messageId: 4ad37420-ebb8-5439-8591-38a64fb1b9ce
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 0cf57792-830f-586f-a589-725489621f83
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/sessions/{sessionId}/archive:
+    post:
+      tags:
+      - chat
+      summary: Archive a conversation; no further message is accepted.
+      operationId: archiveChatSession
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArchiveRequest'
+            example:
+              expectedRevision: 1
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+              example:
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                status: example
+                revision: 1
+                createdAt: '2026-12-01T10:00:00Z'
+                executionProfile: example
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: ce621157-debe-5c99-9117-1c8ad04c6d49
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/action-previews/{previewId}:
+    get:
+      tags:
+      - chat
+      summary: Read a prepared change exactly as the caller is asked to confirm it.
+      operationId: getChatActionPreview
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: previewId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewResponse'
+              example:
+                previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                kind: example
+                arguments: {}
+                display: {}
+                sourceRevisions: {}
+                argumentsFingerprint: abababababababababababababababababababababababababababababababab
+                expiresAt: '2026-12-01T10:45:00Z'
+                status: example
+                executionAllowed: true
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 9adb9fd3-3fa8-5e75-8075-a43b8f1b1bd7
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/action-previews/{previewId}/confirmations:
+    post:
+      tags:
+      - chat
+      summary: Record the caller's explicit approval of exactly one preview; nothing is executed.
+      operationId: recordExactChatApproval
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: previewId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Origin
+        in: header
+        description: Exact configured first-party HTTPS origin.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequest'
+            example:
+              operationId: 18118013-b684-5539-8c48-36a3f33aba57
+              argumentsFingerprint: abababababababababababababababababababababababababababababababab
+              approved: true
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalResponse'
+              example:
+                confirmationId: afcfc1d5-8934-5029-b71e-55a330ba45f8
+                previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                confirmedAt: '2026-12-01T10:00:00Z'
+                expiresAt: '2026-12-01T10:45:00Z'
+                executionAllowed: true
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 4d2c8222-41ee-548e-8d82-963c9368733d
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/action-previews/{previewId}/executions:
+    post:
+      tags:
+      - chat
+      summary: Approve and execute exactly one prepared lesson change through the owning service.
+      operationId: executeConfirmedChatLessonAction
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: previewId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Origin
+        in: header
+        description: Exact configured first-party HTTPS origin.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalRequest'
+            example:
+              operationId: 18118013-b684-5539-8c48-36a3f33aba57
+              argumentsFingerprint: abababababababababababababababababababababababababababababababab
+              approved: true
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonActionReceipt'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonActionReceipt'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                status: example
+                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                version: 1
+                code: EXAMPLE_CODE
+                httpStatus: 1
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonActionReceipt'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonActionReceipt'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                status: example
+                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                version: 1
+                code: EXAMPLE_CODE
+                httpStatus: 1
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/chat/action-previews/{previewId}/execution:
+    get:
+      tags:
+      - chat
+      summary: Read the outcome of an executed lesson change.
+      operationId: getChatLessonExecution
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: previewId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonActionReceipt'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                status: example
+                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                version: 1
+                code: EXAMPLE_CODE
+                httpStatus: 1
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: ef01c87e-94e7-5ae0-bcfb-5e55c817fd5d
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /internal/v1/chat/lesson-authorizations/validate:
+    post:
+      tags:
+      - Vairas.ChatBackend
+      summary: Tell the owning service whether one exact lesson action was confirmed by its user.
+      operationId: authorizeExactChatLessonAction
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LessonAuthorizationQuery'
+            example:
+              action:
+                binding:
+                  schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                  conversationId: 081840cb-9d42-5174-ae54-79c50cd97f40
+                  previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
+                  operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                  identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                  userId: edc978de-7662-5375-8a62-3b7df78c7a53
+                  sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                  kind: example
+                  actionDigest: abababababababababababababababababababababababababababababababab
+                  commandDigest: abababababababababababababababababababababababababababababababab
+                arguments: {}
+                sourceRevisions: {}
+              reconcile: true
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonAuthorization'
+              example:
+                allowed: true
+                confirmedAt: '2026-12-01T10:00:00Z'
+                expiresAt: '2026-12-01T10:45:00Z'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: f7bef987-152a-5812-a500-93569781ab11
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - workloadOAuth:
+        - chat.lesson-actions.authorize
+  /api/v1/schools/{schoolId}/assistant-audit:
+    get:
+      tags:
+      - chat
+      summary: List who requested and confirmed assistant-prepared changes in the school, with outcomes.
+      operationId: getAssistantAudit
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        schema:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEntry'
+              example:
+              - operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                tool: example
+                outcome: example
+                recordedAt: '2026-12-01T10:00:00Z'
+                actorUserId: d32b8f93-0037-5958-add7-d8b6cd80b572
+                channel: example
+                requestDigest: abababababababababababababababababababababababababababababababab
+                requestedAt: '2026-12-01T10:00:00Z'
+                confirmedByUserId: edced95c-3263-5141-8ba6-808fc75be3a0
+                confirmedAt: '2026-12-01T10:00:00Z'
+                errorCode: EXAMPLE_CODE
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 65e8f42b-acf6-52a2-9f9e-4bd4536a258f
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /internal/v1/chat/confirmations/validate:
+    post:
+      tags:
+      - chat-internal
+      summary: Tell a workload whether one exact preview was confirmed by one identity.
+      operationId: queryRecordedChatConfirmation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmationQuery'
+            example:
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+              previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
+              identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+              operationId: 18118013-b684-5539-8c48-36a3f33aba57
+              argumentsFingerprint: abababababababababababababababababababababababababababababababab
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfirmationEvidence'
+              example:
+                confirmed: true
+                executionAllowed: true
+                confirmedAt: '2026-12-01T10:00:00Z'
+                expiresAt: '2026-12-01T10:45:00Z'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: Permission denied
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: Missing or concealed resource
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: Revision, scope or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: REVISION_CONFLICT
+                correlationId: 8a64f268-71c1-571c-aa3e-14b84a57aecf
+        '422':
+          description: Owner rejected input
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: Dependency or model unavailable
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - workloadOAuth:
+        - confirmations.validate
+components:
+  schemas:
+    ApprovalRequest:
+      required:
+      - operationId
+      - argumentsFingerprint
+      - approved
+      type: object
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        argumentsFingerprint:
+          type: string
+        approved:
+          type: boolean
+      additionalProperties: false
+    ApprovalResponse:
+      required:
+      - confirmationId
+      - previewId
+      - operationId
+      - confirmedAt
+      - expiresAt
+      type: object
+      properties:
+        confirmationId:
+          type: string
+          format: uuid
+        previewId:
+          type: string
+          format: uuid
+        operationId:
+          type: string
+          format: uuid
+        confirmedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        executionAllowed:
+          type: boolean
+          default: false
+      additionalProperties: false
+    ArchiveRequest:
+      required:
+      - expectedRevision
+      type: object
+      properties:
+        expectedRevision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+      additionalProperties: false
+    AuditEntry:
+      required:
+      - operationId
+      - tool
+      - outcome
+      - recordedAt
+      - actorUserId
+      - channel
+      - requestDigest
+      - requestedAt
+      - confirmedByUserId
+      - confirmedAt
+      - errorCode
+      type: object
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        tool:
+          type: string
+        outcome:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+        actorUserId:
+          type: string
+          format: uuid
+        channel:
+          type: string
+        requestDigest:
+          type:
+          - 'null'
+          - string
+        requestedAt:
+          type: string
+          format: date-time
+        confirmedByUserId:
+          type:
+          - 'null'
+          - string
+          format: uuid
+        confirmedAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+        errorCode:
+          type:
+          - 'null'
+          - string
+      additionalProperties: false
+    ChatReply:
+      required:
+      - messageId
+      - text
+      - previewId
+      - runId
+      type: object
+      properties:
+        messageId:
+          type: string
+          format: uuid
+        text:
+          type: string
+        previewId:
+          type:
+          - 'null'
+          - string
+          format: uuid
+        runId:
+          type: string
+          format: uuid
+      additionalProperties: false
+    ConfirmationEvidence:
+      required:
+      - confirmed
+      type: object
+      properties:
+        confirmed:
+          type: boolean
+        executionAllowed:
+          type: boolean
+          default: false
+        confirmedAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+        expiresAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+      additionalProperties: false
+    ConfirmationQuery:
+      required:
+      - schoolId
+      - sessionId
+      - previewId
+      - identityId
+      - operationId
+      - argumentsFingerprint
+      type: object
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        previewId:
+          type: string
+          format: uuid
+        identityId:
+          type: string
+          format: uuid
+        operationId:
+          type: string
+          format: uuid
+        argumentsFingerprint:
+          type: string
+      additionalProperties: false
+    CreateSessionRequest:
+      required:
+      - schoolId
+      type: object
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        executionProfile:
+          type: string
+          default: PreviewOnlyV1
+      additionalProperties: false
+    JsonElement: {}
+    LessonAction:
+      required:
+      - binding
+      - arguments
+      - sourceRevisions
+      type: object
+      properties:
+        binding:
+          $ref: '#/components/schemas/LessonActionBinding'
+        arguments:
+          $ref: '#/components/schemas/JsonElement'
+        sourceRevisions:
+          $ref: '#/components/schemas/JsonElement'
+      additionalProperties: false
+    LessonActionBinding:
+      required:
+      - schoolId
+      - conversationId
+      - previewId
+      - operationId
+      - identityId
+      - userId
+      - sessionId
+      - kind
+      - actionDigest
+      - commandDigest
+      type: object
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        conversationId:
+          type: string
+          format: uuid
+        previewId:
+          type: string
+          format: uuid
+        operationId:
+          type: string
+          format: uuid
+        identityId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        actionDigest:
+          type: string
+        commandDigest:
+          type: string
+      additionalProperties: false
+    LessonActionReceipt:
+      required:
+      - operationId
+      - status
+      type: object
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        lessonId:
+          type:
+          - 'null'
+          - string
+          format: uuid
+        version:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - 'null'
+          - integer
+          - string
+          format: int32
+        code:
+          type:
+          - 'null'
+          - string
+        httpStatus:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int32
+          default: 202
+      additionalProperties: false
+    LessonAuthorization:
+      required:
+      - allowed
+      type: object
+      properties:
+        allowed:
+          type: boolean
+        confirmedAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+        expiresAt:
+          type:
+          - 'null'
+          - string
+          format: date-time
+      additionalProperties: false
+    LessonAuthorizationQuery:
+      required:
+      - action
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/LessonAction'
+        reconcile:
+          type: boolean
+          default: false
+      additionalProperties: false
+    MessageResponse:
+      required:
+      - messageId
+      - sequenceNo
+      - role
+      - text
+      - createdAt
+      type: object
+      properties:
+        messageId:
+          type: string
+          format: uuid
+        sequenceNo:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+        role:
+          type: string
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    PreviewResponse:
+      required:
+      - previewId
+      - operationId
+      - kind
+      - arguments
+      - display
+      - sourceRevisions
+      - argumentsFingerprint
+      - expiresAt
+      - status
+      type: object
+      properties:
+        previewId:
+          type: string
+          format: uuid
+        operationId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        arguments:
+          $ref: '#/components/schemas/JsonElement'
+        display:
+          $ref: '#/components/schemas/JsonElement'
+        sourceRevisions:
+          $ref: '#/components/schemas/JsonElement'
+        argumentsFingerprint:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        executionAllowed:
+          type: boolean
+          default: false
+      additionalProperties: false
+    RunResponse:
+      required:
+      - runId
+      - status
+      - errorCode
+      - messageId
+      type: object
+      properties:
+        runId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        errorCode:
+          type:
+          - 'null'
+          - string
+        messageId:
+          type:
+          - 'null'
+          - string
+          format: uuid
+      additionalProperties: false
+    SendMessageRequest:
+      required:
+      - text
+      type: object
+      properties:
+        text:
+          type: string
+        schoolId:
+          type:
+          - 'null'
+          - string
+          format: uuid
+      additionalProperties: false
+    SessionResponse:
+      required:
+      - sessionId
+      - schoolId
+      - status
+      - revision
+      - createdAt
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        schoolId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        revision:
+          pattern: ^-?(?:0|[1-9]\d*)$
+          type:
+          - integer
+          - string
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        executionProfile:
+          type: string
+          default: PreviewOnlyV1
+      additionalProperties: false
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    workloadOAuth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://localhost:7100/connect/token
+          scopes:
+            confirmations.validate: Query recorded intent; no dispatch authorization
+            chat.lesson-actions.authorize: Scheduling-only validation of an exact persisted execution or recovery intent
+tags:
+- name: Vairas.ChatBackend
+  description: Evidence that one exact lesson action was confirmed, read by the owning service.
+- name: chat
+  description: Conversations with the assistant, prepared change previews, their explicit confirmation and the school audit.
+- name: chat-internal
+  description: Evidence of a recorded confirmation, read by workloads.

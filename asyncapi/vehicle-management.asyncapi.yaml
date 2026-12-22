@@ -1,0 +1,202 @@
+asyncapi: 3.0.0
+info:
+  title: Vairas — Vehicle Management Integration Events
+  version: 0.1.0
+  description: 'AsyncAPI 3.0.0 contract of Vehicle Management, matching the implementation. Events are reliable
+    at-least-once messages written through a transactional outbox; consumers deduplicate by eventId. Channel addresses
+    are logical event names: the service publishes all its events to the Service Bus topic `vairas-vehicle` and
+    subscribers filter by the eventType application property.'
+defaultContentType: application/json
+channels:
+  vehicleActivated:
+    address: vairas.vehicle.activated.v1
+    title: VehicleActivated v1
+    description: Logical integration event channel.
+    messages:
+      VehicleActivated:
+        $ref: '#/components/messages/VehicleActivated'
+  vehicleDeactivated:
+    address: vairas.vehicle.deactivated.v1
+    title: VehicleDeactivated v1
+    description: Logical integration event channel.
+    messages:
+      VehicleDeactivated:
+        $ref: '#/components/messages/VehicleDeactivated'
+operations:
+  publishVehicleActivated:
+    action: send
+    title: Publish VehicleActivated
+    channel:
+      $ref: '#/channels/vehicleActivated'
+    messages:
+    - $ref: '#/channels/vehicleActivated/messages/VehicleActivated'
+  publishVehicleDeactivated:
+    action: send
+    title: Publish VehicleDeactivated
+    channel:
+      $ref: '#/channels/vehicleDeactivated'
+    messages:
+    - $ref: '#/channels/vehicleDeactivated/messages/VehicleDeactivated'
+components:
+  schemas:
+    IntegrationHeaders:
+      type: object
+      additionalProperties: false
+      description: Application headers only; broker protocol-level delivery headers are transport-specific.
+      required:
+      - eventId
+      - eventType
+      - eventVersion
+      - occurredAt
+      - producer
+      - correlationId
+      - aggregateId
+      - aggregateVersion
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          minLength: 1
+        eventVersion:
+          type: integer
+          const: 1
+        occurredAt:
+          type: string
+          format: date-time
+        producer:
+          type: string
+          enum:
+          - school
+          - scheduling
+          - vehicle
+          - learning
+          - documents
+          - notifications
+          - user
+        correlationId:
+          type: string
+          minLength: 1
+        causationId:
+          type: string
+          minLength: 1
+        aggregateId:
+          type: string
+          format: uuid
+        aggregateVersion:
+          type: integer
+          minimum: 1
+        traceparent:
+          type: string
+          minLength: 1
+    VehicleActivatedPayload:
+      type: object
+      description: Vehicle operational state is Active, but Scheduling must not release its booking gate merely
+        because this event was received.
+      additionalProperties: false
+      required:
+      - schoolId
+      - branchId
+      - vehicleId
+      - effectiveAt
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        branchId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        effectiveAt:
+          type: string
+          format: date-time
+    VehicleDeactivatedPayload:
+      type: object
+      description: Vehicle became operationally Inactive. Emergency deactivation is authoritative in Vehicle; an
+        event alone is not an atomic booking fence.
+      additionalProperties: false
+      required:
+      - schoolId
+      - branchId
+      - vehicleId
+      - effectiveAt
+      - reason
+      properties:
+        schoolId:
+          type: string
+          format: uuid
+        branchId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        effectiveAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+  messages:
+    VehicleActivated:
+      name: VehicleActivated
+      title: VehicleActivated v1
+      summary: Vehicle operational state is Active, but Scheduling must not release its booking gate merely because
+        this event was received.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/VehicleActivatedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleVehicleActivated
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: VehicleActivated
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: vehicle
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000009
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          branchId: 10000000-0000-4000-8000-000000000008
+          vehicleId: 10000000-0000-4000-8000-000000000009
+          effectiveAt: '2026-11-15T15:00:00Z'
+      x-contract-status: Base DDD event; integration payload proposed
+    VehicleDeactivated:
+      name: VehicleDeactivated
+      title: VehicleDeactivated v1
+      summary: Vehicle became operationally Inactive. Emergency deactivation is authoritative in Vehicle; an event
+        alone is not an atomic booking fence.
+      contentType: application/json
+      headers:
+        $ref: '#/components/schemas/IntegrationHeaders'
+      payload:
+        $ref: '#/components/schemas/VehicleDeactivatedPayload'
+      correlationId:
+        location: $message.header#/correlationId
+      examples:
+      - name: sampleVehicleDeactivated
+        headers:
+          eventId: 20000000-0000-4000-8000-000000000001
+          eventType: VehicleDeactivated
+          eventVersion: 1
+          occurredAt: '2026-11-15T16:00:00Z'
+          producer: vehicle
+          correlationId: corr-2026-11-15-001
+          aggregateId: 10000000-0000-4000-8000-000000000009
+          aggregateVersion: 3
+        payload:
+          schoolId: 10000000-0000-4000-8000-000000000001
+          branchId: 10000000-0000-4000-8000-000000000008
+          vehicleId: 10000000-0000-4000-8000-000000000009
+          effectiveAt: '2026-11-15T09:00:00Z'
+          reason: Emergency breakdown
+      x-contract-status: Base DDD event; integration payload proposed
