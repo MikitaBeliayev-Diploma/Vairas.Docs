@@ -22,7 +22,7 @@ flowchart LR
     GW -->|/api/v1/chat| CHAT
     CHAT --- CDB
     PROMPT -.->|system message| CHAT
-    CHAT -->|messages + 6 read/preview tools| LLM
+    CHAT -->|messages + 7 read/preview tools| LLM
     LLM -->|text or tool call| CHAT
     CHAT -->|token exchange: user, session, school| AUTH
     CHAT -->|MCP tools/call, delegated token| MCP
@@ -66,7 +66,7 @@ from the conversation service, and gives a single place that performs per-call a
 | Answer within 10 s (BA NFR), ≤ 4 tool calls per message | low latency per call |
 | Short, factual answers over tool results; no long reasoning | a small model is sufficient |
 | School data, EU users, GDPR | provider with EU data residency and a data-processing agreement; no training on prompts |
-| Target platform is Azure (Gateway, Service Bus, Key Vault, App Insights in the target deployment) | same cloud, same identity (managed identity via `DefaultAzureCredential`) |
+| The platform is deployed to Azure (Service Bus, Key Vault, Application Insights; see `Infrastructure/DEPLOYMENT.md`) | same cloud, same identity (managed identity via `DefaultAzureCredential`) |
 | Diploma budget | low price per token |
 
 **Chosen: Azure OpenAI `gpt-4.1-mini`** (version 2025-04-14, Global Standard deployment `gpt-4.1-mini` on resource
@@ -111,7 +111,7 @@ quality of answers is evaluated separately with a real deployment ([evaluation.m
 
 | What | How |
 |---|---|
-| Traces and metrics | OpenTelemetry (ASP.NET Core + HttpClient) exported over OTLP; Jaeger in the local stack (`http://localhost:16686`), Application Insights in the target deployment — `Configuration/ConfigureTelemetry.cs` |
+| Traces and metrics | OpenTelemetry (ASP.NET Core + HttpClient) exported over OTLP; Jaeger in the local stack (`http://localhost:16686`), Application Insights in the Azure deployment (through the OpenTelemetry Collector on the VM) — `Configuration/ConfigureTelemetry.cs` |
 | Correlation | `correlationId` in every response and problem body, propagated through Gateway, Chat, MCP and owners |
 | Per-run record | `assistant_run`: prompt version, model deployment, status, error code, timings, `input_tokens`, `output_tokens` |
 | Per-tool record | `tool_invocation`: tool name, effect (read / preview), normalised arguments, action digest, status |

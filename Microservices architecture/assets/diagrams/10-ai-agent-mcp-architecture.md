@@ -24,7 +24,7 @@ flowchart LR
     GW -->|/api/v1/chat| CHAT
     CHAT --- CDB
     PROMPT -.->|system message| CHAT
-    CHAT -->|messages + 6 read/preview tools| LLM
+    CHAT -->|messages + 7 read/preview tools| LLM
     LLM -->|text or tool call| CHAT
     CHAT -->|token exchange: user, session, school| AUTH
     CHAT -->|MCP tools/call, delegated token| MCP

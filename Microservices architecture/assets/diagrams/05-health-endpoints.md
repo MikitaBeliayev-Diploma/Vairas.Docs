@@ -1,12 +1,12 @@
 # Service Health and Readiness
 
-Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. Azure Container Apps configures probes per application.
+Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. The deployment script on the Azure VM and the local launcher wait for `/health/ready` of every service; no orchestrator probes the containers continuously.
 
 ## Diagram
 
 ```mermaid
 flowchart TB
-    P["Azure Container Apps<br/>startup / liveness / readiness probes"]
+    P["Deployment script on the Azure VM, local launcher<br/>wait for /health/ready of every service"]
     subgraph EDGE["Edge and interface containers"]
         GW["YARP Gateway / BFF<br/>GET /health/live<br/>GET /health/ready"]
         MCP["MCP Adapter<br/>GET /health/live<br/>GET /health/ready"]
@@ -45,8 +45,8 @@ Every independently deployed API service exposes **both**:
 | `GET /health/live` | Liveness | `200` while process can respond; `503` if its core execution is stuck. Do **not** query Service Bus, email or remote services for this probe. |
 | `GET /health/ready` | Readiness | `200` when process is ready for its role; `503` when critical local prerequisites are not satisfied, for example unavailable owned DB on a service that needs it for writes. |
 
-The same two paths apply to **Authentication, User Management, School Management, Scheduling, Vehicle Management, Learning Tracking, Document Management and Notifications**, plus YARP Gateway and MCP adapter. Azure Container Apps configures probes **per application**, not at a shared gateway endpoint. Startup probing may use a separately configured startup probe; do not conflate it with readiness or liveness.
+The same two paths apply to **Authentication, User Management, School Management, Scheduling, Vehicle Management, Learning Tracking, Document Management and Notifications**, plus YARP Gateway and MCP adapter. The deployment script on the Azure VM and the local launcher check `/health/ready` of each service on its own port, not at a shared gateway endpoint. Docker Compose restarts a container only when its process exits (`restart: unless-stopped`); nothing probes liveness continuously.
 
-For workers (e.g., notification worker or outbox dispatcher), readiness checks must reflect whether the worker can accept/process work, and operational metrics separately track stalled backlog. Avoid permanently restarting applications just because external email or broker is transiently unavailable. Endpoints are **design commitments**, not claims they currently respond.
+For workers (e.g., notification worker or outbox dispatcher), readiness checks must reflect whether the worker can accept/process work, and operational metrics separately track stalled backlog. Avoid permanently restarting applications just because external email or broker is transiently unavailable. All eleven services answered `/health/ready` as Healthy on the deployed environment on 2026-12-04 (`Infrastructure/DEPLOYMENT.md`).
 
 [Back to architecture overview](../../README.md)

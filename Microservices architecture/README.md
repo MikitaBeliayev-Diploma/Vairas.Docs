@@ -1,10 +1,10 @@
 # Microservices Architecture
 
-Current implementation: [Implemented architecture](IMPLEMENTED-ARCHITECTURE.md). It supersedes implementation-status statements below. All 11 services exist in `Backend`; local verification is recorded in Final Verification (`Verification/READINESS-REPORT.md` of the project workspace). The older diagrams and Azure/Foundry descriptions below are preserved as design history, not claims of deployed functionality. Fleet maintenance and production deployment remain outside the approved scope. MCP is internal and is not exposed as a browser `/mcp` Gateway route.
+Current implementation: [Implemented architecture](IMPLEMENTED-ARCHITECTURE.md). It supersedes implementation-status statements below. All 11 services exist in `Backend` and are deployed to Azure (`Infrastructure/DEPLOYMENT.md`, public address verified on 2026-12-04); local verification is recorded in Final Verification (`Verification/READINESS-REPORT.md` of the project workspace). Azure Container Apps and Foundry Agent Service belonged to an earlier proposal and were not built. Fleet maintenance remains outside the approved scope. MCP is internal and is not exposed as a browser `/mcp` Gateway route.
 
 Architecture documentation for **Vairas: SaaS Platform for Driving School Training Process Management with an MCP-Based AI Assistant**.
 
-**Status:** Implemented. The services, contracts and data stores described here exist and run locally; deployment to Azure (diagrams 04 and 07) is the target and has not been carried out. The as-built summary is [Implemented architecture](IMPLEMENTED-ARCHITECTURE.md).
+**Status:** Implemented and deployed. The services, contracts and data stores described here exist, run locally and run in Azure on one VM with Docker Compose and managed Azure services (diagram 04; telemetry in diagram 07). The VM is deallocated between demonstrations. The as-built summary is [Implemented architecture](IMPLEMENTED-ARCHITECTURE.md).
 
 ## Diagrams
 
@@ -17,11 +17,11 @@ Each linked Markdown document contains a Mermaid diagram and its explanation.
 | 01 | [Bounded Context Map](assets/diagrams/01-bounded-context-map.md) | Business responsibilities, ownership boundaries and logical integration between six business contexts and two supporting contexts. |
 | 02 | [Container Architecture](assets/diagrams/02-container-architecture.md) | Application containers, external entry points, synchronous and asynchronous integration, persistence and observability. |
 | 03 | [Service Communications](assets/diagrams/03-service-communications.md) | Inter-service HTTPS/REST calls and asynchronous domain events delivered through Azure Service Bus. Solid arrows denote synchronous calls; dashed arrows denote event publication or consumption. |
-| 04 | [Azure Deployment](assets/diagrams/04-azure-deployment.md) | Proposed Azure placement of Foundry, the Chat Backend, gateway, MCP server, business services, storage, messaging and monitoring. |
-| 05 | [Service Health and Readiness](assets/diagrams/05-health-endpoints.md) | Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. Azure Container Apps configures probes per application. |
+| 04 | [Azure Deployment](assets/diagrams/04-azure-deployment.md) | Implemented Azure placement of the frontend, gateway, services, storage, messaging, secrets, model and monitoring. |
+| 05 | [Service Health and Readiness](assets/diagrams/05-health-endpoints.md) | Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. The deployment script on the Azure VM and the local launcher wait for `/health/ready` of every service. |
 | 06 | [Correlation ID Propagation](assets/diagrams/06-correlation-id-propagation.md) | A lesson-creation request carries a correlation ID and W3C tracing context through HTTP calls, the transactional Outbox and asynchronous event processing. |
 | 07 | [Distributed Tracing and Observability](assets/diagrams/07-distributed-tracing.md) | Application, agent, model and MCP telemetry connects with business-service spans, asynchronous message processing and centralized monitoring. |
-| 08 | [Database Ownership](assets/diagrams/08-database-ownership.md) | Nine independently owned PostgreSQL databases (eight business services and the Chat Backend) and service credentials on one proposed PostgreSQL Flexible Server. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys. |
+| 08 | [Database Ownership](assets/diagrams/08-database-ownership.md) | Nine independently owned PostgreSQL databases (eight business services and the Chat Backend) and service credentials on one PostgreSQL Flexible Server (`psql-vairas-pl` in the Azure deployment). Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys. |
 | 09 | [Vehicle Deactivation Saga](assets/diagrams/09-vehicle-deactivation-saga.md) | Vehicle Management coordinates a vehicle deactivation or reactivation with a Scheduling booking block; a refused change gives the block back. Fleet maintenance is out of scope. |
 | 10 | [AI Assistant and MCP Architecture](assets/diagrams/10-ai-agent-mcp-architecture.md) | The Chat Backend runs the tool loop against an Azure OpenAI deployment and calls the MCP Server; owners authorize every call for the real user. |
 | 11 | [AI Assistant Tool Sequence](assets/diagrams/11-ai-agent-tool-sequence.md) | A read answers at once; a change is previewed, confirmed by the person and only then executed by the owning service. |
@@ -65,6 +65,7 @@ The Vairas MCP Server exposes the controlled business tools and forwards each bu
 | `get_my_lessons` | Their own lessons in a window of up to 31 days, or every lesson of the school for an administrator (`scope: "school"`) |
 | `get_student_training_progress` | Training progress of one enrollment after owner access checks |
 | `find_available_lessons` | Provisional free slots; nothing is reserved |
+| `get_school_resources` | Branches, groups, people and vehicles of the selected school with their identifiers, so that names can be resolved; parts the caller may not see are listed as unavailable |
 | `preview_lesson_booking` | Advisory preview of a practical or a theory lesson booking |
 | `preview_lesson_rescheduling` | Advisory preview of moving a practical or a theory lesson |
 
@@ -109,7 +110,7 @@ Expert: Pavlo Andriiash, pavlo.andriiash@esdc.lt. [Book a review](https://bookin
 | Gateway routing, authorization and rate limiting | Diagrams 02 and 10; authorization design above | Gateway configuration and observed allowed, denied and rate-limited requests |
 | Higher-grade features: message broker, resilience patterns and tracing | Diagrams 03, 07 and 09; Outbox/Inbox and recovery design | Broker delivery/recovery and distributed trace evidence |
 
-These materials document the design; they do not certify a running multi-service deployment.
+These materials document the design. The running deployment and its checks of 2026-12-04 are recorded in `Infrastructure/DEPLOYMENT.md`.
 
 ## Infrastructure references
 

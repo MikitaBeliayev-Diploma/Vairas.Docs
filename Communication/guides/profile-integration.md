@@ -107,7 +107,7 @@ Expect 201 on creation, or 200 `ALREADY_EXISTS` for an existing role. Student cr
 
 There is no separate delegated profile route. The assistant reads the profile through `GET /api/v1/users/me` with a token delegated for the signed-in user (and Scheduling reads the actor through `POST /internal/v1/profiles/assistant-actor`). The assistant has no tool that changes a profile; the former `/internal/v1/delegated/users/me` routes were removed on 2026-11-30.
 
-Read the [security guide](security.md) and the [dependency reference](../reference/user-management-dependencies.md) before building that adapter. Deployment of Chat/Auth/School providers and live integration remains separate work.
+Read the [security guide](security.md) and the [dependency reference](../reference/user-management-dependencies.md) before building that adapter. The Chat, Authentication and School providers are implemented; they run in the local stack and in the Azure deployment (`Infrastructure/DEPLOYMENT.md`).
 
 When finished, discard the tutorial token variables and headers. Clearing variables does not revoke a session; use the provider session-revocation operation when revocation is required.
 

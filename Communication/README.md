@@ -4,7 +4,7 @@ Contracts are organized by communication type:
 
 Start with [Getting Started](guides/getting-started.md), the [HTTP reference](reference/README.md), [profile tutorial](guides/profile-integration.md) and [booking tutorial](guides/booking-integration.md).
 
-The reviewed package contains 12 OpenAPI documents (including a checked consumer view), 7 AsyncAPI documents, 22 JSON event envelopes and 8 MCP tool definitions. See [security](guides/security.md), [reliability](guides/errors-and-reliability.md) and [versioning](guides/versioning.md). Getting Started explains contract review and backend integration prerequisites. This directory contains documentation and contracts; executable validation tools and dependencies are maintained outside the documentation repository.
+The reviewed package contains 12 OpenAPI documents (including a checked consumer view), 7 AsyncAPI documents, 22 JSON event envelopes and 10 MCP tool definitions (7 offered to the model, 3 server-only). See [security](guides/security.md), [reliability](guides/errors-and-reliability.md) and [versioning](guides/versioning.md). Getting Started explains contract review and backend integration prerequisites. This directory contains documentation and contracts; executable validation tools and dependencies are maintained outside the documentation repository.
 
 | Folder | Content |
 |---|---|
@@ -58,11 +58,13 @@ npx @redocly/cli@1.34.3 lint Communication/Api/*.openapi.yaml
 |---|---|
 | Documents | 12 |
 | Errors | 0 |
-| Operations | 234 in the ten service contracts and the shared probes — all with `operationId` and `summary` |
-| Request examples | 125 of 125 JSON request bodies |
-| Success-response examples | 229 of 234 (the remaining operations return a file, a non-JSON document or the plain-text probes) |
-| Error-response examples | 232 of 234 (the two probes have none) |
+| Operations | 241 in the nine service contracts and the shared probes — all with `operationId` and `summary`. Counting every document gives 256 path-and-method pairs: `scheduling-internal` repeats 12 internal operations of `scheduling`, and `user-management-dependencies` is a consumer view of 3 operations owned by Authentication and School Management |
+| Request examples | 127 of 127 JSON request bodies |
+| Success-response examples | 236 of 241 (the remaining operations return a file, a non-JSON document or the plain-text probes) |
+| Error-response examples | 237 of 241 (the two probes and the two public OpenID documents, discovery and JWKS, have none) |
 | Warnings | 6 — explained below |
+
+The operation and example counts were recounted from the published documents on 2026-12-22; the lint result (errors, warnings) is that of 2026-11-30.
 
 Remaining warnings, kept deliberately:
 
@@ -73,11 +75,11 @@ Two rules are switched off in `redocly.yaml` with the reason stated there: `no-s
 
 `operations.openapi.yaml` and `user-management-dependencies.openapi.yaml` are hand-written. Specification validation does not establish live service behaviour or authorization; that is covered by the service tests and the local scenarios.
 
-[Profile integration](guides/profile-integration.md) starts with user-token acquisition before the implemented profile calls; a deployed Authentication provider remains a prerequisite.
+[Profile integration](guides/profile-integration.md) starts with user-token acquisition before the implemented profile calls; Authentication is implemented and reached through the gateway of the running stack.
 
 ## Implementation coverage
 
-The current Backend checkout contains all 11 HTTP services: Authentication, User Management, School Management, Scheduling, Vehicle Management, Learning Tracking, Notifications, Document Management, Chat Backend, MCP Server and Gateway. Local Compose readiness and a synthetic end-to-end scenario through Gateway passed on 2026-11-25. That scenario exercised Service Bus emulator delivery, local Gmail double, practical record confirmation, assessment notification, read-only MCP tools, Chat with a local Azure OpenAI wire double, and deactivation reviews. The local model double made no cloud call; external Gmail and production deployment remain unverified. Test results are in `Backend/local/evidence/` and should be read with their run timestamps.
+The current Backend checkout contains all 11 HTTP services: Authentication, User Management, School Management, Scheduling, Vehicle Management, Learning Tracking, Notifications, Document Management, Chat Backend, MCP Server and Gateway. Local Compose readiness and a synthetic end-to-end scenario through Gateway passed on 2026-11-25. That scenario exercised Service Bus emulator delivery, local Gmail double, practical record confirmation, assessment notification, read-only MCP tools, Chat with a local Azure OpenAI wire double, and deactivation reviews. The local model double made no cloud call. The Azure deployment was verified separately on 2026-12-04 (`Infrastructure/DEPLOYMENT.md`): all 11 services ready in `Production`, the assistant answering through Azure OpenAI with MCP tool data, and integration events delivered over Azure Service Bus. In that deployment Authentication sends its codes through Gmail SMTP; external e-mail delivery of Notifications is switched off there and remains unverified. Test results are in `Backend/local/evidence/` and should be read with their run timestamps.
 
 School and Vehicle eligibility coordination uses synchronous owner APIs. School and Learning publish selected integration events; Scheduling consumes UserDeactivated and publishes lesson events. See the event catalog for the exact current consumers.
 

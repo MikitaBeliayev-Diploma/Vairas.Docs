@@ -33,7 +33,7 @@ Initial DDL is for an empty database. Run seeds only against an isolated demo da
 
 ## Actual lesson interval
 
-[G-01 schema amendment, upgrade and service rules](docs/actual-interval.md) separates Scheduling physical time from Learning Tracking credited minutes. Fresh installation includes migrations 002 and 003; existing databases must apply it separately. The provider and transactional Outbox are implemented in Backend; live broker delivery and external deployment remain unverified. See the [implementation extension](docs/implementation.md).
+[G-01 schema amendment, upgrade and service rules](docs/actual-interval.md) separates Scheduling physical time from Learning Tracking credited minutes. Fresh installation includes migrations 002 and 003; existing databases must apply it separately. The provider and transactional Outbox are implemented in Backend; delivery over Azure Service Bus and the public deployment were verified on 2026-12-04 (`Infrastructure/DEPLOYMENT.md`). See the [implementation extension](docs/implementation.md).
 
 [Design review](docs/validation-g01.md) records the amendment scope and remaining implementation gates.
 
