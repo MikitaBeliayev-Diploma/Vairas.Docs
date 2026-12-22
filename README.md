@@ -1,6 +1,6 @@
 # Vairas.Docs
 
-Source documentation for all 11 backend services and the Angular frontend: [implemented architecture](<Microservices architecture/IMPLEMENTED-ARCHITECTURE.md>), [API contracts](Communication/README.md), [database models](Database/README.md), and [frontend architecture](Frontend/architecture.md). Application sources remain in the separate service repositories and `Frontend`. CI/CD and production deployment are deferred.
+Source documentation for all 11 backend services and the Angular frontend: [implemented architecture](<Microservices architecture/IMPLEMENTED-ARCHITECTURE.md>), [API contracts](Communication/README.md), [database models](Database/README.md), and [frontend architecture](Frontend/architecture.md). Application sources remain in the separate service repositories and `Frontend`. The eleven service repositories and the Frontend each have a CI workflow that builds, tests and publishes a container image; the system is deployed to Azure (`Infrastructure/DEPLOYMENT.md` in the [Vairas.Infrastructure](https://github.com/MikitaBeliayev-Diploma/Vairas.Infrastructure) repository) and a release is started manually.
 
 Developer and diploma documentation for Vairas, a driving-school training platform with an MCP-based AI assistant.
 

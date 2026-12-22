@@ -1,6 +1,6 @@
 # Architecture Diagrams
 
-**Status:** Implemented locally; diagrams 04 and 07 describe the target Azure deployment, which has not been carried out.
+**Status:** Implemented and deployed to Azure (public address verified on 2026-12-04, `Infrastructure/DEPLOYMENT.md`). Diagram 04 shows the deployed topology and diagram 07 the telemetry path.
 
 The following diagrams describe the Vairas microservices and MCP-based AI assistant.
 
@@ -43,7 +43,7 @@ flowchart TB
 
 Application containers, external entry points, synchronous and asynchronous integration, persistence and observability.
 
-> **Status:** Target deployment topology; today the same services run locally in containers, and Chat owns a ninth database.
+> **Status:** Implemented. The same containers run in the local stack and on the Azure VM (diagram 04); Chat owns a ninth database.
 
 [Detailed document](assets/diagrams/02-container-architecture.md)
 
@@ -145,76 +145,62 @@ flowchart TB
 
 ## 04. Azure Deployment
 
-Proposed Azure placement of Foundry, the Chat Backend, gateway, MCP server, business services, storage, messaging and monitoring.
+Implemented Azure placement of the frontend, gateway, services, storage, messaging, secrets, model and monitoring, as recorded in `Infrastructure/DEPLOYMENT.md` (repository [Vairas.Infrastructure](https://github.com/MikitaBeliayev-Diploma/Vairas.Infrastructure)).
 
-> **Status:** Target deployment architecture. No Azure resource is provisioned yet: the system runs locally in containers (PostgreSQL 17, Service Bus emulator, Azurite, a Gmail test double and a local OTLP collector). Deployment is a separate work item.
+> **Status:** Implemented and deployed. The public address `https://vairas-diploma.austriaeast.cloudapp.azure.com` was verified on 2026-12-04; the VM is deallocated between demonstrations. This diagram replaces the earlier proposal (Azure Container Apps, Foundry Agent Service, Static Web Apps, Azure Container Registry, Communication Services Email), which was not built.
 
 [Detailed document](assets/diagrams/04-azure-deployment.md)
 
 ```mermaid
 flowchart TB
-    B["Browser / Angular"]
-    subgraph AZURE["Azure - proposed EU-region architecture"]
-        SWA["Azure Static Web Apps<br/>Angular UI"]
-        subgraph FOUNDRY["Microsoft Foundry"]
-            AGENT["Foundry Agent Service<br/>Managed agent runtime"]
-            MODEL["Foundry Models<br/>LLM model deployment"]
-        end
-        ACR["Azure Container Registry"]
-        subgraph ACA["Azure Container Apps Environment"]
-            GW["YARP Gateway<br/>HTTPS external ingress; /api and protected /mcp"]
-            CHAT["Chat Backend / BFF<br/>Session and approvals"]
-            MCP["Vairas MCP Server<br/>Internal-only backend app"]
-            AUTH["Authentication"]
-            USER["User Management"]
-            SCHOOL["School Management"]
-            SCHED["Scheduling"]
-            VEH["Vehicle Management"]
-            LEARN["Learning Tracking"]
-            DOC["Document Management"]
-            NOTIF["Notifications API + worker"]
-        end
-        PROBES["Container Apps health probes<br/>/health/live and /health/ready"]
-        BUS{{"Azure Service Bus Standard<br/>Topics, subscriptions, DLQ"}}
-        DB[("Azure Database for PostgreSQL<br/>Eight isolated DBs + roles")]
-        BLOB[("Azure Blob Storage")]
-        EMAIL["Azure Communication Services Email"]
-        KV["Azure Key Vault"]
-        AI["Azure Monitor / Application Insights<br/>App + agent traces and metrics"]
-        LAW["Log Analytics<br/>Correlated structured logs"]
+    B["Browser"]
+    subgraph GH["GitHub"]
+        CI["GitHub Actions<br/>build, tests, coverage gate"]
+        GHCR["GitHub Container Registry<br/>service and frontend images"]
     end
-    B -->|HTTPS| SWA
-    SWA -->|HTTPS| GW
-    GW -->|Internal /chat| CHAT
-    CHAT -->|Foundry API| AGENT
-    AGENT <-->|Inference| MODEL
-    AGENT -->|Remote MCP secure HTTPS + agent identity or user OAuth| GW
-    GW -->|Protected /mcp| MCP
-    MCP -->|Internal REST via gateway| GW
-    GW -->|Authorized /api routes| AUTH & USER & SCHOOL & SCHED & VEH & LEARN & DOC & NOTIF
-    SCHED <-->|REST Saga| VEH
-    SCHOOL & USER & SCHED & VEH & LEARN -.->|AMQP TLS| BUS
-    BUS -.->|Consumer subscriptions| SCHED & LEARN & DOC & NOTIF
-    AUTH & USER & SCHOOL & SCHED & VEH & LEARN & DOC & NOTIF -->|Owned DB access only| DB
-    DOC -->|Files| BLOB
-    NOTIF -->|Send email| EMAIL
-    ACR -.->|Container images| ACA
-    ACA -.->|Managed identity access| KV
-    PROBES -.->|Per-app checks| ACA
-    ACA -.->|OTel signals| AI
-    AGENT -.->|Foundry agent telemetry| AI
-    ACA -.->|App/platform logs| LAW
+    subgraph AZURE["Azure - resource group rg-vairas"]
+        subgraph VM["VM vm-vairas - Ubuntu 24.04, Docker Compose, Austria East"]
+            CADDY["Caddy<br/>Let's Encrypt TLS, ports 443 and 80"]
+            FE["Frontend<br/>Angular on nginx"]
+            GW["YARP Gateway"]
+            SVC["Ten service containers<br/>Authentication, User Management, School Management,<br/>Scheduling, Vehicle Management, Learning Tracking,<br/>Notifications, Document Management, Chat Backend, MCP Server"]
+            AV["ClamAV<br/>Document scanning"]
+            OTEL["OpenTelemetry Collector"]
+        end
+        DB[("Azure Database for PostgreSQL Flexible Server 17<br/>psql-vairas-pl, Poland Central<br/>Nine databases, roles per service")]
+        BUS{{"Azure Service Bus Standard<br/>5 topics, 8 filtered subscriptions"}}
+        BLOB[("Azure Blob Storage<br/>Private, VNet rule, no keys")]
+        KV["Azure Key Vault<br/>All secrets of the deployment"]
+        OAI["Azure OpenAI, Poland Central<br/>gpt-4.1-mini, keys disabled"]
+        AI["Application Insights + Log Analytics"]
+    end
+    MAIL["Gmail SMTP<br/>System mailbox"]
+    B -->|HTTPS 443| CADDY
+    CADDY -->|Web application| FE
+    CADDY -->|/api| GW
+    GW -->|HTTPS on localhost| SVC
+    CI -->|Push images| GHCR
+    GHCR -.->|Images pulled at deployment| VM
+    SVC -->|TLS, own database only| DB
+    SVC -.->|AMQP, integration events| BUS
+    SVC -->|Document Management, managed identity| BLOB
+    SVC -->|Chat Backend, managed identity| OAI
+    SVC -->|Document Management| AV
+    SVC -->|Authentication, registration and reset codes| MAIL
+    VM -.->|Secrets read at deployment, managed identity| KV
+    GW & SVC -.->|OTLP| OTEL
+    OTEL -.->|Traces, metrics, logs| AI
 ```
 
 ## 05. Service Health and Readiness
 
-Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. Azure Container Apps configures probes per application.
+Liveness and readiness endpoints for all eight services, the API Gateway and the MCP adapter. The deployment script on the Azure VM and the local launcher wait for `/health/ready` of every service; no orchestrator probes the containers continuously.
 
 [Detailed document](assets/diagrams/05-health-endpoints.md)
 
 ```mermaid
 flowchart TB
-    P["Azure Container Apps<br/>startup / liveness / readiness probes"]
+    P["Deployment script on the Azure VM, local launcher<br/>wait for /health/ready of every service"]
     subgraph EDGE["Edge and interface containers"]
         GW["YARP Gateway / BFF<br/>GET /health/live<br/>GET /health/ready"]
         MCP["MCP Adapter<br/>GET /health/live<br/>GET /health/ready"]
@@ -290,7 +276,7 @@ sequenceDiagram
 
 Application, agent, model and MCP telemetry connects with business-service spans, asynchronous message processing and centralized monitoring.
 
-> **Status:** Tracing is implemented with OpenTelemetry in all eleven services, including Service Bus publish and process spans. Locally the traces go to an OTLP collector with the Jaeger UI on `http://localhost:16686`; Azure Monitor / Application Insights is the target exporter after deployment.
+> **Status:** Tracing is implemented with OpenTelemetry in all eleven services, including Service Bus publish and process spans. Locally the traces go to an OTLP collector with the Jaeger UI on `http://localhost:16686`; in the Azure deployment an OpenTelemetry Collector on the VM forwards the traces and metrics of all services, and the logs of six of them, to Application Insights. No alert rules or dashboards are configured.
 
 [Detailed document](assets/diagrams/07-distributed-tracing.md)
 
@@ -299,8 +285,7 @@ flowchart TB
     WEB["Angular chat user"]
     GW["YARP Gateway / BFF"]
     CHAT["Chat Backend"]
-    AGENT["Foundry Agent Service<br/>Agent spans and tool calls"]
-    MODEL["Foundry model deployment<br/>Inference span"]
+    MODEL["Azure OpenAI deployment<br/>Called by the Chat Backend over HTTPS"]
     MCP["Vairas MCP Server<br/>Tool execution spans"]
     S["Scheduling<br/>REST and DB spans"]
     SCHOOL["School Management<br/>Enrollment auth span"]
@@ -309,14 +294,13 @@ flowchart TB
     BUS{{"Azure Service Bus<br/>CorrelationId + trace context"}}
     N["Notifications consumer<br/>Process span"]
     OTEL["OpenTelemetry + W3C trace context<br/>service.name, traceId, spanId, correlationId"]
+    COL["OpenTelemetry Collector on the Azure VM<br/>Jaeger receives OTLP in the local stack"]
     AI["Azure Monitor / Application Insights<br/>Distributed trace analysis"]
-    LOG["Log Analytics<br/>Structured logs"]
+    LOG["Log Analytics workspace<br/>30-day retention"]
     WEB -->|HTTPS trace context| GW
     GW --> CHAT
-    CHAT -->|Agent request context| AGENT
-    AGENT -->|Model inference| MODEL
-    AGENT -->|MCP HTTPS request| GW
-    GW -->|/mcp| MCP
+    CHAT -->|Model call| MODEL
+    CHAT -->|MCP tools/call, delegated token| MCP
     MCP -->|/api REST| GW
     GW --> S
     S --> SCHOOL
@@ -325,16 +309,16 @@ flowchart TB
     OUT -->|MessageId + CorrelationId| BUS
     BUS -->|Consumer context or span links| N
     GW & CHAT & MCP & S & SCHOOL & VEH & OUT & N -.->|OTel export| OTEL
-    AGENT -.->|Foundry telemetry integration| AI
-    OTEL -->|Traces and metrics| AI
-    OTEL -->|Correlated application logs| LOG
-    NOTE["Cross-platform trace propagation must be validated.<br/>Correlation ID is not an authorization credential."]
+    OTEL -->|OTLP| COL
+    COL -->|Traces and metrics of all eleven services, logs of six| AI
+    AI -->|Workspace storage| LOG
+    NOTE["Correlation ID is not an authorization credential."]
     NOTE -.-> OTEL
 ```
 
 ## 08. Database Ownership
 
-Nine independently owned PostgreSQL databases (eight business services and the Chat Backend) and service credentials on one proposed PostgreSQL Flexible Server. Each service has its own roles: `<prefix>_migration` owns the schema, `<prefix>_runtime` is what the service runs with, and some services add a worker, outbox or delivery role; Scheduling adds `v_scheduling_reservation_authority` for the cross-school availability read and Chat adds `vairas_chat_operator`. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys.
+Nine independently owned PostgreSQL databases (eight business services and the Chat Backend) and service credentials on one PostgreSQL Flexible Server (`psql-vairas-pl` in the Azure deployment). Each service has its own roles: `<prefix>_migration` owns the schema, `<prefix>_runtime` is what the service runs with, and some services add a worker, outbox or delivery role; Scheduling adds `v_scheduling_reservation_authority` for the cross-school availability read and Chat adds `vairas_chat_operator`. Services access only their own databases; cross-service identifiers are logical references without cross-database foreign keys.
 
 > **Status:** Implemented with the nine databases shown; the Chat Backend database holds conversations, runs, tool invocations and confirmations. Each service has separate roles for migration and runtime, and where needed for outbox delivery.
 
@@ -443,7 +427,7 @@ flowchart LR
     GW -->|/api/v1/chat| CHAT
     CHAT --- CDB
     PROMPT -.->|system message| CHAT
-    CHAT -->|messages + 6 read/preview tools| LLM
+    CHAT -->|messages + 7 read/preview tools| LLM
     LLM -->|text or tool call| CHAT
     CHAT -->|token exchange: user, session, school| AUTH
     CHAT -->|MCP tools/call, delegated token| MCP
@@ -517,7 +501,7 @@ sequenceDiagram
 
 ## Implemented diagrams
 
-The diagrams above include the target Azure architecture. These three show exactly what the code does today.
+The diagrams above include the Azure deployment (diagram 04). These three show exactly what the code does today.
 
 | # | Diagram |
 |---|---|

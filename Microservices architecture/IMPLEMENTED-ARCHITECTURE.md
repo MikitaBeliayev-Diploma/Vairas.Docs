@@ -1,6 +1,6 @@
 # Implemented Vairas architecture
 
-This is the current local implementation, separate from historical Azure/Foundry proposals. Verification workflows exist per repository (build, tests, coverage gate); continuous delivery and production deployment are deferred.
+This is the current implementation, separate from historical Azure/Foundry proposals. Verification workflows exist per repository (build, tests, coverage gate) and publish the container images. The system is deployed to Azure (`Infrastructure/DEPLOYMENT.md`, public address verified on 2026-12-04); a release is started manually, there is no continuous delivery.
 
 ## System boundaries
 
@@ -127,14 +127,16 @@ Document states distinguish Prepared, human-reviewed, PublishedReview and Publis
 
 The isolated local runtime contains PostgreSQL 17, Azurite, ClamAV, all APIs over HTTPS and the synthetic model double; in e2e mode it adds the Service Bus Emulator with its SQL dependency and the synthetic mail doubles. Broker publication, outboxes and several workers are off in the services' own settings and are switched on by the local configuration. Generated Compose, broker settings, credentials, certificates and volumes remain outside repositories. Service READMEs describe their runtime dependencies and configuration.
 
-Synthetic local evidence does not establish production availability, GDPR/legal approvals, real-model quality or cloud deployment. Historical Azure/Foundry/fleet-maintenance diagrams remain proposals where they differ from this document. All measurable NFRs and governance gates require separate evidence.
+The deployed runtime is one Azure VM (Ubuntu 24.04, Austria East) that runs the same containers with Docker Compose behind Caddy, with Azure Database for PostgreSQL Flexible Server and Azure OpenAI in Poland Central, Azure Service Bus, Blob Storage, Key Vault and Application Insights ([diagram 04](assets/diagrams/04-azure-deployment.md)). The resources were created with Azure CLI commands (`infra/main.bicep` records the same configuration), the VM is deallocated between demonstrations, no alert rules or dashboards are configured, and logs reach Application Insights from six of the eleven services.
+
+Synthetic local evidence does not establish production availability or GDPR/legal approvals; real-model quality and the cloud deployment have their own evidence (the AI Assistant evaluation and `Infrastructure/DEPLOYMENT.md`). Historical Foundry/fleet-maintenance descriptions remain proposals where they differ from this document. All measurable NFRs and governance gates require separate evidence.
 
 ## Implemented since 2026-11-30
 
 - **Assistant.** The system prompt is loaded from versioned template files; the model can read the school schedule for an administrator and prepare bookings and moves of practical and theory lessons; the school audit names requester, channel and confirmer. Architecture and sequence: diagrams 10 and 11.
 - **Vehicle deactivation Saga.** A deactivation refused for good after its block was acquired gives the block back (`CompensateFailedTransition`) and ends `Rejected`. Diagram 09.
 - **Events.** School Management publishes `StudentAssignedToGroup`, `StudentRemovedFromGroup`, `TeacherAssignedToGroup` and `SchoolMembershipEnded`; no service subscribes to them yet. Scheduling events carry the caller's correlation ID and trace context through the outbox (diagram 06 now holds for Scheduling as drawn).
-- **Observability.** All eleven services export OpenTelemetry traces and metrics over OTLP, including Service Bus publish and process spans. Locally Jaeger (`http://localhost:16686`) receives OTLP directly and shows the traces; metrics are exported but not stored locally. Azure Monitor is the target after deployment (diagram 07).
+- **Observability.** All eleven services export OpenTelemetry traces and metrics over OTLP, including Service Bus publish and process spans. Locally Jaeger (`http://localhost:16686`) receives OTLP directly and shows the traces; metrics are exported but not stored locally. In the Azure deployment an OpenTelemetry Collector forwards traces and metrics to Application Insights (diagram 07); logs are exported by six of the eleven services.
 - **Mandatory rules** are imported from a versioned catalogue by the schema owner.
 - **Capacity of the assistant path.** Authentication remembers a verified workload secret for ten minutes; the Gateway does not count the platform's own workloads against the per-address limit (`Gateway:WorkloadAddresses`).
 
