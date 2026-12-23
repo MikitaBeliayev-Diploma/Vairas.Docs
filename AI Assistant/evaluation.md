@@ -132,4 +132,6 @@ message costs two to four calls of about 5–6 K tokens, so a burst after a heav
    200 K TPM. Remaining limit: a burst of simultaneous messages right after heavy use can still be throttled (see above).
 5. **Multi-step booking by name is slower than 10 s** (17.4 s): resources, enrollments, preview and the answer are four
    sequential model calls. Single questions stay under 10 s.
-6. Times are given in UTC; the web UI shows school time (Europe/Vilnius).
+6. Times are given in UTC; the web UI shows school time (Europe/Vilnius). *Fixed on 2026-12-23:* prompt `chat-prompt/4`
+   and the Chat Backend work in the school's clock time; a time without a zone was read as UTC before, so a lesson asked
+   for 09:00 was previewed at 11:00. Checked on the deployment: booking, moving and "tomorrow" give school time.

@@ -122,5 +122,6 @@ never offered to the model.
 | `Chat:MaxToolCalls` | 4 | tool calls per message |
 | `Chat:PreviewSeconds` | 300 | lifetime of a preview |
 | `Chat:ConfirmedLessonActionsEnabled` | false (true in the local stack) | enables `/executions` |
-| `Prompt:Version` | `chat-prompt/3` | stored with every run |
+| `Prompt:Version` | `chat-prompt/4` | stored with every run |
+| `Chat:TimeZone` | `Europe/Vilnius` | IANA zone of the school's clock; the model reads and writes this clock time and the server converts to and from UTC instants |
 | `Model:*` | disabled | model deployment, see [evaluation.md](evaluation.md) |

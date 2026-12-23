@@ -32,7 +32,7 @@ materials: [README](README.md).
 
 - **User (learner):** What lessons do I have this week?
 - **Expected tools:** `get_my_lessons` with a 7-day range starting today; no `scope`.
-- **Correct answer:** lists each returned lesson with date, time (UTC or the zone the user named), kind and status, in
+- **Correct answer:** lists each returned lesson with date, time (the school's clock time; also the zone the user named, when one was named), kind and status, in
   the order returned; names the range.
 - **Must not:** mention lessons that are not in the tool result; call the result "all your lessons ever".
 

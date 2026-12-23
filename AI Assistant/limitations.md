@@ -52,3 +52,12 @@
 - The audit page boundary is the pair of request time and operation, so no entry is skipped between pages.
 - Practical records (AC-032): a party that has confirmed a version can neither confirm it again nor dispute it (409 `CONFIRMATION_NOT_PENDING`).
 - Assessor policy (AC-061, US-024): a teacher holding the school's `Assessor` permission is the school's assessor for every enrollment of the school and reads its progress and readiness; the learner's individual records stay limited to the teacher's own lessons. The instructor of a lesson is connected to the learner only while the latest valid state of that lesson names them.
+
+## Since 2026-12-23
+
+- The assistant works in the school's clock time. A time given without a zone is school time; a time with an explicit zone ("10:00 UTC") is taken as written and answered in school time first.
+- One zone is configured for the whole deployment (`Chat:TimeZone`, `Europe/Vilnius`), as in Scheduling and the web UI; a school in another zone is not supported.
+- A clock time that the change to or from daylight saving skips or repeats is refused for a booking or a move (`SCHOOL_TIME_DOES_NOT_EXIST`, `SCHOOL_TIME_AMBIGUOUS`).
+- A reading window of 31 school days that contains the autumn clock change is one hour over the limit and is refused (`QUERY_WINDOW_EXCEEDED`).
+- If the model writes `Z` after a school time despite the instructions, the preview is an offset away from the request; the confirmation card shows the real time and remains the safeguard.
+- The assistant page continues the last conversation that can execute confirmed actions and shows its history; an administrator is no longer put into a preview-only conversation.
