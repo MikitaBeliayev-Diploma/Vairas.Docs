@@ -56,7 +56,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "f6a24151-e81f-550a-8e14-891de638ab3a"
 }
 ```
@@ -94,7 +94,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "bd5c95af-1128-5a55-a60e-3f25750c6a95"
 }
 ```
@@ -133,7 +133,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "39a14b4d-08c1-5bf9-b355-16adfa92cf6c"
 }
 ```
@@ -190,7 +190,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "53b998d5-571d-5470-af6f-e218900e7291"
 }
 ```
@@ -231,7 +231,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "707ec0ea-7321-5f38-9c37-234c0f395639"
 }
 ```
@@ -271,7 +271,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "9c3c57a3-e898-5f4e-9622-fcbbf07fd8f9"
 }
 ```
@@ -307,7 +307,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "042d2375-e304-5a4c-8737-fd6b64fc1f8c"
 }
 ```
@@ -343,7 +343,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "6f0b7dbc-839f-5b38-bad5-c6ebf7e1da67"
 }
 ```
@@ -382,7 +382,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "1e77710a-c467-51e6-be99-f64a0143a97c"
 }
 ```
@@ -425,7 +425,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "4fcf284f-8665-549c-a865-78f26780757b"
 }
 ```
@@ -459,7 +459,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "OPERATION_CONFLICT",
   "correlationId": "388c939c-6ee2-51c6-a6b7-d923c6050815"
 }
 ```

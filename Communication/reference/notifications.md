@@ -58,7 +58,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "67f1ffb2-9f68-5fe2-93b5-482eb2ea3421"
 }
 ```
@@ -114,7 +114,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "67f1ffb2-9f68-5fe2-93b5-482eb2ea3421"
 }
 ```
@@ -155,7 +155,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "f3dd1a4a-f332-54b0-a9b9-c7ddc2991442"
 }
 ```
@@ -211,7 +211,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "f3dd1a4a-f332-54b0-a9b9-c7ddc2991442"
 }
 ```
@@ -265,7 +265,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "06ab9d65-fc51-5577-aa70-a9f8c79a02ba"
 }
 ```
@@ -309,7 +309,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "3ec9059b-0d12-564b-95fe-c8a7d5b7624a"
 }
 ```
@@ -344,7 +344,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "3e065fb4-7673-5b12-8b30-93d613374121"
 }
 ```
@@ -392,7 +392,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "4b9ba954-eb15-5cfc-af5f-5655bae6b488"
 }
 ```
