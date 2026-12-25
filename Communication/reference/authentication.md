@@ -10,6 +10,11 @@ Server: `https://localhost:7100` — Local stack started by Backend/local/stack.
 
 | Method | Path | Operation | Summary |
 |---|---|---|---|
+| GET | `/internal/v1/identities/{identityId}/verified-email` | [getVerifiedNotificationEmail](#getverifiednotificationemail) | Read a short-lived verified-login-email decision for an authorized Notifications workload. |
+| POST | `/connect/token` | [acquireUserManagementWorkloadToken](#acquireusermanagementworkloadtoken) | Obtain a scoped workload token for an allowlisted service client. |
+| POST | `/internal/v1/sessions/validate` | [validateUserManagementSession](#validateusermanagementsession) | Validate current Authentication admission for an exact identity/session pair. |
+| GET | `/.well-known/openid-configuration` | [getIssuerDiscovery](#getissuerdiscovery) | Return the issuer metadata required by JWT resource servers. |
+| GET | `/.well-known/jwks.json` | [getSigningKeys](#getsigningkeys) | Return current and previous public RSA signing keys. |
 | POST | `/api/v1/auth/registrations` | [registerIdentity](#registeridentity) | Register credentials and queue email verification without disclosing account existence. |
 | POST | `/api/v1/auth/login` | [loginIdentity](#loginidentity) | Authenticate a verified local password and create a session. |
 | POST | `/api/v1/auth/refresh` | [rotateRefreshToken](#rotaterefreshtoken) | Rotate a refresh credential once; detected reuse revokes the session. |
@@ -18,11 +23,139 @@ Server: `https://localhost:7100` — Local stack started by Backend/local/stack.
 | POST | `/api/v1/auth/oidc/requests` | [beginOidc](#beginoidc) | Begin a configured external OIDC login or an authenticated explicit link. |
 | POST | `/api/v1/auth/oidc/callback` | [completeOidc](#completeoidc) | Complete the single-use browser-bound OIDC exchange. |
 | POST | `/api/v1/auth/sessions/{sessionId}/revocation` | [revokeOwnSession](#revokeownsession) | Revoke an owned session using a stable idempotency key. |
-| POST | `/connect/token` | [acquireUserManagementWorkloadToken](#acquireusermanagementworkloadtoken) | Obtain a scoped workload token for an allowlisted service client. |
-| POST | `/internal/v1/sessions/validate` | [validateUserManagementSession](#validateusermanagementsession) | Validate current Authentication admission for an exact identity/session pair. |
-| GET | `/.well-known/openid-configuration` | [getIssuerDiscovery](#getissuerdiscovery) | Return the issuer metadata required by JWT resource servers. |
-| GET | `/.well-known/jwks.json` | [getSigningKeys](#getsigningkeys) | Return current and previous public RSA signing keys. |
-| GET | `/internal/v1/identities/{identityId}/verified-email` | [getVerifiedNotificationEmail](#getverifiednotificationemail) | Read a short-lived verified-login-email decision for an authorized Notifications workload. |
+
+## VerifiedEmail
+
+Internal read of an identity's verified e-mail address.
+
+### getVerifiedNotificationEmail
+
+`GET /internal/v1/identities/{identityId}/verified-email`
+
+Read a short-lived verified-login-email decision for an authorized Notifications workload.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `identityId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+{
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "eligible": true,
+  "email": "learner@example.test",
+  "revision": "example",
+  "validUntil": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "f6a24151-e81f-550a-8e14-891de638ab3a"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+
+## Identity
+
+OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange.
+
+### acquireUserManagementWorkloadToken
+
+`POST /connect/token`
+
+Obtain a scoped workload token for an allowlisted service client.
+
+Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires subject_token/access-token type, one configured resource, school_id and a subset of read/preview scopes. Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1 additionally requires its separate enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token grant. Exchange success additionally returns issued_token_type. Never publish this endpoint through Gateway.
+
+Response 200
+
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
+  "expires_in": 1,
+  "scope": "example",
+  "issued_token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "bd5c95af-1128-5a55-a60e-3f25750c6a95"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### validateUserManagementSession
+
+`POST /internal/v1/sessions/validate`
+
+Validate current Authentication admission for an exact identity/session pair.
+
+Request
+
+```json
+{
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
+}
+```
+
+Response 200
+
+```json
+{
+  "active": true,
+  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+  "validUntil": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "REVISION_CONFLICT",
+  "correlationId": "39a14b4d-08c1-5bf9-b355-16adfa92cf6c"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
+
+### getIssuerDiscovery
+
+`GET /.well-known/openid-configuration`
+
+Return the issuer metadata required by JWT resource servers.
+
+Statuses: `200`, `500`
+
+### getSigningKeys
+
+`GET /.well-known/jwks.json`
+
+Return current and previous public RSA signing keys.
+
+Statuses: `200`, `500`
+
 
 ## Authentication
 
@@ -328,139 +461,6 @@ Response 409
   "status": 409,
   "code": "REVISION_CONFLICT",
   "correlationId": "388c939c-6ee2-51c6-a6b7-d923c6050815"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
-
-
-## Identity
-
-OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange.
-
-### acquireUserManagementWorkloadToken
-
-`POST /connect/token`
-
-Obtain a scoped workload token for an allowlisted service client.
-
-Internal client_credentials or explicitly enabled RFC 8693 ReadPreviewV1 exchange. Exchange requires subject_token/access-token type, one configured resource, school_id and a subset of read/preview scopes. Only chat-backend -> MCP -> owner is permitted; ConfirmedLessonActionsV1 additionally requires its separate enable switch and exact lesson_action binding; its second hop targets Scheduling only. No refresh token grant. Exchange success additionally returns issued_token_type. Never publish this endpoint through Gateway.
-
-Response 200
-
-```json
-{
-  "access_token": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
-  "token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature",
-  "expires_in": 1,
-  "scope": "example",
-  "issued_token_type": "eyJhbGciOiJSUzI1NiJ9.synthetic.signature"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "bd5c95af-1128-5a55-a60e-3f25750c6a95"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
-
-### validateUserManagementSession
-
-`POST /internal/v1/sessions/validate`
-
-Validate current Authentication admission for an exact identity/session pair.
-
-Request
-
-```json
-{
-  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
-  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a"
-}
-```
-
-Response 200
-
-```json
-{
-  "active": true,
-  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
-  "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
-  "validUntil": "2026-12-01T10:45:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "39a14b4d-08c1-5bf9-b355-16adfa92cf6c"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `415`, `429`, `500`, `503`
-
-### getIssuerDiscovery
-
-`GET /.well-known/openid-configuration`
-
-Return the issuer metadata required by JWT resource servers.
-
-Statuses: `200`, `500`
-
-### getSigningKeys
-
-`GET /.well-known/jwks.json`
-
-Return current and previous public RSA signing keys.
-
-Statuses: `200`, `500`
-
-
-## VerifiedEmail
-
-Internal read of an identity's verified e-mail address.
-
-### getVerifiedNotificationEmail
-
-`GET /internal/v1/identities/{identityId}/verified-email`
-
-Read a short-lived verified-login-email decision for an authorized Notifications workload.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `identityId` | path | yes | string (uuid) |
-
-Response 200
-
-```json
-{
-  "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
-  "eligible": true,
-  "email": "learner@example.test",
-  "revision": "example",
-  "validUntil": "2026-12-01T10:45:00Z"
-}
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "f6a24151-e81f-550a-8e14-891de638ab3a"
 }
 ```
 

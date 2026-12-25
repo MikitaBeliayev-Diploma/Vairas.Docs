@@ -180,6 +180,11 @@ it is missing. No connection string is kept in code. `AddApi` calls the `<Subjec
   exception per kind of answer and no more: `BadRequestException`, `UnauthorizedException`, `ForbiddenException`,
   `NotFoundException`, `ConflictException`, `UnprocessableEntityException`, `ServiceUnavailableException`. Do not add
   a subclass for every cause; the cause goes into the message.
+- Two additions exist where the answer cannot be expressed otherwise. A service that itself limits how often
+  something may be asked (Authentication: attempts per account, password-hashing slots) has an eighth exception,
+  `TooManyRequestsException` (429). And the token exchange of Authentication throws `TokenExchangeException`
+  (API project, `Security/Tokens`), the only exception that carries a reason: RFC 8693 requires a refused exchange
+  to name it in the `error` field (`invalid_grant`, `invalid_scope`, `invalid_target`, `unsupported_grant_type`).
 - Throw the exception where the failure is detected: `throw new NotFoundException()`, or with a more precise message
   from `Domain/Constants/ErrorMessages`: `throw new ConflictException(ErrorMessages.IdempotencyKeyReused)`. No factory
   class, no error code at the throw site.
