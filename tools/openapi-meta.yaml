@@ -80,7 +80,12 @@ services:
     port: 7700
     title: Document Management
     tags:
-      Documents: Document templates, generated journals, completion reports and contracts, their review, publication and download.
+      DocumentTemplates: School-owned document templates and their versions - creation, renaming, activation and archiving.
+      DocumentFiles: Upload of a template or a signed copy and the result of its malware scan.
+      DocumentGeneration: Requests to generate a contract, a practical journal or a completion report, and the progress of the job.
+      TrainingContracts: Generated training contracts, their signed copies, cancellation and history.
+      TrainingDocuments: Journals and completion reports - their versions, review, publication, selection, withdrawal and history.
+      DocumentDownloads: Short-lived download links and the delivery of the file.
   chat:
     export: Vairas.ChatBackend/api/chat.openapi.json
     port: 7800
