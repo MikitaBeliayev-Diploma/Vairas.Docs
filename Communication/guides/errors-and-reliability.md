@@ -16,7 +16,7 @@ Business APIs document `application/problem+json`: `title`, numeric HTTP `status
 | 503 | `DEPENDENCY_UNAVAILABLE`, `DATABASE_UNAVAILABLE` | Restore authority and reconcile mutations before retrying |
 | 500 | `INTERNAL_ERROR` | Preserve correlation ID; investigate and reconcile |
 
-Every service returns the same problem shape with its own stable codes; the codes of each operation are listed in the HTTP reference. User Management response lists and examples are operation-specific: reads have no revision/idempotency or human-confirmation errors; public writes have no MCP-confirmation errors. Bootstrap can reject an inactive target with 422 `USER_INACTIVE`. Problem details must not expose other schools' identifiers, database messages or secrets.
+Every service returns the same problem shape with its own stable codes; the codes of each operation are listed in the HTTP reference. Learning Tracking answers on its public routes (`/api/v1`) with the code of the kind of refusal — `VALIDATION_FAILED`, `ACCESS_DENIED`, `NOT_FOUND`, `RESOURCE_CONFLICT`, `BUSINESS_RULE_REJECTED`, `DEPENDENCY_UNAVAILABLE` — and states the reason in `title`. Its service-to-service routes (`/internal/v1`) keep the code of the reason itself, such as `PROGRAMME_VERSION_UNVERIFIED`, because Scheduling stores that code with a planning request and passes it on. User Management response lists and examples are operation-specific: reads have no revision/idempotency or human-confirmation errors; public writes have no MCP-confirmation errors. Bootstrap can reject an inactive target with 422 `USER_INACTIVE`. Problem details must not expose other schools' identifiers, database messages or secrets.
 
 ## Idempotency and revisions
 

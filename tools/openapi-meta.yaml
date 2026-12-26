@@ -71,6 +71,8 @@ services:
     export: Vairas.LearningTracking/api/learning-tracking.openapi.json
     port: 7500
     title: Learning Tracking
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       Training: Practical and theory records, confirmations and disputes, progress, readiness evaluations and assessments of an enrollment.
       Programs: Versioned training programs, topics, requirements and assessment definitions of a school.

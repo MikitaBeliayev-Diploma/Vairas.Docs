@@ -1,108 +1,3 @@
-CREATE TYPE "lt_program_status" AS ENUM (
-  'Draft',
-  'Published',
-  'Retired'
-);
-
-CREATE TYPE "lt_training_kind" AS ENUM (
-  'Theory',
-  'Practical'
-);
-
-CREATE TYPE "lt_assessment_stage" AS ENUM (
-  'Midterm',
-  'Final'
-);
-
-CREATE TYPE "lt_requirement_kind" AS ENUM (
-  'MinimumTheoryMinutes',
-  'MinimumPracticalMinutes',
-  'AssessmentPassed',
-  'MinimumMark'
-);
-
-CREATE TYPE "lt_validation" AS ENUM (
-  'Incomplete',
-  'Valid',
-  'Invalid'
-);
-
-CREATE TYPE "lt_freshness" AS ENUM (
-  'Current',
-  'ReconciliationPending',
-  'Unavailable'
-);
-
-CREATE TYPE "lt_response_role" AS ENUM (
-  'Instructor',
-  'Student'
-);
-
-CREATE TYPE "lt_response_kind" AS ENUM (
-  'Confirm',
-  'Dispute'
-);
-
-CREATE TYPE "lt_attendance" AS ENUM (
-  'Present',
-  'Absent'
-);
-
-CREATE TYPE "lt_formal_status" AS ENUM (
-  'Incomplete',
-  'Satisfied',
-  'Unverified'
-);
-
-CREATE TYPE "lt_decision" AS ENUM (
-  'Approved',
-  'NotApproved'
-);
-
-CREATE TYPE "lt_result_status" AS ENUM (
-  'Recorded',
-  'ReviewRequired',
-  'Annulled'
-);
-
-CREATE TYPE "lt_invalidation_scope" AS ENUM (
-  'ProspectiveOnly',
-  'HistoricalReviewRequired'
-);
-
-CREATE TYPE "lt_outcome" AS ENUM (
-  'Passed',
-  'Failed'
-);
-
-CREATE TYPE "lt_evidence_kind" AS ENUM (
-  'Journal',
-  'CompletionReport'
-);
-
-CREATE TYPE "lt_evidence_status" AS ENUM (
-  'Ready',
-  'Incomplete'
-);
-
-CREATE TYPE "lt_check_outcome" AS ENUM (
-  'Satisfied',
-  'Unsatisfied',
-  'Unverified'
-);
-
-CREATE TYPE "lt_check_scope" AS ENUM (
-  'Snapshot',
-  'EvidenceItem'
-);
-
-CREATE TYPE "lt_channel" AS ENUM (
-  'Web',
-  'MCP',
-  'Integration',
-  'System'
-);
-
 CREATE TABLE "training_program" (
   "id" uuid PRIMARY KEY,
   "school_id" uuid NOT NULL,
@@ -118,7 +13,7 @@ CREATE TABLE "training_program_version" (
   "school_id" uuid NOT NULL,
   "program_id" uuid NOT NULL,
   "version" int NOT NULL,
-  "status" lt_program_status NOT NULL,
+  "status" text NOT NULL CONSTRAINT "training_program_version_status_known" CHECK ("status" IN ('Draft', 'Published', 'Retired')),
   "pathway_code" varchar(80) NOT NULL,
   "required_theory_minutes" int NOT NULL,
   "required_practical_minutes" int NOT NULL,
@@ -181,8 +76,8 @@ CREATE TABLE "assessment_definition_version" (
   "program_id" uuid NOT NULL,
   "program_version_id" uuid NOT NULL,
   "name" varchar(200) NOT NULL,
-  "training_kind" lt_training_kind NOT NULL,
-  "stage" lt_assessment_stage NOT NULL,
+  "training_kind" text NOT NULL CONSTRAINT "assessment_definition_version_training_kind_known" CHECK ("training_kind" IN ('Theory', 'Practical')),
+  "stage" text NOT NULL CONSTRAINT "assessment_definition_version_stage_known" CHECK ("stage" IN ('Midterm', 'Final')),
   "minimum_mark" int NOT NULL,
   "maximum_mark" int NOT NULL,
   "passing_mark" int NOT NULL,
@@ -204,7 +99,7 @@ CREATE TABLE "admission_requirement" (
   "definition_version_id" uuid NOT NULL,
   "program_version_id" uuid NOT NULL,
   "code" varchar(80) NOT NULL,
-  "kind" lt_requirement_kind NOT NULL,
+  "kind" text NOT NULL CONSTRAINT "admission_requirement_kind_known" CHECK ("kind" IN ('MinimumTheoryMinutes', 'MinimumPracticalMinutes', 'AssessmentPassed', 'MinimumMark')),
   "minimum_minutes" int,
   "prerequisite_definition_version_id" uuid,
   "minimum_mark" int,
@@ -230,7 +125,7 @@ CREATE TABLE "lesson_source_snapshot" (
   "school_id" uuid NOT NULL,
   "lesson_id" uuid NOT NULL,
   "lesson_revision" int NOT NULL,
-  "kind" lt_training_kind NOT NULL,
+  "kind" text NOT NULL CONSTRAINT "lesson_source_snapshot_kind_known" CHECK ("kind" IN ('Theory', 'Practical')),
   "instructor_id" uuid NOT NULL,
   "enrollment_id" uuid,
   "student_id" uuid,
@@ -254,7 +149,7 @@ CREATE TABLE "lesson_source_state" (
   "school_id" uuid NOT NULL,
   "lesson_id" uuid NOT NULL,
   "current_snapshot_id" uuid NOT NULL,
-  "freshness" lt_freshness NOT NULL,
+  "freshness" text NOT NULL CONSTRAINT "lesson_source_state_freshness_known" CHECK ("freshness" IN ('Current', 'ReconciliationPending', 'Unavailable')),
   "last_verified_at" timestamptz NOT NULL,
   "reason" text
 );
@@ -281,7 +176,7 @@ CREATE TABLE "practical_record_version" (
   "training_minutes" int,
   "duration_explanation" text,
   "distance_km" numeric(10,3),
-  "validation" lt_validation NOT NULL,
+  "validation" text NOT NULL CONSTRAINT "practical_record_version_validation_known" CHECK ("validation" IN ('Incomplete', 'Valid', 'Invalid')),
   "validation_reason" text,
   "created_by" uuid NOT NULL,
   "created_at" timestamptz NOT NULL,
@@ -308,8 +203,8 @@ CREATE TABLE "practical_record_response" (
   "record_version_id" uuid NOT NULL,
   "sequence" bigint NOT NULL,
   "actor_id" uuid NOT NULL,
-  "actor_role" lt_response_role NOT NULL,
-  "response" lt_response_kind NOT NULL,
+  "actor_role" text NOT NULL CONSTRAINT "practical_record_response_actor_role_known" CHECK ("actor_role" IN ('Instructor', 'Student')),
+  "response" text NOT NULL CONSTRAINT "practical_record_response_response_known" CHECK ("response" IN ('Confirm', 'Dispute')),
   "responded_at" timestamptz NOT NULL,
   "reason" text,
   "command_id" uuid NOT NULL,
@@ -335,7 +230,7 @@ CREATE TABLE "theory_record_version" (
   "source_snapshot_id" uuid NOT NULL,
   "training_minutes" int NOT NULL,
   "duration_explanation" text,
-  "validation" lt_validation NOT NULL,
+  "validation" text NOT NULL CONSTRAINT "theory_record_version_validation_known" CHECK ("validation" IN ('Incomplete', 'Valid', 'Invalid')),
   "created_by" uuid NOT NULL,
   "created_at" timestamptz NOT NULL,
   "confirmed_by" uuid,
@@ -353,7 +248,7 @@ CREATE TABLE "theory_attendance" (
   "record_version_id" uuid NOT NULL,
   "enrollment_id" uuid NOT NULL,
   "student_id" uuid NOT NULL,
-  "attendance" lt_attendance NOT NULL
+  "attendance" text NOT NULL CONSTRAINT "theory_attendance_attendance_known" CHECK ("attendance" IN ('Present', 'Absent'))
 );
 
 CREATE TABLE "assessment_readiness" (
@@ -375,7 +270,7 @@ CREATE TABLE "readiness_evaluation" (
   "enrollment_id" uuid NOT NULL,
   "definition_version_id" uuid NOT NULL,
   "dependency_revision" bigint NOT NULL,
-  "formal_status" lt_formal_status NOT NULL,
+  "formal_status" text NOT NULL CONSTRAINT "readiness_evaluation_formal_status_known" CHECK ("formal_status" IN ('Incomplete', 'Satisfied', 'Unverified')),
   "evaluated_at" timestamptz NOT NULL,
   "evaluated_by" uuid NOT NULL,
   "explanation" text NOT NULL,
@@ -388,7 +283,7 @@ CREATE TABLE "readiness_requirement_result" (
   "evaluation_id" uuid NOT NULL,
   "definition_version_id" uuid NOT NULL,
   "requirement_id" uuid NOT NULL,
-  "status" lt_formal_status NOT NULL,
+  "status" text NOT NULL CONSTRAINT "readiness_requirement_result_status_known" CHECK ("status" IN ('Incomplete', 'Satisfied', 'Unverified')),
   "observed_minutes" int,
   "observed_mark" int,
   "explanation" text NOT NULL,
@@ -416,7 +311,7 @@ CREATE TABLE "readiness_decision" (
   "evaluation_id" uuid NOT NULL,
   "actor_id" uuid NOT NULL,
   "decided_at" timestamptz NOT NULL,
-  "decision" lt_decision NOT NULL,
+  "decision" text NOT NULL CONSTRAINT "readiness_decision_decision_known" CHECK ("decision" IN ('Approved', 'NotApproved')),
   "reason" text NOT NULL,
   "authority_basis" text NOT NULL,
   "command_id" uuid NOT NULL,
@@ -424,7 +319,7 @@ CREATE TABLE "readiness_decision" (
   "invalidated_by" uuid,
   "invalidation_reason" text,
   "invalidation_dependency_revision" bigint,
-  "invalidation_scope" lt_invalidation_scope,
+  "invalidation_scope" text CONSTRAINT "readiness_decision_invalidation_scope_known" CHECK ("invalidation_scope" IN ('ProspectiveOnly', 'HistoricalReviewRequired')),
   "invalidation_effective_at" timestamptz,
   "enrollment_id" uuid NOT NULL,
   CONSTRAINT "decline_reason" CHECK (decision <> 'NotApproved' OR length(trim(reason)) > 0),
@@ -451,13 +346,13 @@ CREATE TABLE "assessment_result_version" (
   "definition_version_id" uuid NOT NULL,
   "version" int NOT NULL,
   "command_id" uuid NOT NULL,
-  "status" lt_result_status NOT NULL,
+  "status" text NOT NULL CONSTRAINT "assessment_result_version_status_known" CHECK ("status" IN ('Recorded', 'ReviewRequired', 'Annulled')),
   "assessor_id" uuid NOT NULL,
   "assessed_at" timestamptz NOT NULL,
   "recorded_by" uuid NOT NULL,
   "recorded_at" timestamptz NOT NULL,
   "mark" int NOT NULL,
-  "outcome" lt_outcome NOT NULL,
+  "outcome" text NOT NULL CONSTRAINT "assessment_result_version_outcome_known" CHECK ("outcome" IN ('Passed', 'Failed')),
   "readiness_id" uuid,
   "readiness_decision_id" uuid,
   "comment" text,
@@ -487,8 +382,8 @@ CREATE TABLE "training_evidence_snapshot" (
   "school_id" uuid NOT NULL,
   "enrollment_id" uuid NOT NULL,
   "program_version_id" uuid NOT NULL,
-  "kind" lt_evidence_kind NOT NULL,
-  "status" lt_evidence_status NOT NULL,
+  "kind" text NOT NULL CONSTRAINT "training_evidence_snapshot_kind_known" CHECK ("kind" IN ('Journal', 'CompletionReport')),
+  "status" text NOT NULL CONSTRAINT "training_evidence_snapshot_status_known" CHECK ("status" IN ('Ready', 'Incomplete')),
   "checklist_version_id" uuid,
   "dependency_revision" bigint NOT NULL,
   "prepared_by" uuid NOT NULL,
@@ -524,10 +419,10 @@ CREATE TABLE "training_evidence_check" (
   "snapshot_id" uuid NOT NULL,
   "enrollment_id" uuid NOT NULL,
   "check_code" varchar(100) NOT NULL,
-  "check_scope" lt_check_scope NOT NULL,
+  "check_scope" text NOT NULL CONSTRAINT "training_evidence_check_check_scope_known" CHECK ("check_scope" IN ('Snapshot', 'EvidenceItem')),
   "evidence_item_id" uuid,
   "field_code" varchar(100) NOT NULL,
-  "outcome" lt_check_outcome NOT NULL,
+  "outcome" text NOT NULL CONSTRAINT "training_evidence_check_outcome_known" CHECK ("outcome" IN ('Satisfied', 'Unsatisfied', 'Unverified')),
   "explanation" text NOT NULL,
   CONSTRAINT "evidence_check_scope_shape" CHECK ((check_scope = 'Snapshot' AND evidence_item_id IS NULL) OR (check_scope = 'EvidenceItem' AND evidence_item_id IS NOT NULL)),
   CONSTRAINT "evidence_check_codes_nonblank" CHECK (length(trim(check_code)) > 0 AND length(trim(field_code)) > 0),
@@ -549,7 +444,7 @@ CREATE TABLE "learning_audit_event" (
   "school_id" uuid NOT NULL,
   "actor_id" uuid NOT NULL,
   "occurred_at" timestamptz NOT NULL,
-  "channel" lt_channel NOT NULL,
+  "channel" text NOT NULL CONSTRAINT "learning_audit_event_channel_known" CHECK ("channel" IN ('Web', 'MCP', 'Integration', 'System')),
   "action" varchar(100) NOT NULL,
   "target_type" varchar(80) NOT NULL,
   "target_id" uuid NOT NULL,

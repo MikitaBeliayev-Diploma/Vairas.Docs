@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict zR0K4TmfngZWAU8uqmZOIO9sadGToJYlIsJLccK1BXkMU6ArxXdgECO0LNAP6v9
+\restrict Bf1kJH4beS4g5Vcl0rGWT8yp3YnBWotDLaAuLARmZhMsBbF8fMnCRfpVeUJP3QP
 
--- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
--- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
+-- Dumped from database version 17.12 (Debian 17.12-1.pgdg12+1)
+-- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg12+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -23,207 +23,14 @@ SET row_security = off;
 -- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
+CREATE SCHEMA public;
 
 
 --
--- Name: lt_assessment_stage; Type: TYPE; Schema: public; Owner: -
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
 --
 
-CREATE TYPE public.lt_assessment_stage AS ENUM (
-    'Midterm',
-    'Final'
-);
-
-
---
--- Name: lt_attendance; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_attendance AS ENUM (
-    'Present',
-    'Absent'
-);
-
-
---
--- Name: lt_channel; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_channel AS ENUM (
-    'Web',
-    'MCP',
-    'Integration',
-    'System'
-);
-
-
---
--- Name: lt_check_outcome; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_check_outcome AS ENUM (
-    'Satisfied',
-    'Unsatisfied',
-    'Unverified'
-);
-
-
---
--- Name: lt_check_scope; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_check_scope AS ENUM (
-    'Snapshot',
-    'EvidenceItem'
-);
-
-
---
--- Name: lt_decision; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_decision AS ENUM (
-    'Approved',
-    'NotApproved'
-);
-
-
---
--- Name: lt_evidence_kind; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_evidence_kind AS ENUM (
-    'Journal',
-    'CompletionReport'
-);
-
-
---
--- Name: lt_evidence_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_evidence_status AS ENUM (
-    'Ready',
-    'Incomplete'
-);
-
-
---
--- Name: lt_formal_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_formal_status AS ENUM (
-    'Incomplete',
-    'Satisfied',
-    'Unverified'
-);
-
-
---
--- Name: lt_freshness; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_freshness AS ENUM (
-    'Current',
-    'ReconciliationPending',
-    'Unavailable'
-);
-
-
---
--- Name: lt_invalidation_scope; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_invalidation_scope AS ENUM (
-    'ProspectiveOnly',
-    'HistoricalReviewRequired'
-);
-
-
---
--- Name: lt_outcome; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_outcome AS ENUM (
-    'Passed',
-    'Failed'
-);
-
-
---
--- Name: lt_program_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_program_status AS ENUM (
-    'Draft',
-    'Published',
-    'Retired'
-);
-
-
---
--- Name: lt_requirement_kind; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_requirement_kind AS ENUM (
-    'MinimumTheoryMinutes',
-    'MinimumPracticalMinutes',
-    'AssessmentPassed',
-    'MinimumMark'
-);
-
-
---
--- Name: lt_response_kind; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_response_kind AS ENUM (
-    'Confirm',
-    'Dispute'
-);
-
-
---
--- Name: lt_response_role; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_response_role AS ENUM (
-    'Instructor',
-    'Student'
-);
-
-
---
--- Name: lt_result_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_result_status AS ENUM (
-    'Recorded',
-    'ReviewRequired',
-    'Annulled'
-);
-
-
---
--- Name: lt_training_kind; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_training_kind AS ENUM (
-    'Theory',
-    'Practical'
-);
-
-
---
--- Name: lt_validation; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lt_validation AS ENUM (
-    'Incomplete',
-    'Valid',
-    'Invalid'
-);
+COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 --
@@ -234,17 +41,17 @@ CREATE FUNCTION public.lt_draft_content_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    DECLARE version_id uuid; current_status lt_program_status;
-    BEGIN
-     version_id := CASE WHEN TG_OP='DELETE' THEN OLD.program_version_id ELSE NEW.program_version_id END;
-     SELECT status INTO current_status FROM training_program_version WHERE id=version_id FOR SHARE;
-     IF current_status IS DISTINCT FROM 'Draft'::lt_program_status THEN RAISE EXCEPTION 'Published curriculum is immutable' USING ERRCODE='23514'; END IF;
-     IF TG_OP='UPDATE' AND (OLD.school_id,OLD.program_version_id) IS DISTINCT FROM (NEW.school_id,NEW.program_version_id) THEN
-      RAISE EXCEPTION 'Curriculum ownership is immutable' USING ERRCODE='23514';
-     END IF;
-     IF TG_OP='DELETE' THEN RETURN OLD; END IF;
-     RETURN NEW;
-    END $$;
+DECLARE version_id uuid; current_status text;
+BEGIN
+ version_id := CASE WHEN TG_OP='DELETE' THEN OLD.program_version_id ELSE NEW.program_version_id END;
+ SELECT status INTO current_status FROM training_program_version WHERE id=version_id FOR SHARE;
+ IF current_status IS DISTINCT FROM 'Draft' THEN RAISE EXCEPTION 'Published curriculum is immutable' USING ERRCODE='23514'; END IF;
+ IF TG_OP='UPDATE' AND (OLD.school_id,OLD.program_version_id) IS DISTINCT FROM (NEW.school_id,NEW.program_version_id) THEN
+  RAISE EXCEPTION 'Curriculum ownership is immutable' USING ERRCODE='23514';
+ END IF;
+ IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -255,15 +62,15 @@ CREATE FUNCTION public.lt_evidence_ready_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF NEW.status='Ready' AND (
-      NOT EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND check_code='POLICY' AND outcome='Satisfied') OR
-      NOT EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND check_code='SOURCES' AND outcome='Satisfied') OR
-      EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND outcome<>'Satisfied') OR
-      NEW.kind='CompletionReport' AND NOT EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND check_code='COMPLETION_ASSESSMENTS' AND outcome='Satisfied')
-     ) THEN RAISE EXCEPTION 'Ready evidence lacks satisfied checks' USING ERRCODE='23514'; END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF NEW.status='Ready' AND (
+  NOT EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND check_code='POLICY' AND outcome='Satisfied') OR
+  NOT EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND check_code='SOURCES' AND outcome='Satisfied') OR
+  EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND outcome<>'Satisfied') OR
+  NEW.kind='CompletionReport' AND NOT EXISTS(SELECT 1 FROM training_evidence_check WHERE snapshot_id=NEW.id AND check_code='COMPLETION_ASSESSMENTS' AND outcome='Satisfied')
+ ) THEN RAISE EXCEPTION 'Ready evidence lacks satisfied checks' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -274,13 +81,13 @@ CREATE FUNCTION public.lt_program_identity_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF (OLD.id,OLD.school_id) IS DISTINCT FROM (NEW.id,NEW.school_id) OR
-      OLD.category_code IS DISTINCT FROM NEW.category_code AND EXISTS(SELECT 1 FROM training_program_version WHERE program_id=OLD.id AND status<>'Draft') THEN
-      RAISE EXCEPTION 'Published programme identity is immutable' USING ERRCODE='23514';
-     END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF (OLD.id,OLD.school_id) IS DISTINCT FROM (NEW.id,NEW.school_id) OR
+  OLD.category_code IS DISTINCT FROM NEW.category_code AND EXISTS(SELECT 1 FROM training_program_version WHERE program_id=OLD.id AND status<>'Draft') THEN
+  RAISE EXCEPTION 'Published programme identity is immutable' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -291,13 +98,13 @@ CREATE FUNCTION public.lt_program_version_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF TG_OP='DELETE' OR OLD.status='Retired' OR OLD.status='Published' AND
-        (NEW.status<>'Retired' OR (to_jsonb(OLD)-ARRAY['status','retired_at']) IS DISTINCT FROM (to_jsonb(NEW)-ARRAY['status','retired_at'])) THEN
-      RAISE EXCEPTION 'Published programme is immutable' USING ERRCODE='23514';
-     END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF TG_OP='DELETE' OR OLD.status='Retired' OR OLD.status='Published' AND
+    (NEW.status<>'Retired' OR (to_jsonb(OLD)-ARRAY['status','retired_at']) IS DISTINCT FROM (to_jsonb(NEW)-ARRAY['status','retired_at'])) THEN
+  RAISE EXCEPTION 'Published programme is immutable' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -326,13 +133,13 @@ CREATE FUNCTION public.lt_theory_confirmation_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF OLD.confirmed_at IS NOT NULL OR NEW.confirmed_at IS NULL OR NEW.confirmed_by IS NULL OR
-     (to_jsonb(OLD)-ARRAY['confirmed_by','confirmed_at']) IS DISTINCT FROM (to_jsonb(NEW)-ARRAY['confirmed_by','confirmed_at']) THEN
-      RAISE EXCEPTION 'Only first exact theory confirmation is permitted' USING ERRCODE='23514';
-     END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF OLD.confirmed_at IS NOT NULL OR NEW.confirmed_at IS NULL OR NEW.confirmed_by IS NULL OR
+ (to_jsonb(OLD)-ARRAY['confirmed_by','confirmed_at']) IS DISTINCT FROM (to_jsonb(NEW)-ARRAY['confirmed_by','confirmed_at']) THEN
+  RAISE EXCEPTION 'Only first exact theory confirmation is permitted' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -343,14 +150,14 @@ CREATE FUNCTION public.lt_training_binding_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF (OLD.id,OLD.school_id,OLD.student_id,OLD.category_code,OLD.created_at) IS DISTINCT FROM (NEW.id,NEW.school_id,NEW.student_id,NEW.category_code,NEW.created_at)
-     OR OLD.program_version_id IS NOT NULL AND (OLD.program_version_id,OLD.program_assigned_by,OLD.program_assigned_at) IS DISTINCT FROM (NEW.program_version_id,NEW.program_assigned_by,NEW.program_assigned_at)
-     OR NEW.dependency_revision<OLD.dependency_revision THEN
-      RAISE EXCEPTION 'Training binding is immutable' USING ERRCODE='23514';
-     END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF (OLD.id,OLD.school_id,OLD.student_id,OLD.category_code,OLD.created_at) IS DISTINCT FROM (NEW.id,NEW.school_id,NEW.student_id,NEW.category_code,NEW.created_at)
+ OR OLD.program_version_id IS NOT NULL AND (OLD.program_version_id,OLD.program_assigned_by,OLD.program_assigned_at) IS DISTINCT FROM (NEW.program_version_id,NEW.program_assigned_by,NEW.program_assigned_at)
+ OR NEW.dependency_revision<OLD.dependency_revision THEN
+  RAISE EXCEPTION 'Training binding is immutable' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -361,7 +168,7 @@ CREATE FUNCTION public.prevent_document_release_mutation() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN RAISE EXCEPTION 'Document release decisions are immutable'; END $$;
+BEGIN RAISE EXCEPTION 'Document release decisions are immutable'; END $$;
 
 
 SET default_tablespace = '';
@@ -388,11 +195,12 @@ CREATE TABLE public.admission_requirement (
     definition_version_id uuid NOT NULL,
     program_version_id uuid NOT NULL,
     code character varying(80) NOT NULL,
-    kind public.lt_requirement_kind NOT NULL,
+    kind text NOT NULL,
     minimum_minutes integer,
     prerequisite_definition_version_id uuid,
     minimum_mark integer,
-    CONSTRAINT requirement_typed_shape CHECK ((((kind = ANY (ARRAY['MinimumTheoryMinutes'::public.lt_requirement_kind, 'MinimumPracticalMinutes'::public.lt_requirement_kind])) AND (minimum_minutes IS NOT NULL) AND (minimum_minutes >= 0) AND (prerequisite_definition_version_id IS NULL) AND (minimum_mark IS NULL)) OR ((kind = 'AssessmentPassed'::public.lt_requirement_kind) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NULL)) OR ((kind = 'MinimumMark'::public.lt_requirement_kind) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NOT NULL))))
+    CONSTRAINT admission_requirement_kind_known CHECK ((kind = ANY (ARRAY['MinimumTheoryMinutes'::text, 'MinimumPracticalMinutes'::text, 'AssessmentPassed'::text, 'MinimumMark'::text]))),
+    CONSTRAINT requirement_typed_shape CHECK ((((kind = ANY (ARRAY['MinimumTheoryMinutes'::text, 'MinimumPracticalMinutes'::text])) AND (minimum_minutes IS NOT NULL) AND (minimum_minutes >= 0) AND (prerequisite_definition_version_id IS NULL) AND (minimum_mark IS NULL)) OR ((kind = 'AssessmentPassed'::text) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NULL)) OR ((kind = 'MinimumMark'::text) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NOT NULL))))
 );
 
 
@@ -436,12 +244,14 @@ CREATE TABLE public.assessment_definition_version (
     program_id uuid NOT NULL,
     program_version_id uuid NOT NULL,
     name character varying(200) NOT NULL,
-    training_kind public.lt_training_kind NOT NULL,
-    stage public.lt_assessment_stage NOT NULL,
+    training_kind text NOT NULL,
+    stage text NOT NULL,
     minimum_mark integer NOT NULL,
     maximum_mark integer NOT NULL,
     passing_mark integer NOT NULL,
     required_for_completion boolean NOT NULL,
+    CONSTRAINT assessment_definition_version_stage_known CHECK ((stage = ANY (ARRAY['Midterm'::text, 'Final'::text]))),
+    CONSTRAINT assessment_definition_version_training_kind_known CHECK ((training_kind = ANY (ARRAY['Theory'::text, 'Practical'::text]))),
     CONSTRAINT assessment_scale CHECK (((minimum_mark < maximum_mark) AND (passing_mark >= minimum_mark) AND (passing_mark <= maximum_mark)))
 );
 
@@ -475,23 +285,25 @@ CREATE TABLE public.assessment_result_version (
     definition_version_id uuid NOT NULL,
     version integer NOT NULL,
     command_id uuid NOT NULL,
-    status public.lt_result_status NOT NULL,
+    status text NOT NULL,
     assessor_id uuid NOT NULL,
     assessed_at timestamp with time zone NOT NULL,
     recorded_by uuid NOT NULL,
     recorded_at timestamp with time zone NOT NULL,
     mark integer NOT NULL,
-    outcome public.lt_outcome NOT NULL,
+    outcome text NOT NULL,
     readiness_id uuid,
     readiness_decision_id uuid,
     comment text,
     correction_reason text,
     reviewed_invalidation_at timestamp with time zone,
-    CONSTRAINT assessment_result_reason CHECK ((((version = 1) AND (status = 'Recorded'::public.lt_result_status) AND (correction_reason IS NULL)) OR ((version > 1) AND (correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))),
+    CONSTRAINT assessment_result_reason CHECK ((((version = 1) AND (status = 'Recorded'::text) AND (correction_reason IS NULL)) OR ((version > 1) AND (correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))),
     CONSTRAINT assessment_result_time CHECK ((recorded_at >= assessed_at)),
+    CONSTRAINT assessment_result_version_outcome_known CHECK ((outcome = ANY (ARRAY['Passed'::text, 'Failed'::text]))),
     CONSTRAINT assessment_result_version_positive CHECK ((version > 0)),
+    CONSTRAINT assessment_result_version_status_known CHECK ((status = ANY (ARRAY['Recorded'::text, 'ReviewRequired'::text, 'Annulled'::text]))),
     CONSTRAINT result_readiness_pair CHECK (((readiness_id IS NULL) = (readiness_decision_id IS NULL))),
-    CONSTRAINT result_review_pending_shape CHECK ((((status = 'ReviewRequired'::public.lt_result_status) AND (version > 1) AND (reviewed_invalidation_at IS NOT NULL)) OR (status <> 'ReviewRequired'::public.lt_result_status))),
+    CONSTRAINT result_review_pending_shape CHECK ((((status = 'ReviewRequired'::text) AND (version > 1) AND (reviewed_invalidation_at IS NOT NULL)) OR (status <> 'ReviewRequired'::text))),
     CONSTRAINT result_review_requires_decision CHECK (((reviewed_invalidation_at IS NULL) OR (readiness_decision_id IS NOT NULL))),
     CONSTRAINT result_review_timestamp CHECK (((reviewed_invalidation_at IS NULL) OR ((version > 1) AND (recorded_at >= reviewed_invalidation_at))))
 );
@@ -586,7 +398,7 @@ CREATE TABLE public.learning_audit_event (
     school_id uuid NOT NULL,
     actor_id uuid NOT NULL,
     occurred_at timestamp with time zone NOT NULL,
-    channel public.lt_channel NOT NULL,
+    channel text NOT NULL,
     action character varying(100) NOT NULL,
     target_type character varying(80) NOT NULL,
     target_id uuid NOT NULL,
@@ -596,7 +408,8 @@ CREATE TABLE public.learning_audit_event (
     command_id uuid,
     reason text,
     source_snapshot_id uuid,
-    dependency_revision bigint
+    dependency_revision bigint,
+    CONSTRAINT learning_audit_event_channel_known CHECK ((channel = ANY (ARRAY['Web'::text, 'MCP'::text, 'Integration'::text, 'System'::text])))
 );
 
 
@@ -624,11 +437,12 @@ CREATE TABLE public.lesson_planning_policy (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
     program_version_id uuid NOT NULL,
-    kind public.lt_training_kind NOT NULL,
+    kind text NOT NULL,
     lesson_minutes integer NOT NULL,
     allow_short_final_lesson boolean NOT NULL,
     minimum_final_lesson_minutes integer NOT NULL,
     CONSTRAINT lesson_planning_policy_check CHECK (((minimum_final_lesson_minutes > 0) AND (minimum_final_lesson_minutes <= lesson_minutes))),
+    CONSTRAINT lesson_planning_policy_kind_known CHECK ((kind = ANY (ARRAY['Theory'::text, 'Practical'::text]))),
     CONSTRAINT lesson_planning_policy_lesson_minutes_check CHECK ((lesson_minutes > 0))
 );
 
@@ -642,7 +456,7 @@ CREATE TABLE public.lesson_source_snapshot (
     school_id uuid NOT NULL,
     lesson_id uuid NOT NULL,
     lesson_revision integer NOT NULL,
-    kind public.lt_training_kind NOT NULL,
+    kind text NOT NULL,
     instructor_id uuid NOT NULL,
     enrollment_id uuid,
     student_id uuid,
@@ -656,8 +470,9 @@ CREATE TABLE public.lesson_source_snapshot (
     captured_at timestamp with time zone NOT NULL,
     source_event_id uuid,
     CONSTRAINT completed_source_requires_actuals CHECK (((NOT (physically_completed AND source_valid)) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))),
+    CONSTRAINT lesson_source_snapshot_kind_known CHECK ((kind = ANY (ARRAY['Theory'::text, 'Practical'::text]))),
     CONSTRAINT source_actual_interval CHECK ((((actual_start IS NULL) AND (actual_end IS NULL)) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL) AND (actual_end > actual_start)))),
-    CONSTRAINT source_kind_shape CHECK ((((kind = 'Practical'::public.lt_training_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL) AND (membership_revision IS NULL)) OR ((kind = 'Theory'::public.lt_training_kind) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL) AND (group_id IS NOT NULL) AND (membership_revision IS NOT NULL) AND (membership_revision > 0)))),
+    CONSTRAINT source_kind_shape CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL) AND (membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL) AND (group_id IS NOT NULL) AND (membership_revision IS NOT NULL) AND (membership_revision > 0)))),
     CONSTRAINT source_revision_positive CHECK ((lesson_revision > 0))
 );
 
@@ -671,9 +486,10 @@ CREATE TABLE public.lesson_source_state (
     school_id uuid NOT NULL,
     lesson_id uuid NOT NULL,
     current_snapshot_id uuid NOT NULL,
-    freshness public.lt_freshness NOT NULL,
+    freshness text NOT NULL,
     last_verified_at timestamp with time zone NOT NULL,
-    reason text
+    reason text,
+    CONSTRAINT lesson_source_state_freshness_known CHECK ((freshness = ANY (ARRAY['Current'::text, 'ReconciliationPending'::text, 'Unavailable'::text])))
 );
 
 
@@ -724,12 +540,14 @@ CREATE TABLE public.practical_record_response (
     record_version_id uuid NOT NULL,
     sequence bigint NOT NULL,
     actor_id uuid NOT NULL,
-    actor_role public.lt_response_role NOT NULL,
-    response public.lt_response_kind NOT NULL,
+    actor_role text NOT NULL,
+    response text NOT NULL,
     responded_at timestamp with time zone NOT NULL,
     reason text,
     command_id uuid NOT NULL,
-    CONSTRAINT dispute_reason CHECK (((response <> 'Dispute'::public.lt_response_kind) OR ((reason IS NOT NULL) AND (length(TRIM(BOTH FROM reason)) > 0)))),
+    CONSTRAINT dispute_reason CHECK (((response <> 'Dispute'::text) OR ((reason IS NOT NULL) AND (length(TRIM(BOTH FROM reason)) > 0)))),
+    CONSTRAINT practical_record_response_actor_role_known CHECK ((actor_role = ANY (ARRAY['Instructor'::text, 'Student'::text]))),
+    CONSTRAINT practical_record_response_response_known CHECK ((response = ANY (ARRAY['Confirm'::text, 'Dispute'::text]))),
     CONSTRAINT response_sequence CHECK ((sequence > 0))
 );
 
@@ -763,7 +581,7 @@ CREATE TABLE public.practical_record_version (
     training_minutes integer,
     duration_explanation text,
     distance_km numeric(10,3),
-    validation public.lt_validation NOT NULL,
+    validation text NOT NULL,
     validation_reason text,
     created_by uuid NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -771,7 +589,8 @@ CREATE TABLE public.practical_record_version (
     CONSTRAINT practical_correction_reason CHECK (((version = 1) OR ((correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))),
     CONSTRAINT practical_distance CHECK (((distance_km IS NULL) OR (distance_km >= (0)::numeric))),
     CONSTRAINT practical_minutes CHECK (((training_minutes IS NULL) OR (training_minutes > 0))),
-    CONSTRAINT practical_valid_shape CHECK (((validation <> 'Valid'::public.lt_validation) OR ((training_minutes IS NOT NULL) AND (distance_km IS NOT NULL)))),
+    CONSTRAINT practical_record_version_validation_known CHECK ((validation = ANY (ARRAY['Incomplete'::text, 'Valid'::text, 'Invalid'::text]))),
+    CONSTRAINT practical_valid_shape CHECK (((validation <> 'Valid'::text) OR ((training_minutes IS NOT NULL) AND (distance_km IS NOT NULL)))),
     CONSTRAINT practical_version_positive CHECK ((version > 0))
 );
 
@@ -824,7 +643,7 @@ CREATE TABLE public.readiness_decision (
     evaluation_id uuid NOT NULL,
     actor_id uuid NOT NULL,
     decided_at timestamp with time zone NOT NULL,
-    decision public.lt_decision NOT NULL,
+    decision text NOT NULL,
     reason text NOT NULL,
     authority_basis text NOT NULL,
     command_id uuid NOT NULL,
@@ -832,11 +651,13 @@ CREATE TABLE public.readiness_decision (
     invalidated_by uuid,
     invalidation_reason text,
     invalidation_dependency_revision bigint,
-    invalidation_scope public.lt_invalidation_scope,
+    invalidation_scope text,
     invalidation_effective_at timestamp with time zone,
     enrollment_id uuid NOT NULL,
-    CONSTRAINT decision_terminal_invalidation_shape CHECK ((((invalidated_at IS NULL) AND (invalidated_by IS NULL) AND (invalidation_reason IS NULL) AND (invalidation_dependency_revision IS NULL) AND (invalidation_scope IS NULL) AND (invalidation_effective_at IS NULL)) OR ((decision = 'Approved'::public.lt_decision) AND (invalidated_at IS NOT NULL) AND (invalidated_by IS NOT NULL) AND (invalidation_reason IS NOT NULL) AND (length(TRIM(BOTH FROM invalidation_reason)) > 0) AND (invalidation_dependency_revision IS NOT NULL) AND (invalidation_dependency_revision > 0) AND (invalidated_at >= decided_at) AND (invalidation_scope IS NOT NULL) AND ((invalidation_scope = 'HistoricalReviewRequired'::public.lt_invalidation_scope) OR ((invalidation_scope = 'ProspectiveOnly'::public.lt_invalidation_scope) AND (invalidation_effective_at IS NOT NULL) AND (invalidation_effective_at >= decided_at)))))),
-    CONSTRAINT decline_reason CHECK (((decision <> 'NotApproved'::public.lt_decision) OR (length(TRIM(BOTH FROM reason)) > 0)))
+    CONSTRAINT decision_terminal_invalidation_shape CHECK ((((invalidated_at IS NULL) AND (invalidated_by IS NULL) AND (invalidation_reason IS NULL) AND (invalidation_dependency_revision IS NULL) AND (invalidation_scope IS NULL) AND (invalidation_effective_at IS NULL)) OR ((decision = 'Approved'::text) AND (invalidated_at IS NOT NULL) AND (invalidated_by IS NOT NULL) AND (invalidation_reason IS NOT NULL) AND (length(TRIM(BOTH FROM invalidation_reason)) > 0) AND (invalidation_dependency_revision IS NOT NULL) AND (invalidation_dependency_revision > 0) AND (invalidated_at >= decided_at) AND (invalidation_scope IS NOT NULL) AND ((invalidation_scope = 'HistoricalReviewRequired'::text) OR ((invalidation_scope = 'ProspectiveOnly'::text) AND (invalidation_effective_at IS NOT NULL) AND (invalidation_effective_at >= decided_at)))))),
+    CONSTRAINT decline_reason CHECK (((decision <> 'NotApproved'::text) OR (length(TRIM(BOTH FROM reason)) > 0))),
+    CONSTRAINT readiness_decision_decision_known CHECK ((decision = ANY (ARRAY['Approved'::text, 'NotApproved'::text]))),
+    CONSTRAINT readiness_decision_invalidation_scope_known CHECK ((invalidation_scope = ANY (ARRAY['ProspectiveOnly'::text, 'HistoricalReviewRequired'::text])))
 );
 
 
@@ -851,11 +672,12 @@ CREATE TABLE public.readiness_evaluation (
     enrollment_id uuid NOT NULL,
     definition_version_id uuid NOT NULL,
     dependency_revision bigint NOT NULL,
-    formal_status public.lt_formal_status NOT NULL,
+    formal_status text NOT NULL,
     evaluated_at timestamp with time zone NOT NULL,
     evaluated_by uuid NOT NULL,
     explanation text NOT NULL,
-    CONSTRAINT evaluation_dependency_positive CHECK ((dependency_revision > 0))
+    CONSTRAINT evaluation_dependency_positive CHECK ((dependency_revision > 0)),
+    CONSTRAINT readiness_evaluation_formal_status_known CHECK ((formal_status = ANY (ARRAY['Incomplete'::text, 'Satisfied'::text, 'Unverified'::text])))
 );
 
 
@@ -888,11 +710,12 @@ CREATE TABLE public.readiness_requirement_result (
     evaluation_id uuid NOT NULL,
     definition_version_id uuid NOT NULL,
     requirement_id uuid NOT NULL,
-    status public.lt_formal_status NOT NULL,
+    status text NOT NULL,
     observed_minutes integer,
     observed_mark integer,
     explanation text NOT NULL,
-    CONSTRAINT observed_minutes_nonnegative CHECK (((observed_minutes IS NULL) OR (observed_minutes >= 0)))
+    CONSTRAINT observed_minutes_nonnegative CHECK (((observed_minutes IS NULL) OR (observed_minutes >= 0))),
+    CONSTRAINT readiness_requirement_result_status_known CHECK ((status = ANY (ARRAY['Incomplete'::text, 'Satisfied'::text, 'Unverified'::text])))
 );
 
 
@@ -953,7 +776,8 @@ CREATE TABLE public.theory_attendance (
     record_version_id uuid NOT NULL,
     enrollment_id uuid NOT NULL,
     student_id uuid NOT NULL,
-    attendance public.lt_attendance NOT NULL
+    attendance text NOT NULL,
+    CONSTRAINT theory_attendance_attendance_known CHECK ((attendance = ANY (ARRAY['Present'::text, 'Absent'::text])))
 );
 
 
@@ -970,16 +794,17 @@ CREATE TABLE public.theory_record_version (
     source_snapshot_id uuid NOT NULL,
     training_minutes integer NOT NULL,
     duration_explanation text,
-    validation public.lt_validation NOT NULL,
+    validation text NOT NULL,
     created_by uuid NOT NULL,
     created_at timestamp with time zone NOT NULL,
     confirmed_by uuid,
     confirmed_at timestamp with time zone,
     correction_reason text,
     CONSTRAINT theory_confirmation_pair CHECK (((confirmed_by IS NULL) = (confirmed_at IS NULL))),
-    CONSTRAINT theory_confirmed_valid CHECK (((confirmed_at IS NULL) OR (validation = 'Valid'::public.lt_validation))),
+    CONSTRAINT theory_confirmed_valid CHECK (((confirmed_at IS NULL) OR (validation = 'Valid'::text))),
     CONSTRAINT theory_correction_reason CHECK (((version = 1) OR ((correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))),
-    CONSTRAINT theory_positive CHECK (((version > 0) AND (training_minutes > 0)))
+    CONSTRAINT theory_positive CHECK (((version > 0) AND (training_minutes > 0))),
+    CONSTRAINT theory_record_version_validation_known CHECK ((validation = ANY (ARRAY['Incomplete'::text, 'Valid'::text, 'Invalid'::text])))
 );
 
 
@@ -1007,14 +832,16 @@ CREATE TABLE public.training_evidence_check (
     snapshot_id uuid NOT NULL,
     enrollment_id uuid NOT NULL,
     check_code character varying(100) NOT NULL,
-    check_scope public.lt_check_scope NOT NULL,
+    check_scope text NOT NULL,
     evidence_item_id uuid,
     field_code character varying(100) NOT NULL,
-    outcome public.lt_check_outcome NOT NULL,
+    outcome text NOT NULL,
     explanation text NOT NULL,
     CONSTRAINT evidence_check_codes_nonblank CHECK (((length(TRIM(BOTH FROM check_code)) > 0) AND (length(TRIM(BOTH FROM field_code)) > 0))),
     CONSTRAINT evidence_check_explanation_nonblank CHECK ((length(TRIM(BOTH FROM explanation)) > 0)),
-    CONSTRAINT evidence_check_scope_shape CHECK ((((check_scope = 'Snapshot'::public.lt_check_scope) AND (evidence_item_id IS NULL)) OR ((check_scope = 'EvidenceItem'::public.lt_check_scope) AND (evidence_item_id IS NOT NULL))))
+    CONSTRAINT evidence_check_scope_shape CHECK ((((check_scope = 'Snapshot'::text) AND (evidence_item_id IS NULL)) OR ((check_scope = 'EvidenceItem'::text) AND (evidence_item_id IS NOT NULL)))),
+    CONSTRAINT training_evidence_check_check_scope_known CHECK ((check_scope = ANY (ARRAY['Snapshot'::text, 'EvidenceItem'::text]))),
+    CONSTRAINT training_evidence_check_outcome_known CHECK ((outcome = ANY (ARRAY['Satisfied'::text, 'Unsatisfied'::text, 'Unverified'::text])))
 );
 
 
@@ -1052,15 +879,17 @@ CREATE TABLE public.training_evidence_snapshot (
     school_id uuid NOT NULL,
     enrollment_id uuid NOT NULL,
     program_version_id uuid NOT NULL,
-    kind public.lt_evidence_kind NOT NULL,
-    status public.lt_evidence_status NOT NULL,
+    kind text NOT NULL,
+    status text NOT NULL,
     checklist_version_id uuid,
     dependency_revision bigint NOT NULL,
     prepared_by uuid NOT NULL,
     prepared_at timestamp with time zone NOT NULL,
     source_verified_at timestamp with time zone,
     CONSTRAINT evidence_dependency_positive CHECK ((dependency_revision > 0)),
-    CONSTRAINT ready_evidence_basis CHECK (((status <> 'Ready'::public.lt_evidence_status) OR ((checklist_version_id IS NOT NULL) AND (source_verified_at IS NOT NULL))))
+    CONSTRAINT ready_evidence_basis CHECK (((status <> 'Ready'::text) OR ((checklist_version_id IS NOT NULL) AND (source_verified_at IS NOT NULL)))),
+    CONSTRAINT training_evidence_snapshot_kind_known CHECK ((kind = ANY (ARRAY['Journal'::text, 'CompletionReport'::text]))),
+    CONSTRAINT training_evidence_snapshot_status_known CHECK ((status = ANY (ARRAY['Ready'::text, 'Incomplete'::text])))
 );
 
 
@@ -1088,7 +917,7 @@ CREATE TABLE public.training_program_version (
     school_id uuid NOT NULL,
     program_id uuid NOT NULL,
     version integer NOT NULL,
-    status public.lt_program_status NOT NULL,
+    status text NOT NULL,
     pathway_code character varying(80) NOT NULL,
     required_theory_minutes integer NOT NULL,
     required_practical_minutes integer NOT NULL,
@@ -1106,9 +935,10 @@ CREATE TABLE public.training_program_version (
     CONSTRAINT program_conversion_positive CHECK (((theory_minutes_per_unit > 0) AND (practical_minutes_per_unit > 0))),
     CONSTRAINT program_effective_period CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))),
     CONSTRAINT program_minutes_nonnegative CHECK (((required_theory_minutes >= 0) AND (required_practical_minutes >= 0))),
-    CONSTRAINT program_publication_shape CHECK ((((status = 'Draft'::public.lt_program_status) AND (published_at IS NULL) AND (published_by IS NULL) AND (retired_at IS NULL)) OR ((status = 'Published'::public.lt_program_status) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NULL) AND legal_basis_verified) OR ((status = 'Retired'::public.lt_program_status) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NOT NULL) AND (retired_at >= published_at) AND legal_basis_verified))),
+    CONSTRAINT program_publication_shape CHECK ((((status = 'Draft'::text) AND (published_at IS NULL) AND (published_by IS NULL) AND (retired_at IS NULL)) OR ((status = 'Published'::text) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NULL) AND legal_basis_verified) OR ((status = 'Retired'::text) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NOT NULL) AND (retired_at >= published_at) AND legal_basis_verified))),
     CONSTRAINT program_version_positive CHECK ((version > 0)),
-    CONSTRAINT published_checklist CHECK (((status = 'Draft'::public.lt_program_status) OR (journal_checklist_version_id IS NOT NULL)))
+    CONSTRAINT published_checklist CHECK (((status = 'Draft'::text) OR (journal_checklist_version_id IS NOT NULL))),
+    CONSTRAINT training_program_version_status_known CHECK ((status = ANY (ARRAY['Draft'::text, 'Published'::text, 'Retired'::text])))
 );
 
 
@@ -3261,5 +3091,5 @@ ALTER TABLE public.training_topic ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict zR0K4TmfngZWAU8uqmZOIO9sadGToJYlIsJLccK1BXkMU6ArxXdgECO0LNAP6v9
+\unrestrict Bf1kJH4beS4g5Vcl0rGWT8yp3YnBWotDLaAuLARmZhMsBbF8fMnCRfpVeUJP3QP
 

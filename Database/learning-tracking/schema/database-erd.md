@@ -69,7 +69,7 @@ erDiagram
     uuid school_id FK
     uuid program_id FK
     int version
-    lt_program_status status
+    text status
     varchar_80_ pathway_code
   }
   PROGRAM_RULE_SOURCE {
@@ -101,8 +101,8 @@ erDiagram
     uuid program_id FK
     uuid program_version_id FK
     varchar_200_ name
-    lt_training_kind training_kind
-    lt_assessment_stage stage
+    text training_kind
+    text stage
   }
   ASSESSMENT_TOPIC {
     uuid id PK
@@ -118,7 +118,7 @@ erDiagram
     uuid program_version_id FK
     uuid prerequisite_definition_version_id FK
     varchar_80_ code
-    lt_requirement_kind kind
+    text kind
     int minimum_minutes
   }
   STUDENT_TRAINING {
@@ -140,7 +140,7 @@ erDiagram
     uuid school_id FK
     uuid lesson_id FK
     uuid current_snapshot_id FK
-    lt_freshness freshness
+    text freshness
     timestamptz last_verified_at
     text reason
   }
@@ -178,7 +178,7 @@ erDiagram
     uuid record_version_id FK
     bigint sequence
     uuid actor_id
-    lt_response_role actor_role
+    text actor_role
   }
   THEORY_TRAINING_RECORD {
     uuid id PK,FK
@@ -203,7 +203,7 @@ erDiagram
     uuid record_version_id FK
     uuid enrollment_id FK
     uuid student_id FK
-    lt_attendance attendance
+    text attendance
   }
   ASSESSMENT_READINESS {
     uuid id PK,FK
@@ -222,7 +222,7 @@ erDiagram
     uuid enrollment_id FK
     uuid definition_version_id FK
     bigint dependency_revision
-    lt_formal_status formal_status
+    text formal_status
     timestamptz evaluated_at
   }
   READINESS_REQUIREMENT_RESULT {
@@ -231,7 +231,7 @@ erDiagram
     uuid evaluation_id FK
     uuid definition_version_id FK
     uuid requirement_id FK
-    lt_formal_status status
+    text status
     int observed_minutes
     int observed_mark
   }
@@ -254,7 +254,7 @@ erDiagram
     uuid enrollment_id FK
     uuid actor_id
     timestamptz decided_at
-    lt_decision decision
+    text decision
   }
   ASSESSMENT {
     uuid id PK
@@ -276,7 +276,7 @@ erDiagram
     uuid readiness_decision_id FK
     int version
     uuid command_id
-    lt_result_status status
+    text status
   }
   ASSESSMENT_TOPIC_RESULT {
     uuid id PK
@@ -292,8 +292,8 @@ erDiagram
     uuid school_id FK
     uuid enrollment_id FK
     uuid program_version_id FK
-    lt_evidence_kind kind
-    lt_evidence_status status
+    text kind
+    text status
     uuid checklist_version_id
   }
   TRAINING_EVIDENCE_ITEM {
@@ -316,7 +316,7 @@ erDiagram
     uuid enrollment_id FK
     uuid evidence_item_id FK
     varchar_100_ check_code
-    lt_check_scope check_scope
+    text check_scope
     varchar_100_ field_code
   }
   REPORTING_DECLARATION {
@@ -333,7 +333,7 @@ erDiagram
     uuid source_snapshot_id FK
     uuid actor_id
     timestamptz occurred_at
-    lt_channel channel
+    text channel
   }
 ```
 
