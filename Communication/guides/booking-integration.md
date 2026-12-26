@@ -80,10 +80,13 @@ Chat prepares the same booking once more and compares it with what was shown; re
 |---|---|
 | `200`, status `Committed` | the lesson is booked |
 | `200`, status `Rejected` | Scheduling refused at the last moment; the code says why |
-| `409 PREVIEW_STALE` | something changed since the preview; ask the assistant again |
-| `409 PREVIEW_NOT_EXECUTABLE` | the preview expired or was replaced |
-| `409 CONFIRMATION_MISMATCH` | the fingerprint is not the one of the shown preview |
-| `503 LESSON_ACTIONS_DISABLED` | carrying out actions is switched off in this environment (`ConfirmedLessonActionsEnabled`) |
+| `409 RESOURCE_CONFLICT`, title "The schedule changed since the action was prepared; ask for a new preview." | something changed since the preview; ask the assistant again |
+| `409 RESOURCE_CONFLICT`, title "The prepared action expired or was cancelled and can no longer be carried out." | the preview expired or was replaced |
+| `409 RESOURCE_CONFLICT`, title "The approval does not match the action that was shown." | the fingerprint is not the one of the shown preview |
+| `503 DEPENDENCY_UNAVAILABLE`, title "Carrying out assistant actions is switched off." | carrying out actions is switched off in this environment (`ConfirmedLessonActionsEnabled`) |
+
+Chat answers with the code of the kind of refusal and names the reason in `title`; the reason codes (`PREVIEW_STALE`,
+`PREVIEW_NOT_EXECUTABLE`, `CONFIRMATION_MISMATCH`, `LESSON_ACTIONS_DISABLED`) are what the school audit shows.
 
 After an unclear outcome read `GET /api/v1/chat/action-previews/{previewId}/execution`; Chat reconciles with Scheduling by itself.
 

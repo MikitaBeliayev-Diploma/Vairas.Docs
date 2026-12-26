@@ -15,7 +15,7 @@ erDiagram
         uuid id PK
         uuid owner_user_id
         varchar title
-        conversation_status status
+        text status
         bigint revision
         timestamptz created_at
         timestamptz archived_at
@@ -27,7 +27,7 @@ erDiagram
         uuid conversation_id PK,FK
         uuid id PK
         bigint sequence_no
-        message_role role
+        text role
         text content
         uuid client_request_id
         timestamptz created_at
@@ -40,7 +40,7 @@ erDiagram
         uuid response_message_id FK
         uuid model_deployment_id FK
         varchar prompt_version
-        run_status status
+        text status
         bigint input_tokens
         bigint output_tokens
         timestamptz deadline_at
@@ -51,13 +51,13 @@ erDiagram
         uuid id PK
         uuid run_id FK
         varchar tool_name
-        tool_effect effect
+        text effect
         jsonb canonical_arguments
         jsonb preview
         char action_digest
         timestamptz expires_at
         uuid operation_id
-        invocation_status status
+        text status
     }
     action_confirmation {
         uuid school_id PK,FK

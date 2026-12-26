@@ -100,6 +100,8 @@ services:
     export: Vairas.ChatBackend/api/chat.openapi.json
     port: 7800
     title: Chat Backend
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       chat: Conversations with the assistant, prepared change previews, their explicit confirmation and the school audit.
       chat-internal: Evidence of a recorded confirmation, read by workloads.

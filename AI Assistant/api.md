@@ -8,7 +8,8 @@ used by the model through the Chat Backend. Full contracts:
 - MCP server contract: `Backend/Vairas.McpServer/api/`.
 
 All public routes go through the Gateway (`/api/v1/...`), require the user's JWT and the `schoolId` query parameter;
-writes require an `Idempotency-Key` header. Errors are RFC 9457 problem details with a stable `code` and a `correlationId`.
+writes require an `Idempotency-Key` header. Errors are RFC 9457 problem details with a stable `code` (the kind of
+refusal), the reason in `title` and a `correlationId`.
 
 ## 1. Chat API
 
@@ -61,19 +62,25 @@ Idempotency-Key: 6c1d...
 { "operationId": "...", "status": "Committed", "lessonId": "...", "version": 2, "code": "COMMITTED", "httpStatus": 200 }
 ```
 
-### Typical error codes
+### Typical errors
 
-| Code | Status | Meaning |
-|---|---|---|
-| `RUN_ALREADY_ACTIVE` | 409 | the previous message is still being answered |
-| `RATE_LIMITED` | 429 | more than 20 messages per minute (`Retry-After: 60`) |
-| `RESOURCE_NOT_AVAILABLE` | 404 | no access or does not exist — deliberately indistinguishable |
-| `PREVIEW_STALE` | 409 | the schedule changed since the preview; request a new one |
-| `PREVIEW_NOT_EXECUTABLE` | 409 | the preview expired (5 min) |
-| `CONFIRMATION_MISMATCH` | 409 | the approval does not match the exact preview |
-| `DEPENDENCY_UNAVAILABLE` | 503 | an owner service or the MCP server is unavailable; nothing changed |
-| `MODEL_FAILURE`, `RUN_TIMEOUT` | run status `Failed` | the model call failed (also after two retries of a throttled call) or the run exceeded 60 s; stored as `assistant_run.error_code`, nothing changed |
-| `LESSON_ACTIONS_DISABLED` | 503 | execution of confirmed actions is switched off |
+The `code` of a problem response names the kind of refusal, the same for every reason of that kind; the reason is the
+sentence in `title`. The reason also has a code of its own (`FailureReasons.cs`): it is not sent in the response, it is
+stored with the run (`assistant_run.error_code`) or the tool call (`tool_invocation.error_code`) and shown in the
+school audit.
+
+| Status | `code` | `title` | Reason code (stored) | Meaning |
+|---|---|---|---|---|
+| 409 | `RESOURCE_CONFLICT` | The previous message is still being answered. | `RUN_IN_PROGRESS` | wait for the answer before the next message |
+| 409 | `RESOURCE_CONFLICT` | The schedule changed since the action was prepared; ask for a new preview. | `PREVIEW_STALE` | request a new preview |
+| 409 | `RESOURCE_CONFLICT` | The prepared action expired or was cancelled and can no longer be carried out. | `PREVIEW_NOT_EXECUTABLE` | the preview expired (5 min) or was replaced |
+| 409 | `RESOURCE_CONFLICT` | The approval does not match the action that was shown. | `CONFIRMATION_MISMATCH` | the approval does not match the exact preview |
+| 404 | `NOT_FOUND` | The resource does not exist or is not available to you. | `RESOURCE_NOT_AVAILABLE` | no access or does not exist — deliberately indistinguishable |
+| 429 | `RATE_LIMITED` | — | — | more than 20 messages per minute (`Retry-After: 60`) |
+| 503 | `DEPENDENCY_UNAVAILABLE` | A service the assistant depends on is unavailable. | `DEPENDENCY_UNAVAILABLE` | an owner service or the MCP server is unavailable; nothing changed |
+| 503 | `DEPENDENCY_UNAVAILABLE` | The assistant is switched off. | `MODEL_DISABLED` | the model is disabled by configuration or by the operator |
+| 503 | `DEPENDENCY_UNAVAILABLE` | Carrying out assistant actions is switched off. | `LESSON_ACTIONS_DISABLED` | execution of confirmed actions is switched off |
+| — (run status `Failed`) | — | — | `MODEL_FAILURE`, `RUN_TIMEOUT` | the model call failed (also after two retries of a throttled call) or the run exceeded 60 s; nothing changed |
 
 A request blocked by the Azure OpenAI content filter (for example a jailbreak attempt) is **not** an error: the run
 completes with a fixed polite refusal in the language of the message (English, Lithuanian or Russian — `ContentRefusal.cs`).

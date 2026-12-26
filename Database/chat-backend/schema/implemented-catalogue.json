@@ -277,7 +277,7 @@
       "table_name": "assistant_run",
       "ordinal_position": 9,
       "column_name": "status",
-      "udt_name": "run_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -417,7 +417,7 @@
       "table_name": "chat_message",
       "ordinal_position": 5,
       "column_name": "role",
-      "udt_name": "message_role",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -497,7 +497,7 @@
       "table_name": "conversation",
       "ordinal_position": 5,
       "column_name": "status",
-      "udt_name": "conversation_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -657,7 +657,7 @@
       "table_name": "tool_invocation",
       "ordinal_position": 8,
       "column_name": "effect",
-      "udt_name": "tool_effect",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -737,7 +737,7 @@
       "table_name": "tool_invocation",
       "ordinal_position": 16,
       "column_name": "status",
-      "udt_name": "invocation_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -948,7 +948,7 @@
       "table_name": "assistant_run",
       "conname": "run_finished_shape",
       "contype": "c",
-      "definition": "CHECK (((status = ANY (ARRAY['Completed'::run_status, 'Failed'::run_status, 'Cancelled'::run_status])) = (finished_at IS NOT NULL)))"
+      "definition": "CHECK (((status = ANY (ARRAY['Completed'::text, 'Failed'::text, 'Cancelled'::text])) = (finished_at IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -962,7 +962,7 @@
       "table_name": "assistant_run",
       "conname": "run_response_shape",
       "contype": "c",
-      "definition": "CHECK (((status = 'Completed'::run_status) = (response_message_id IS NOT NULL)))"
+      "definition": "CHECK (((status = 'Completed'::text) = (response_message_id IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -1004,7 +1004,7 @@
       "table_name": "chat_message",
       "conname": "message_request_role",
       "contype": "c",
-      "definition": "CHECK (((role = 'User'::message_role) = (client_request_id IS NOT NULL)))"
+      "definition": "CHECK (((role = 'User'::text) = (client_request_id IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -1025,14 +1025,14 @@
       "table_name": "conversation",
       "conname": "conversation_archive_request_ck",
       "contype": "c",
-      "definition": "CHECK ((((archive_request_id IS NULL) AND (archive_expected_revision IS NULL)) OR ((archive_request_id IS NOT NULL) AND (archive_expected_revision IS NOT NULL) AND (archive_expected_revision > 0) AND (status = 'Archived'::conversation_status))))"
+      "definition": "CHECK ((((archive_request_id IS NULL) AND (archive_expected_revision IS NULL)) OR ((archive_request_id IS NOT NULL) AND (archive_expected_revision IS NOT NULL) AND (archive_expected_revision > 0) AND (status = 'Archived'::text))))"
     },
     {
       "schema_name": "public",
       "table_name": "conversation",
       "conname": "conversation_archive_shape",
       "contype": "c",
-      "definition": "CHECK (((status = 'Archived'::conversation_status) = (archived_at IS NOT NULL)))"
+      "definition": "CHECK (((status = 'Archived'::text) = (archived_at IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -1081,21 +1081,21 @@
       "table_name": "tool_invocation",
       "conname": "invocation_effect_shape",
       "contype": "c",
-      "definition": "CHECK ((((effect = 'Write'::tool_effect) AND (preview IS NOT NULL) AND (expected_source_revisions IS NOT NULL) AND (action_digest IS NOT NULL) AND (action_digest ~ '^[0-9a-f]{64}$'::text) AND (expires_at IS NOT NULL) AND (expires_at > created_at)) OR ((effect = 'Read'::tool_effect) AND (preview IS NULL) AND (action_digest IS NULL) AND (expires_at IS NULL))))"
+      "definition": "CHECK ((((effect = 'Write'::text) AND (preview IS NOT NULL) AND (expected_source_revisions IS NOT NULL) AND (action_digest IS NOT NULL) AND (action_digest ~ '^[0-9a-f]{64}$'::text) AND (expires_at IS NOT NULL) AND (expires_at > created_at)) OR ((effect = 'Read'::text) AND (preview IS NULL) AND (action_digest IS NULL) AND (expires_at IS NULL))))"
     },
     {
       "schema_name": "public",
       "table_name": "tool_invocation",
       "conname": "invocation_effect_status",
       "contype": "c",
-      "definition": "CHECK ((((effect = 'Read'::tool_effect) AND (status <> ALL (ARRAY['AwaitingConfirmation'::invocation_status, 'Confirmed'::invocation_status, 'Expired'::invocation_status]))) OR ((effect = 'Write'::tool_effect) AND (status <> 'Prepared'::invocation_status))))"
+      "definition": "CHECK ((((effect = 'Read'::text) AND (status <> ALL (ARRAY['AwaitingConfirmation'::text, 'Confirmed'::text, 'Expired'::text]))) OR ((effect = 'Write'::text) AND (status <> 'Prepared'::text))))"
     },
     {
       "schema_name": "public",
       "table_name": "tool_invocation",
       "conname": "invocation_finished_shape",
       "contype": "c",
-      "definition": "CHECK (((status = ANY (ARRAY['Succeeded'::invocation_status, 'Rejected'::invocation_status, 'Failed'::invocation_status, 'Expired'::invocation_status, 'Cancelled'::invocation_status])) = (finished_at IS NOT NULL)))"
+      "definition": "CHECK (((status = ANY (ARRAY['Succeeded'::text, 'Rejected'::text, 'Failed'::text, 'Expired'::text, 'Cancelled'::text])) = (finished_at IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -1174,7 +1174,7 @@
       "tablename": "assistant_run",
       "indexname": "one_active_run",
       "tablespace": null,
-      "indexdef": "CREATE UNIQUE INDEX one_active_run ON public.assistant_run USING btree (school_id, conversation_id) WHERE (status = ANY (ARRAY['Queued'::run_status, 'Running'::run_status, 'AwaitingConfirmation'::run_status]))"
+      "indexdef": "CREATE UNIQUE INDEX one_active_run ON public.assistant_run USING btree (school_id, conversation_id) WHERE (status = ANY (ARRAY['Queued'::text, 'Running'::text, 'AwaitingConfirmation'::text]))"
     },
     {
       "schemaname": "public",
@@ -1237,14 +1237,14 @@
       "tablename": "tool_invocation",
       "indexname": "one_active_preview",
       "tablespace": null,
-      "indexdef": "CREATE UNIQUE INDEX one_active_preview ON public.tool_invocation USING btree (school_id, conversation_id) WHERE ((effect = 'Write'::tool_effect) AND (status = ANY (ARRAY['AwaitingConfirmation'::invocation_status, 'Confirmed'::invocation_status])))"
+      "indexdef": "CREATE UNIQUE INDEX one_active_preview ON public.tool_invocation USING btree (school_id, conversation_id) WHERE ((effect = 'Write'::text) AND (status = ANY (ARRAY['AwaitingConfirmation'::text, 'Confirmed'::text])))"
     },
     {
       "schemaname": "public",
       "tablename": "tool_invocation",
       "indexname": "pending_lesson_recovery",
       "tablespace": null,
-      "indexdef": "CREATE INDEX pending_lesson_recovery ON public.tool_invocation USING btree (recovery_after, started_at) WHERE ((effect = 'Write'::tool_effect) AND (status = ANY (ARRAY['Executing'::invocation_status, 'Unknown'::invocation_status])))"
+      "indexdef": "CREATE INDEX pending_lesson_recovery ON public.tool_invocation USING btree (recovery_after, started_at) WHERE ((effect = 'Write'::text) AND (status = ANY (ARRAY['Executing'::text, 'Unknown'::text])))"
     },
     {
       "schemaname": "public",
@@ -1278,27 +1278,15 @@
   "policies": [
     {
       "schemaname": "public",
-      "tablename": "conversation",
-      "policyname": "conversation_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "public"
-      ],
-      "cmd": "ALL",
-      "qual": "((school_id = chat_scope_school()) AND (owner_user_id = chat_scope_user()))",
-      "with_check": "((school_id = chat_scope_school()) AND (owner_user_id = chat_scope_user()))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "chat_message",
+      "tablename": "action_confirmation",
       "policyname": "private_scope",
       "permissive": "PERMISSIVE",
       "roles": [
         "public"
       ],
       "cmd": "ALL",
-      "qual": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = chat_message.school_id) AND (c.id = chat_message.conversation_id)))))",
-      "with_check": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = chat_message.school_id) AND (c.id = chat_message.conversation_id)))))"
+      "qual": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = action_confirmation.school_id) AND (c.id = action_confirmation.conversation_id)))))",
+      "with_check": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = action_confirmation.school_id) AND (c.id = action_confirmation.conversation_id)))))"
     },
     {
       "schemaname": "public",
@@ -1314,6 +1302,30 @@
     },
     {
       "schemaname": "public",
+      "tablename": "chat_message",
+      "policyname": "private_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = chat_message.school_id) AND (c.id = chat_message.conversation_id)))))",
+      "with_check": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = chat_message.school_id) AND (c.id = chat_message.conversation_id)))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "conversation",
+      "policyname": "conversation_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "((school_id = chat_scope_school()) AND (owner_user_id = chat_scope_user()))",
+      "with_check": "((school_id = chat_scope_school()) AND (owner_user_id = chat_scope_user()))"
+    },
+    {
+      "schemaname": "public",
       "tablename": "tool_invocation",
       "policyname": "private_scope",
       "permissive": "PERMISSIVE",
@@ -1323,27 +1335,9 @@
       "cmd": "ALL",
       "qual": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = tool_invocation.school_id) AND (c.id = tool_invocation.conversation_id)))))",
       "with_check": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = tool_invocation.school_id) AND (c.id = tool_invocation.conversation_id)))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "action_confirmation",
-      "policyname": "private_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "public"
-      ],
-      "cmd": "ALL",
-      "qual": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = action_confirmation.school_id) AND (c.id = action_confirmation.conversation_id)))))",
-      "with_check": "((school_id = chat_scope_school()) AND (EXISTS ( SELECT 1\n   FROM conversation c\n  WHERE ((c.school_id = action_confirmation.school_id) AND (c.id = action_confirmation.conversation_id)))))"
     }
   ],
   "rowLevelSecurity": [
-    {
-      "schema_name": "public",
-      "table_name": "ai_model_deployment",
-      "enabled": false,
-      "forced": false
-    },
     {
       "schema_name": "public",
       "table_name": "__EFMigrationsHistory",
@@ -1352,7 +1346,19 @@
     },
     {
       "schema_name": "public",
-      "table_name": "conversation",
+      "table_name": "action_confirmation",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "ai_model_deployment",
+      "enabled": false,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assistant_run",
       "enabled": true,
       "forced": false
     },
@@ -1364,7 +1370,7 @@
     },
     {
       "schema_name": "public",
-      "table_name": "assistant_run",
+      "table_name": "conversation",
       "enabled": true,
       "forced": false
     },
@@ -1373,24 +1379,29 @@
       "table_name": "tool_invocation",
       "enabled": true,
       "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "action_confirmation",
-      "enabled": true,
-      "forced": false
     }
   ],
   "relationships": [
     {
       "child_schema": "public",
-      "child_table": "chat_message",
+      "child_table": "action_confirmation",
       "parent_schema": "public",
-      "parent_table": "conversation",
-      "conname": "chat_message_school_id_conversation_id_fkey",
+      "parent_table": "tool_invocation",
+      "conname": "action_confirmation_school_id_conversation_id_invocation_i_fkey",
       "child_columns": [
         "school_id",
-        "conversation_id"
+        "conversation_id",
+        "invocation_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assistant_run",
+      "parent_schema": "public",
+      "parent_table": "ai_model_deployment",
+      "conname": "assistant_run_model_deployment_id_fkey",
+      "child_columns": [
+        "model_deployment_id"
       ]
     },
     {
@@ -1409,18 +1420,6 @@
       "child_table": "assistant_run",
       "parent_schema": "public",
       "parent_table": "chat_message",
-      "conname": "assistant_run_school_id_conversation_id_trigger_message_id_fkey",
-      "child_columns": [
-        "school_id",
-        "conversation_id",
-        "trigger_message_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assistant_run",
-      "parent_schema": "public",
-      "parent_table": "chat_message",
       "conname": "assistant_run_school_id_conversation_id_response_message_i_fkey",
       "child_columns": [
         "school_id",
@@ -1432,10 +1431,23 @@
       "child_schema": "public",
       "child_table": "assistant_run",
       "parent_schema": "public",
-      "parent_table": "ai_model_deployment",
-      "conname": "assistant_run_model_deployment_id_fkey",
+      "parent_table": "chat_message",
+      "conname": "assistant_run_school_id_conversation_id_trigger_message_id_fkey",
       "child_columns": [
-        "model_deployment_id"
+        "school_id",
+        "conversation_id",
+        "trigger_message_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "chat_message",
+      "parent_schema": "public",
+      "parent_table": "conversation",
+      "conname": "chat_message_school_id_conversation_id_fkey",
+      "child_columns": [
+        "school_id",
+        "conversation_id"
       ]
     },
     {
@@ -1448,18 +1460,6 @@
         "school_id",
         "conversation_id",
         "run_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "action_confirmation",
-      "parent_schema": "public",
-      "parent_table": "tool_invocation",
-      "conname": "action_confirmation_school_id_conversation_id_invocation_i_fkey",
-      "child_columns": [
-        "school_id",
-        "conversation_id",
-        "invocation_id"
       ]
     }
   ]

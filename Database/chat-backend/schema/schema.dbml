@@ -4,28 +4,8 @@ Project vairas_chat {
   Note: 'Conversations of the AI assistant, tool calls, prepared changes and explicit confirmations.'
 }
 
-Enum conversation_status { Open
-  Archived }
-Enum message_role { User
-  Assistant }
-Enum run_status { Queued
-  Running
-  AwaitingConfirmation
-  Completed
-  Failed
-  Cancelled }
-Enum tool_effect { Read
-  Write }
-Enum invocation_status { Prepared
-  AwaitingConfirmation
-  Confirmed
-  Executing
-  Succeeded
-  Rejected
-  Failed
-  Unknown
-  Expired
-  Cancelled }
+// The status, role and effect columns are text: the application writes the name of the value and the
+// check constraints and the guard trigger compare the column with those names.
 
 Table ai_model_deployment {
   id uuid [pk]
@@ -46,7 +26,7 @@ Table conversation {
   id uuid [not null]
   owner_user_id uuid [not null]
   title varchar(200)
-  status conversation_status [not null]
+  status text [not null, note: 'Open or Archived']
   revision bigint [not null, default: 1]
   created_at timestamptz [not null]
   archived_at timestamptz
@@ -68,7 +48,7 @@ Table chat_message {
   conversation_id uuid [not null]
   id uuid [not null]
   sequence_no bigint [not null]
-  role message_role [not null]
+  role text [not null, note: 'User or Assistant']
   content text [not null]
   client_request_id uuid
   created_at timestamptz [not null]
@@ -88,7 +68,7 @@ Table assistant_run {
   attempt_no int [not null]
   model_deployment_id uuid [not null]
   prompt_version varchar(100) [not null]
-  status run_status [not null]
+  status text [not null, note: 'Queued, Running, AwaitingConfirmation, Completed, Failed or Cancelled']
   revision bigint [not null, default: 1]
   input_tokens bigint
   output_tokens bigint
@@ -112,7 +92,7 @@ Table tool_invocation {
   sequence_no int [not null]
   tool_name varchar(120) [not null]
   tool_contract_version varchar(80) [not null]
-  effect tool_effect [not null]
+  effect text [not null, note: 'Read or Write']
   target_context varchar(80) [not null]
   canonical_arguments jsonb [not null]
   preview jsonb
@@ -120,7 +100,7 @@ Table tool_invocation {
   action_digest char(64)
   expires_at timestamptz
   operation_id uuid [not null]
-  status invocation_status [not null]
+  status text [not null, note: 'Prepared, AwaitingConfirmation, Confirmed, Executing, Succeeded, Rejected, Failed, Unknown, Expired or Cancelled']
   revision bigint [not null, default: 1]
   result_reference varchar(240)
   result_summary jsonb

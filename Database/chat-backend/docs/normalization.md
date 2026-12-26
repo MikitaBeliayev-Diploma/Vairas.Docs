@@ -25,5 +25,5 @@ which is evidence of what was shown, not a source of truth.
   owning service receives, and owners deduplicate per school.
 - `ai_model_deployment` has no `school_id`: `∅ → deployment configuration`. It is shared reference data, read-only for
   the runtime role.
-- Status columns use PostgreSQL enumerated types instead of lookup tables: the vocabularies are fixed by the code that
-  drives the transitions and are checked by the guard trigger.
+- Status columns are text holding the name of the value instead of lookup tables: the vocabularies are fixed by the
+  code that drives the transitions and are compared by the check constraints and the guard trigger.

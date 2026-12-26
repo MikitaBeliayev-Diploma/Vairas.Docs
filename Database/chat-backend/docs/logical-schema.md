@@ -1,7 +1,7 @@
 # Chat Backend — Logical Schema
 
 Authority: [schema.dbml](../schema/schema.dbml). Diagram: [database-erd.md](../schema/database-erd.md). Physical
-counts: 6 tables, 80 columns, 5 enumerated types, 3 guard triggers on every table, 2 row-level-security policies.
+counts: 6 tables, 80 columns, 5 text columns with a fixed vocabulary, 3 guard triggers on every table, 2 row-level-security policies.
 
 A conversation belongs to one user in one school. Each user message starts a run; a run makes tool calls; a tool call
 that would change something is only a preview until the conversation owner confirms exactly that preview.

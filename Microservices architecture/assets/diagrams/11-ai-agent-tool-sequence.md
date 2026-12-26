@@ -50,7 +50,7 @@ sequenceDiagram
 
     opt Preview cannot be executed
         Web->>Chat: Execution after expiry, or with another fingerprint
-        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE (expired) or CONFIRMATION_MISMATCH (other fingerprint), no call to the owner
+        Chat-->>Web: 409 RESOURCE_CONFLICT, the reason in the title (expired, or another fingerprint), no call to the owner
     end
 
     Note over Chat: Every prepared change is in the school audit — requester, channel, digest, confirmer, outcome
