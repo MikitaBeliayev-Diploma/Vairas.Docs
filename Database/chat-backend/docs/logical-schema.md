@@ -22,7 +22,7 @@ Every tenant table carries `school_id` as the leading key column, so a child can
 
 ## Deployment/transaction source
 
-The schema is created by the EF Core migrations of `Vairas.ChatBackend.Persistance`, which execute the SQL files under
+The schema is created by the EF Core migrations of `Vairas.ChatBackend.Persistence`, which execute the SQL files under
 `Migrations/Sql`. Each request runs in one transaction that first sets `vairas.school_id` and `vairas.user_id` for
 row-level security.
 

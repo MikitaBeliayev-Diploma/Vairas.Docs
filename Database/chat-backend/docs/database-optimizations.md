@@ -21,5 +21,5 @@
 ## Measurement boundaries
 
 No load test was run against this database. The indexes above cover every query the service issues
-(`ChatStore.cs`, `ChatService*.cs`); none of them scans a table without a leading key. Row counts in the local dataset
+(the repositories in `Vairas.ChatBackend.Persistence/Repositories` and the services in `Vairas.ChatBackend.Business/Services`); none of them scans a table without a leading key. Row counts in the local dataset
 are in the hundreds, so no plan was tuned from measurements.

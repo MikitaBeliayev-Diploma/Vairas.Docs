@@ -40,7 +40,7 @@ flowchart LR
 
 | Component | Responsibility | Code |
 |---|---|---|
-| Chat Backend | Conversations, the tool loop (at most four tool calls and one preview per message), previews, confirmations, audit | `Vairas.ChatBackend.Business/ChatService*.cs` |
+| Chat Backend | Conversations, the tool loop (at most four tool calls and one preview per message), previews, confirmations, audit | `Vairas.ChatBackend.Business/Services/` |
 | Prompt templates | Versioned system prompt: base rules and three scenario templates | `Vairas.ChatBackend/Prompts/*.md`, `Integrations/PromptLibrary.cs` |
 | Model adapter | One chat-completions call per step, 20 s limit; a throttled call is repeated at most twice; a content-filter block becomes a refusal | `Integrations/AzureModelAdapter.cs` |
 | MCP Server | Tool catalogue identical to Chat's, fresh admission before and after every call, delegated tokens per owner | `Vairas.McpServer.Business/ToolExecutor.cs`, `Integrations/McpOwners.cs` |

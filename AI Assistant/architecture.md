@@ -34,10 +34,10 @@ flowchart LR
 
 | Component | Responsibility | Code |
 |---|---|---|
-| Chat Backend | Conversations, tool loop (≤ 4 tool calls and 1 preview per message), previews, confirmations, execution, audit | `Backend/Vairas.ChatBackend/Vairas.ChatBackend.Business/ChatService*.cs` |
+| Chat Backend | Conversations, tool loop (≤ 4 tool calls and 1 preview per message), previews, confirmations, execution, audit | `Backend/Vairas.ChatBackend/Vairas.ChatBackend.Business/Services/` (one service per subject) |
 | Prompt library | Versioned system prompt: base rules + three scenario templates | `Vairas.ChatBackend/Prompts/*.md`, `Integrations/PromptLibrary.cs` |
 | Model adapter | One chat-completions call per step via `Microsoft.Extensions.AI`, 20 s limit, 2048 output tokens; a throttled call (429) is repeated at most twice, a content-filter block becomes a refusal | `Vairas.ChatBackend/Integrations/AzureModelAdapter.cs` |
-| Tool catalogue | Seven tools with closed JSON schemas, argument normalisation, school binding | `Vairas.ChatBackend.Business/ToolCatalog.cs` (identical in `Vairas.McpServer.Business/ToolCatalog.cs`) |
+| Tool catalogue | Seven tools with closed JSON schemas, argument normalisation, school binding | `Vairas.ChatBackend.Business/Services/ToolCatalog.cs` (identical in `Vairas.McpServer.Business/ToolCatalog.cs`) |
 | MCP Server | Executes tools against owner services with delegated tokens; admission before and after every call | `Backend/Vairas.McpServer/Vairas.McpServer.Business/ToolExecutor.cs` |
 | Owner services | Authorise every read for the real user; re-check a confirmed change before committing it | Scheduling, School Management, Learning Tracking, User Management |
 
@@ -99,8 +99,8 @@ quality of answers is evaluated separately with a real deployment ([evaluation.m
 
 | Control | Where |
 |---|---|
-| No write tool offered to the model | `ToolCatalog.cs`; checked by `AdapterTests.Real_Azure_SDK_wire_adapter_advertises_only_read_preview_tools_and_decodes_calls` |
-| Exact human confirmation before execution (digest, owner, expiry 5 min) | `ChatService.Confirmation.cs`, `action_confirmation` table, guard triggers |
+| No write tool offered to the model | `ToolCatalog.cs`; checked by `AzureModelAdapterTests.Real_Azure_SDK_wire_adapter_advertises_only_read_preview_tools_and_decodes_calls` |
+| Exact human confirmation before execution (digest, owner, expiry 5 min) | `ActionPreviewService.cs`, `LessonExecutionService.cs`, `action_confirmation` table, guard triggers |
 | Delegated token per user, session, school and tool | Authentication token exchange; `ReadPreviewDelegation.cs` in every owner |
 | Closed argument schemas, school binding | `ToolCatalog.Normalize` → `INVALID_TOOL_ARGUMENTS`, `MISSING_TOOL_ARGUMENT` |
 | Limits per message | `TOOL_LIMIT_EXCEEDED`, `PREVIEW_LIMIT_EXCEEDED`; 20 messages/min per user; 2000 characters |
@@ -111,7 +111,7 @@ quality of answers is evaluated separately with a real deployment ([evaluation.m
 
 | What | How |
 |---|---|
-| Traces and metrics | OpenTelemetry (ASP.NET Core + HttpClient) exported over OTLP; Jaeger in the local stack (`http://localhost:16686`), Application Insights in the Azure deployment (through the OpenTelemetry Collector on the VM) — `Configuration/ConfigureTelemetry.cs` |
+| Traces and metrics | OpenTelemetry (ASP.NET Core + HttpClient) exported over OTLP; Jaeger in the local stack (`http://localhost:16686`), Application Insights in the Azure deployment (through the OpenTelemetry Collector on the VM) — `Configuration/TelemetryConfiguration.cs` |
 | Correlation | `correlationId` in every response and problem body, propagated through Gateway, Chat, MCP and owners |
 | Per-run record | `assistant_run`: prompt version, model deployment, status, error code, timings, `input_tokens`, `output_tokens` |
 | Per-tool record | `tool_invocation`: tool name, effect (read / preview), normalised arguments, action digest, status |

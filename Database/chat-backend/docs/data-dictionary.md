@@ -1,6 +1,6 @@
 # Chat Backend — Data Dictionary
 
-Source: the migrations of `Backend/Vairas.ChatBackend/Vairas.ChatBackend.Persistance` (`Migrations/Sql/baseline.sql`,
+Source: the migrations of `Backend/Vairas.ChatBackend/Vairas.ChatBackend.Persistence` (`Migrations/Sql/baseline.sql`,
 `amendments.sql`, `guards.sql`, `lesson-actions.sql`, `audit-actor.sql`, and the `ArchiveIdempotency` migration); logical
 model in [schema.dbml](../schema/schema.dbml). The physical catalogue read back from a migrated database is in
 [implemented-data-dictionary.md](implemented-data-dictionary.md).

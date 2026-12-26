@@ -1,4 +1,4 @@
-// Chat Backend — logical model. Physical source: Vairas.ChatBackend.Persistance migrations.
+// Chat Backend — logical model. Physical source: Vairas.ChatBackend.Persistence migrations.
 Project vairas_chat {
   database_type: 'PostgreSQL'
   Note: 'Conversations of the AI assistant, tool calls, prepared changes and explicit confirmations.'
