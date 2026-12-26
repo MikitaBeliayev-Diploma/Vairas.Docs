@@ -136,5 +136,5 @@ scenarios:
 | Missing or malformed argument | `MISSING_TOOL_ARGUMENT` / `INVALID_TOOL_ARGUMENTS` |
 | More than 4 tool calls or a second preview | `TOOL_LIMIT_EXCEEDED` / `PREVIEW_LIMIT_EXCEEDED` |
 | Non-administrator asks for a preview or the school scope | the owner refuses; the chat reports that the request could not be completed |
-| Approval after the preview expired or with another digest | `PREVIEW_NOT_EXECUTABLE`, no Scheduling operation |
+| Approval after the preview expired or with another digest | `409 RESOURCE_CONFLICT` with the reason in `title` (stored reason `PREVIEW_NOT_EXECUTABLE` or `CONFIRMATION_MISMATCH`), no Scheduling operation |
 | Schedule changed between preview and approval | `PREVIEW_STALE`, nothing is written |

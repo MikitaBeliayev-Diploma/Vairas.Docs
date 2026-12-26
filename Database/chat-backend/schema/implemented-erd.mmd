@@ -33,7 +33,7 @@ erDiagram
     int4 attempt_no
     uuid model_deployment_id
     varchar prompt_version
-    run_status status
+    text status
     int8 revision
     int8 input_tokens
     int8 output_tokens
@@ -49,7 +49,7 @@ erDiagram
     uuid conversation_id
     uuid id
     int8 sequence_no
-    message_role role
+    text role
     text content
     uuid client_request_id
     timestamptz created_at
@@ -59,7 +59,7 @@ erDiagram
     uuid id
     uuid owner_user_id
     varchar title
-    conversation_status status
+    text status
     int8 revision
     timestamptz created_at
     timestamptz archived_at
@@ -77,7 +77,7 @@ erDiagram
     int4 sequence_no
     varchar tool_name
     varchar tool_contract_version
-    tool_effect effect
+    text effect
     varchar target_context
     jsonb canonical_arguments
     jsonb preview
@@ -85,7 +85,7 @@ erDiagram
     bpchar action_digest
     timestamptz expires_at
     uuid operation_id
-    invocation_status status
+    text status
     int8 revision
     varchar result_reference
     jsonb result_summary
@@ -95,10 +95,10 @@ erDiagram
     timestamptz finished_at
     timestamptz recovery_after
   }
-  public_conversation ||--o{ public_chat_message : "chat_message_school_id_conversation_id_fkey"
-  public_conversation ||--o{ public_assistant_run : "assistant_run_school_id_conversation_id_fkey"
-  public_chat_message ||--o{ public_assistant_run : "assistant_run_school_id_conversation_id_trigger_message_id_fkey"
-  public_chat_message o|--o{ public_assistant_run : "assistant_run_school_id_conversation_id_response_message_i_fkey"
-  public_ai_model_deployment ||--o{ public_assistant_run : "assistant_run_model_deployment_id_fkey"
-  public_assistant_run ||--o{ public_tool_invocation : "tool_invocation_school_id_conversation_id_run_id_fkey"
   public_tool_invocation ||--o{ public_action_confirmation : "action_confirmation_school_id_conversation_id_invocation_i_fkey"
+  public_ai_model_deployment ||--o{ public_assistant_run : "assistant_run_model_deployment_id_fkey"
+  public_conversation ||--o{ public_assistant_run : "assistant_run_school_id_conversation_id_fkey"
+  public_chat_message o|--o{ public_assistant_run : "assistant_run_school_id_conversation_id_response_message_i_fkey"
+  public_chat_message ||--o{ public_assistant_run : "assistant_run_school_id_conversation_id_trigger_message_id_fkey"
+  public_conversation ||--o{ public_chat_message : "chat_message_school_id_conversation_id_fkey"
+  public_assistant_run ||--o{ public_tool_invocation : "tool_invocation_school_id_conversation_id_run_id_fkey"

@@ -22,8 +22,8 @@ Source model note: Vehicle root. At least one supported category at creation and
 | manufacturer | varchar(100) | NOT NULL; default none | Non-key attribute | Manufacturer belonging to vehicle; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | model | varchar(100) | NOT NULL; default none | Non-key attribute | Model belonging to vehicle; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | manufacture_year | smallint | NOT NULL; default none | Non-key attribute | Manufacture year belonging to vehicle; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
-| transmission | vm_transmission | NOT NULL; default none | Non-key attribute | Transmission belonging to vehicle; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
-| status | vm_vehicle_status | NOT NULL; default Inactive | Non-key attribute | Lifecycle/evaluation state of vehicle; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| transmission | text | NOT NULL; default none | Non-key attribute | Transmission belonging to vehicle; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default 'Inactive' | Non-key attribute | Lifecycle/evaluation state of vehicle; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | revision | bigint | NOT NULL; default 1 | Non-key attribute | Positive version of this vehicle consistency basis; handlers use exact expected revision/CAS, not CHECK alone. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for vehicle; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | updated_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded updated instant for vehicle; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
@@ -112,12 +112,12 @@ Source model note: Maintenance root. Scheduled->InProgress->Completed; Scheduled
 | maintenance_id | uuid | NOT NULL; default none | PK(maintenance_id); UNIQUE(maintenance_id,vehicle_id,school_id) | Stable identifier within maintenance ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
 | school_id | uuid | NOT NULL; default none | UNIQUE(maintenance_id,vehicle_id,school_id); local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Tenant owner SchoolId; validated by School Management. A UUID or local FK is not authorization. | Scoped identifier; linkability/access control required |
 | vehicle_id | uuid | NOT NULL; default none | UNIQUE(maintenance_id,vehicle_id,school_id); local FK (vehicle_id,school_id) → vehicle(vehicle_id,school_id) | Stable identifier within maintenance ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
-| type | vm_maintenance_type | NOT NULL; default none | Non-key attribute | Type belonging to maintenance; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| type | text | NOT NULL; default none | Non-key attribute | Type belonging to maintenance; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | scheduled_at | timestamptz | NOT NULL; default none | Non-key attribute | Planned instant only; no duration/calendar blocking guarantee. | Operational/configuration metadata; restricted if linked to a person |
 | started_at | timestamptz | NULL; default none | Non-key attribute | Recorded started instant for maintenance; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | completed_at | timestamptz | NULL; default none | Non-key attribute | Recorded completed instant for maintenance; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | cancelled_at | timestamptz | NULL; default none | Non-key attribute | Recorded cancelled instant for maintenance; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
-| status | vm_maintenance_status | NOT NULL; default Scheduled | Non-key attribute | Lifecycle/evaluation state of maintenance; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default 'Scheduled' | Non-key attribute | Lifecycle/evaluation state of maintenance; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | comment | text | NULL; default none | Non-key attribute | Comment belonging to maintenance; set by the owning application command/source contract, constrained below. | Restricted free text/document/payload; may contain personal data |
 | revision | bigint | NOT NULL; default 1 | Non-key attribute | Positive version of this maintenance consistency basis; handlers use exact expected revision/CAS, not CHECK alone. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for maintenance; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
@@ -154,7 +154,7 @@ Source model note: Retained MVP successful-command receipt, not a domain root, e
 | maintenance_id | uuid | NULL; default none | local FK (maintenance_id,vehicle_id,school_id) → maintenance(maintenance_id,vehicle_id,school_id) | Optional local maintenance target; composite FK preserves same vehicle and school. | Scoped identifier; linkability/access control required |
 | actor_user_id | uuid | NULL; default none | Non-key attribute | External authenticated/delegated UserId for human commands, including MCP. | Pseudonymous personal/security identifier |
 | actor_service | varchar(120) | NULL; default none | Non-key attribute | Authenticated service principal for automated internal cleanup; exclusive with actor_user_id. No fabricated human actor. | Operational/configuration metadata; restricted if linked to a person |
-| channel | vm_channel | NOT NULL; default none | Non-key attribute | Channel belonging to vehicle_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| channel | text | NOT NULL; default none | Non-key attribute | Channel belonging to vehicle_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | command_name | varchar(80) | NOT NULL; default none | Non-key attribute | Command name belonging to vehicle_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | request_fingerprint | varchar(64) | NOT NULL; default none | Non-key attribute | Request fingerprint belonging to vehicle_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | expected_vehicle_revision | bigint | NULL; default none | Non-key attribute | Exact retained expected_vehicle_revision of referenced source/configuration; records provenance, not a permanent authorization permit. | Operational/configuration metadata; restricted if linked to a person |
@@ -188,11 +188,13 @@ Immutable design attributes: `all successful receipt fields`.
 
 ## Enum vocabulary
 
-- `vm_vehicle_status`: Active, Inactive, UnderMaintenance.
-- `vm_transmission`: Manual, Automatic.
-- `vm_maintenance_type`: Service, Repair, Inspection.
-- `vm_maintenance_status`: Scheduled, InProgress, Completed, Cancelled.
-- `vm_channel`: Web, MCP, Internal.
+- `vehicle.status`, `vehicle_state_change_operation.result_vehicle_status`: Active, Inactive, UnderMaintenance.
+- `vehicle.transmission`: Manual, Automatic.
+- `maintenance.type`: Service, Repair, Inspection.
+- `maintenance.status`: Scheduled, InProgress, Completed, Cancelled.
+- `vehicle_operation.channel`: Web, MCP, Internal.
+
+The six columns are text holding the C# name of the value, written by the application (`ddl/002-enums-as-text.sql`); there are no database enum types, and the database does not restrict a column to these values beyond the check constraints listed for its table. The API returns the same names.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
 
@@ -223,7 +225,7 @@ Idempotency record of one API command: the same user repeating the same command 
 - `((fingerprint)::text ~ '^[0-9a-f]{64}$'::text)` — command_request_fingerprint_check.
 - `((length((idempotency_key)::text) >= 8) AND (length((idempotency_key)::text) <= 128))` — command_request_idempotency_key_check.
 
-**Lifecycle / immutable / audit:** Immutable (trigger vm_request_immutable). Written by VehicleService.Complete and RequestStateAsync; Replay returns the stored response, or IDEMPOTENCY_MISMATCH when the fingerprint differs.
+**Lifecycle / immutable / audit:** Immutable (trigger vm_request_immutable). Written by VehicleCommandJournal.Record and VehicleStateChangeService.RequestStateChangeAsync; a repeated command gets the stored response, or 409 RESOURCE_CONFLICT when the fingerprint differs.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).
 
@@ -286,8 +288,8 @@ The vehicle deactivation or reactivation Saga. Deactivation first acquires a blo
 | block_id | uuid | NULL; default none | Non-key attribute | Scheduling block held for the vehicle. | Technical identifier or metadata; linkable to a person only through other tables |
 | block_operation_id | uuid | NULL; default none | Non-key attribute | Idempotency id of the block request to Scheduling. | Technical identifier or metadata; linkable to a person only through other tables |
 | release_operation_id | uuid | NOT NULL; default none | Non-key attribute | Idempotency id of the release request to Scheduling. | Technical identifier or metadata; linkable to a person only through other tables |
-| result_vehicle_status | vm_vehicle_status | NULL; default none | Non-key attribute | Vehicle status the Saga produced. | Technical identifier or metadata; linkable to a person only through other tables |
-| error_code | varchar(120) | NULL; default none | Non-key attribute | Machine code of the refusal or last failure. | Technical identifier or metadata; linkable to a person only through other tables |
+| result_vehicle_status | text | NULL; default none | Non-key attribute | Vehicle status the Saga produced. | Technical identifier or metadata; linkable to a person only through other tables |
+| error_code | varchar(120) | NULL; default none | Non-key attribute | Machine code of the refusal or last failure: the error category (for example RESOURCE_CONFLICT, DEPENDENCY_UNAVAILABLE) or the code Scheduling sent (SCHEDULING_CONFLICT). Rows written before the categories were introduced keep their older, more specific codes. | Technical identifier or metadata; linkable to a person only through other tables |
 | attempts | int | NOT NULL; default none | Non-key attribute | Number of delivery or processing attempts so far. | Technical identifier or metadata; linkable to a person only through other tables |
 | next_attempt_at | timestamptz | NOT NULL; default none | Non-key attribute | Earliest instant of the next attempt. | Technical identifier or metadata; linkable to a person only through other tables |
 | lease_token | uuid | NULL; default none | Non-key attribute | Token of the processor holding the row. | Technical identifier or metadata; linkable to a person only through other tables |
@@ -315,6 +317,6 @@ The vehicle deactivation or reactivation Saga. Deactivation first acquires a blo
 - `((resume_status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` — vehicle_state_change_operation_resume_status_check.
 - `((status)::text = ANY ((ARRAY['Pending'::character varying, 'Blocking'::character varying, 'SchedulingBlocked'::character varying, 'ApplyingVehicleState'::character varying, 'ReleasingBlock'::character varying, 'Completed'::character varying, 'Rejected'::character varying, 'NeedsRecovery'::character varying])::text[]))` — vehicle_state_change_operation_status_check.
 
-**Lifecycle / immutable / audit:** Deactivate: Pending -> Blocking -> SchedulingBlocked -> ApplyingVehicleState -> Completed; Blocking -> Rejected when Scheduling refuses. Reactivate: Pending -> ApplyingVehicleState -> ReleasingBlock -> Completed. Compensation: a deactivation refused for good while applying, with its block already held, goes to ReleasingBlock (reason CompensateFailedTransition) and ends Rejected. A reactivation without an inherited block goes from ApplyingVehicleState straight to Completed; a reactivation refused for good while applying ends Rejected; a compensation that finds the vehicle already inactive keeps the block and ends Completed. A transient error -> NeedsRecovery with resume_status naming the step to retry (backoff). Trigger vm_saga_guard keeps the intent columns immutable and freezes Completed and Rejected rows; a unique partial index allows one live Saga per vehicle. Created by VehicleService.RequestStateAsync, driven by StateChangeProcessor.
+**Lifecycle / immutable / audit:** Deactivate: Pending -> Blocking -> SchedulingBlocked -> ApplyingVehicleState -> Completed; Blocking -> Rejected when Scheduling refuses. Reactivate: Pending -> ApplyingVehicleState -> ReleasingBlock -> Completed. Compensation: a deactivation refused for good while applying, with its block already held, goes to ReleasingBlock (reason CompensateFailedTransition) and ends Rejected. A reactivation without an inherited block goes from ApplyingVehicleState straight to Completed; a reactivation refused for good while applying ends Rejected; a compensation that finds the vehicle already inactive keeps the block and ends Completed. A transient error -> NeedsRecovery with resume_status naming the step to retry (backoff). Trigger vm_saga_guard keeps the intent columns immutable and freezes Completed and Rejected rows; a unique partial index allows one live Saga per vehicle. Created by VehicleStateChangeService.RequestStateChangeAsync, driven by StateChangeProcessor.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_vehicle_management_runtime).

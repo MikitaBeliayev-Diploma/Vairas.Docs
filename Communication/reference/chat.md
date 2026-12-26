@@ -68,7 +68,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "0c005159-7051-522a-b441-8ac2f3197283"
 }
 ```
@@ -110,7 +110,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "0c005159-7051-522a-b441-8ac2f3197283"
 }
 ```
@@ -148,7 +148,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "78207ea3-898c-57b8-af08-caadda276b16"
 }
 ```
@@ -189,7 +189,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "ff938424-1da5-580a-b591-75b58081428b"
 }
 ```
@@ -232,9 +232,9 @@ Response 409
 ```json
 {
   "type": "about:blank",
-  "title": "The chat request could not be completed.",
+  "title": "The previous message is still being answered.",
   "status": 409,
-  "code": "RUN_ALREADY_ACTIVE",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "635a940a-f71b-5440-9bee-b7e811fbce6c"
 }
 ```
@@ -271,7 +271,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "0cf57792-830f-586f-a589-725489621f83"
 }
 ```
@@ -318,7 +318,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "ce621157-debe-5c99-9117-1c8ad04c6d49"
 }
 ```
@@ -360,7 +360,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "9adb9fd3-3fa8-5e75-8075-a43b8f1b1bd7"
 }
 ```
@@ -410,7 +410,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "4d2c8222-41ee-548e-8d82-963c9368733d"
 }
 ```
@@ -499,7 +499,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "ef01c87e-94e7-5ae0-bcfb-5e55c817fd5d"
 }
 ```
@@ -516,6 +516,11 @@ List who requested and confirmed assistant-prepared changes in the school, with 
 |---|---|---|---|
 | `schoolId` | path | yes | string (uuid) |
 | `limit` | query | no | integer/string (int32) |
+| `before` | query | no | string (date-time) |
+| `beforeOperationId` | query | no | string (uuid) |
+| `outcome` | query | no | string |
+| `tool` | query | no | string |
+| `operationId` | query | no | string (uuid) |
 
 Response 200
 
@@ -544,7 +549,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "65e8f42b-acf6-52a2-9f9e-4bd4536a258f"
 }
 ```
@@ -603,7 +608,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "f7bef987-152a-5812-a500-93569781ab11"
 }
 ```
@@ -652,7 +657,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "8a64f268-71c1-571c-aa3e-14b84a57aecf"
 }
 ```

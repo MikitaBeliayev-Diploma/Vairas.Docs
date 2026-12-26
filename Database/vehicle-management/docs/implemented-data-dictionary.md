@@ -1,6 +1,6 @@
 # Implemented data dictionary — vehicle-management
 
-Observed synthetic PostgreSQL database: `vairas_vehicle_management`. Exported from migrated local runtime on 2026-11-25. Schema-only evidence; no business rows are included.
+Observed synthetic PostgreSQL database: `vairas_vehicle_management`. Exported from migrated local runtime on 2026-12-14. Schema-only evidence; no business rows are included.
 
 Migrations in the owning service remain the schema evolution authority. Existing design dictionaries are preserved separately. Cross-service UUID references are not physical foreign keys unless listed below.
 
@@ -20,12 +20,12 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | maintenance | maintenance_id | uuid | NO |  |  |
 | public | maintenance | school_id | uuid | NO |  |  |
 | public | maintenance | vehicle_id | uuid | NO |  |  |
-| public | maintenance | type | vm_maintenance_type | NO |  |  |
+| public | maintenance | type | text | NO |  |  |
 | public | maintenance | scheduled_at | timestamptz | NO |  |  |
 | public | maintenance | started_at | timestamptz | YES |  |  |
 | public | maintenance | completed_at | timestamptz | YES |  |  |
 | public | maintenance | cancelled_at | timestamptz | YES |  |  |
-| public | maintenance | status | vm_maintenance_status | NO | 'Scheduled'::vm_maintenance_status |  |
+| public | maintenance | status | text | NO | 'Scheduled'::text |  |
 | public | maintenance | comment | text | YES |  |  |
 | public | maintenance | revision | int8 | NO | 1 |  |
 | public | maintenance | created_at | timestamptz | NO |  |  |
@@ -51,8 +51,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | vehicle | manufacturer | varchar | NO |  | 100 |
 | public | vehicle | model | varchar | NO |  | 100 |
 | public | vehicle | manufacture_year | int2 | NO |  |  |
-| public | vehicle | transmission | vm_transmission | NO |  |  |
-| public | vehicle | status | vm_vehicle_status | NO | 'Inactive'::vm_vehicle_status |  |
+| public | vehicle | transmission | text | NO |  |  |
+| public | vehicle | status | text | NO | 'Inactive'::text |  |
 | public | vehicle | revision | int8 | NO | 1 |  |
 | public | vehicle | created_at | timestamptz | NO |  |  |
 | public | vehicle | updated_at | timestamptz | NO |  |  |
@@ -62,7 +62,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | vehicle_operation | maintenance_id | uuid | YES |  |  |
 | public | vehicle_operation | actor_user_id | uuid | YES |  |  |
 | public | vehicle_operation | actor_service | varchar | YES |  | 120 |
-| public | vehicle_operation | channel | vm_channel | NO |  |  |
+| public | vehicle_operation | channel | text | NO |  |  |
 | public | vehicle_operation | command_name | varchar | NO |  | 80 |
 | public | vehicle_operation | request_fingerprint | varchar | NO |  | 64 |
 | public | vehicle_operation | expected_vehicle_revision | int8 | YES |  |  |
@@ -88,7 +88,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | vehicle_state_change_operation | block_id | uuid | YES |  |  |
 | public | vehicle_state_change_operation | block_operation_id | uuid | YES |  |  |
 | public | vehicle_state_change_operation | release_operation_id | uuid | NO |  |  |
-| public | vehicle_state_change_operation | result_vehicle_status | vm_vehicle_status | YES |  |  |
+| public | vehicle_state_change_operation | result_vehicle_status | text | YES |  |  |
 | public | vehicle_state_change_operation | error_code | varchar | YES |  | 120 |
 | public | vehicle_state_change_operation | attempts | int4 | NO |  |  |
 | public | vehicle_state_change_operation | next_attempt_at | timestamptz | NO |  |  |
@@ -117,7 +117,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.command_request | command_request_vehicle_id_school_id_fkey | FOREIGN KEY (vehicle_id, school_id) REFERENCES vehicle(vehicle_id, school_id) ON DELETE RESTRICT |
 | public.maintenance | maintenance_pkey | PRIMARY KEY (maintenance_id) |
 | public.maintenance | maintenance_vehicle_id_school_id_fkey | FOREIGN KEY (vehicle_id, school_id) REFERENCES vehicle(vehicle_id, school_id) ON DELETE RESTRICT DEFERRABLE |
-| public.maintenance | vm_maintenance_lifecycle_shape | CHECK ((((status = 'Scheduled'::vm_maintenance_status) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'InProgress'::vm_maintenance_status) AND (started_at IS NOT NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'Completed'::vm_maintenance_status) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL)) OR ((status = 'Cancelled'::vm_maintenance_status) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NOT NULL)))) |
+| public.maintenance | vm_maintenance_lifecycle_shape | CHECK ((((status = 'Scheduled'::text) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'InProgress'::text) AND (started_at IS NOT NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'Completed'::text) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL)) OR ((status = 'Cancelled'::text) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NOT NULL)))) |
 | public.maintenance | vm_maintenance_revision_time | CHECK (((revision > 0) AND (updated_at >= created_at))) |
 | public.maintenance | vm_maintenance_time_order | CHECK ((((started_at IS NULL) OR (started_at >= created_at)) AND ((completed_at IS NULL) OR (completed_at >= started_at)) AND ((cancelled_at IS NULL) OR (cancelled_at >= created_at)))) |
 | public.maintenance | vm_maintenance_updated_time | CHECK ((((started_at IS NULL) OR (updated_at >= started_at)) AND ((completed_at IS NULL) OR (updated_at >= completed_at)) AND ((cancelled_at IS NULL) OR (updated_at >= cancelled_at)))) |
@@ -139,8 +139,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.vehicle_operation | vehicle_operation_vehicle_id_school_id_fkey | FOREIGN KEY (vehicle_id, school_id) REFERENCES vehicle(vehicle_id, school_id) ON DELETE RESTRICT DEFERRABLE |
 | public.vehicle_operation | vm_confirmation_pair | CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))) |
 | public.vehicle_operation | vm_confirmation_time | CHECK (((confirmed_at IS NULL) OR (confirmed_at <= recorded_at))) |
-| public.vehicle_operation | vm_mcp_confirmation | CHECK (((channel <> 'MCP'::vm_channel) OR (confirmation_id IS NOT NULL))) |
-| public.vehicle_operation | vm_operation_actor | CHECK ((((actor_user_id IS NOT NULL) AND (actor_service IS NULL)) OR ((actor_user_id IS NULL) AND (actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0) AND (channel = 'Internal'::vm_channel)))) |
+| public.vehicle_operation | vm_mcp_confirmation | CHECK (((channel <> 'MCP'::text) OR (confirmation_id IS NOT NULL))) |
+| public.vehicle_operation | vm_operation_actor | CHECK ((((actor_user_id IS NOT NULL) AND (actor_service IS NULL)) OR ((actor_user_id IS NULL) AND (actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0) AND (channel = 'Internal'::text)))) |
 | public.vehicle_operation | vm_operation_maintenance_shape | CHECK ((((maintenance_id IS NULL) AND (expected_maintenance_revision IS NULL) AND (resulting_maintenance_revision IS NULL)) OR ((maintenance_id IS NOT NULL) AND (resulting_maintenance_revision IS NOT NULL) AND ((expected_maintenance_revision IS NULL) OR (expected_maintenance_revision > 0))))) |
 | public.vehicle_operation | vm_operation_revision_order | CHECK ((((expected_vehicle_revision IS NULL) OR (resulting_vehicle_revision >= expected_vehicle_revision)) AND ((expected_maintenance_revision IS NULL) OR (resulting_maintenance_revision > expected_maintenance_revision)))) |
 | public.vehicle_operation | vm_operation_revisions | CHECK ((((expected_vehicle_revision IS NULL) OR (expected_vehicle_revision > 0)) AND (resulting_vehicle_revision > 0) AND ((resulting_maintenance_revision IS NULL) OR (resulting_maintenance_revision > 0)))) |
@@ -173,7 +173,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.maintenance | maintenance_maintenance_id_vehicle_id_school_id_idx | CREATE UNIQUE INDEX maintenance_maintenance_id_vehicle_id_school_id_idx ON public.maintenance USING btree (maintenance_id, vehicle_id, school_id) |
 | public.maintenance | maintenance_pkey | CREATE UNIQUE INDEX maintenance_pkey ON public.maintenance USING btree (maintenance_id) |
 | public.maintenance | maintenance_school_id_vehicle_id_status_idx | CREATE INDEX maintenance_school_id_vehicle_id_status_idx ON public.maintenance USING btree (school_id, vehicle_id, status) |
-| public.maintenance | vm_one_inprogress_per_vehicle | CREATE UNIQUE INDEX vm_one_inprogress_per_vehicle ON public.maintenance USING btree (vehicle_id, school_id) WHERE (status = 'InProgress'::vm_maintenance_status) |
+| public.maintenance | vm_one_inprogress_per_vehicle | CREATE UNIQUE INDEX vm_one_inprogress_per_vehicle ON public.maintenance USING btree (vehicle_id, school_id) WHERE (status = 'InProgress'::text) |
 | public.outbox_message | outbox_message_pkey | CREATE UNIQUE INDEX outbox_message_pkey ON public.outbox_message USING btree (message_id) |
 | public.outbox_message | vm_outbox_due | CREATE INDEX vm_outbox_due ON public.outbox_message USING btree (next_attempt_at, lease_until) WHERE (published_at IS NULL) |
 | public.vehicle | vehicle_pkey | CREATE UNIQUE INDEX vehicle_pkey ON public.vehicle USING btree (vehicle_id) |
@@ -195,13 +195,13 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | Schema / table | Enabled | Forced |
 |---|---|---|
 | public.__EFMigrationsHistory | False | False |
+| public.command_request | True | False |
+| public.maintenance | True | False |
+| public.outbox_message | True | False |
 | public.vehicle | True | False |
+| public.vehicle_operation | True | False |
+| public.vehicle_state_change_operation | True | False |
 | public.vehicle_supported_category | True | False |
 | public.vehicle_teacher_assignment | True | False |
-| public.maintenance | True | False |
-| public.vehicle_operation | True | False |
-| public.command_request | True | False |
-| public.vehicle_state_change_operation | True | False |
-| public.outbox_message | True | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

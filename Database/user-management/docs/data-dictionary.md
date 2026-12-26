@@ -20,7 +20,7 @@ Source model note: UserProfile root. Active/Inactive is global account-linked op
 | last_name | varchar(100) | NOT NULL; default none | Non-key attribute | Last name belonging to user_profile; set by the owning application command/source contract, constrained below. | Personal/contact |
 | email_address | varchar(254) | NULL; default none | Non-key attribute | Optional nonunique business contact, not Authentication login email. | Personal/contact |
 | phone_number | varchar(32) | NULL; default none | Non-key attribute | Optional contact; not identity proof. | Personal/contact |
-| status | um_user_status | NOT NULL; default Active | Non-key attribute | Global Active/Inactive admission, independent of school membership/security Enabled/Disabled. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default 'Active' | Non-key attribute | Global Active/Inactive admission, independent of school membership/security Enabled/Disabled. | Operational/configuration metadata; restricted if linked to a person |
 | revision | bigint | NOT NULL; default 1 | Non-key attribute | Positive version of this user_profile consistency basis; handlers use exact expected revision/CAS, not CHECK alone. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for user_profile; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | updated_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded updated instant for user_profile; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
@@ -129,14 +129,14 @@ Source model note: Local append-only outcome/idempotency record, not domain root
 | actor_service | varchar(120) | NULL; default none | Non-key attribute | Actor service belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | requesting_school_id | uuid | NULL; default none | Non-key attribute | Optional external authority context, not global profile ownership. Required for invitation-scoped role provisioning. | Scoped identifier; linkability/access control required |
 | authority_basis | varchar(250) | NOT NULL; default none | Non-key attribute | Restricted subject/permission/invitation reference; not bearer token or raw invitation. | Operational/configuration metadata; restricted if linked to a person |
-| channel | um_channel | NOT NULL; default none | Non-key attribute | Channel belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| channel | text | NOT NULL; default none | Non-key attribute | Channel belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | command_name | varchar(80) | NOT NULL; default none | Non-key attribute | Command name belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | target_kind | varchar(80) | NOT NULL; default none | Non-key attribute | Target kind belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | target_id | uuid | NOT NULL; default none | Non-key attribute | Stable identifier within profile_operation ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
 | expected_revision | bigint | NULL; default none | Non-key attribute | Exact retained expected_revision of referenced source/configuration; records provenance, not a permanent authorization permit. | Operational/configuration metadata; restricted if linked to a person |
 | resulting_revision | bigint | NULL; default none | Non-key attribute | Exact retained resulting_revision of referenced source/configuration; records provenance, not a permanent authorization permit. | Operational/configuration metadata; restricted if linked to a person |
 | request_fingerprint | varchar(64) | NOT NULL; default none | Non-key attribute | Request fingerprint belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
-| outcome | um_operation_outcome | NOT NULL; default none | Non-key attribute | Lifecycle/evaluation state of profile_operation; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| outcome | text | NOT NULL; default none | Non-key attribute | Lifecycle/evaluation state of profile_operation; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | outcome_code | varchar(80) | NOT NULL; default none | Non-key attribute | Outcome code belonging to profile_operation; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | recorded_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded recorded instant for profile_operation; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | reason | text | NULL; default none | Non-key attribute | Reason belonging to profile_operation; set by the owning application command/source contract, constrained below. | Restricted free text/document/payload; may contain personal data |
@@ -186,9 +186,11 @@ Runtime can select/insert rows and update only delivery fields. No automatic cle
 
 ## Enum vocabulary
 
-- `um_user_status`: Active, Inactive.
-- `um_operation_outcome`: Applied, Rejected.
-- `um_channel`: Web, MCP, Internal.
+- `user_profile.status`: Active, Inactive.
+- `profile_operation.outcome`: Applied, Rejected.
+- `profile_operation.channel`: Web, MCP, Internal.
+
+The three columns are text holding the C# name of the value, written by the application (`ddl/004-enums-as-text.sql`); there are no database enum types, and the database does not restrict the column to these values. The API returns the same names.
 
 Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
 

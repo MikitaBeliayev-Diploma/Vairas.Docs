@@ -141,9 +141,9 @@ def media(content, kinds=('application/json', 'application/problem+json')):
     return None
 
 
-def problem(status, path):
+def problem(status, path, codes):
     return {'type': 'about:blank', 'title': PROBLEM_TITLES.get(status, 'The operation could not be completed.'), 'status': int(status),
-            'code': PROBLEM_CODES.get(status, 'OPERATION_REJECTED'), 'correlationId': stable_uuid('correlation ' + path)}
+            'code': codes.get(status, 'OPERATION_REJECTED'), 'correlationId': stable_uuid('correlation ' + path)}
 
 
 def enrich(name, source):
@@ -155,6 +155,8 @@ def enrich(name, source):
     overrides_file = ROOT / 'tools' / 'examples' / f'{name}.yaml'
     overrides = yaml.safe_load(overrides_file.read_text(encoding='utf-8')) if overrides_file.exists() else {}
     counts = {'operations': 0, 'request': 0, 'success': 0, 'error': 0, 'curated': 0}
+    # A service that answers with one code per kind of refusal names the codes that differ from the common ones.
+    codes = {**PROBLEM_CODES, **{str(status): code for status, code in (meta.get('problemCodes') or {}).items()}}
     for path, item in document['paths'].items():
         for verb, op in item.items():
             if verb not in VERBS: continue
@@ -175,7 +177,7 @@ def enrich(name, source):
             status = next((s for s in ('409', '422', '404', '403', '400', '401') if s in responses), None)
             if status:
                 response = responses[status]; target = media(response.get('content'), ('application/problem+json', 'application/json'))
-                example = custom.get('error', {}).get('body') if custom.get('error', {}).get('status') == int(status) else problem(status, path)
+                example = custom.get('error', {}).get('body') if custom.get('error', {}).get('status') == int(status) else problem(status, path, codes)
                 if target is None:
                     response.setdefault('content', {})['application/problem+json'] = {'example': example}
                 else:

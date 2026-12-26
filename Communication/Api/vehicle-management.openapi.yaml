@@ -11,602 +11,6 @@ servers:
 - url: https://localhost:7400
   description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
 paths:
-  /internal/v1/vehicles/{vehicleId}/scheduling-eligibility:
-    get:
-      tags:
-      - InternalVehicles
-      summary: Return an exact resource snapshot and explicit durable gate capability to Scheduling.
-      operationId: getSchedulingVehicleEligibility
-      parameters:
-      - name: vehicleId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: branchId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: teacherId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: category
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/SchedulingVehicleSnapshot'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SchedulingVehicleSnapshot'
-              example:
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-                branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
-                category: B
-                revision: 1
-                eligible: true
-                gateSupported: true
-                validUntil: '2026-12-01T10:45:00Z'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/SchedulingVehicleSnapshot'
-        '400':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '401':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '403':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '404':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '409':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 0250c17e-6646-5df6-822d-fd4e8913cd95
-        '415':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '422':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '500':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '503':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-      security:
-      - workloadBearer: []
-  /internal/v1/vehicles/{vehicleId}/ownership:
-    get:
-      tags:
-      - InternalVehicles
-      summary: Verify tenant ownership before acquiring a durable Scheduling block.
-      operationId: getSchedulingVehicleOwnership
-      parameters:
-      - name: vehicleId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/VehicleOwnershipSnapshot'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/VehicleOwnershipSnapshot'
-              example:
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                revision: 1
-                gateSupported: true
-                validUntil: '2026-12-01T10:45:00Z'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/VehicleOwnershipSnapshot'
-        '400':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '401':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '403':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '404':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '409':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 44416258-ef7f-5f99-94ae-7651f64691fc
-        '415':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '422':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '500':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '503':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-      security:
-      - workloadBearer: []
-  /internal/v1/vehicles/{vehicleId}/eligibility:
-    get:
-      tags:
-      - InternalVehicles
-      summary: Check current status, category, exact teacher authority and branch; this is not a booking.
-      operationId: getVehicleEligibility
-      parameters:
-      - name: vehicleId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: branchId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: teacherId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: category
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/VehicleEligibilityResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/VehicleEligibilityResponse'
-              example:
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                eligible: true
-                vehicleStatus: Active
-                vehicleVersion: 1
-                reasons:
-                - Agreed with the learner.
-            text/json:
-              schema:
-                $ref: '#/components/schemas/VehicleEligibilityResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '401':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '403':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '404':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '409':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: ee47e005-2c9c-523d-9334-ae6285f2376a
-        '415':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '422':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '500':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '503':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-      security:
-      - workloadBearer: []
-  /api/v1/vehicles/{vehicleId}/state-change-operations:
-    post:
-      tags:
-      - VehicleOperations
-      summary: Persist a planned deactivation or activation Saga; accepted does not mean completed.
-      operationId: requestVehicleStateChange
-      parameters:
-      - name: vehicleId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        description: 8..128 printable ASCII characters, scoped by actor, school and command; changed payload conflicts.
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/StateChangeRequest'
-            example:
-              operationType: Deactivate
-              expectedVehicleRevision: 1
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/StateChangeRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/StateChangeRequest'
-        required: true
-      responses:
-        '202':
-          description: Accepted
-          headers:
-            Location:
-              description: Authoritative operation status URL
-              schema:
-                type: string
-            Retry-After:
-              description: Polling interval in seconds
-              schema:
-                type: integer
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-              example:
-                operationId: 18118013-b684-5539-8c48-36a3f33aba57
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                operationType: Deactivate
-                status: Pending
-                blockId: d5f7a085-a781-5556-a226-2ef473e5d4ec
-                resultVehicleStatus: Active
-                errorCode: EXAMPLE_CODE
-                createdAt: '2026-12-01T10:00:00Z'
-                updatedAt: '2026-12-01T10:00:00Z'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '401':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '403':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '404':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '409':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 24b5cb48-2604-5180-ab97-8d737825ae03
-        '415':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '422':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '500':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '503':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-      security:
-      - bearerAuth: []
-  /api/v1/vehicles/{vehicleId}/state-change-operations/{operationId}:
-    get:
-      tags:
-      - VehicleOperations
-      summary: Read the authoritative persisted state after acceptance or an uncertain client timeout.
-      operationId: getVehicleStateChangeOperation
-      parameters:
-      - name: vehicleId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: operationId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-              example:
-                operationId: 18118013-b684-5539-8c48-36a3f33aba57
-                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
-                operationType: Deactivate
-                status: Pending
-                blockId: d5f7a085-a781-5556-a226-2ef473e5d4ec
-                resultVehicleStatus: Active
-                errorCode: EXAMPLE_CODE
-                createdAt: '2026-12-01T10:00:00Z'
-                updatedAt: '2026-12-01T10:00:00Z'
-            text/json:
-              schema:
-                $ref: '#/components/schemas/StateChangeResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '401':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '403':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '404':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '409':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 4c972b74-6ee1-5c05-9429-2082139622af
-        '415':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '422':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '500':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-        '503':
-          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
-          content:
-            application/problem+json:
-              schema:
-                type: object
-      security:
-      - bearerAuth: []
   /api/v1/schools/{schoolId}/vehicles:
     get:
       tags:
@@ -701,7 +105,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 760ed183-75b3-5bd3-a9ae-f1280abfac59
         '415':
           description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
@@ -854,7 +258,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 760ed183-75b3-5bd3-a9ae-f1280abfac59
         '415':
           description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
@@ -966,7 +370,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: a2ef1f23-a372-586c-a964-01bfb42075fc
         '415':
           description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
@@ -1106,7 +510,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: a2ef1f23-a372-586c-a964-01bfb42075fc
         '415':
           description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
@@ -1243,7 +647,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 7d637178-7ab8-5bb2-aff3-6dcb96511b76
         '415':
           description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
@@ -1380,7 +784,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: ddd380f4-e857-5293-91ec-c346ba4b7932
         '415':
           description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
@@ -1408,6 +812,602 @@ paths:
                 type: object
       security:
       - bearerAuth: []
+  /api/v1/vehicles/{vehicleId}/state-change-operations:
+    post:
+      tags:
+      - VehicleOperations
+      summary: Persist a planned deactivation or activation Saga; accepted does not mean completed.
+      operationId: requestVehicleStateChange
+      parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        description: 8..128 printable ASCII characters, scoped by actor, school and command; changed payload conflicts.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StateChangeRequest'
+            example:
+              operationType: Deactivate
+              expectedVehicleRevision: 1
+              reason: Agreed with the learner.
+          text/json:
+            schema:
+              $ref: '#/components/schemas/StateChangeRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/StateChangeRequest'
+        required: true
+      responses:
+        '202':
+          description: Accepted
+          headers:
+            Location:
+              description: Authoritative operation status URL
+              schema:
+                type: string
+            Retry-After:
+              description: Polling interval in seconds
+              schema:
+                type: integer
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
+                operationType: Deactivate
+                status: Pending
+                blockId: d5f7a085-a781-5556-a226-2ef473e5d4ec
+                resultVehicleStatus: Active
+                errorCode: EXAMPLE_CODE
+                createdAt: '2026-12-01T10:00:00Z'
+                updatedAt: '2026-12-01T10:00:00Z'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 24b5cb48-2604-5180-ab97-8d737825ae03
+        '415':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '422':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /api/v1/vehicles/{vehicleId}/state-change-operations/{operationId}:
+    get:
+      tags:
+      - VehicleOperations
+      summary: Read the authoritative persisted state after acceptance or an uncertain client timeout.
+      operationId: getVehicleStateChangeOperation
+      parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: operationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+              example:
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
+                operationType: Deactivate
+                status: Pending
+                blockId: d5f7a085-a781-5556-a226-2ef473e5d4ec
+                resultVehicleStatus: Active
+                errorCode: EXAMPLE_CODE
+                createdAt: '2026-12-01T10:00:00Z'
+                updatedAt: '2026-12-01T10:00:00Z'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/StateChangeResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 4c972b74-6ee1-5c05-9429-2082139622af
+        '415':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '422':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - bearerAuth: []
+  /internal/v1/vehicles/{vehicleId}/scheduling-eligibility:
+    get:
+      tags:
+      - InternalVehicles
+      summary: Return an exact resource snapshot and explicit durable gate capability to Scheduling.
+      operationId: getSchedulingVehicleEligibility
+      parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: branchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teacherId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: category
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/SchedulingVehicleSnapshotResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchedulingVehicleSnapshotResponse'
+              example:
+                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                branchId: 0a692b5f-9910-5cba-961c-b30241b023e8
+                category: B
+                revision: 1
+                eligible: true
+                gateSupported: true
+                validUntil: '2026-12-01T10:45:00Z'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/SchedulingVehicleSnapshotResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 0250c17e-6646-5df6-822d-fd4e8913cd95
+        '415':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '422':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - workloadBearer: []
+  /internal/v1/vehicles/{vehicleId}/ownership:
+    get:
+      tags:
+      - InternalVehicles
+      summary: Verify tenant ownership before acquiring a durable Scheduling block.
+      operationId: getSchedulingVehicleOwnership
+      parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/VehicleOwnershipSnapshotResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleOwnershipSnapshotResponse'
+              example:
+                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                revision: 1
+                gateSupported: true
+                validUntil: '2026-12-01T10:45:00Z'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/VehicleOwnershipSnapshotResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 44416258-ef7f-5f99-94ae-7651f64691fc
+        '415':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '422':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - workloadBearer: []
+  /internal/v1/vehicles/{vehicleId}/eligibility:
+    get:
+      tags:
+      - InternalVehicles
+      summary: Check current status, category, exact teacher authority and branch; this is not a booking.
+      operationId: getVehicleEligibility
+      parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: branchId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: teacherId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: category
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/VehicleEligibilityResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleEligibilityResponse'
+              example:
+                vehicleId: 61a4e744-0093-5bd9-87d7-d1e18b9592f0
+                eligible: true
+                vehicleStatus: Active
+                vehicleVersion: 1
+                reasons:
+                - Agreed with the learner.
+            text/json:
+              schema:
+                $ref: '#/components/schemas/VehicleEligibilityResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '401':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '403':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '404':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '409':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: ee47e005-2c9c-523d-9334-ae6285f2376a
+        '415':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '422':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '500':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+        '503':
+          description: ProblemDetails with stable code and correlationId; credentials and foreign resource details are concealed.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+      security:
+      - workloadBearer: []
 components:
   schemas:
     CreateVehicleRequest:
@@ -1506,7 +1506,7 @@ components:
       - Completed
       - Rejected
       - NeedsRecovery
-    SchedulingVehicleSnapshot:
+    SchedulingVehicleSnapshotResponse:
       required:
       - vehicleId
       - schoolId
@@ -1710,7 +1710,7 @@ components:
           - string
           format: uuid
       description: Bounded vehicle page with an exclusive UUID cursor.
-    VehicleOwnershipSnapshot:
+    VehicleOwnershipSnapshotResponse:
       required:
       - vehicleId
       - schoolId

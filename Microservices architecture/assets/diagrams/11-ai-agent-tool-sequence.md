@@ -50,7 +50,7 @@ sequenceDiagram
 
     opt Preview cannot be executed
         Web->>Chat: Execution after expiry, or with another fingerprint
-        Chat-->>Web: 409 PREVIEW_NOT_EXECUTABLE (expired) or CONFIRMATION_MISMATCH (other fingerprint), no call to the owner
+        Chat-->>Web: 409 RESOURCE_CONFLICT, the reason in the title (expired, or another fingerprint), no call to the owner
     end
 
     Note over Chat: Every prepared change is in the school audit — requester, channel, digest, confirmer, outcome
@@ -58,6 +58,6 @@ sequenceDiagram
 
 Execution of confirmed actions is switched by `ConfirmedLessonActionsEnabled` in Authentication, Chat, MCP and Scheduling (default on; Authentication also needs `Delegation:Enabled`, default off). Chat's switch answers 503 `LESSON_ACTIONS_DISABLED`; a switch turned off further down makes the execution fail there, and Chat records the outcome as `Unknown` for recovery. After an ambiguous outcome Chat asks Scheduling for the result of the operation through the server-side tool `resolve_lesson_action`.
 
-Code: `ChatService.Run.cs` (run and tool loop), `ChatService.Confirmation.cs` (preview and approval), `ChatService.LessonExecutionService.cs` (execution and recovery), `McpOwners.cs` (owner calls). The same flow is checked end to end by the local scenarios (US-018, US-019, US-020).
+Code: `MessageService.cs` and `AssistantRunProcessor.cs` (run and tool loop), `ActionPreviewService.cs` (preview and approval), `LessonExecutionService.cs` (execution and recovery), `ChatOwners.cs` (owner calls). The same flow is checked end to end by the local scenarios (US-018, US-019, US-020).
 
 [Back to architecture overview](../../README.md)

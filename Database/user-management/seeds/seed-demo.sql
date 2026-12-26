@@ -14,7 +14,7 @@ BEGIN
   INSERT INTO user_profile(user_id,identity_id,first_name,last_name,email_address,phone_number,status,revision,created_at,updated_at)
    VALUES(u,ident,'Synthetic',CASE n WHEN 1 THEN 'Demo A' ELSE 'Demo B' END,
      CASE n WHEN 1 THEN 'student.a@example.invalid' ELSE NULL END,NULL,
-     CASE n WHEN 1 THEN 'Active'::um_user_status ELSE 'Inactive'::um_user_status END,1,'2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')
+     CASE n WHEN 1 THEN 'Active' ELSE 'Inactive' END,1,'2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')
    ON CONFLICT DO NOTHING;
   INSERT INTO student_profile(student_id,user_id,created_at)
    VALUES(('40000000-0000-0000-0000-'||suffix)::uuid,u,'2026-01-01T00:00:00Z') ON CONFLICT DO NOTHING;

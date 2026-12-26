@@ -6,7 +6,7 @@ The [Mermaid diagram](../schema/database-erd.md) shows keys/FKs and representati
 
 Physical count after both DDL files: 6 tables, 51 columns and 3 local FK declarations: 5 domain tables/37 columns plus the technical outbox/14 columns. EF migration history is additional framework metadata, not a domain aggregate.
 
-Implementation adds a sixth technical table, `outbox_message` (14 columns), independently of the five domain tables. Its DDL is `../ddl/002-outbox.sql`; EF migration history is also technical. Only deactivation emits `UserDeactivated`; the profile mutation, outcome and outbox row commit atomically. See the backend README for leases, retries and configuration.
+Implementation adds a sixth technical table, `outbox_message` (14 columns), independently of the five domain tables. Its DDL is `../ddl/002-outbox.sql`; `../ddl/003-lowercase-enum-labels.sql` and `../ddl/004-enums-as-text.sql` replace the three enum types by text columns holding the C# names of the values; EF migration history is also technical. Only deactivation emits `UserDeactivated`; the profile mutation, outcome and outbox row commit atomically. See the backend README for leases, retries and configuration.
 
 ## Relationships and optionality
 
@@ -33,7 +33,7 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - profile_operation.um_accountable_actor: `CHECK (((actor_user_id IS NOT NULL) OR ((actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0))))`.
 - profile_operation.um_confirmation_pair: `CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL)))`.
 - profile_operation.um_expected_revision: `CHECK (((expected_revision IS NULL) OR (expected_revision > 0)))`.
-- profile_operation.um_mcp_write_confirmation: `CHECK (((channel <> 'MCP'::um_channel) OR (outcome <> 'Applied'::um_operation_outcome) OR (confirmation_id IS NOT NULL)))`.
+- profile_operation.um_mcp_write_confirmation: `CHECK (((channel <> 'MCP'::text) OR (outcome <> 'Applied'::text) OR (confirmation_id IS NOT NULL)))`.
 - profile_operation.um_operation_basis: `CHECK (((length((request_fingerprint)::text) = 64) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM target_kind)) > 0) AND (length(TRIM(BOTH FROM outcome_code)) > 0)))`.
 - profile_operation.um_result_revision: `CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0)))`.
 - student_profile.student_profile_pkey: `PRIMARY KEY (student_id)`.

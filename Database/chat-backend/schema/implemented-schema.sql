@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict otUm9rctZVD4ak48fmu3Vd87I4NeHMAO8EmgwIabbHXHhcdW8bFVxsGMuBOhh1e
+\restrict C5ofeqPzK1D6TlfzvpZPoOgPxAHllofJDqNgB6DRizBoX1aaSlddlB33ylfMhPL
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -23,69 +23,14 @@ SET row_security = off;
 -- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
+CREATE SCHEMA public;
 
 
 --
--- Name: conversation_status; Type: TYPE; Schema: public; Owner: -
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
 --
 
-CREATE TYPE public.conversation_status AS ENUM (
-    'Open',
-    'Archived'
-);
-
-
---
--- Name: invocation_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.invocation_status AS ENUM (
-    'Prepared',
-    'AwaitingConfirmation',
-    'Confirmed',
-    'Executing',
-    'Succeeded',
-    'Rejected',
-    'Failed',
-    'Unknown',
-    'Expired',
-    'Cancelled'
-);
-
-
---
--- Name: message_role; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.message_role AS ENUM (
-    'User',
-    'Assistant'
-);
-
-
---
--- Name: run_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.run_status AS ENUM (
-    'Queued',
-    'Running',
-    'AwaitingConfirmation',
-    'Completed',
-    'Failed',
-    'Cancelled'
-);
-
-
---
--- Name: tool_effect; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.tool_effect AS ENUM (
-    'Read',
-    'Write'
-);
+COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 --
@@ -118,12 +63,12 @@ CREATE FUNCTION public.ai_confirmation_final() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND id=NEW.invocation_id AND status='AwaitingConfirmation') THEN
-       RAISE EXCEPTION 'confirmation and status transition must commit together';
-     END IF;
-     RETURN NULL;
-    END $$;
+BEGIN
+ IF EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND id=NEW.invocation_id AND status='AwaitingConfirmation') THEN
+   RAISE EXCEPTION 'confirmation and status transition must commit together';
+ END IF;
+ RETURN NULL;
+END $$;
 
 
 --
@@ -202,8 +147,8 @@ BEGIN
    IF NOT FOUND THEN RAISE EXCEPTION 'run missing'; END IF;
    IF TG_OP='INSERT' THEN
      IF c.status<>'Open' OR r.status<>'Running' OR NEW.revision<>1 OR NEW.started_at IS NOT NULL OR
-       (NEW.effect='Read' AND NEW.status<>'Prepared') OR (NEW.effect='Write' AND NEW.status<>'AwaitingConfirmation') THEN RAISE EXCEPTION 'new invocation shape'; END IF;
-     IF NEW.effect='Write' AND (EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND run_id=NEW.run_id AND effect='Write') OR
+       (NEW.effect='Read' AND NEW.status<>'Prepared') OR (NEW.effect='Write' AND NEW.status NOT IN ('AwaitingConfirmation','Rejected')) OR (NEW.status='Rejected' AND NEW.error_code IS NULL) THEN RAISE EXCEPTION 'new invocation shape'; END IF;
+     IF NEW.effect='Write' AND (EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND run_id=NEW.run_id AND effect='Write' AND status<>'Rejected' AND NEW.status<>'Rejected') OR
        EXISTS(SELECT 1 FROM tool_invocation WHERE school_id=NEW.school_id AND conversation_id=NEW.conversation_id AND effect='Write' AND status IN ('Executing','Unknown'))) THEN RAISE EXCEPTION 'write admission blocked'; END IF;
    ELSE
      IF (to_jsonb(NEW)-ARRAY['status','revision','result_reference','result_summary','error_code','started_at','finished_at','recovery_after']) IS DISTINCT FROM
@@ -233,6 +178,20 @@ END $$;
 
 
 --
+-- Name: chat_archive_key_used(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.chat_archive_key_used(request_user uuid, request_key uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('archive:'||request_user::text||':'||request_key::text,0));
+ RETURN EXISTS(SELECT 1 FROM public.conversation WHERE owner_user_id=request_user AND archive_request_id=request_key);
+END $$;
+
+
+--
 -- Name: chat_audit(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -251,6 +210,30 @@ $$;
 
 
 --
+-- Name: chat_audit_page(uuid, integer, timestamp with time zone, uuid, text, text, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.chat_audit_page(request_school uuid, request_limit integer, request_before timestamp with time zone, request_before_operation uuid, request_outcome text, request_tool text, request_operation uuid) RETURNS TABLE(operation_id uuid, tool text, outcome text, recorded_at timestamp with time zone, actor_user_id uuid, channel text, request_digest text, requested_at timestamp with time zone, confirmed_by_user_id uuid, confirmed_at timestamp with time zone, error_code text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+ SELECT i.operation_id,i.tool_name::text,i.status::text,COALESCE(c.confirmed_at,i.created_at),v.owner_user_id,'MCP'::text,i.action_digest::text,
+        i.created_at,c.confirmed_by_user_id,c.confirmed_at,i.error_code::text
+ FROM public.tool_invocation i
+ JOIN public.conversation v ON (v.school_id,v.id)=(i.school_id,i.conversation_id)
+ LEFT JOIN public.action_confirmation c ON (c.school_id,c.conversation_id,c.invocation_id)=(i.school_id,i.conversation_id,i.id)
+ WHERE i.school_id=request_school AND i.effect='Write'
+   AND (request_before IS NULL
+        OR i.created_at<request_before
+        OR (request_before_operation IS NOT NULL AND i.created_at=request_before AND i.operation_id<request_before_operation))
+   AND (request_outcome IS NULL OR i.status::text=request_outcome)
+   AND (request_tool IS NULL OR i.tool_name::text=request_tool)
+   AND (request_operation IS NULL OR i.operation_id=request_operation)
+ ORDER BY i.created_at DESC,i.operation_id DESC LIMIT greatest(0,least(request_limit,100))
+$$;
+
+
+--
 -- Name: chat_confirmation(uuid, uuid, uuid, uuid, uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -258,14 +241,28 @@ CREATE FUNCTION public.chat_confirmation(request_school uuid, request_conversati
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$
-     SELECT a.confirmed_at,i.expires_at FROM public.action_confirmation a
-     JOIN public.tool_invocation i ON (i.school_id,i.conversation_id,i.id)=(a.school_id,a.conversation_id,a.invocation_id)
-     JOIN public.conversation c ON (c.school_id,c.id)=(i.school_id,i.conversation_id)
-     WHERE (i.school_id,i.conversation_id,i.id)=(request_school,request_conversation,request_invocation)
-     AND c.status='Open' AND i.status='Confirmed' AND i.expires_at>clock_timestamp()
-     AND i.operation_id=request_operation AND i.action_digest=request_digest AND a.confirmed_digest=i.action_digest AND a.confirmed_by_user_id=c.owner_user_id
-     AND i.preview->>'actorIdentityId'=request_identity::text
-    $$;
+ SELECT a.confirmed_at,i.expires_at FROM public.action_confirmation a
+ JOIN public.tool_invocation i ON (i.school_id,i.conversation_id,i.id)=(a.school_id,a.conversation_id,a.invocation_id)
+ JOIN public.conversation c ON (c.school_id,c.id)=(i.school_id,i.conversation_id)
+ WHERE (i.school_id,i.conversation_id,i.id)=(request_school,request_conversation,request_invocation)
+ AND c.status='Open' AND i.status='Confirmed' AND i.expires_at>clock_timestamp()
+ AND i.operation_id=request_operation AND i.action_digest=request_digest AND a.confirmed_digest=i.action_digest AND a.confirmed_by_user_id=c.owner_user_id
+ AND i.preview->>'actorIdentityId'=request_identity::text
+$$;
+
+
+--
+-- Name: chat_creation_key_used(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.chat_creation_key_used(request_user uuid, request_key uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('creation:'||request_user::text||':'||request_key::text,0));
+ RETURN EXISTS(SELECT 1 FROM public.conversation WHERE owner_user_id=request_user AND creation_request_id=request_key);
+END $$;
 
 
 --
@@ -411,7 +408,7 @@ CREATE TABLE public.assistant_run (
     attempt_no integer NOT NULL,
     model_deployment_id uuid NOT NULL,
     prompt_version character varying(100) NOT NULL,
-    status public.run_status NOT NULL,
+    status text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     input_tokens bigint,
     output_tokens bigint,
@@ -424,9 +421,9 @@ CREATE TABLE public.assistant_run (
     CONSTRAINT assistant_run_check CHECK ((isfinite(deadline_at) AND (deadline_at > created_at))),
     CONSTRAINT assistant_run_execution_profile_check CHECK (((execution_profile)::text = ANY ((ARRAY['PreviewOnlyV1'::character varying, 'ConfirmedLessonActionsV1'::character varying])::text[]))),
     CONSTRAINT run_counters_positive CHECK (((attempt_no > 0) AND (revision > 0))),
-    CONSTRAINT run_finished_shape CHECK (((status = ANY (ARRAY['Completed'::public.run_status, 'Failed'::public.run_status, 'Cancelled'::public.run_status])) = (finished_at IS NOT NULL))),
+    CONSTRAINT run_finished_shape CHECK (((status = ANY (ARRAY['Completed'::text, 'Failed'::text, 'Cancelled'::text])) = (finished_at IS NOT NULL))),
     CONSTRAINT run_finite_time CHECK ((isfinite(created_at) AND ((started_at IS NULL) OR isfinite(started_at)) AND ((finished_at IS NULL) OR isfinite(finished_at)))),
-    CONSTRAINT run_response_shape CHECK (((status = 'Completed'::public.run_status) = (response_message_id IS NOT NULL))),
+    CONSTRAINT run_response_shape CHECK (((status = 'Completed'::text) = (response_message_id IS NOT NULL))),
     CONSTRAINT run_time_order CHECK ((((started_at IS NULL) OR (started_at >= created_at)) AND ((finished_at IS NULL) OR (finished_at >= COALESCE(started_at, created_at))))),
     CONSTRAINT run_usage_nonnegative CHECK ((((input_tokens IS NULL) OR (input_tokens >= 0)) AND ((output_tokens IS NULL) OR (output_tokens >= 0))))
 );
@@ -462,12 +459,13 @@ CREATE TABLE public.chat_message (
     conversation_id uuid NOT NULL,
     id uuid NOT NULL,
     sequence_no bigint NOT NULL,
-    role public.message_role NOT NULL,
+    role text NOT NULL,
     content text NOT NULL,
     client_request_id uuid,
     created_at timestamp with time zone NOT NULL,
     CONSTRAINT message_finite_time CHECK (isfinite(created_at)),
-    CONSTRAINT message_request_role CHECK (((role = 'User'::public.message_role) = (client_request_id IS NOT NULL))),
+    CONSTRAINT message_request_role CHECK (((role = 'User'::text) = (client_request_id IS NOT NULL))),
+    CONSTRAINT message_role_known CHECK ((role = ANY (ARRAY['User'::text, 'Assistant'::text]))),
     CONSTRAINT message_sequence_positive CHECK ((sequence_no > 0))
 );
 
@@ -502,7 +500,7 @@ CREATE TABLE public.conversation (
     id uuid NOT NULL,
     owner_user_id uuid NOT NULL,
     title character varying(200),
-    status public.conversation_status NOT NULL,
+    status text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     archived_at timestamp with time zone,
@@ -512,8 +510,8 @@ CREATE TABLE public.conversation (
     archive_request_id uuid,
     execution_profile character varying(32) DEFAULT 'PreviewOnlyV1'::character varying NOT NULL,
     CONSTRAINT conversation_access_stamp_check CHECK (((access_stamp)::text ~ '^[0-9a-f]{64}$'::text)),
-    CONSTRAINT conversation_archive_request_ck CHECK ((((archive_request_id IS NULL) AND (archive_expected_revision IS NULL)) OR ((archive_request_id IS NOT NULL) AND (archive_expected_revision IS NOT NULL) AND (archive_expected_revision > 0) AND (status = 'Archived'::public.conversation_status)))),
-    CONSTRAINT conversation_archive_shape CHECK (((status = 'Archived'::public.conversation_status) = (archived_at IS NOT NULL))),
+    CONSTRAINT conversation_archive_request_ck CHECK ((((archive_request_id IS NULL) AND (archive_expected_revision IS NULL)) OR ((archive_request_id IS NOT NULL) AND (archive_expected_revision IS NOT NULL) AND (archive_expected_revision > 0) AND (status = 'Archived'::text)))),
+    CONSTRAINT conversation_archive_shape CHECK (((status = 'Archived'::text) = (archived_at IS NOT NULL))),
     CONSTRAINT conversation_execution_profile_check CHECK (((execution_profile)::text = ANY ((ARRAY['PreviewOnlyV1'::character varying, 'ConfirmedLessonActionsV1'::character varying])::text[]))),
     CONSTRAINT conversation_finite_time CHECK ((isfinite(created_at) AND ((archived_at IS NULL) OR isfinite(archived_at)))),
     CONSTRAINT conversation_revision_positive CHECK ((revision > 0)),
@@ -547,7 +545,7 @@ CREATE TABLE public.tool_invocation (
     sequence_no integer NOT NULL,
     tool_name character varying(120) NOT NULL,
     tool_contract_version character varying(80) NOT NULL,
-    effect public.tool_effect NOT NULL,
+    effect text NOT NULL,
     target_context character varying(80) NOT NULL,
     canonical_arguments jsonb NOT NULL,
     preview jsonb,
@@ -555,7 +553,7 @@ CREATE TABLE public.tool_invocation (
     action_digest character(64),
     expires_at timestamp with time zone,
     operation_id uuid NOT NULL,
-    status public.invocation_status NOT NULL,
+    status text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     result_reference character varying(240),
     result_summary jsonb,
@@ -565,9 +563,9 @@ CREATE TABLE public.tool_invocation (
     finished_at timestamp with time zone,
     recovery_after timestamp with time zone,
     CONSTRAINT invocation_counters_positive CHECK (((sequence_no > 0) AND (revision > 0))),
-    CONSTRAINT invocation_effect_shape CHECK ((((effect = 'Write'::public.tool_effect) AND (preview IS NOT NULL) AND (expected_source_revisions IS NOT NULL) AND (action_digest IS NOT NULL) AND (action_digest ~ '^[0-9a-f]{64}$'::text) AND (expires_at IS NOT NULL) AND (expires_at > created_at)) OR ((effect = 'Read'::public.tool_effect) AND (preview IS NULL) AND (action_digest IS NULL) AND (expires_at IS NULL)))),
-    CONSTRAINT invocation_effect_status CHECK ((((effect = 'Read'::public.tool_effect) AND (status <> ALL (ARRAY['AwaitingConfirmation'::public.invocation_status, 'Confirmed'::public.invocation_status, 'Expired'::public.invocation_status]))) OR ((effect = 'Write'::public.tool_effect) AND (status <> 'Prepared'::public.invocation_status)))),
-    CONSTRAINT invocation_finished_shape CHECK (((status = ANY (ARRAY['Succeeded'::public.invocation_status, 'Rejected'::public.invocation_status, 'Failed'::public.invocation_status, 'Expired'::public.invocation_status, 'Cancelled'::public.invocation_status])) = (finished_at IS NOT NULL))),
+    CONSTRAINT invocation_effect_shape CHECK ((((effect = 'Write'::text) AND (preview IS NOT NULL) AND (expected_source_revisions IS NOT NULL) AND (action_digest IS NOT NULL) AND (action_digest ~ '^[0-9a-f]{64}$'::text) AND (expires_at IS NOT NULL) AND (expires_at > created_at)) OR ((effect = 'Read'::text) AND (preview IS NULL) AND (action_digest IS NULL) AND (expires_at IS NULL)))),
+    CONSTRAINT invocation_effect_status CHECK ((((effect = 'Read'::text) AND (status <> ALL (ARRAY['AwaitingConfirmation'::text, 'Confirmed'::text, 'Expired'::text]))) OR ((effect = 'Write'::text) AND (status <> 'Prepared'::text)))),
+    CONSTRAINT invocation_finished_shape CHECK (((status = ANY (ARRAY['Succeeded'::text, 'Rejected'::text, 'Failed'::text, 'Expired'::text, 'Cancelled'::text])) = (finished_at IS NOT NULL))),
     CONSTRAINT invocation_finite_time CHECK ((isfinite(created_at) AND ((started_at IS NULL) OR isfinite(started_at)) AND ((finished_at IS NULL) OR isfinite(finished_at)) AND ((expires_at IS NULL) OR isfinite(expires_at)))),
     CONSTRAINT invocation_time_order CHECK ((((started_at IS NULL) OR (started_at >= created_at)) AND ((finished_at IS NULL) OR (finished_at >= COALESCE(started_at, created_at)))))
 );
@@ -745,21 +743,21 @@ CREATE UNIQUE INDEX invocation_public_id ON public.tool_invocation USING btree (
 -- Name: one_active_preview; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX one_active_preview ON public.tool_invocation USING btree (school_id, conversation_id) WHERE ((effect = 'Write'::public.tool_effect) AND (status = ANY (ARRAY['AwaitingConfirmation'::public.invocation_status, 'Confirmed'::public.invocation_status])));
+CREATE UNIQUE INDEX one_active_preview ON public.tool_invocation USING btree (school_id, conversation_id) WHERE ((effect = 'Write'::text) AND (status = ANY (ARRAY['AwaitingConfirmation'::text, 'Confirmed'::text])));
 
 
 --
 -- Name: one_active_run; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX one_active_run ON public.assistant_run USING btree (school_id, conversation_id) WHERE (status = ANY (ARRAY['Queued'::public.run_status, 'Running'::public.run_status, 'AwaitingConfirmation'::public.run_status]));
+CREATE UNIQUE INDEX one_active_run ON public.assistant_run USING btree (school_id, conversation_id) WHERE (status = ANY (ARRAY['Queued'::text, 'Running'::text, 'AwaitingConfirmation'::text]));
 
 
 --
 -- Name: pending_lesson_recovery; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX pending_lesson_recovery ON public.tool_invocation USING btree (recovery_after, started_at) WHERE ((effect = 'Write'::public.tool_effect) AND (status = ANY (ARRAY['Executing'::public.invocation_status, 'Unknown'::public.invocation_status])));
+CREATE INDEX pending_lesson_recovery ON public.tool_invocation USING btree (recovery_after, started_at) WHERE ((effect = 'Write'::text) AND (status = ANY (ARRAY['Executing'::text, 'Unknown'::text])));
 
 
 --
@@ -973,5 +971,5 @@ ALTER TABLE public.tool_invocation ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict otUm9rctZVD4ak48fmu3Vd87I4NeHMAO8EmgwIabbHXHhcdW8bFVxsGMuBOhh1e
+\unrestrict C5ofeqPzK1D6TlfzvpZPoOgPxAHllofJDqNgB6DRizBoX1aaSlddlB33ylfMhPL
 

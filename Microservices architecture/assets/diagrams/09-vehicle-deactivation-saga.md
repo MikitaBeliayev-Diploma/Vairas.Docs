@@ -17,7 +17,7 @@ Vehicle Management coordinates a vehicle deactivation or reactivation with a Sch
 
 Before blocking, Scheduling asks Vehicle Management to confirm the vehicle's ownership; each step first reads the outcome by operation and only then sends the command. The Scheduling steps need `Scheduling:Enabled` in Vehicle Management and `VehicleDeactivated` is published only with `Workers:OutboxEnabled`; both are off in the service's settings and on in the local stack.
 
-Implementation: `Vairas.VehicleManagement.Business/StateChangeProcessor.cs`, `Vairas.Scheduling.Business/GateService.cs`. Contract: [ADR-007](../../../Communication/Api/docs/ADR-007-saga-rest-contracts.md).
+Implementation: `Vairas.VehicleManagement.Business/Services/StateChangeProcessor.cs`, `Vairas.Scheduling.Business/GateService.cs`. Contract: [ADR-007](../../../Communication/Api/docs/ADR-007-saga-rest-contracts.md).
 
 ## Diagram
 

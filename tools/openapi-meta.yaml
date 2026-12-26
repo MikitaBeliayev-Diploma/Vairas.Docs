@@ -15,6 +15,8 @@ services:
     export: Vairas.Authentication/api/authentication.openapi.json
     port: 7100
     title: Authentication
+    problemCodes:
+      '409': OPERATION_CONFLICT
     tags:
       Authentication: Registration, sign-in, token refresh, sign-out and e-mail challenges for people.
       Identity: OpenID Connect discovery, signing keys and tokens for workloads, including delegated token exchange.
@@ -23,6 +25,8 @@ services:
     export: Vairas.UserManagement/api/user-management.openapi.json
     port: 7001
     title: User Management
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       Profiles: The signed-in person's global profile and their student, teacher or administrator role profiles.
       InternalProfiles: Workload reads of user status, contact and role bindings, deactivation and administrator bootstrap.
@@ -57,6 +61,8 @@ services:
     export: Vairas.VehicleManagement/api/vehicle-management.openapi.json
     port: 7400
     title: Vehicle Management
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       Vehicles: Training vehicles of a school, their licence categories and assigned instructors.
       VehicleOperations: Deactivation and reactivation of a vehicle as a durable operation coordinated with Scheduling.
@@ -73,18 +79,29 @@ services:
     export: Vairas.Notifications/api/notifications.openapi.json
     port: 7600
     title: Notifications
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       Notifications: Notification templates of a school and the delivery state of individual notifications.
   document-management:
     export: Vairas.DocumentManagement/api/document-management.openapi.json
     port: 7700
     title: Document Management
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
-      Documents: Document templates, generated journals, completion reports and contracts, their review, publication and download.
+      DocumentTemplates: School-owned document templates and their versions - creation, renaming, activation and archiving.
+      DocumentFiles: Upload of a template or a signed copy and the result of its malware scan.
+      DocumentGeneration: Requests to generate a contract, a practical journal or a completion report, and the progress of the job.
+      TrainingContracts: Generated training contracts, their signed copies, cancellation and history.
+      TrainingDocuments: Journals and completion reports - their versions, review, publication, selection, withdrawal and history.
+      DocumentDownloads: Short-lived download links and the delivery of the file.
   chat:
     export: Vairas.ChatBackend/api/chat.openapi.json
     port: 7800
     title: Chat Backend
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       chat: Conversations with the assistant, prepared change previews, their explicit confirmation and the school audit.
       chat-internal: Evidence of a recorded confirmation, read by workloads.

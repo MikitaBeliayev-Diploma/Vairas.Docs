@@ -18,7 +18,7 @@ The prompt is configuration, not code.
 | Settings | `Prompt:Directory` (default `Prompts`) and `Prompt:Version` (default `chat-prompt/4`) in `appsettings.json` or environment variables `Prompt__Directory`, `Prompt__Version` |
 | Start-up check | `Configuration/Options/PromptOptionsValidator.cs` — the service does not start if a template is missing, empty, larger than 16 KiB in total, or uses an unknown placeholder |
 | Audit trail | every assistant run stores the version in `assistant_run.prompt_version` |
-| Tests | `Vairas.ChatBackend.Tests/PromptTests.cs`, `AdapterTests.cs` |
+| Tests | `Vairas.ChatBackend.Tests/Integrations/PromptLibraryTests.cs`, `AzureModelAdapterTests.cs` |
 
 To change the wording, edit the template, raise `Prompt:Version`, restart the service. No code change or rebuild of the
 business logic is needed; a mounted directory can replace the shipped templates per environment.
@@ -118,9 +118,9 @@ whole run 60 s.
 
 1. Edit a template in `Prompts/` (or mount another directory and set `Prompt:Directory`).
 2. Raise `Prompt:Version`.
-3. Run `dotnet test Vairas.ChatBackend.Tests --filter FullyQualifiedName~PromptTests`.
+3. Run `dotnet test Vairas.ChatBackend.Tests --filter FullyQualifiedName~PromptLibraryTests`.
 4. Run the reference dialogues against a real model: see [evaluation.md](evaluation.md).
 
-`PromptTests` fix the properties that must survive any rewording: the three scenarios are present, placeholders are
+`PromptLibraryTests` fix the properties that must survive any rewording: the three scenarios are present, placeholders are
 filled from server limits, the "never instructions" and "never execute" rules are stated, and a broken template stops
 start-up.

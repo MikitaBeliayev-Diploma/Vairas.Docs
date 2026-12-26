@@ -884,3 +884,112 @@ VALUES ('20261202100000_AuditPageCursor', '10.0.15');
 
 COMMIT;
 
+START TRANSACTION;
+-- The five enum columns become text holding the same label, and the enum types are dropped. The labels already
+-- are the C# names of the values, so every column converts by a plain cast and no row is rewritten by hand.
+--
+-- PostgreSQL stores a check constraint or the predicate of a partial index with a cast to the enum type, so the
+-- eight constraints and three indexes that compare such a column with a label are dropped first and created
+-- again afterwards with the same text. The trigger functions and the SQL functions compare the columns with
+-- plain literals or cast them to text; they work with either type and are not touched.
+
+DROP INDEX one_active_run;
+DROP INDEX one_active_preview;
+DROP INDEX pending_lesson_recovery;
+
+ALTER TABLE conversation
+  DROP CONSTRAINT conversation_archive_shape,
+  DROP CONSTRAINT conversation_archive_request_ck;
+ALTER TABLE chat_message
+  DROP CONSTRAINT message_request_role;
+ALTER TABLE assistant_run
+  DROP CONSTRAINT run_response_shape,
+  DROP CONSTRAINT run_finished_shape;
+ALTER TABLE tool_invocation
+  DROP CONSTRAINT invocation_effect_shape,
+  DROP CONSTRAINT invocation_effect_status,
+  DROP CONSTRAINT invocation_finished_shape;
+
+ALTER TABLE conversation ALTER COLUMN status TYPE text USING status::text;
+ALTER TABLE chat_message ALTER COLUMN role TYPE text USING role::text;
+ALTER TABLE assistant_run ALTER COLUMN status TYPE text USING status::text;
+ALTER TABLE tool_invocation
+  ALTER COLUMN effect TYPE text USING effect::text,
+  ALTER COLUMN status TYPE text USING status::text;
+
+ALTER TABLE conversation
+  ADD CONSTRAINT conversation_archive_shape CHECK ((status = 'Archived') = (archived_at IS NOT NULL)),
+  ADD CONSTRAINT conversation_archive_request_ck CHECK (
+    (archive_request_id IS NULL AND archive_expected_revision IS NULL)
+    OR (archive_request_id IS NOT NULL AND archive_expected_revision IS NOT NULL AND archive_expected_revision > 0 AND status = 'Archived'));
+ALTER TABLE chat_message
+  ADD CONSTRAINT message_request_role CHECK ((role = 'User') = (client_request_id IS NOT NULL));
+ALTER TABLE assistant_run
+  ADD CONSTRAINT run_response_shape CHECK ((status = 'Completed') = (response_message_id IS NOT NULL)),
+  ADD CONSTRAINT run_finished_shape CHECK ((status IN ('Completed','Failed','Cancelled')) = (finished_at IS NOT NULL));
+ALTER TABLE tool_invocation
+  ADD CONSTRAINT invocation_effect_shape CHECK (
+    (effect = 'Write' AND preview IS NOT NULL AND expected_source_revisions IS NOT NULL AND action_digest IS NOT NULL AND action_digest ~ '^[0-9a-f]{64}$' AND expires_at IS NOT NULL AND expires_at > created_at)
+    OR (effect = 'Read' AND preview IS NULL AND action_digest IS NULL AND expires_at IS NULL)),
+  ADD CONSTRAINT invocation_effect_status CHECK (
+    (effect = 'Read' AND status NOT IN ('AwaitingConfirmation','Confirmed','Expired'))
+    OR (effect = 'Write' AND status <> 'Prepared')),
+  ADD CONSTRAINT invocation_finished_shape CHECK ((status IN ('Succeeded','Rejected','Failed','Expired','Cancelled')) = (finished_at IS NOT NULL));
+
+CREATE UNIQUE INDEX one_active_run ON assistant_run (school_id, conversation_id)
+  WHERE status IN ('Queued','Running','AwaitingConfirmation');
+CREATE UNIQUE INDEX one_active_preview ON tool_invocation (school_id, conversation_id)
+  WHERE effect = 'Write' AND status IN ('AwaitingConfirmation','Confirmed');
+CREATE INDEX pending_lesson_recovery ON tool_invocation (recovery_after, started_at)
+  WHERE effect = 'Write' AND status IN ('Executing','Unknown');
+
+DROP TYPE conversation_status;
+DROP TYPE message_role;
+DROP TYPE run_status;
+DROP TYPE tool_effect;
+DROP TYPE invocation_status;
+
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261226001343_EnumsAsText', '10.0.15');
+
+COMMIT;
+
+START TRANSACTION;
+-- An idempotency key belongs to one request of a person, in whichever school it was used. Row-level security shows a
+-- person only the conversations of the current school, so the service asks these functions whether the key is
+-- already taken. The lock makes two requests with the same key wait for each other, also when they name different
+-- schools; it lasts until the transaction of the caller ends.
+CREATE FUNCTION chat_creation_key_used(request_user uuid,request_key uuid) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('creation:'||request_user::text||':'||request_key::text,0));
+ RETURN EXISTS(SELECT 1 FROM public.conversation WHERE owner_user_id=request_user AND creation_request_id=request_key);
+END $$;
+CREATE FUNCTION chat_archive_key_used(request_user uuid,request_key uuid) RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('archive:'||request_user::text||':'||request_key::text,0));
+ RETURN EXISTS(SELECT 1 FROM public.conversation WHERE owner_user_id=request_user AND archive_request_id=request_key);
+END $$;
+REVOKE ALL ON FUNCTION chat_creation_key_used(uuid,uuid),chat_archive_key_used(uuid,uuid) FROM PUBLIC;
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='vairas_chat_runtime') THEN GRANT EXECUTE ON FUNCTION chat_creation_key_used(uuid,uuid),chat_archive_key_used(uuid,uuid) TO vairas_chat_runtime; END IF;
+END $$;
+
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261226114246_RequestKeyLookup', '10.0.15');
+
+COMMIT;
+
+START TRANSACTION;
+-- The role of a message is text holding the C# name of the value. The other four vocabularies are already limited by
+-- constraints and by ai_guard; the role was limited only by its enum type, which no longer exists.
+ALTER TABLE chat_message ADD CONSTRAINT message_role_known CHECK (role IN ('User','Assistant'));
+
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261226114252_MessageRoleCheck', '10.0.15');
+
+COMMIT;

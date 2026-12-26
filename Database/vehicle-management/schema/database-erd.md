@@ -29,7 +29,7 @@ erDiagram
     uuid maintenance_id PK
     uuid school_id FK
     uuid vehicle_id FK
-    vm_maintenance_type type
+    text type
     timestamptz scheduled_at
     timestamptz started_at
   }
@@ -40,7 +40,7 @@ erDiagram
     uuid maintenance_id FK
     uuid actor_user_id
     varchar_120_ actor_service
-    vm_channel channel
+    text channel
   }
 ```
 

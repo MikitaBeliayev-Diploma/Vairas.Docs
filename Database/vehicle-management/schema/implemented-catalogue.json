@@ -147,7 +147,7 @@
       "table_name": "maintenance",
       "ordinal_position": 4,
       "column_name": "type",
-      "udt_name": "vm_maintenance_type",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -197,9 +197,9 @@
       "table_name": "maintenance",
       "ordinal_position": 9,
       "column_name": "status",
-      "udt_name": "vm_maintenance_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Scheduled'::vm_maintenance_status",
+      "column_default": "'Scheduled'::text",
       "character_maximum_length": null
     },
     {
@@ -457,7 +457,7 @@
       "table_name": "vehicle",
       "ordinal_position": 9,
       "column_name": "transmission",
-      "udt_name": "vm_transmission",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -467,9 +467,9 @@
       "table_name": "vehicle",
       "ordinal_position": 10,
       "column_name": "status",
-      "udt_name": "vm_vehicle_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Inactive'::vm_vehicle_status",
+      "column_default": "'Inactive'::text",
       "character_maximum_length": null
     },
     {
@@ -567,7 +567,7 @@
       "table_name": "vehicle_operation",
       "ordinal_position": 7,
       "column_name": "channel",
-      "udt_name": "vm_channel",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -827,7 +827,7 @@
       "table_name": "vehicle_state_change_operation",
       "ordinal_position": 16,
       "column_name": "result_vehicle_status",
-      "udt_name": "vm_vehicle_status",
+      "udt_name": "text",
       "is_nullable": "YES",
       "column_default": null,
       "character_maximum_length": null
@@ -1045,7 +1045,7 @@
       "table_name": "maintenance",
       "conname": "vm_maintenance_lifecycle_shape",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Scheduled'::vm_maintenance_status) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'InProgress'::vm_maintenance_status) AND (started_at IS NOT NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'Completed'::vm_maintenance_status) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL)) OR ((status = 'Cancelled'::vm_maintenance_status) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NOT NULL))))"
+      "definition": "CHECK ((((status = 'Scheduled'::text) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'InProgress'::text) AND (started_at IS NOT NULL) AND (completed_at IS NULL) AND (cancelled_at IS NULL)) OR ((status = 'Completed'::text) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL)) OR ((status = 'Cancelled'::text) AND (started_at IS NULL) AND (completed_at IS NULL) AND (cancelled_at IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -1199,14 +1199,14 @@
       "table_name": "vehicle_operation",
       "conname": "vm_mcp_confirmation",
       "contype": "c",
-      "definition": "CHECK (((channel <> 'MCP'::vm_channel) OR (confirmation_id IS NOT NULL)))"
+      "definition": "CHECK (((channel <> 'MCP'::text) OR (confirmation_id IS NOT NULL)))"
     },
     {
       "schema_name": "public",
       "table_name": "vehicle_operation",
       "conname": "vm_operation_actor",
       "contype": "c",
-      "definition": "CHECK ((((actor_user_id IS NOT NULL) AND (actor_service IS NULL)) OR ((actor_user_id IS NULL) AND (actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0) AND (channel = 'Internal'::vm_channel))))"
+      "definition": "CHECK ((((actor_user_id IS NOT NULL) AND (actor_service IS NULL)) OR ((actor_user_id IS NULL) AND (actor_service IS NOT NULL) AND (length(TRIM(BOTH FROM actor_service)) > 0) AND (channel = 'Internal'::text))))"
     },
     {
       "schema_name": "public",
@@ -1404,7 +1404,7 @@
       "tablename": "maintenance",
       "indexname": "vm_one_inprogress_per_vehicle",
       "tablespace": null,
-      "indexdef": "CREATE UNIQUE INDEX vm_one_inprogress_per_vehicle ON public.maintenance USING btree (vehicle_id, school_id) WHERE (status = 'InProgress'::vm_maintenance_status)"
+      "indexdef": "CREATE UNIQUE INDEX vm_one_inprogress_per_vehicle ON public.maintenance USING btree (vehicle_id, school_id) WHERE (status = 'InProgress'::text)"
     },
     {
       "schemaname": "public",
@@ -1515,7 +1515,67 @@
   "policies": [
     {
       "schemaname": "public",
+      "tablename": "command_request",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_vehicle_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "maintenance",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_vehicle_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "outbox_message",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_vehicle_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
       "tablename": "vehicle",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_vehicle_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vehicle_operation",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_vehicle_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "vehicle_state_change_operation",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -1548,66 +1608,6 @@
       "cmd": "ALL",
       "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
       "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "maintenance",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_vehicle_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "vehicle_operation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_vehicle_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "command_request",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_vehicle_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "vehicle_state_change_operation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_vehicle_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "outbox_message",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_vehicle_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
     }
   ],
   "rowLevelSecurity": [
@@ -1619,7 +1619,37 @@
     },
     {
       "schema_name": "public",
+      "table_name": "command_request",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "maintenance",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "outbox_message",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
       "table_name": "vehicle",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "vehicle_operation",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "vehicle_state_change_operation",
       "enabled": true,
       "forced": false
     },
@@ -1634,45 +1664,15 @@
       "table_name": "vehicle_teacher_assignment",
       "enabled": true,
       "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "maintenance",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "vehicle_operation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "command_request",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "vehicle_state_change_operation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "outbox_message",
-      "enabled": true,
-      "forced": false
     }
   ],
   "relationships": [
     {
       "child_schema": "public",
-      "child_table": "vehicle_state_change_operation",
+      "child_table": "command_request",
       "parent_schema": "public",
       "parent_table": "vehicle",
-      "conname": "vehicle_state_change_operation_vehicle_id_school_id_fkey",
+      "conname": "command_request_vehicle_id_school_id_fkey",
       "child_columns": [
         "vehicle_id",
         "school_id"
@@ -1680,10 +1680,55 @@
     },
     {
       "child_schema": "public",
-      "child_table": "command_request",
+      "child_table": "maintenance",
       "parent_schema": "public",
       "parent_table": "vehicle",
-      "conname": "command_request_vehicle_id_school_id_fkey",
+      "conname": "maintenance_vehicle_id_school_id_fkey",
+      "child_columns": [
+        "vehicle_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "outbox_message",
+      "parent_schema": "public",
+      "parent_table": "vehicle",
+      "conname": "outbox_message_vehicle_id_school_id_fkey",
+      "child_columns": [
+        "vehicle_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "vehicle_operation",
+      "parent_schema": "public",
+      "parent_table": "maintenance",
+      "conname": "vehicle_operation_maintenance_id_vehicle_id_school_id_fkey",
+      "child_columns": [
+        "maintenance_id",
+        "vehicle_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "vehicle_operation",
+      "parent_schema": "public",
+      "parent_table": "vehicle",
+      "conname": "vehicle_operation_vehicle_id_school_id_fkey",
+      "child_columns": [
+        "vehicle_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "vehicle_state_change_operation",
+      "parent_schema": "public",
+      "parent_table": "vehicle",
+      "conname": "vehicle_state_change_operation_vehicle_id_school_id_fkey",
       "child_columns": [
         "vehicle_id",
         "school_id"
@@ -1706,51 +1751,6 @@
       "parent_schema": "public",
       "parent_table": "vehicle",
       "conname": "vehicle_teacher_assignment_vehicle_id_school_id_fkey",
-      "child_columns": [
-        "vehicle_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "maintenance",
-      "parent_schema": "public",
-      "parent_table": "vehicle",
-      "conname": "maintenance_vehicle_id_school_id_fkey",
-      "child_columns": [
-        "vehicle_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "vehicle_operation",
-      "parent_schema": "public",
-      "parent_table": "vehicle",
-      "conname": "vehicle_operation_vehicle_id_school_id_fkey",
-      "child_columns": [
-        "vehicle_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "vehicle_operation",
-      "parent_schema": "public",
-      "parent_table": "maintenance",
-      "conname": "vehicle_operation_maintenance_id_vehicle_id_school_id_fkey",
-      "child_columns": [
-        "maintenance_id",
-        "vehicle_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "outbox_message",
-      "parent_schema": "public",
-      "parent_table": "vehicle",
-      "conname": "outbox_message_vehicle_id_school_id_fkey",
       "child_columns": [
         "vehicle_id",
         "school_id"

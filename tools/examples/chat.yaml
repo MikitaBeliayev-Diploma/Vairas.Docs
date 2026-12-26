@@ -6,7 +6,7 @@ sendChatMessage:
     status: 409
     body:
       type: about:blank
-      title: The chat request could not be completed.
+      title: The previous message is still being answered.
       status: 409
-      code: RUN_ALREADY_ACTIVE
+      code: RESOURCE_CONFLICT
       correlationId: 635a940a-f71b-5440-9bee-b7e811fbce6c

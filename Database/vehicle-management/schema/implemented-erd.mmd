@@ -18,12 +18,12 @@ erDiagram
     uuid maintenance_id
     uuid school_id
     uuid vehicle_id
-    vm_maintenance_type type
+    text type
     timestamptz scheduled_at
     timestamptz started_at
     timestamptz completed_at
     timestamptz cancelled_at
-    vm_maintenance_status status
+    text status
     text comment
     int8 revision
     timestamptz created_at
@@ -53,8 +53,8 @@ erDiagram
     varchar manufacturer
     varchar model
     int2 manufacture_year
-    vm_transmission transmission
-    vm_vehicle_status status
+    text transmission
+    text status
     int8 revision
     timestamptz created_at
     timestamptz updated_at
@@ -66,7 +66,7 @@ erDiagram
     uuid maintenance_id
     uuid actor_user_id
     varchar actor_service
-    vm_channel channel
+    text channel
     varchar command_name
     varchar request_fingerprint
     int8 expected_vehicle_revision
@@ -94,7 +94,7 @@ erDiagram
     uuid block_id
     uuid block_operation_id
     uuid release_operation_id
-    vm_vehicle_status result_vehicle_status
+    text result_vehicle_status
     varchar error_code
     int4 attempts
     timestamptz next_attempt_at
@@ -115,11 +115,11 @@ erDiagram
     uuid school_membership_id
     timestamptz assigned_at
   }
-  public_vehicle ||--o{ public_vehicle_state_change_operation : "vehicle_state_change_operation_vehicle_id_school_id_fkey"
   public_vehicle ||--o{ public_command_request : "command_request_vehicle_id_school_id_fkey"
+  public_vehicle ||--o{ public_maintenance : "maintenance_vehicle_id_school_id_fkey"
+  public_vehicle ||--o{ public_outbox_message : "outbox_message_vehicle_id_school_id_fkey"
+  public_maintenance o|--o{ public_vehicle_operation : "vehicle_operation_maintenance_id_vehicle_id_school_id_fkey"
+  public_vehicle ||--o{ public_vehicle_operation : "vehicle_operation_vehicle_id_school_id_fkey"
+  public_vehicle ||--o{ public_vehicle_state_change_operation : "vehicle_state_change_operation_vehicle_id_school_id_fkey"
   public_vehicle ||--o{ public_vehicle_supported_category : "vehicle_supported_category_vehicle_id_school_id_fkey"
   public_vehicle ||--o{ public_vehicle_teacher_assignment : "vehicle_teacher_assignment_vehicle_id_school_id_fkey"
-  public_vehicle ||--o{ public_maintenance : "maintenance_vehicle_id_school_id_fkey"
-  public_vehicle ||--o{ public_vehicle_operation : "vehicle_operation_vehicle_id_school_id_fkey"
-  public_maintenance o|--o{ public_vehicle_operation : "vehicle_operation_maintenance_id_vehicle_id_school_id_fkey"
-  public_vehicle ||--o{ public_outbox_message : "outbox_message_vehicle_id_school_id_fkey"

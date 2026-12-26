@@ -27,6 +27,7 @@ Server: `https://localhost:7700` — Local stack started by Backend/local/stack.
 | GET | `/api/v1/schools/{schoolId}/contracts/{contractId}` | [getTrainingContract](#gettrainingcontract) | Read a contract and retained signed-copy metadata. |
 | POST | `/api/v1/schools/{schoolId}/contracts/{contractId}/signed-copies` | [attachContractSignedCopy](#attachcontractsignedcopy) | Register a Clean external signed PDF, retaining all previous copies. |
 | POST | `/api/v1/schools/{schoolId}/contracts/{contractId}/cancel` | [cancelTrainingContract](#canceltrainingcontract) | Cancel a contract with immutable audit and preserved files. |
+| GET | `/api/v1/schools/{schoolId}/contracts/{contractId}/history` | [getTrainingContractHistory](#gettrainingcontracthistory) | Read scoped contract lifecycle history. |
 | GET | `/api/v1/enrollments/{enrollmentId}/documents` | [listEnrollmentDocuments](#listenrollmentdocuments) | List documents within one currently authorized enrollment. |
 | GET | `/api/v1/documents/{documentId}` | [getTrainingDocument](#gettrainingdocument) | Read visible document versions and the explicit current selection. |
 | POST | `/api/v1/documents/{documentId}/versions/{versionId}/review` | [reviewTrainingDocument](#reviewtrainingdocument) | Record administrator review of a Prepared version. |
@@ -35,13 +36,12 @@ Server: `https://localhost:7700` — Local stack started by Backend/local/stack.
 | POST | `/api/v1/documents/{documentId}/versions/{versionId}/select` | [selectTrainingDocument](#selecttrainingdocument) | Select an eligible existing publication after current owner checks. |
 | POST | `/api/v1/documents/{documentId}/versions/{versionId}/clear` | [clearTrainingDocument](#cleartrainingdocument) | Clear an explicit current selection without choosing an older fallback. |
 | GET | `/api/v1/documents/{documentId}/history` | [getTrainingDocumentHistory](#gettrainingdocumenthistory) | Read scoped document lifecycle history. |
-| GET | `/api/v1/schools/{schoolId}/contracts/{contractId}/history` | [getTrainingContractHistory](#gettrainingcontracthistory) | Read scoped contract lifecycle history. |
 | GET | `/api/v1/documents/{documentId}/download` | [getDocumentDownload](#getdocumentdownload) | Issue a 60-second authenticated service URL for current or explicitly historical bytes. |
 | GET | `/api/v1/document-downloads/{grantId}` | [downloadDocumentContent](#downloaddocumentcontent) | Reauthorize and verify current evidence before delivering private file bytes. |
 
-## Documents
+## DocumentTemplates
 
-Document templates, generated journals, completion reports and contracts, their review, publication and download.
+School-owned document templates and their versions - creation, renaming, activation and archiving.
 
 ### listDocumentTemplates
 
@@ -60,7 +60,7 @@ Response 200
   {
     "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
     "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-    "kind": "example",
+    "kind": "TrainingContract",
     "name": "Example",
     "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
     "revision": 1,
@@ -68,7 +68,7 @@ Response 200
       {
         "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
         "versionNo": 1,
-        "status": "example",
+        "status": "Draft",
         "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
       }
     ]
@@ -82,7 +82,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "52838fab-cf63-5d06-a843-d869617b3883"
 }
 ```
@@ -115,7 +115,7 @@ Response 201
 {
   "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "example",
+  "kind": "TrainingContract",
   "name": "Example",
   "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
   "revision": 1,
@@ -123,7 +123,7 @@ Response 201
     {
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "versionNo": 1,
-      "status": "example",
+      "status": "Draft",
       "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
     }
   ]
@@ -136,7 +136,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "52838fab-cf63-5d06-a843-d869617b3883"
 }
 ```
@@ -160,7 +160,7 @@ Response 200
 {
   "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "example",
+  "kind": "TrainingContract",
   "name": "Example",
   "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
   "revision": 1,
@@ -168,7 +168,7 @@ Response 200
     {
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "versionNo": 1,
-      "status": "example",
+      "status": "Draft",
       "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
     }
   ]
@@ -181,7 +181,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "2d12967d-48b0-5182-a08f-cf3bfda0b774"
 }
 ```
@@ -215,7 +215,7 @@ Response 200
 {
   "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "example",
+  "kind": "TrainingContract",
   "name": "Example",
   "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
   "revision": 1,
@@ -223,7 +223,7 @@ Response 200
     {
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "versionNo": 1,
-      "status": "example",
+      "status": "Draft",
       "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
     }
   ]
@@ -236,7 +236,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "2d12967d-48b0-5182-a08f-cf3bfda0b774"
 }
 ```
@@ -270,7 +270,7 @@ Response 201
 {
   "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "example",
+  "kind": "TrainingContract",
   "name": "Example",
   "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
   "revision": 1,
@@ -278,7 +278,7 @@ Response 201
     {
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "versionNo": 1,
-      "status": "example",
+      "status": "Draft",
       "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
     }
   ]
@@ -291,7 +291,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "0f3d8772-adff-5d8b-8a09-4ead1a67e334"
 }
 ```
@@ -326,7 +326,7 @@ Response 200
 {
   "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "example",
+  "kind": "TrainingContract",
   "name": "Example",
   "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
   "revision": 1,
@@ -334,7 +334,7 @@ Response 200
     {
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "versionNo": 1,
-      "status": "example",
+      "status": "Draft",
       "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
     }
   ]
@@ -347,7 +347,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "295dd3ee-2a73-5575-bdfc-55a21b75f01b"
 }
 ```
@@ -382,7 +382,7 @@ Response 200
 {
   "templateId": "88935e36-1b7f-5e9a-8b18-6019b005c404",
   "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "kind": "example",
+  "kind": "TrainingContract",
   "name": "Example",
   "activeVersionId": "e4dda23a-4a09-5bd7-bfe9-3bd95233f03a",
   "revision": 1,
@@ -390,7 +390,7 @@ Response 200
     {
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "versionNo": 1,
-      "status": "example",
+      "status": "Draft",
       "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4"
     }
   ]
@@ -403,12 +403,17 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "51e7655f-34c7-5a11-9f21-e14808161204"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
+
+
+## DocumentFiles
+
+Upload of a template or a signed copy and the result of its malware scan.
 
 ### uploadDocumentFile
 
@@ -427,7 +432,7 @@ Response 201
 ```json
 {
   "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4",
-  "scanStatus": "example",
+  "scanStatus": "Pending",
   "sha256": "example",
   "byteLength": 1
 }
@@ -439,7 +444,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "fa57b286-3ca7-5d12-a9b1-0a6f672eec46"
 }
 ```
@@ -462,7 +467,7 @@ Response 200
 ```json
 {
   "fileId": "19ca72f6-0694-5d55-b008-4408d85c61f4",
-  "scanStatus": "example",
+  "scanStatus": "Pending",
   "sha256": "example",
   "byteLength": 1
 }
@@ -474,12 +479,17 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "57bdc6c8-5cce-557e-8cb4-01f2f8267e47"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
+
+
+## DocumentGeneration
+
+Requests to generate a contract, a practical journal or a completion report, and the progress of the job.
 
 ### generateTrainingContract
 
@@ -507,14 +517,14 @@ Response 202
 ```json
 {
   "jobId": "67eddfff-5339-5cbc-8b9f-afc625f11573",
-  "status": "example",
+  "status": "Pending",
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "ready": true,
   "missingItems": [
     "example"
   ],
   "sourceSnapshotVersion": "1",
-  "documentState": "example",
+  "documentState": "Prepared",
   "errorCode": "EXAMPLE_CODE"
 }
 ```
@@ -525,7 +535,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "fdad6b3f-27d0-5e17-93df-95720dc9da8c"
 }
 ```
@@ -558,14 +568,14 @@ Response 202
 ```json
 {
   "jobId": "67eddfff-5339-5cbc-8b9f-afc625f11573",
-  "status": "example",
+  "status": "Pending",
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "ready": true,
   "missingItems": [
     "example"
   ],
   "sourceSnapshotVersion": "1",
-  "documentState": "example",
+  "documentState": "Prepared",
   "errorCode": "EXAMPLE_CODE"
 }
 ```
@@ -576,7 +586,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "df42028e-f426-5572-81b2-232180f76c5c"
 }
 ```
@@ -609,14 +619,14 @@ Response 202
 ```json
 {
   "jobId": "67eddfff-5339-5cbc-8b9f-afc625f11573",
-  "status": "example",
+  "status": "Pending",
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "ready": true,
   "missingItems": [
     "example"
   ],
   "sourceSnapshotVersion": "1",
-  "documentState": "example",
+  "documentState": "Prepared",
   "errorCode": "EXAMPLE_CODE"
 }
 ```
@@ -627,7 +637,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "9dfad8eb-3441-5f46-8be2-6409f484e300"
 }
 ```
@@ -650,14 +660,14 @@ Response 200
 ```json
 {
   "jobId": "67eddfff-5339-5cbc-8b9f-afc625f11573",
-  "status": "example",
+  "status": "Pending",
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "ready": true,
   "missingItems": [
     "example"
   ],
   "sourceSnapshotVersion": "1",
-  "documentState": "example",
+  "documentState": "Prepared",
   "errorCode": "EXAMPLE_CODE"
 }
 ```
@@ -668,12 +678,17 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "75527370-1f32-5beb-851d-08e72c6cecf6"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
+
+
+## TrainingContracts
+
+Generated training contracts, their signed copies, cancellation and history.
 
 ### listEnrollmentContracts
 
@@ -695,7 +710,7 @@ Response 200
     "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
     "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
     "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
-    "status": "example",
+    "status": "Generated",
     "revision": 1,
     "replacesContractId": "f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9",
     "signedCopies": [
@@ -719,7 +734,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "21e76363-9798-5307-9517-cf8265fcf20c"
 }
 ```
@@ -745,7 +760,7 @@ Response 200
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
   "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
   "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
-  "status": "example",
+  "status": "Generated",
   "revision": 1,
   "replacesContractId": "f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9",
   "signedCopies": [
@@ -768,7 +783,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "016a1368-c413-5a5d-94a9-878f9b763b51"
 }
 ```
@@ -806,7 +821,7 @@ Response 201
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
   "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
   "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
-  "status": "example",
+  "status": "Generated",
   "revision": 1,
   "replacesContractId": "f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9",
   "signedCopies": [
@@ -829,7 +844,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "9e17295b-52b9-5ca5-915a-67b37baa2282"
 }
 ```
@@ -865,7 +880,7 @@ Response 200
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
   "studentId": "0b18ee3c-1103-5a02-8b44-8e50072e4f2b",
   "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
-  "status": "example",
+  "status": "Generated",
   "revision": 1,
   "replacesContractId": "f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9",
   "signedCopies": [
@@ -888,12 +903,58 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "a0679970-9661-59ac-983a-9ad0c27b661c"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
+
+### getTrainingContractHistory
+
+`GET /api/v1/schools/{schoolId}/contracts/{contractId}/history`
+
+Read scoped contract lifecycle history.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `schoolId` | path | yes | string (uuid) |
+| `contractId` | path | yes | string (uuid) |
+
+Response 200
+
+```json
+[
+  {
+    "eventId": "b89fca4a-30d7-55fa-b011-0308e4848552",
+    "action": "example",
+    "sequenceNo": 1,
+    "fromState": "example",
+    "toState": "example",
+    "actorId": "204dde1c-d19c-5fe9-b7b7-c909fe31706d",
+    "occurredAt": "2026-12-01T10:00:00Z",
+    "reason": "Agreed with the learner."
+  }
+]
+```
+
+Response 409
+
+```json
+{
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "RESOURCE_CONFLICT",
+  "correlationId": "bf019db7-5e27-5c9b-a7bd-5b8837197ba5"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
+
+
+## TrainingDocuments
+
+Journals and completion reports - their versions, review, publication, selection, withdrawal and history.
 
 ### listEnrollmentDocuments
 
@@ -913,18 +974,18 @@ Response 200
   {
     "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
     "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-    "kind": "example",
+    "kind": "TrainingContract",
     "revision": 1,
     "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
     "versions": [
       {
         "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
         "versionNo": 1,
-        "state": "example",
+        "state": "Prepared",
         "revision": 1,
         "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
         "dependencyRevision": 1,
-        "evidenceStatus": "example",
+        "evidenceStatus": "Ready",
         "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
         "reviewed": true
       }
@@ -939,7 +1000,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "70fe4c3f-0c37-5c1d-b9f1-d6a8bec0229f"
 }
 ```
@@ -963,18 +1024,18 @@ Response 200
 {
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "kind": "example",
+  "kind": "TrainingContract",
   "revision": 1,
   "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
   "versions": [
     {
       "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
       "versionNo": 1,
-      "state": "example",
+      "state": "Prepared",
       "revision": 1,
       "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
       "dependencyRevision": 1,
-      "evidenceStatus": "example",
+      "evidenceStatus": "Ready",
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "reviewed": true
     }
@@ -988,7 +1049,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "ca52820c-e601-55ba-8a38-395d43db200d"
 }
 ```
@@ -1024,18 +1085,18 @@ Response 200
 {
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "kind": "example",
+  "kind": "TrainingContract",
   "revision": 1,
   "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
   "versions": [
     {
       "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
       "versionNo": 1,
-      "state": "example",
+      "state": "Prepared",
       "revision": 1,
       "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
       "dependencyRevision": 1,
-      "evidenceStatus": "example",
+      "evidenceStatus": "Ready",
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "reviewed": true
     }
@@ -1049,7 +1110,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "4607080c-447f-5b16-944e-f3b7c2c92cf9"
 }
 ```
@@ -1086,18 +1147,18 @@ Response 202
 {
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "kind": "example",
+  "kind": "TrainingContract",
   "revision": 1,
   "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
   "versions": [
     {
       "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
       "versionNo": 1,
-      "state": "example",
+      "state": "Prepared",
       "revision": 1,
       "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
       "dependencyRevision": 1,
-      "evidenceStatus": "example",
+      "evidenceStatus": "Ready",
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "reviewed": true
     }
@@ -1111,7 +1172,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "50f9d526-18da-5ac8-8e31-2d94ed3f14cd"
 }
 ```
@@ -1147,18 +1208,18 @@ Response 200
 {
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "kind": "example",
+  "kind": "TrainingContract",
   "revision": 1,
   "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
   "versions": [
     {
       "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
       "versionNo": 1,
-      "state": "example",
+      "state": "Prepared",
       "revision": 1,
       "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
       "dependencyRevision": 1,
-      "evidenceStatus": "example",
+      "evidenceStatus": "Ready",
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "reviewed": true
     }
@@ -1172,7 +1233,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "da1b05a3-7e5f-5cd5-88c3-4da01108668d"
 }
 ```
@@ -1208,18 +1269,18 @@ Response 200
 {
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "kind": "example",
+  "kind": "TrainingContract",
   "revision": 1,
   "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
   "versions": [
     {
       "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
       "versionNo": 1,
-      "state": "example",
+      "state": "Prepared",
       "revision": 1,
       "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
       "dependencyRevision": 1,
-      "evidenceStatus": "example",
+      "evidenceStatus": "Ready",
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "reviewed": true
     }
@@ -1233,7 +1294,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "b64f2055-c377-58c8-997d-317cdc5c2616"
 }
 ```
@@ -1269,18 +1330,18 @@ Response 200
 {
   "documentId": "fb52938e-2e49-5336-a66c-0a635ad14c26",
   "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "kind": "example",
+  "kind": "TrainingContract",
   "revision": 1,
   "currentVersionId": "9d39704d-7ca2-5de8-9b67-1cc9e876fded",
   "versions": [
     {
       "documentVersionId": "68070077-3a97-5d93-a3d1-ede3ada8cade",
       "versionNo": 1,
-      "state": "example",
+      "state": "Prepared",
       "revision": 1,
       "snapshotId": "535bdece-be2d-52df-a66a-af6fc5652c17",
       "dependencyRevision": 1,
-      "evidenceStatus": "example",
+      "evidenceStatus": "Ready",
       "templateVersionId": "19fde718-be96-52a6-b497-9d29cf91e5f5",
       "reviewed": true
     }
@@ -1294,7 +1355,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "2bc6757a-895a-59b5-ba08-b0e6f5a2afa0"
 }
 ```
@@ -1335,53 +1396,17 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "0e753ba4-a51f-5cec-88a5-5f9b90305ea0"
 }
 ```
 
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
 
-### getTrainingContractHistory
 
-`GET /api/v1/schools/{schoolId}/contracts/{contractId}/history`
+## DocumentDownloads
 
-Read scoped contract lifecycle history.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `schoolId` | path | yes | string (uuid) |
-| `contractId` | path | yes | string (uuid) |
-
-Response 200
-
-```json
-[
-  {
-    "eventId": "b89fca4a-30d7-55fa-b011-0308e4848552",
-    "action": "example",
-    "sequenceNo": 1,
-    "fromState": "example",
-    "toState": "example",
-    "actorId": "204dde1c-d19c-5fe9-b7b7-c909fe31706d",
-    "occurredAt": "2026-12-01T10:00:00Z",
-    "reason": "Agreed with the learner."
-  }
-]
-```
-
-Response 409
-
-```json
-{
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "bf019db7-5e27-5c9b-a7bd-5b8837197ba5"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429`, `503`
+Short-lived download links and the delivery of the file.
 
 ### getDocumentDownload
 
@@ -1413,7 +1438,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "25a1c5f1-ca80-5ffa-af4c-6a3af5ee68ff"
 }
 ```
@@ -1437,7 +1462,7 @@ Response 409
 {
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "d7af58a6-ae5d-5b7a-bfcf-18e598799e09"
 }
 ```
