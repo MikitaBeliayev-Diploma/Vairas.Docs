@@ -30,6 +30,7 @@ row-level security.
 
 - conversation.conversation_archive_shape: `CHECK ((status = 'Archived') = (archived_at IS NOT NULL))`
 - chat_message.message_request_role: `CHECK ((role = 'User') = (client_request_id IS NOT NULL))`
+- chat_message.message_role_known: `CHECK (role IN ('User', 'Assistant'))`
 - assistant_run.run_response_shape: `CHECK ((status = 'Completed') = (response_message_id IS NOT NULL))`
 - assistant_run.one_active_run: unique partial index on (school_id, conversation_id) while `Queued`, `Running` or `AwaitingConfirmation`
 - tool_invocation.invocation_effect_shape: a `Write` carries preview, source revisions, a 64-hex digest and an expiry; a `Read` carries none
@@ -40,3 +41,4 @@ row-level security.
 - function `chat_audit(school, limit)`: school audit of write attempts — actor, channel, request digest, confirmation, outcome — without conversation identifiers, text or arguments
 - function `chat_confirmation(...)`: evidence that one exact preview was confirmed by one identity
 - function `chat_pending_executions(before, limit)`: executions whose outcome is uncertain, for the recovery worker
+- functions `chat_creation_key_used(user, key)` and `chat_archive_key_used(user, key)`: whether the person has already used the idempotency key to open or to archive a conversation in any school; two requests with the same key wait for each other on an advisory lock, so the service refuses the reuse before it writes and never meets the unique index

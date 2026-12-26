@@ -1009,6 +1009,13 @@
     {
       "schema_name": "public",
       "table_name": "chat_message",
+      "conname": "message_role_known",
+      "contype": "c",
+      "definition": "CHECK ((role = ANY (ARRAY['User'::text, 'Assistant'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "chat_message",
       "conname": "message_sequence_positive",
       "contype": "c",
       "definition": "CHECK ((sequence_no > 0))"

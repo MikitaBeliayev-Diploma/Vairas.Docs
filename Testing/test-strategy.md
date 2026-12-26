@@ -23,7 +23,7 @@ What is tested, at which level, with which tool, and what the tests do not prove
 | Scenarios | The 19 main business flows through the gateway, as a client would call them, on the full stack with a mail catcher and a broker | `Backend/local/scenarios.py` | workspace tooling |
 | Assistant | 12 reference dialogues and 10 concurrent conversations through the gateway | `Vairas.ChatBackend/scripts/eval-dialogues.py` | Chat |
 
-The backend suites run 1305 tests in their CI workflows (the broker category excluded).
+The backend suites run 1727 tests in their CI workflows (the broker category excluded).
 
 ## What a test must contain
 
@@ -39,7 +39,7 @@ Coverage is measured with coverlet for the backend and with V8 through Vitest fo
 
 | Part | Lines |
 |---|---|
-| Backend, all services | 84.48 % (lowest service 77.18 %, highest 99.14 %) |
+| Backend, all services | 86.0 % (lowest service 77.18 %, highest 99.14 %) |
 | Frontend | 74.80 % |
 
 Migrations and test assemblies are excluded by each service's `coverage.runsettings`. Coverage is a floor, not a target: the review criterion is the list above.

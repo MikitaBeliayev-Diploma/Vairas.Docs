@@ -52,7 +52,7 @@ One message of a conversation, append-only.
 | conversation_id | uuid | not null | PK, FK → conversation | Owning conversation | Operational |
 | id | uuid | not null | PK | Message identifier | Operational |
 | sequence_no | bigint | not null | UNIQUE per conversation | Position, strictly next (1, 2, 3 …) | Operational |
-| role | text | not null | — | `User` or `Assistant` | Operational |
+| role | text | not null | CHECK | `User` or `Assistant` | Operational |
 | content | text | not null | — | Message text (validated UTF-8, at most 16 KiB for user text, 32 KiB for replies) | Personal |
 | client_request_id | uuid | null | UNIQUE per conversation | Idempotency key of a user message; null for assistant messages | Operational |
 | created_at | timestamptz | not null | — | Time the message was stored | Operational |
@@ -62,6 +62,7 @@ One message of a conversation, append-only.
 **Row CHECKs**
 - sequence_no > 0 — message_sequence_positive
 - (role = 'User') = (client_request_id IS NOT NULL) — message_request_role
+- role IN ('User', 'Assistant') — message_role_known
 
 **Lifecycle / immutable / audit:** insert only; updates and deletes are rejected by `ai_guard`; a message cannot be added to an archived conversation.
 
@@ -198,6 +199,6 @@ The columns are `text` and hold the name of the value exactly as the application
 | tool_invocation.effect | Read, Write |
 | tool_invocation.status | Prepared, AwaitingConfirmation, Confirmed, Executing, Succeeded, Rejected, Failed, Unknown, Expired, Cancelled |
 
-The check constraints and the guard trigger `ai_guard` compare the statuses and the effect with these names.
-`chat_message.role` is compared only with `User` (constraint `message_request_role`): the database does not
-refuse another role text, the application writes only these two.
+The database refuses any other text. The statuses and the effect are limited by the check constraints and the
+guard trigger `ai_guard`, which compare them with these names; the role is limited by the constraint
+`message_role_known` (migration `MessageRoleCheck`, 2026-12-26).

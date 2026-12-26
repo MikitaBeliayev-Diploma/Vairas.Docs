@@ -48,7 +48,7 @@ Table chat_message {
   conversation_id uuid [not null]
   id uuid [not null]
   sequence_no bigint [not null]
-  role text [not null, note: 'User or Assistant']
+  role text [not null, note: 'User or Assistant; CHECK message_role_known']
   content text [not null]
   client_request_id uuid
   created_at timestamptz [not null]

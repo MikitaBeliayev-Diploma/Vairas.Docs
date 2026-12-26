@@ -119,6 +119,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.chat_message | chat_message_school_id_conversation_id_fkey | FOREIGN KEY (school_id, conversation_id) REFERENCES conversation(school_id, id) DEFERRABLE |
 | public.chat_message | message_finite_time | CHECK (isfinite(created_at)) |
 | public.chat_message | message_request_role | CHECK (((role = 'User'::text) = (client_request_id IS NOT NULL))) |
+| public.chat_message | message_role_known | CHECK ((role = ANY (ARRAY['User'::text, 'Assistant'::text]))) |
 | public.chat_message | message_sequence_positive | CHECK ((sequence_no > 0)) |
 | public.conversation | conversation_access_stamp_check | CHECK (((access_stamp)::text ~ '^[0-9a-f]{64}$'::text)) |
 | public.conversation | conversation_archive_request_ck | CHECK ((((archive_request_id IS NULL) AND (archive_expected_revision IS NULL)) OR ((archive_request_id IS NOT NULL) AND (archive_expected_revision IS NOT NULL) AND (archive_expected_revision > 0) AND (status = 'Archived'::text)))) |

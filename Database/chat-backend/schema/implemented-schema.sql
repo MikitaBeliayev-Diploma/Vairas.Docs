@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict qDBGwXEvgDthIerGWfiFarJDKUGlUWoFei7jYaozakDZ2xNsq3uedveO0eNHqWj
+\restrict C5ofeqPzK1D6TlfzvpZPoOgPxAHllofJDqNgB6DRizBoX1aaSlddlB33ylfMhPL
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -178,6 +178,20 @@ END $$;
 
 
 --
+-- Name: chat_archive_key_used(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.chat_archive_key_used(request_user uuid, request_key uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('archive:'||request_user::text||':'||request_key::text,0));
+ RETURN EXISTS(SELECT 1 FROM public.conversation WHERE owner_user_id=request_user AND archive_request_id=request_key);
+END $$;
+
+
+--
 -- Name: chat_audit(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -235,6 +249,20 @@ CREATE FUNCTION public.chat_confirmation(request_school uuid, request_conversati
  AND i.operation_id=request_operation AND i.action_digest=request_digest AND a.confirmed_digest=i.action_digest AND a.confirmed_by_user_id=c.owner_user_id
  AND i.preview->>'actorIdentityId'=request_identity::text
 $$;
+
+
+--
+-- Name: chat_creation_key_used(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.chat_creation_key_used(request_user uuid, request_key uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public'
+    AS $$
+BEGIN
+ PERFORM pg_advisory_xact_lock(hashtextextended('creation:'||request_user::text||':'||request_key::text,0));
+ RETURN EXISTS(SELECT 1 FROM public.conversation WHERE owner_user_id=request_user AND creation_request_id=request_key);
+END $$;
 
 
 --
@@ -437,6 +465,7 @@ CREATE TABLE public.chat_message (
     created_at timestamp with time zone NOT NULL,
     CONSTRAINT message_finite_time CHECK (isfinite(created_at)),
     CONSTRAINT message_request_role CHECK (((role = 'User'::text) = (client_request_id IS NOT NULL))),
+    CONSTRAINT message_role_known CHECK ((role = ANY (ARRAY['User'::text, 'Assistant'::text]))),
     CONSTRAINT message_sequence_positive CHECK ((sequence_no > 0))
 );
 
@@ -942,5 +971,5 @@ ALTER TABLE public.tool_invocation ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict qDBGwXEvgDthIerGWfiFarJDKUGlUWoFei7jYaozakDZ2xNsq3uedveO0eNHqWj
+\unrestrict C5ofeqPzK1D6TlfzvpZPoOgPxAHllofJDqNgB6DRizBoX1aaSlddlB33ylfMhPL
 
