@@ -11,7 +11,7 @@ erDiagram
     varchar city
     varchar postal_code
     varchar country_code
-    sm_status status
+    text status
     int8 revision
     uuid last_operation_id
   }
@@ -19,8 +19,8 @@ erDiagram
     uuid enrollment_id
     uuid school_id
     int8 enrollment_revision
-    sm_enrollment_status from_status
-    sm_enrollment_status to_status
+    text from_status
+    text to_status
     timestamptz effective_at
     timestamptz recorded_at
     uuid operation_id
@@ -36,7 +36,7 @@ erDiagram
     uuid enrollment_id
     uuid student_id
     int8 enrollment_revision
-    sm_enrollment_status enrollment_status
+    text enrollment_status
     varchar category_code
     timestamptz enrollment_started_at
     timestamptz enrollment_ended_at
@@ -63,7 +63,7 @@ erDiagram
     uuid grant_id
     uuid school_id
     uuid membership_id
-    sm_permission permission
+    text permission
     timestamptz started_at
     timestamptz ended_at
     uuid granted_operation_id
@@ -86,7 +86,7 @@ erDiagram
   public_school {
     uuid school_id
     varchar name
-    sm_status status
+    text status
     int8 revision
     timestamptz created_at
     timestamptz updated_at
@@ -111,10 +111,10 @@ erDiagram
     uuid invitation_id
     uuid school_id
     uuid target_user_id
-    sm_role role
+    text role
     varchar category_code
     uuid issuer_membership_id
-    sm_invitation_status status
+    text status
     int8 revision
     timestamptz created_at
     timestamptz expires_at
@@ -145,7 +145,7 @@ erDiagram
     uuid membership_id
     uuid school_id
     uuid user_id
-    sm_role role
+    text role
     timestamptz started_at
     timestamptz ended_at
     int8 revision
@@ -163,8 +163,8 @@ erDiagram
     int8 expected_school_revision
     int8 resulting_school_revision
     uuid actor_user_id
-    sm_channel channel
-    sm_operation_status status
+    text channel
+    text status
     varchar request_fingerprint
     timestamptz requested_at
     timestamptz resolved_at
@@ -181,7 +181,7 @@ erDiagram
     varchar category_code
     timestamptz started_at
     timestamptz ended_at
-    sm_enrollment_status status
+    text status
     timestamptz status_changed_at
     int8 revision
     uuid last_operation_id
@@ -220,34 +220,34 @@ erDiagram
     int8 membership_revision
     uuid last_operation_id
   }
-  public_school_operation o|--o{ public_membership_permission_grant : "membership_permission_grant_ended_operation_id_school_id_fkey"
+  public_school_operation ||--o{ public_branch : "branch_last_operation_id_school_id_fkey"
+  public_school ||--o{ public_branch : "branch_school_id_fkey"
   public_student_enrollment ||--o{ public_enrollment_status_history : "enrollment_status_history_enrollment_id_school_id_fkey"
   public_school_operation ||--o{ public_enrollment_status_history : "enrollment_status_history_operation_id_school_id_fkey"
+  public_group_roster_revision ||--o{ public_group_roster_member : "group_roster_member_group_id_school_id_membership_revision_fkey"
+  public_student_group_membership ||--o{ public_group_roster_member : "group_roster_member_membership_id_school_id_group_id_enrol_fkey"
+  public_training_group ||--o{ public_group_roster_revision : "group_roster_revision_group_id_school_id_fkey"
+  public_school_operation ||--o{ public_group_roster_revision : "group_roster_revision_operation_id_school_id_fkey"
+  public_school_operation o|--o{ public_membership_permission_grant : "membership_permission_grant_ended_operation_id_school_id_fkey"
+  public_school_operation ||--o{ public_membership_permission_grant : "membership_permission_grant_granted_operation_id_school_id_fkey"
+  public_school_membership ||--o{ public_membership_permission_grant : "membership_permission_grant_membership_id_school_id_fkey"
+  public_school_operation o|--o{ public_school_invitation : "school_invitation_accepted_operation_id_school_id_fkey"
+  public_school_operation ||--o{ public_school_invitation : "school_invitation_issued_operation_id_school_id_fkey"
+  public_school_membership o|--o{ public_school_invitation : "school_invitation_issuer_membership_id_school_id_fkey"
+  public_student_enrollment o|--o{ public_school_invitation : "school_invitation_result_enrollment_id_school_id_fkey"
+  public_school_membership o|--o{ public_school_invitation : "school_invitation_result_membership_id_school_id_fkey"
+  public_school_operation o|--o{ public_school_invitation : "school_invitation_revoked_operation_id_school_id_fkey"
+  public_school ||--o{ public_school_invitation : "school_invitation_school_id_fkey"
+  public_school_operation ||--o{ public_school_membership : "school_membership_last_operation_id_school_id_fkey"
+  public_school ||--o{ public_school_membership : "school_membership_school_id_fkey"
+  public_school ||--o{ public_school_operation : "school_operation_school_id_fkey"
+  public_school_operation ||--o{ public_student_enrollment : "student_enrollment_last_operation_id_school_id_fkey"
+  public_school ||--o{ public_student_enrollment : "student_enrollment_school_id_fkey"
   public_student_enrollment ||--o{ public_student_group_membership : "student_group_membership_enrollment_id_school_id_fkey"
   public_training_group ||--o{ public_student_group_membership : "student_group_membership_group_id_school_id_fkey"
   public_school_operation ||--o{ public_student_group_membership : "student_group_membership_last_operation_id_school_id_fkey"
   public_training_group ||--o{ public_teacher_group_assignment : "teacher_group_assignment_group_id_school_id_fkey"
-  public_school ||--o{ public_school_invitation : "school_invitation_school_id_fkey"
-  public_school_membership o|--o{ public_school_invitation : "school_invitation_issuer_membership_id_school_id_fkey"
-  public_school_operation ||--o{ public_school_invitation : "school_invitation_issued_operation_id_school_id_fkey"
-  public_school_operation o|--o{ public_school_invitation : "school_invitation_accepted_operation_id_school_id_fkey"
-  public_school_operation o|--o{ public_school_invitation : "school_invitation_revoked_operation_id_school_id_fkey"
-  public_school_membership o|--o{ public_school_invitation : "school_invitation_result_membership_id_school_id_fkey"
-  public_student_enrollment o|--o{ public_school_invitation : "school_invitation_result_enrollment_id_school_id_fkey"
-  public_school ||--o{ public_school_operation : "school_operation_school_id_fkey"
-  public_school ||--o{ public_branch : "branch_school_id_fkey"
-  public_school ||--o{ public_school_membership : "school_membership_school_id_fkey"
-  public_school ||--o{ public_student_enrollment : "student_enrollment_school_id_fkey"
-  public_school ||--o{ public_training_group : "training_group_school_id_fkey"
-  public_branch o|--o{ public_training_group : "training_group_branch_id_school_id_fkey"
-  public_school_operation ||--o{ public_branch : "branch_last_operation_id_school_id_fkey"
-  public_school_operation ||--o{ public_school_membership : "school_membership_last_operation_id_school_id_fkey"
-  public_school_operation ||--o{ public_student_enrollment : "student_enrollment_last_operation_id_school_id_fkey"
-  public_school_operation ||--o{ public_training_group : "training_group_last_operation_id_school_id_fkey"
-  public_school_membership ||--o{ public_membership_permission_grant : "membership_permission_grant_membership_id_school_id_fkey"
-  public_school_operation ||--o{ public_membership_permission_grant : "membership_permission_grant_granted_operation_id_school_id_fkey"
   public_school_operation ||--o{ public_teacher_group_assignment : "teacher_group_assignment_last_operation_id_school_id_fkey"
-  public_training_group ||--o{ public_group_roster_revision : "group_roster_revision_group_id_school_id_fkey"
-  public_school_operation ||--o{ public_group_roster_revision : "group_roster_revision_operation_id_school_id_fkey"
-  public_group_roster_revision ||--o{ public_group_roster_member : "group_roster_member_group_id_school_id_membership_revision_fkey"
-  public_student_group_membership ||--o{ public_group_roster_member : "group_roster_member_membership_id_school_id_group_id_enrol_fkey"
+  public_branch o|--o{ public_training_group : "training_group_branch_id_school_id_fkey"
+  public_school_operation ||--o{ public_training_group : "training_group_last_operation_id_school_id_fkey"
+  public_school ||--o{ public_training_group : "training_group_school_id_fkey"

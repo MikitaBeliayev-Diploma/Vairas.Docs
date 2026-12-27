@@ -196,6 +196,12 @@ it is missing. No connection string is kept in code. `AddApi` calls the `<Subjec
   The client sees only the status, the code and the title.
 - Every problem response is written by `HttpContext.WriteProblemAsync` (`Utils/HttpContextExtensions`), also for
   authentication challenges and bare status codes, which never pass through an exception.
+- A service whose refusals other code acts on (LearningTracking, ChatBackend) keeps the reason on the exception:
+  `VairasBaseException(FailureReason)`, where `FailureReason(Code, Message)` comes from `Domain/Constants/FailureReasons`.
+  Its public routes answer `code` (the kind, as everywhere) and `reason` (the code of the reason) side by side; the
+  sentence stays in `title`. A client never compares `title`, and `detail` is not used for codes: RFC 9457 keeps
+  both for people and names extension members as the place for what a program reads. A reason code a client acts on
+  is part of the public API and is pinned by a test.
 - A reason code that is stored in the database and returned to the client (the `errorCode` of a state change
   operation) is not an API error code. Its vocabulary is a class in `Business/Constants`
   (`StateChangeFailureCodes`); the value is chosen from the exception type. A code sent by another service is

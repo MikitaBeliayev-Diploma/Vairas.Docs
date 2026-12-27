@@ -1,6 +1,6 @@
 # Implemented data dictionary — learning-tracking
 
-Observed synthetic PostgreSQL database: `vairas_learning_tracking`. Exported from migrated local runtime on 2026-11-25. Schema-only evidence; no business rows are included.
+Observed synthetic PostgreSQL database: `vairas_learning_tracking`. Exported from migrated local runtime on 2026-12-26. Schema-only evidence; no business rows are included.
 
 Migrations in the owning service remain the schema evolution authority. Existing design dictionaries are preserved separately. Cross-service UUID references are not physical foreign keys unless listed below.
 
@@ -13,7 +13,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | admission_requirement | definition_version_id | uuid | NO |  |  |
 | public | admission_requirement | program_version_id | uuid | NO |  |  |
 | public | admission_requirement | code | varchar | NO |  | 80 |
-| public | admission_requirement | kind | lt_requirement_kind | NO |  |  |
+| public | admission_requirement | kind | text | NO |  |  |
 | public | admission_requirement | minimum_minutes | int4 | YES |  |  |
 | public | admission_requirement | prerequisite_definition_version_id | uuid | YES |  |  |
 | public | admission_requirement | minimum_mark | int4 | YES |  |  |
@@ -35,8 +35,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | assessment_definition_version | program_id | uuid | NO |  |  |
 | public | assessment_definition_version | program_version_id | uuid | NO |  |  |
 | public | assessment_definition_version | name | varchar | NO |  | 200 |
-| public | assessment_definition_version | training_kind | lt_training_kind | NO |  |  |
-| public | assessment_definition_version | stage | lt_assessment_stage | NO |  |  |
+| public | assessment_definition_version | training_kind | text | NO |  |  |
+| public | assessment_definition_version | stage | text | NO |  |  |
 | public | assessment_definition_version | minimum_mark | int4 | NO |  |  |
 | public | assessment_definition_version | maximum_mark | int4 | NO |  |  |
 | public | assessment_definition_version | passing_mark | int4 | NO |  |  |
@@ -56,13 +56,13 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | assessment_result_version | definition_version_id | uuid | NO |  |  |
 | public | assessment_result_version | version | int4 | NO |  |  |
 | public | assessment_result_version | command_id | uuid | NO |  |  |
-| public | assessment_result_version | status | lt_result_status | NO |  |  |
+| public | assessment_result_version | status | text | NO |  |  |
 | public | assessment_result_version | assessor_id | uuid | NO |  |  |
 | public | assessment_result_version | assessed_at | timestamptz | NO |  |  |
 | public | assessment_result_version | recorded_by | uuid | NO |  |  |
 | public | assessment_result_version | recorded_at | timestamptz | NO |  |  |
 | public | assessment_result_version | mark | int4 | NO |  |  |
-| public | assessment_result_version | outcome | lt_outcome | NO |  |  |
+| public | assessment_result_version | outcome | text | NO |  |  |
 | public | assessment_result_version | readiness_id | uuid | YES |  |  |
 | public | assessment_result_version | readiness_decision_id | uuid | YES |  |  |
 | public | assessment_result_version | comment | text | YES |  |  |
@@ -106,7 +106,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | learning_audit_event | school_id | uuid | NO |  |  |
 | public | learning_audit_event | actor_id | uuid | NO |  |  |
 | public | learning_audit_event | occurred_at | timestamptz | NO |  |  |
-| public | learning_audit_event | channel | lt_channel | NO |  |  |
+| public | learning_audit_event | channel | text | NO |  |  |
 | public | learning_audit_event | action | varchar | NO |  | 100 |
 | public | learning_audit_event | target_type | varchar | NO |  | 80 |
 | public | learning_audit_event | target_id | uuid | NO |  |  |
@@ -128,7 +128,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | lesson_planning_policy | id | uuid | NO |  |  |
 | public | lesson_planning_policy | school_id | uuid | NO |  |  |
 | public | lesson_planning_policy | program_version_id | uuid | NO |  |  |
-| public | lesson_planning_policy | kind | lt_training_kind | NO |  |  |
+| public | lesson_planning_policy | kind | text | NO |  |  |
 | public | lesson_planning_policy | lesson_minutes | int4 | NO |  |  |
 | public | lesson_planning_policy | allow_short_final_lesson | bool | NO |  |  |
 | public | lesson_planning_policy | minimum_final_lesson_minutes | int4 | NO |  |  |
@@ -136,7 +136,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | lesson_source_snapshot | school_id | uuid | NO |  |  |
 | public | lesson_source_snapshot | lesson_id | uuid | NO |  |  |
 | public | lesson_source_snapshot | lesson_revision | int4 | NO |  |  |
-| public | lesson_source_snapshot | kind | lt_training_kind | NO |  |  |
+| public | lesson_source_snapshot | kind | text | NO |  |  |
 | public | lesson_source_snapshot | instructor_id | uuid | NO |  |  |
 | public | lesson_source_snapshot | enrollment_id | uuid | YES |  |  |
 | public | lesson_source_snapshot | student_id | uuid | YES |  |  |
@@ -153,7 +153,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | lesson_source_state | school_id | uuid | NO |  |  |
 | public | lesson_source_state | lesson_id | uuid | NO |  |  |
 | public | lesson_source_state | current_snapshot_id | uuid | NO |  |  |
-| public | lesson_source_state | freshness | lt_freshness | NO |  |  |
+| public | lesson_source_state | freshness | text | NO |  |  |
 | public | lesson_source_state | last_verified_at | timestamptz | NO |  |  |
 | public | lesson_source_state | reason | text | YES |  |  |
 | public | outbox_message | id | uuid | NO |  |  |
@@ -179,8 +179,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | practical_record_response | record_version_id | uuid | NO |  |  |
 | public | practical_record_response | sequence | int8 | NO |  |  |
 | public | practical_record_response | actor_id | uuid | NO |  |  |
-| public | practical_record_response | actor_role | lt_response_role | NO |  |  |
-| public | practical_record_response | response | lt_response_kind | NO |  |  |
+| public | practical_record_response | actor_role | text | NO |  |  |
+| public | practical_record_response | response | text | NO |  |  |
 | public | practical_record_response | responded_at | timestamptz | NO |  |  |
 | public | practical_record_response | reason | text | YES |  |  |
 | public | practical_record_response | command_id | uuid | NO |  |  |
@@ -200,7 +200,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | practical_record_version | training_minutes | int4 | YES |  |  |
 | public | practical_record_version | duration_explanation | text | YES |  |  |
 | public | practical_record_version | distance_km | numeric | YES |  |  |
-| public | practical_record_version | validation | lt_validation | NO |  |  |
+| public | practical_record_version | validation | text | NO |  |  |
 | public | practical_record_version | validation_reason | text | YES |  |  |
 | public | practical_record_version | created_by | uuid | NO |  |  |
 | public | practical_record_version | created_at | timestamptz | NO |  |  |
@@ -229,7 +229,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | readiness_decision | evaluation_id | uuid | NO |  |  |
 | public | readiness_decision | actor_id | uuid | NO |  |  |
 | public | readiness_decision | decided_at | timestamptz | NO |  |  |
-| public | readiness_decision | decision | lt_decision | NO |  |  |
+| public | readiness_decision | decision | text | NO |  |  |
 | public | readiness_decision | reason | text | NO |  |  |
 | public | readiness_decision | authority_basis | text | NO |  |  |
 | public | readiness_decision | command_id | uuid | NO |  |  |
@@ -237,7 +237,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | readiness_decision | invalidated_by | uuid | YES |  |  |
 | public | readiness_decision | invalidation_reason | text | YES |  |  |
 | public | readiness_decision | invalidation_dependency_revision | int8 | YES |  |  |
-| public | readiness_decision | invalidation_scope | lt_invalidation_scope | YES |  |  |
+| public | readiness_decision | invalidation_scope | text | YES |  |  |
 | public | readiness_decision | invalidation_effective_at | timestamptz | YES |  |  |
 | public | readiness_decision | enrollment_id | uuid | NO |  |  |
 | public | readiness_evaluation | id | uuid | NO |  |  |
@@ -246,7 +246,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | readiness_evaluation | enrollment_id | uuid | NO |  |  |
 | public | readiness_evaluation | definition_version_id | uuid | NO |  |  |
 | public | readiness_evaluation | dependency_revision | int8 | NO |  |  |
-| public | readiness_evaluation | formal_status | lt_formal_status | NO |  |  |
+| public | readiness_evaluation | formal_status | text | NO |  |  |
 | public | readiness_evaluation | evaluated_at | timestamptz | NO |  |  |
 | public | readiness_evaluation | evaluated_by | uuid | NO |  |  |
 | public | readiness_evaluation | explanation | text | NO |  |  |
@@ -264,7 +264,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | readiness_requirement_result | evaluation_id | uuid | NO |  |  |
 | public | readiness_requirement_result | definition_version_id | uuid | NO |  |  |
 | public | readiness_requirement_result | requirement_id | uuid | NO |  |  |
-| public | readiness_requirement_result | status | lt_formal_status | NO |  |  |
+| public | readiness_requirement_result | status | text | NO |  |  |
 | public | readiness_requirement_result | observed_minutes | int4 | YES |  |  |
 | public | readiness_requirement_result | observed_mark | int4 | YES |  |  |
 | public | readiness_requirement_result | explanation | text | NO |  |  |
@@ -293,7 +293,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | theory_attendance | record_version_id | uuid | NO |  |  |
 | public | theory_attendance | enrollment_id | uuid | NO |  |  |
 | public | theory_attendance | student_id | uuid | NO |  |  |
-| public | theory_attendance | attendance | lt_attendance | NO |  |  |
+| public | theory_attendance | attendance | text | NO |  |  |
 | public | theory_record_version | id | uuid | NO |  |  |
 | public | theory_record_version | school_id | uuid | NO |  |  |
 | public | theory_record_version | record_id | uuid | NO |  |  |
@@ -302,7 +302,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | theory_record_version | source_snapshot_id | uuid | NO |  |  |
 | public | theory_record_version | training_minutes | int4 | NO |  |  |
 | public | theory_record_version | duration_explanation | text | YES |  |  |
-| public | theory_record_version | validation | lt_validation | NO |  |  |
+| public | theory_record_version | validation | text | NO |  |  |
 | public | theory_record_version | created_by | uuid | NO |  |  |
 | public | theory_record_version | created_at | timestamptz | NO |  |  |
 | public | theory_record_version | confirmed_by | uuid | YES |  |  |
@@ -318,10 +318,10 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | training_evidence_check | snapshot_id | uuid | NO |  |  |
 | public | training_evidence_check | enrollment_id | uuid | NO |  |  |
 | public | training_evidence_check | check_code | varchar | NO |  | 100 |
-| public | training_evidence_check | check_scope | lt_check_scope | NO |  |  |
+| public | training_evidence_check | check_scope | text | NO |  |  |
 | public | training_evidence_check | evidence_item_id | uuid | YES |  |  |
 | public | training_evidence_check | field_code | varchar | NO |  | 100 |
-| public | training_evidence_check | outcome | lt_check_outcome | NO |  |  |
+| public | training_evidence_check | outcome | text | NO |  |  |
 | public | training_evidence_check | explanation | text | NO |  |  |
 | public | training_evidence_item | id | uuid | NO |  |  |
 | public | training_evidence_item | school_id | uuid | NO |  |  |
@@ -340,8 +340,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | training_evidence_snapshot | school_id | uuid | NO |  |  |
 | public | training_evidence_snapshot | enrollment_id | uuid | NO |  |  |
 | public | training_evidence_snapshot | program_version_id | uuid | NO |  |  |
-| public | training_evidence_snapshot | kind | lt_evidence_kind | NO |  |  |
-| public | training_evidence_snapshot | status | lt_evidence_status | NO |  |  |
+| public | training_evidence_snapshot | kind | text | NO |  |  |
+| public | training_evidence_snapshot | status | text | NO |  |  |
 | public | training_evidence_snapshot | checklist_version_id | uuid | YES |  |  |
 | public | training_evidence_snapshot | dependency_revision | int8 | NO |  |  |
 | public | training_evidence_snapshot | prepared_by | uuid | NO |  |  |
@@ -357,7 +357,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | training_program_version | school_id | uuid | NO |  |  |
 | public | training_program_version | program_id | uuid | NO |  |  |
 | public | training_program_version | version | int4 | NO |  |  |
-| public | training_program_version | status | lt_program_status | NO |  |  |
+| public | training_program_version | status | text | NO |  |  |
 | public | training_program_version | pathway_code | varchar | NO |  | 80 |
 | public | training_program_version | required_theory_minutes | int4 | NO |  |  |
 | public | training_program_version | required_practical_minutes | int4 | NO |  |  |
@@ -385,9 +385,10 @@ Migrations in the owning service remain the schema evolution authority. Existing
 |---|---|---|
 | public.__EFMigrationsHistory | PK___EFMigrationsHistory | PRIMARY KEY ("MigrationId") |
 | public.admission_requirement | admission_requirement_definition_version_id_school_id_prog_fkey | FOREIGN KEY (definition_version_id, school_id, program_version_id) REFERENCES assessment_definition_version(id, school_id, program_version_id) DEFERRABLE |
+| public.admission_requirement | admission_requirement_kind_known | CHECK ((kind = ANY (ARRAY['MinimumTheoryMinutes'::text, 'MinimumPracticalMinutes'::text, 'AssessmentPassed'::text, 'MinimumMark'::text]))) |
 | public.admission_requirement | admission_requirement_pkey | PRIMARY KEY (id) |
 | public.admission_requirement | admission_requirement_prerequisite_definition_version_id_s_fkey | FOREIGN KEY (prerequisite_definition_version_id, school_id, program_version_id) REFERENCES assessment_definition_version(id, school_id, program_version_id) DEFERRABLE |
-| public.admission_requirement | requirement_typed_shape | CHECK ((((kind = ANY (ARRAY['MinimumTheoryMinutes'::lt_requirement_kind, 'MinimumPracticalMinutes'::lt_requirement_kind])) AND (minimum_minutes IS NOT NULL) AND (minimum_minutes >= 0) AND (prerequisite_definition_version_id IS NULL) AND (minimum_mark IS NULL)) OR ((kind = 'AssessmentPassed'::lt_requirement_kind) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NULL)) OR ((kind = 'MinimumMark'::lt_requirement_kind) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NOT NULL)))) |
+| public.admission_requirement | requirement_typed_shape | CHECK ((((kind = ANY (ARRAY['MinimumTheoryMinutes'::text, 'MinimumPracticalMinutes'::text])) AND (minimum_minutes IS NOT NULL) AND (minimum_minutes >= 0) AND (prerequisite_definition_version_id IS NULL) AND (minimum_mark IS NULL)) OR ((kind = 'AssessmentPassed'::text) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NULL)) OR ((kind = 'MinimumMark'::text) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NOT NULL)))) |
 | public.assessment | assessment_attempt_positive | CHECK (((attempt_number > 0) AND (revision > 0))) |
 | public.assessment | assessment_definition_version_id_school_id_program_version_fkey | FOREIGN KEY (definition_version_id, school_id, program_version_id) REFERENCES assessment_definition_version(id, school_id, program_version_id) DEFERRABLE |
 | public.assessment | assessment_enrollment_id_school_id_program_version_id_fkey | FOREIGN KEY (enrollment_id, school_id, program_version_id) REFERENCES student_training(id, school_id, program_version_id) DEFERRABLE |
@@ -397,6 +398,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.assessment_definition_version | assessment_definition_version_definition_id_school_id_prog_fkey | FOREIGN KEY (definition_id, school_id, program_id) REFERENCES assessment_definition(id, school_id, program_id) DEFERRABLE |
 | public.assessment_definition_version | assessment_definition_version_pkey | PRIMARY KEY (id) |
 | public.assessment_definition_version | assessment_definition_version_program_version_id_school_id_fkey | FOREIGN KEY (program_version_id, school_id, program_id) REFERENCES training_program_version(id, school_id, program_id) DEFERRABLE |
+| public.assessment_definition_version | assessment_definition_version_stage_known | CHECK ((stage = ANY (ARRAY['Midterm'::text, 'Final'::text]))) |
+| public.assessment_definition_version | assessment_definition_version_training_kind_known | CHECK ((training_kind = ANY (ARRAY['Theory'::text, 'Practical'::text]))) |
 | public.assessment_definition_version | assessment_scale | CHECK (((minimum_mark < maximum_mark) AND (passing_mark >= minimum_mark) AND (passing_mark <= maximum_mark))) |
 | public.assessment_readiness | assessment_readiness_current_decision_id_school_id_id_fkey | FOREIGN KEY (current_decision_id, school_id, id) REFERENCES readiness_decision(id, school_id, readiness_id) DEFERRABLE |
 | public.assessment_readiness | assessment_readiness_current_evaluation_id_school_id_id_fkey | FOREIGN KEY (current_evaluation_id, school_id, id) REFERENCES readiness_evaluation(id, school_id, readiness_id) DEFERRABLE |
@@ -404,15 +407,17 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.assessment_readiness | assessment_readiness_enrollment_id_school_id_program_versi_fkey | FOREIGN KEY (enrollment_id, school_id, program_version_id) REFERENCES student_training(id, school_id, program_version_id) DEFERRABLE |
 | public.assessment_readiness | assessment_readiness_pkey | PRIMARY KEY (id) |
 | public.assessment_readiness | readiness_revision_positive | CHECK ((revision > 0)) |
-| public.assessment_result_version | assessment_result_reason | CHECK ((((version = 1) AND (status = 'Recorded'::lt_result_status) AND (correction_reason IS NULL)) OR ((version > 1) AND (correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))) |
+| public.assessment_result_version | assessment_result_reason | CHECK ((((version = 1) AND (status = 'Recorded'::text) AND (correction_reason IS NULL)) OR ((version > 1) AND (correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))) |
 | public.assessment_result_version | assessment_result_time | CHECK ((recorded_at >= assessed_at)) |
 | public.assessment_result_version | assessment_result_version_assessment_id_school_id_enrollme_fkey | FOREIGN KEY (assessment_id, school_id, enrollment_id, definition_version_id) REFERENCES assessment(id, school_id, enrollment_id, definition_version_id) DEFERRABLE |
+| public.assessment_result_version | assessment_result_version_outcome_known | CHECK ((outcome = ANY (ARRAY['Passed'::text, 'Failed'::text]))) |
 | public.assessment_result_version | assessment_result_version_pkey | PRIMARY KEY (id) |
 | public.assessment_result_version | assessment_result_version_positive | CHECK ((version > 0)) |
 | public.assessment_result_version | assessment_result_version_readiness_decision_id_school_id__fkey | FOREIGN KEY (readiness_decision_id, school_id, readiness_id) REFERENCES readiness_decision(id, school_id, readiness_id) DEFERRABLE |
 | public.assessment_result_version | assessment_result_version_readiness_id_school_id_enrollmen_fkey | FOREIGN KEY (readiness_id, school_id, enrollment_id, definition_version_id) REFERENCES assessment_readiness(id, school_id, enrollment_id, definition_version_id) DEFERRABLE |
+| public.assessment_result_version | assessment_result_version_status_known | CHECK ((status = ANY (ARRAY['Recorded'::text, 'ReviewRequired'::text, 'Annulled'::text]))) |
 | public.assessment_result_version | result_readiness_pair | CHECK (((readiness_id IS NULL) = (readiness_decision_id IS NULL))) |
-| public.assessment_result_version | result_review_pending_shape | CHECK ((((status = 'ReviewRequired'::lt_result_status) AND (version > 1) AND (reviewed_invalidation_at IS NOT NULL)) OR (status <> 'ReviewRequired'::lt_result_status))) |
+| public.assessment_result_version | result_review_pending_shape | CHECK ((((status = 'ReviewRequired'::text) AND (version > 1) AND (reviewed_invalidation_at IS NOT NULL)) OR (status <> 'ReviewRequired'::text))) |
 | public.assessment_result_version | result_review_requires_decision | CHECK (((reviewed_invalidation_at IS NULL) OR (readiness_decision_id IS NOT NULL))) |
 | public.assessment_result_version | result_review_timestamp | CHECK (((reviewed_invalidation_at IS NULL) OR ((version > 1) AND (recorded_at >= reviewed_invalidation_at)))) |
 | public.assessment_topic | assessment_topic_definition_version_id_school_id_program_v_fkey | FOREIGN KEY (definition_version_id, school_id, program_version_id) REFERENCES assessment_definition_version(id, school_id, program_version_id) DEFERRABLE |
@@ -428,29 +433,35 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.enrollment_source_state | enrollment_source_state_revision_check | CHECK ((revision > 0)) |
 | public.inbox_message | inbox_message_aggregate_version_check | CHECK ((aggregate_version > 0)) |
 | public.inbox_message | inbox_message_pkey | PRIMARY KEY (id) |
+| public.learning_audit_event | learning_audit_event_channel_known | CHECK ((channel = ANY (ARRAY['Web'::text, 'MCP'::text, 'Integration'::text, 'System'::text]))) |
 | public.learning_audit_event | learning_audit_event_pkey | PRIMARY KEY (id) |
 | public.learning_audit_event | learning_audit_event_source_snapshot_id_school_id_fkey | FOREIGN KEY (source_snapshot_id, school_id) REFERENCES lesson_source_snapshot(id, school_id) DEFERRABLE |
 | public.learning_operation | learning_operation_pkey | PRIMARY KEY (school_id, id) |
 | public.lesson_planning_policy | lesson_planning_policy_check | CHECK (((minimum_final_lesson_minutes > 0) AND (minimum_final_lesson_minutes <= lesson_minutes))) |
+| public.lesson_planning_policy | lesson_planning_policy_kind_known | CHECK ((kind = ANY (ARRAY['Theory'::text, 'Practical'::text]))) |
 | public.lesson_planning_policy | lesson_planning_policy_lesson_minutes_check | CHECK ((lesson_minutes > 0)) |
 | public.lesson_planning_policy | lesson_planning_policy_pkey | PRIMARY KEY (id) |
 | public.lesson_planning_policy | lesson_planning_policy_program_version_id_school_id_fkey | FOREIGN KEY (program_version_id, school_id) REFERENCES training_program_version(id, school_id) DEFERRABLE |
 | public.lesson_planning_policy | lesson_planning_policy_school_id_program_version_id_kind_key | UNIQUE (school_id, program_version_id, kind) |
 | public.lesson_source_snapshot | completed_source_requires_actuals | CHECK (((NOT (physically_completed AND source_valid)) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))) |
+| public.lesson_source_snapshot | lesson_source_snapshot_kind_known | CHECK ((kind = ANY (ARRAY['Theory'::text, 'Practical'::text]))) |
 | public.lesson_source_snapshot | lesson_source_snapshot_pkey | PRIMARY KEY (id) |
 | public.lesson_source_snapshot | source_actual_interval | CHECK ((((actual_start IS NULL) AND (actual_end IS NULL)) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL) AND (actual_end > actual_start)))) |
-| public.lesson_source_snapshot | source_kind_shape | CHECK ((((kind = 'Practical'::lt_training_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL) AND (membership_revision IS NULL)) OR ((kind = 'Theory'::lt_training_kind) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL) AND (group_id IS NOT NULL) AND (membership_revision IS NOT NULL) AND (membership_revision > 0)))) |
+| public.lesson_source_snapshot | source_kind_shape | CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL) AND (membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL) AND (group_id IS NOT NULL) AND (membership_revision IS NOT NULL) AND (membership_revision > 0)))) |
 | public.lesson_source_snapshot | source_revision_positive | CHECK ((lesson_revision > 0)) |
 | public.lesson_source_state | lesson_source_state_current_snapshot_id_school_id_lesson_i_fkey | FOREIGN KEY (current_snapshot_id, school_id, lesson_id) REFERENCES lesson_source_snapshot(id, school_id, lesson_id) DEFERRABLE |
+| public.lesson_source_state | lesson_source_state_freshness_known | CHECK ((freshness = ANY (ARRAY['Current'::text, 'ReconciliationPending'::text, 'Unavailable'::text]))) |
 | public.lesson_source_state | lesson_source_state_pkey | PRIMARY KEY (id) |
 | public.outbox_message | outbox_message_aggregate_version_check | CHECK ((aggregate_version > 0)) |
 | public.outbox_message | outbox_message_attempts_check | CHECK ((attempts >= 0)) |
 | public.outbox_message | outbox_message_check | CHECK (((lease_id IS NULL) = (lease_until IS NULL))) |
 | public.outbox_message | outbox_message_pkey | PRIMARY KEY (id) |
 | public.policy_attestation | policy_attestation_pkey | PRIMARY KEY (school_id, id) |
-| public.practical_record_response | dispute_reason | CHECK (((response <> 'Dispute'::lt_response_kind) OR ((reason IS NOT NULL) AND (length(TRIM(BOTH FROM reason)) > 0)))) |
+| public.practical_record_response | dispute_reason | CHECK (((response <> 'Dispute'::text) OR ((reason IS NOT NULL) AND (length(TRIM(BOTH FROM reason)) > 0)))) |
+| public.practical_record_response | practical_record_response_actor_role_known | CHECK ((actor_role = ANY (ARRAY['Instructor'::text, 'Student'::text]))) |
 | public.practical_record_response | practical_record_response_pkey | PRIMARY KEY (id) |
 | public.practical_record_response | practical_record_response_record_version_id_school_id_reco_fkey | FOREIGN KEY (record_version_id, school_id, record_id) REFERENCES practical_record_version(id, school_id, record_id) DEFERRABLE |
+| public.practical_record_response | practical_record_response_response_known | CHECK ((response = ANY (ARRAY['Confirm'::text, 'Dispute'::text]))) |
 | public.practical_record_response | response_sequence | CHECK ((sequence > 0)) |
 | public.practical_record_topic | practical_record_topic_pkey | PRIMARY KEY (id) |
 | public.practical_record_topic | practical_record_topic_record_version_id_school_id_program_fkey | FOREIGN KEY (record_version_id, school_id, program_version_id) REFERENCES practical_record_version(id, school_id, program_version_id) DEFERRABLE |
@@ -462,7 +473,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.practical_record_version | practical_record_version_pkey | PRIMARY KEY (id) |
 | public.practical_record_version | practical_record_version_record_id_school_id_enrollment_id_fkey | FOREIGN KEY (record_id, school_id, enrollment_id, lesson_id) REFERENCES practical_training_record(id, school_id, enrollment_id, lesson_id) DEFERRABLE |
 | public.practical_record_version | practical_record_version_source_snapshot_id_school_id_less_fkey | FOREIGN KEY (source_snapshot_id, school_id, lesson_id) REFERENCES lesson_source_snapshot(id, school_id, lesson_id) DEFERRABLE |
-| public.practical_record_version | practical_valid_shape | CHECK (((validation <> 'Valid'::lt_validation) OR ((training_minutes IS NOT NULL) AND (distance_km IS NOT NULL)))) |
+| public.practical_record_version | practical_record_version_validation_known | CHECK ((validation = ANY (ARRAY['Incomplete'::text, 'Valid'::text, 'Invalid'::text]))) |
+| public.practical_record_version | practical_valid_shape | CHECK (((validation <> 'Valid'::text) OR ((training_minutes IS NOT NULL) AND (distance_km IS NOT NULL)))) |
 | public.practical_record_version | practical_version_positive | CHECK ((version > 0)) |
 | public.practical_training_record | practical_revision_positive | CHECK ((revision > 0)) |
 | public.practical_training_record | practical_training_record_current_version_id_school_id_id_fkey | FOREIGN KEY (current_version_id, school_id, id) REFERENCES practical_record_version(id, school_id, record_id) DEFERRABLE |
@@ -472,12 +484,15 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.program_rule_source | program_rule_source_program_version_id_school_id_fkey | FOREIGN KEY (program_version_id, school_id) REFERENCES training_program_version(id, school_id) DEFERRABLE |
 | public.program_rule_source | rule_effective_period | CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))) |
 | public.program_rule_source | rule_verification_pair | CHECK (((verified_by IS NULL) = (verified_at IS NULL))) |
-| public.readiness_decision | decision_terminal_invalidation_shape | CHECK ((((invalidated_at IS NULL) AND (invalidated_by IS NULL) AND (invalidation_reason IS NULL) AND (invalidation_dependency_revision IS NULL) AND (invalidation_scope IS NULL) AND (invalidation_effective_at IS NULL)) OR ((decision = 'Approved'::lt_decision) AND (invalidated_at IS NOT NULL) AND (invalidated_by IS NOT NULL) AND (invalidation_reason IS NOT NULL) AND (length(TRIM(BOTH FROM invalidation_reason)) > 0) AND (invalidation_dependency_revision IS NOT NULL) AND (invalidation_dependency_revision > 0) AND (invalidated_at >= decided_at) AND (invalidation_scope IS NOT NULL) AND ((invalidation_scope = 'HistoricalReviewRequired'::lt_invalidation_scope) OR ((invalidation_scope = 'ProspectiveOnly'::lt_invalidation_scope) AND (invalidation_effective_at IS NOT NULL) AND (invalidation_effective_at >= decided_at)))))) |
-| public.readiness_decision | decline_reason | CHECK (((decision <> 'NotApproved'::lt_decision) OR (length(TRIM(BOTH FROM reason)) > 0))) |
+| public.readiness_decision | decision_terminal_invalidation_shape | CHECK ((((invalidated_at IS NULL) AND (invalidated_by IS NULL) AND (invalidation_reason IS NULL) AND (invalidation_dependency_revision IS NULL) AND (invalidation_scope IS NULL) AND (invalidation_effective_at IS NULL)) OR ((decision = 'Approved'::text) AND (invalidated_at IS NOT NULL) AND (invalidated_by IS NOT NULL) AND (invalidation_reason IS NOT NULL) AND (length(TRIM(BOTH FROM invalidation_reason)) > 0) AND (invalidation_dependency_revision IS NOT NULL) AND (invalidation_dependency_revision > 0) AND (invalidated_at >= decided_at) AND (invalidation_scope IS NOT NULL) AND ((invalidation_scope = 'HistoricalReviewRequired'::text) OR ((invalidation_scope = 'ProspectiveOnly'::text) AND (invalidation_effective_at IS NOT NULL) AND (invalidation_effective_at >= decided_at)))))) |
+| public.readiness_decision | decline_reason | CHECK (((decision <> 'NotApproved'::text) OR (length(TRIM(BOTH FROM reason)) > 0))) |
+| public.readiness_decision | readiness_decision_decision_known | CHECK ((decision = ANY (ARRAY['Approved'::text, 'NotApproved'::text]))) |
 | public.readiness_decision | readiness_decision_evaluation_id_school_id_enrollment_id_fkey | FOREIGN KEY (evaluation_id, school_id, enrollment_id) REFERENCES readiness_evaluation(id, school_id, enrollment_id) DEFERRABLE |
 | public.readiness_decision | readiness_decision_evaluation_id_school_id_readiness_id_fkey | FOREIGN KEY (evaluation_id, school_id, readiness_id) REFERENCES readiness_evaluation(id, school_id, readiness_id) DEFERRABLE |
+| public.readiness_decision | readiness_decision_invalidation_scope_known | CHECK ((invalidation_scope = ANY (ARRAY['ProspectiveOnly'::text, 'HistoricalReviewRequired'::text]))) |
 | public.readiness_decision | readiness_decision_pkey | PRIMARY KEY (id) |
 | public.readiness_evaluation | evaluation_dependency_positive | CHECK ((dependency_revision > 0)) |
+| public.readiness_evaluation | readiness_evaluation_formal_status_known | CHECK ((formal_status = ANY (ARRAY['Incomplete'::text, 'Satisfied'::text, 'Unverified'::text]))) |
 | public.readiness_evaluation | readiness_evaluation_pkey | PRIMARY KEY (id) |
 | public.readiness_evaluation | readiness_evaluation_readiness_id_school_id_definition_ver_fkey | FOREIGN KEY (readiness_id, school_id, definition_version_id) REFERENCES assessment_readiness(id, school_id, definition_version_id) DEFERRABLE |
 | public.readiness_evaluation | readiness_evaluation_readiness_id_school_id_enrollment_id_fkey | FOREIGN KEY (readiness_id, school_id, enrollment_id) REFERENCES assessment_readiness(id, school_id, enrollment_id) DEFERRABLE |
@@ -492,6 +507,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.readiness_requirement_result | readiness_requirement_result_evaluation_id_school_id_defin_fkey | FOREIGN KEY (evaluation_id, school_id, definition_version_id) REFERENCES readiness_evaluation(id, school_id, definition_version_id) DEFERRABLE |
 | public.readiness_requirement_result | readiness_requirement_result_pkey | PRIMARY KEY (id) |
 | public.readiness_requirement_result | readiness_requirement_result_requirement_id_school_id_defi_fkey | FOREIGN KEY (requirement_id, school_id, definition_version_id) REFERENCES admission_requirement(id, school_id, definition_version_id) DEFERRABLE |
+| public.readiness_requirement_result | readiness_requirement_result_status_known | CHECK ((status = ANY (ARRAY['Incomplete'::text, 'Satisfied'::text, 'Unverified'::text]))) |
 | public.reporting_declaration | reporting_declaration_pkey | PRIMARY KEY (id) |
 | public.reporting_declaration | reporting_declaration_snapshot_id_school_id_fkey | FOREIGN KEY (snapshot_id, school_id) REFERENCES training_evidence_snapshot(id, school_id) DEFERRABLE |
 | public.school_source_state | PK_school_source_state | PRIMARY KEY (id) |
@@ -500,23 +516,27 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.student_training | student_training_pkey | PRIMARY KEY (id) |
 | public.student_training | student_training_program_version_id_school_id_fkey | FOREIGN KEY (program_version_id, school_id) REFERENCES training_program_version(id, school_id) DEFERRABLE |
 | public.student_training | training_dependency_positive | CHECK ((dependency_revision > 0)) |
+| public.theory_attendance | theory_attendance_attendance_known | CHECK ((attendance = ANY (ARRAY['Present'::text, 'Absent'::text]))) |
 | public.theory_attendance | theory_attendance_enrollment_id_school_id_student_id_fkey | FOREIGN KEY (enrollment_id, school_id, student_id) REFERENCES student_training(id, school_id, student_id) DEFERRABLE |
 | public.theory_attendance | theory_attendance_pkey | PRIMARY KEY (id) |
 | public.theory_attendance | theory_attendance_record_version_id_school_id_fkey | FOREIGN KEY (record_version_id, school_id) REFERENCES theory_record_version(id, school_id) DEFERRABLE |
 | public.theory_record_version | theory_confirmation_pair | CHECK (((confirmed_by IS NULL) = (confirmed_at IS NULL))) |
-| public.theory_record_version | theory_confirmed_valid | CHECK (((confirmed_at IS NULL) OR (validation = 'Valid'::lt_validation))) |
+| public.theory_record_version | theory_confirmed_valid | CHECK (((confirmed_at IS NULL) OR (validation = 'Valid'::text))) |
 | public.theory_record_version | theory_correction_reason | CHECK (((version = 1) OR ((correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0)))) |
 | public.theory_record_version | theory_positive | CHECK (((version > 0) AND (training_minutes > 0))) |
 | public.theory_record_version | theory_record_version_pkey | PRIMARY KEY (id) |
 | public.theory_record_version | theory_record_version_record_id_school_id_lesson_id_fkey | FOREIGN KEY (record_id, school_id, lesson_id) REFERENCES theory_training_record(id, school_id, lesson_id) DEFERRABLE |
 | public.theory_record_version | theory_record_version_source_snapshot_id_school_id_lesson__fkey | FOREIGN KEY (source_snapshot_id, school_id, lesson_id) REFERENCES lesson_source_snapshot(id, school_id, lesson_id) DEFERRABLE |
+| public.theory_record_version | theory_record_version_validation_known | CHECK ((validation = ANY (ARRAY['Incomplete'::text, 'Valid'::text, 'Invalid'::text]))) |
 | public.theory_training_record | theory_revision_positive | CHECK ((revision > 0)) |
 | public.theory_training_record | theory_training_record_current_version_id_school_id_id_fkey | FOREIGN KEY (current_version_id, school_id, id) REFERENCES theory_record_version(id, school_id, record_id) DEFERRABLE |
 | public.theory_training_record | theory_training_record_pkey | PRIMARY KEY (id) |
 | public.training_evidence_check | evidence_check_codes_nonblank | CHECK (((length(TRIM(BOTH FROM check_code)) > 0) AND (length(TRIM(BOTH FROM field_code)) > 0))) |
 | public.training_evidence_check | evidence_check_explanation_nonblank | CHECK ((length(TRIM(BOTH FROM explanation)) > 0)) |
-| public.training_evidence_check | evidence_check_scope_shape | CHECK ((((check_scope = 'Snapshot'::lt_check_scope) AND (evidence_item_id IS NULL)) OR ((check_scope = 'EvidenceItem'::lt_check_scope) AND (evidence_item_id IS NOT NULL)))) |
+| public.training_evidence_check | evidence_check_scope_shape | CHECK ((((check_scope = 'Snapshot'::text) AND (evidence_item_id IS NULL)) OR ((check_scope = 'EvidenceItem'::text) AND (evidence_item_id IS NOT NULL)))) |
+| public.training_evidence_check | training_evidence_check_check_scope_known | CHECK ((check_scope = ANY (ARRAY['Snapshot'::text, 'EvidenceItem'::text]))) |
 | public.training_evidence_check | training_evidence_check_evidence_item_id_school_id_snapsho_fkey | FOREIGN KEY (evidence_item_id, school_id, snapshot_id) REFERENCES training_evidence_item(id, school_id, snapshot_id) DEFERRABLE |
+| public.training_evidence_check | training_evidence_check_outcome_known | CHECK ((outcome = ANY (ARRAY['Satisfied'::text, 'Unsatisfied'::text, 'Unverified'::text]))) |
 | public.training_evidence_check | training_evidence_check_pkey | PRIMARY KEY (id) |
 | public.training_evidence_check | training_evidence_check_snapshot_id_school_id_enrollment_i_fkey | FOREIGN KEY (snapshot_id, school_id, enrollment_id) REFERENCES training_evidence_snapshot(id, school_id, enrollment_id) DEFERRABLE |
 | public.training_evidence_item | evidence_item_lesson_shape | CHECK (((((practical_record_version_id IS NOT NULL) OR (theory_attendance_id IS NOT NULL)) AND (lesson_id IS NOT NULL) AND (credited_minutes_at_snapshot IS NOT NULL)) OR ((practical_record_version_id IS NULL) AND (theory_attendance_id IS NULL) AND (lesson_id IS NULL) AND (credited_minutes_at_snapshot IS NULL)))) |
@@ -531,19 +551,22 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.training_evidence_item | training_evidence_item_theory_attendance_id_school_id_enro_fkey | FOREIGN KEY (theory_attendance_id, school_id, enrollment_id) REFERENCES theory_attendance(id, school_id, enrollment_id) DEFERRABLE |
 | public.training_evidence_snapshot | evidence_dependency_positive | CHECK ((dependency_revision > 0)) |
 | public.training_evidence_snapshot | lt_evidence_ready | TRIGGER DEFERRABLE INITIALLY DEFERRED |
-| public.training_evidence_snapshot | ready_evidence_basis | CHECK (((status <> 'Ready'::lt_evidence_status) OR ((checklist_version_id IS NOT NULL) AND (source_verified_at IS NOT NULL)))) |
+| public.training_evidence_snapshot | ready_evidence_basis | CHECK (((status <> 'Ready'::text) OR ((checklist_version_id IS NOT NULL) AND (source_verified_at IS NOT NULL)))) |
 | public.training_evidence_snapshot | training_evidence_snapshot_enrollment_id_school_id_program_fkey | FOREIGN KEY (enrollment_id, school_id, program_version_id) REFERENCES student_training(id, school_id, program_version_id) DEFERRABLE |
+| public.training_evidence_snapshot | training_evidence_snapshot_kind_known | CHECK ((kind = ANY (ARRAY['Journal'::text, 'CompletionReport'::text]))) |
 | public.training_evidence_snapshot | training_evidence_snapshot_pkey | PRIMARY KEY (id) |
+| public.training_evidence_snapshot | training_evidence_snapshot_status_known | CHECK ((status = ANY (ARRAY['Ready'::text, 'Incomplete'::text]))) |
 | public.training_program | program_revision_positive | CHECK ((revision > 0)) |
 | public.training_program | training_program_pkey | PRIMARY KEY (id) |
 | public.training_program_version | program_conversion_positive | CHECK (((theory_minutes_per_unit > 0) AND (practical_minutes_per_unit > 0))) |
 | public.training_program_version | program_effective_period | CHECK (((effective_to IS NULL) OR (effective_to >= effective_from))) |
 | public.training_program_version | program_minutes_nonnegative | CHECK (((required_theory_minutes >= 0) AND (required_practical_minutes >= 0))) |
-| public.training_program_version | program_publication_shape | CHECK ((((status = 'Draft'::lt_program_status) AND (published_at IS NULL) AND (published_by IS NULL) AND (retired_at IS NULL)) OR ((status = 'Published'::lt_program_status) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NULL) AND legal_basis_verified) OR ((status = 'Retired'::lt_program_status) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NOT NULL) AND (retired_at >= published_at) AND legal_basis_verified))) |
+| public.training_program_version | program_publication_shape | CHECK ((((status = 'Draft'::text) AND (published_at IS NULL) AND (published_by IS NULL) AND (retired_at IS NULL)) OR ((status = 'Published'::text) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NULL) AND legal_basis_verified) OR ((status = 'Retired'::text) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NOT NULL) AND (retired_at >= published_at) AND legal_basis_verified))) |
 | public.training_program_version | program_version_positive | CHECK ((version > 0)) |
-| public.training_program_version | published_checklist | CHECK (((status = 'Draft'::lt_program_status) OR (journal_checklist_version_id IS NOT NULL))) |
+| public.training_program_version | published_checklist | CHECK (((status = 'Draft'::text) OR (journal_checklist_version_id IS NOT NULL))) |
 | public.training_program_version | training_program_version_pkey | PRIMARY KEY (id) |
 | public.training_program_version | training_program_version_program_id_school_id_fkey | FOREIGN KEY (program_id, school_id) REFERENCES training_program(id, school_id) DEFERRABLE |
+| public.training_program_version | training_program_version_status_known | CHECK ((status = ANY (ARRAY['Draft'::text, 'Published'::text, 'Retired'::text]))) |
 | public.training_topic | training_topic_pkey | PRIMARY KEY (id) |
 | public.training_topic | training_topic_program_version_id_school_id_fkey | FOREIGN KEY (program_version_id, school_id) REFERENCES training_program_version(id, school_id) DEFERRABLE |
 
@@ -702,44 +725,44 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | Schema / table | Enabled | Forced |
 |---|---|---|
 | public.__EFMigrationsHistory | False | False |
-| public.document_release_decision | True | True |
-| public.inbox_message | True | False |
-| public.enrollment_source_state | True | False |
-| public.policy_attestation | True | False |
-| public.school_source_state | True | False |
-| public.lesson_planning_policy | True | False |
-| public.learning_operation | True | False |
-| public.outbox_message | True | False |
-| public.training_program | True | False |
-| public.training_program_version | True | False |
+| public.admission_requirement | True | False |
+| public.assessment | True | False |
 | public.assessment_definition | True | False |
-| public.student_training | True | False |
+| public.assessment_definition_version | True | False |
+| public.assessment_readiness | True | False |
+| public.assessment_result_version | True | False |
+| public.assessment_topic | True | False |
+| public.assessment_topic_result | True | False |
+| public.document_release_decision | True | True |
+| public.enrollment_source_state | True | False |
+| public.inbox_message | True | False |
+| public.learning_audit_event | True | False |
+| public.learning_operation | True | False |
+| public.lesson_planning_policy | True | False |
 | public.lesson_source_snapshot | True | False |
 | public.lesson_source_state | True | False |
-| public.practical_training_record | True | False |
-| public.practical_record_version | True | False |
-| public.practical_record_topic | True | False |
+| public.outbox_message | True | False |
+| public.policy_attestation | True | False |
 | public.practical_record_response | True | False |
-| public.theory_training_record | True | False |
-| public.theory_record_version | True | False |
-| public.theory_attendance | True | False |
-| public.assessment_readiness | True | False |
-| public.readiness_evaluation | True | False |
-| public.readiness_requirement_result | True | False |
-| public.readiness_evidence_basis | True | False |
-| public.readiness_decision | True | False |
-| public.assessment | True | False |
-| public.assessment_result_version | True | False |
-| public.assessment_topic_result | True | False |
+| public.practical_record_topic | True | False |
+| public.practical_record_version | True | False |
+| public.practical_training_record | True | False |
 | public.program_rule_source | True | False |
-| public.training_topic | True | False |
-| public.assessment_definition_version | True | False |
-| public.assessment_topic | True | False |
-| public.admission_requirement | True | False |
-| public.training_evidence_snapshot | True | False |
-| public.training_evidence_item | True | False |
-| public.training_evidence_check | True | False |
+| public.readiness_decision | True | False |
+| public.readiness_evaluation | True | False |
+| public.readiness_evidence_basis | True | False |
+| public.readiness_requirement_result | True | False |
 | public.reporting_declaration | True | False |
-| public.learning_audit_event | True | False |
+| public.school_source_state | True | False |
+| public.student_training | True | False |
+| public.theory_attendance | True | False |
+| public.theory_record_version | True | False |
+| public.theory_training_record | True | False |
+| public.training_evidence_check | True | False |
+| public.training_evidence_item | True | False |
+| public.training_evidence_snapshot | True | False |
+| public.training_program | True | False |
+| public.training_program_version | True | False |
+| public.training_topic | True | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

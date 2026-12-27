@@ -3,47 +3,10 @@ Project Vairas_School_Management {
   Note: 'Design baseline 2026-11-15. Seven domain roots, 13 tables including the D-045 School-owned invitation child. Source: latest BA verified identical to workspace copy; see school-management-business-requirements-ru.md. Cross-context IDs are logical references. CHECKs/FKs are local integrity only: authorization, temporal containment, lifecycle, external freshness, immutable evidence, concurrent revision checks and AC-101 activation require handlers/protocols. Native exclusion constraints are specified in school-management-postgresql-constraints.sql; they must accompany generated DDL. No deployed migration, transport, RLS or implementation is asserted. Implemented; extended 2026-11-30 with the tables added during implementation: integration_inbox, membership_review, school_coordination, school_learning_outbox.'
 }
 
-Enum sm_status {
-  Active
-  Inactive
-}
-Enum sm_role {
-  Student
-  Teacher
-  Administrator
-}
-Enum sm_permission {
-  Assessor
-  SchoolRuleOwner
-}
-Enum sm_enrollment_status {
-  Active
-  Completed
-  Withdrawn
-  Transferred
-  Cancelled
-}
-Enum sm_operation_status {
-  Pending
-  Committed
-  Rejected
-  ReconciliationPending
-}
-Enum sm_channel {
-  Web
-  MCP
-  Internal
-}
-Enum sm_invitation_status {
-  Pending
-  Accepted
-  Revoked
-}
-
 Table school {
   school_id uuid [pk, not null]
   name varchar(200) [not null]
-  status sm_status [not null, default: 'Active']
+  status text [not null, default: 'Active', note: 'One of: Active, Inactive']
   revision bigint [not null, default: 1]
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
@@ -66,8 +29,8 @@ Table school_operation {
   expected_school_revision bigint
   resulting_school_revision bigint
   actor_user_id uuid [not null, note: 'External User Management reference; Internal requires accountable actor/service authority.']
-  channel sm_channel [not null]
-  status sm_operation_status [not null]
+  channel text [not null, note: 'One of: Web, MCP, Internal']
+  status text [not null, note: 'One of: Pending, Committed, Rejected, ReconciliationPending']
   request_fingerprint varchar(64) [not null, note: 'Server-computed exact canonical command digest; compare on retry. Not a saved command payload.']
   requested_at timestamptz [not null]
   resolved_at timestamptz
@@ -102,7 +65,7 @@ Table branch {
   city varchar(120)
   postal_code varchar(30)
   country_code varchar(2)
-  status sm_status [not null, default: 'Active']
+  status text [not null, default: 'Active', note: 'One of: Active, Inactive']
   revision bigint [not null, default: 1]
   last_operation_id uuid [not null]
   indexes { (branch_id, school_id) [pk] }
@@ -116,7 +79,7 @@ Table school_membership {
   membership_id uuid [not null]
   school_id uuid [not null]
   user_id uuid [not null]
-  role sm_role [not null]
+  role text [not null, note: 'One of: Student, Teacher, Administrator']
   started_at timestamptz [not null]
   ended_at timestamptz
   revision bigint [not null, default: 1]
@@ -136,7 +99,7 @@ Table membership_permission_grant {
   grant_id uuid [not null]
   school_id uuid [not null]
   membership_id uuid [not null]
-  permission sm_permission [not null]
+  permission text [not null, note: 'One of: Assessor, SchoolRuleOwner']
   started_at timestamptz [not null]
   ended_at timestamptz
   granted_operation_id uuid [not null]
@@ -159,7 +122,7 @@ Table student_enrollment {
   category_code varchar(20) [not null]
   started_at timestamptz [not null]
   ended_at timestamptz
-  status sm_enrollment_status [not null, default: 'Active']
+  status text [not null, default: 'Active', note: 'One of: Active, Completed, Withdrawn, Transferred, Cancelled']
   status_changed_at timestamptz [not null, default: `clock_timestamp()`, note: 'Server-assigned local lifecycle-recording instant, not a client effective date. Terminal ended_at equals this value; no future termination command in MVP.']
   revision bigint [not null, default: 1]
   last_operation_id uuid [not null]
@@ -181,8 +144,8 @@ Table enrollment_status_history {
   enrollment_id uuid [not null]
   school_id uuid [not null]
   enrollment_revision bigint [not null]
-  from_status sm_enrollment_status
-  to_status sm_enrollment_status [not null]
+  from_status text [note: 'One of: Active, Completed, Withdrawn, Transferred, Cancelled']
+  to_status text [not null, note: 'One of: Active, Completed, Withdrawn, Transferred, Cancelled']
   effective_at timestamptz [not null]
   recorded_at timestamptz [not null, default: `clock_timestamp()`]
   operation_id uuid [not null]
@@ -283,7 +246,7 @@ Table group_roster_member {
   enrollment_id uuid [not null]
   student_id uuid [not null]
   enrollment_revision bigint [not null]
-  enrollment_status sm_enrollment_status [not null]
+  enrollment_status text [not null, note: 'One of: Active, Completed, Withdrawn, Transferred, Cancelled']
   category_code varchar(20) [not null]
   enrollment_started_at timestamptz [not null]
   enrollment_ended_at timestamptz
@@ -303,10 +266,10 @@ Table school_invitation {
   invitation_id uuid [not null]
   school_id uuid [not null]
   target_user_id uuid [not null, note: 'External existing User Management UserId; immutable target, never an email/name match.']
-  role sm_role [not null]
+  role text [not null, note: 'One of: Student, Teacher, Administrator']
   category_code varchar(20) [note: 'Required only for Student admission; does not own the category catalogue.']
   issuer_membership_id uuid [note: 'Current school Administrator membership for school-issued Student/Teacher invitations; NULL only for deployment-configured platform operator.']
-  status sm_invitation_status [not null, default: 'Pending']
+  status text [not null, default: 'Pending', note: 'One of: Pending, Accepted, Revoked']
   revision bigint [not null, default: 1]
   created_at timestamptz [not null]
   expires_at timestamptz [not null, note: 'Server sets created_at + 24 hours in the selected MVP; expiry is checked at use, no cron transition needed.']

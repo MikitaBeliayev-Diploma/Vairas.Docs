@@ -64,12 +64,13 @@ Idempotency-Key: 6c1d...
 
 ### Typical errors
 
-The `code` of a problem response names the kind of refusal, the same for every reason of that kind; the reason is the
-sentence in `title`. The reason also has a code of its own (`FailureReasons.cs`): it is not sent in the response, it is
+The `code` of a problem response names the kind of refusal, the same for every reason of that kind. The reason is
+the sentence in `title` and has a code of its own (`FailureReasons.cs`), sent as `reason` beside `code`. A client
+that acts on one refusal and not on another of the same kind compares `reason`, never the sentence. The same code is
 stored with the run (`assistant_run.error_code`) or the tool call (`tool_invocation.error_code`) and shown in the
-school audit.
+school audit. A status no service refused (429, an unknown path) has no `reason`.
 
-| Status | `code` | `title` | Reason code (stored) | Meaning |
+| Status | `code` | `title` | `reason` (sent and stored) | Meaning |
 |---|---|---|---|---|
 | 409 | `RESOURCE_CONFLICT` | The previous message is still being answered. | `RUN_IN_PROGRESS` | wait for the answer before the next message |
 | 409 | `RESOURCE_CONFLICT` | The schedule changed since the action was prepared; ask for a new preview. | `PREVIEW_STALE` | request a new preview |

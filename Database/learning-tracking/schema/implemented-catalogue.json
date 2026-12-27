@@ -77,7 +77,7 @@
       "table_name": "admission_requirement",
       "ordinal_position": 6,
       "column_name": "kind",
-      "udt_name": "lt_requirement_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -297,7 +297,7 @@
       "table_name": "assessment_definition_version",
       "ordinal_position": 7,
       "column_name": "training_kind",
-      "udt_name": "lt_training_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -307,7 +307,7 @@
       "table_name": "assessment_definition_version",
       "ordinal_position": 8,
       "column_name": "stage",
-      "udt_name": "lt_assessment_stage",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -507,7 +507,7 @@
       "table_name": "assessment_result_version",
       "ordinal_position": 8,
       "column_name": "status",
-      "udt_name": "lt_result_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -567,7 +567,7 @@
       "table_name": "assessment_result_version",
       "ordinal_position": 14,
       "column_name": "outcome",
-      "udt_name": "lt_outcome",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1007,7 +1007,7 @@
       "table_name": "learning_audit_event",
       "ordinal_position": 5,
       "column_name": "channel",
-      "udt_name": "lt_channel",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1227,7 +1227,7 @@
       "table_name": "lesson_planning_policy",
       "ordinal_position": 4,
       "column_name": "kind",
-      "udt_name": "lt_training_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1307,7 +1307,7 @@
       "table_name": "lesson_source_snapshot",
       "ordinal_position": 5,
       "column_name": "kind",
-      "udt_name": "lt_training_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1477,7 +1477,7 @@
       "table_name": "lesson_source_state",
       "ordinal_position": 5,
       "column_name": "freshness",
-      "udt_name": "lt_freshness",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1737,7 +1737,7 @@
       "table_name": "practical_record_response",
       "ordinal_position": 7,
       "column_name": "actor_role",
-      "udt_name": "lt_response_role",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1747,7 +1747,7 @@
       "table_name": "practical_record_response",
       "ordinal_position": 8,
       "column_name": "response",
-      "udt_name": "lt_response_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1947,7 +1947,7 @@
       "table_name": "practical_record_version",
       "ordinal_position": 12,
       "column_name": "validation",
-      "udt_name": "lt_validation",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -2237,7 +2237,7 @@
       "table_name": "readiness_decision",
       "ordinal_position": 7,
       "column_name": "decision",
-      "udt_name": "lt_decision",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -2317,7 +2317,7 @@
       "table_name": "readiness_decision",
       "ordinal_position": 15,
       "column_name": "invalidation_scope",
-      "udt_name": "lt_invalidation_scope",
+      "udt_name": "text",
       "is_nullable": "YES",
       "column_default": null,
       "character_maximum_length": null
@@ -2407,7 +2407,7 @@
       "table_name": "readiness_evaluation",
       "ordinal_position": 7,
       "column_name": "formal_status",
-      "udt_name": "lt_formal_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -2587,7 +2587,7 @@
       "table_name": "readiness_requirement_result",
       "ordinal_position": 6,
       "column_name": "status",
-      "udt_name": "lt_formal_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -2877,7 +2877,7 @@
       "table_name": "theory_attendance",
       "ordinal_position": 6,
       "column_name": "attendance",
-      "udt_name": "lt_attendance",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -2967,7 +2967,7 @@
       "table_name": "theory_record_version",
       "ordinal_position": 9,
       "column_name": "validation",
-      "udt_name": "lt_validation",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -3127,7 +3127,7 @@
       "table_name": "training_evidence_check",
       "ordinal_position": 6,
       "column_name": "check_scope",
-      "udt_name": "lt_check_scope",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -3157,7 +3157,7 @@
       "table_name": "training_evidence_check",
       "ordinal_position": 9,
       "column_name": "outcome",
-      "udt_name": "lt_check_outcome",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -3347,7 +3347,7 @@
       "table_name": "training_evidence_snapshot",
       "ordinal_position": 5,
       "column_name": "kind",
-      "udt_name": "lt_evidence_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -3357,7 +3357,7 @@
       "table_name": "training_evidence_snapshot",
       "ordinal_position": 6,
       "column_name": "status",
-      "udt_name": "lt_evidence_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -3517,7 +3517,7 @@
       "table_name": "training_program_version",
       "ordinal_position": 5,
       "column_name": "status",
-      "udt_name": "lt_program_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -3741,6 +3741,13 @@
     {
       "schema_name": "public",
       "table_name": "admission_requirement",
+      "conname": "admission_requirement_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['MinimumTheoryMinutes'::text, 'MinimumPracticalMinutes'::text, 'AssessmentPassed'::text, 'MinimumMark'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "admission_requirement",
       "conname": "admission_requirement_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (id)"
@@ -3757,7 +3764,7 @@
       "table_name": "admission_requirement",
       "conname": "requirement_typed_shape",
       "contype": "c",
-      "definition": "CHECK ((((kind = ANY (ARRAY['MinimumTheoryMinutes'::lt_requirement_kind, 'MinimumPracticalMinutes'::lt_requirement_kind])) AND (minimum_minutes IS NOT NULL) AND (minimum_minutes >= 0) AND (prerequisite_definition_version_id IS NULL) AND (minimum_mark IS NULL)) OR ((kind = 'AssessmentPassed'::lt_requirement_kind) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NULL)) OR ((kind = 'MinimumMark'::lt_requirement_kind) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NOT NULL))))"
+      "definition": "CHECK ((((kind = ANY (ARRAY['MinimumTheoryMinutes'::text, 'MinimumPracticalMinutes'::text])) AND (minimum_minutes IS NOT NULL) AND (minimum_minutes >= 0) AND (prerequisite_definition_version_id IS NULL) AND (minimum_mark IS NULL)) OR ((kind = 'AssessmentPassed'::text) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NULL)) OR ((kind = 'MinimumMark'::text) AND (minimum_minutes IS NULL) AND (prerequisite_definition_version_id IS NOT NULL) AND (minimum_mark IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -3825,6 +3832,20 @@
     {
       "schema_name": "public",
       "table_name": "assessment_definition_version",
+      "conname": "assessment_definition_version_stage_known",
+      "contype": "c",
+      "definition": "CHECK ((stage = ANY (ARRAY['Midterm'::text, 'Final'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_definition_version",
+      "conname": "assessment_definition_version_training_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((training_kind = ANY (ARRAY['Theory'::text, 'Practical'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_definition_version",
       "conname": "assessment_scale",
       "contype": "c",
       "definition": "CHECK (((minimum_mark < maximum_mark) AND (passing_mark >= minimum_mark) AND (passing_mark <= maximum_mark)))"
@@ -3876,7 +3897,7 @@
       "table_name": "assessment_result_version",
       "conname": "assessment_result_reason",
       "contype": "c",
-      "definition": "CHECK ((((version = 1) AND (status = 'Recorded'::lt_result_status) AND (correction_reason IS NULL)) OR ((version > 1) AND (correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0))))"
+      "definition": "CHECK ((((version = 1) AND (status = 'Recorded'::text) AND (correction_reason IS NULL)) OR ((version > 1) AND (correction_reason IS NOT NULL) AND (length(TRIM(BOTH FROM correction_reason)) > 0))))"
     },
     {
       "schema_name": "public",
@@ -3891,6 +3912,13 @@
       "conname": "assessment_result_version_assessment_id_school_id_enrollme_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (assessment_id, school_id, enrollment_id, definition_version_id) REFERENCES assessment(id, school_id, enrollment_id, definition_version_id) DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_result_version",
+      "conname": "assessment_result_version_outcome_known",
+      "contype": "c",
+      "definition": "CHECK ((outcome = ANY (ARRAY['Passed'::text, 'Failed'::text])))"
     },
     {
       "schema_name": "public",
@@ -3923,6 +3951,13 @@
     {
       "schema_name": "public",
       "table_name": "assessment_result_version",
+      "conname": "assessment_result_version_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Recorded'::text, 'ReviewRequired'::text, 'Annulled'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_result_version",
       "conname": "result_readiness_pair",
       "contype": "c",
       "definition": "CHECK (((readiness_id IS NULL) = (readiness_decision_id IS NULL)))"
@@ -3932,7 +3967,7 @@
       "table_name": "assessment_result_version",
       "conname": "result_review_pending_shape",
       "contype": "c",
-      "definition": "CHECK ((((status = 'ReviewRequired'::lt_result_status) AND (version > 1) AND (reviewed_invalidation_at IS NOT NULL)) OR (status <> 'ReviewRequired'::lt_result_status)))"
+      "definition": "CHECK ((((status = 'ReviewRequired'::text) AND (version > 1) AND (reviewed_invalidation_at IS NOT NULL)) OR (status <> 'ReviewRequired'::text)))"
     },
     {
       "schema_name": "public",
@@ -4042,6 +4077,13 @@
     {
       "schema_name": "public",
       "table_name": "learning_audit_event",
+      "conname": "learning_audit_event_channel_known",
+      "contype": "c",
+      "definition": "CHECK ((channel = ANY (ARRAY['Web'::text, 'MCP'::text, 'Integration'::text, 'System'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "learning_audit_event",
       "conname": "learning_audit_event_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (id)"
@@ -4066,6 +4108,13 @@
       "conname": "lesson_planning_policy_check",
       "contype": "c",
       "definition": "CHECK (((minimum_final_lesson_minutes > 0) AND (minimum_final_lesson_minutes <= lesson_minutes)))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_planning_policy",
+      "conname": "lesson_planning_policy_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Theory'::text, 'Practical'::text])))"
     },
     {
       "schema_name": "public",
@@ -4105,6 +4154,13 @@
     {
       "schema_name": "public",
       "table_name": "lesson_source_snapshot",
+      "conname": "lesson_source_snapshot_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Theory'::text, 'Practical'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_source_snapshot",
       "conname": "lesson_source_snapshot_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (id)"
@@ -4121,7 +4177,7 @@
       "table_name": "lesson_source_snapshot",
       "conname": "source_kind_shape",
       "contype": "c",
-      "definition": "CHECK ((((kind = 'Practical'::lt_training_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL) AND (membership_revision IS NULL)) OR ((kind = 'Theory'::lt_training_kind) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL) AND (group_id IS NOT NULL) AND (membership_revision IS NOT NULL) AND (membership_revision > 0))))"
+      "definition": "CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL) AND (membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL) AND (group_id IS NOT NULL) AND (membership_revision IS NOT NULL) AND (membership_revision > 0))))"
     },
     {
       "schema_name": "public",
@@ -4136,6 +4192,13 @@
       "conname": "lesson_source_state_current_snapshot_id_school_id_lesson_i_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (current_snapshot_id, school_id, lesson_id) REFERENCES lesson_source_snapshot(id, school_id, lesson_id) DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_source_state",
+      "conname": "lesson_source_state_freshness_known",
+      "contype": "c",
+      "definition": "CHECK ((freshness = ANY (ARRAY['Current'::text, 'ReconciliationPending'::text, 'Unavailable'::text])))"
     },
     {
       "schema_name": "public",
@@ -4184,7 +4247,14 @@
       "table_name": "practical_record_response",
       "conname": "dispute_reason",
       "contype": "c",
-      "definition": "CHECK (((response <> 'Dispute'::lt_response_kind) OR ((reason IS NOT NULL) AND (length(TRIM(BOTH FROM reason)) > 0))))"
+      "definition": "CHECK (((response <> 'Dispute'::text) OR ((reason IS NOT NULL) AND (length(TRIM(BOTH FROM reason)) > 0))))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "practical_record_response",
+      "conname": "practical_record_response_actor_role_known",
+      "contype": "c",
+      "definition": "CHECK ((actor_role = ANY (ARRAY['Instructor'::text, 'Student'::text])))"
     },
     {
       "schema_name": "public",
@@ -4199,6 +4269,13 @@
       "conname": "practical_record_response_record_version_id_school_id_reco_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (record_version_id, school_id, record_id) REFERENCES practical_record_version(id, school_id, record_id) DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "practical_record_response",
+      "conname": "practical_record_response_response_known",
+      "contype": "c",
+      "definition": "CHECK ((response = ANY (ARRAY['Confirm'::text, 'Dispute'::text])))"
     },
     {
       "schema_name": "public",
@@ -4280,9 +4357,16 @@
     {
       "schema_name": "public",
       "table_name": "practical_record_version",
+      "conname": "practical_record_version_validation_known",
+      "contype": "c",
+      "definition": "CHECK ((validation = ANY (ARRAY['Incomplete'::text, 'Valid'::text, 'Invalid'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "practical_record_version",
       "conname": "practical_valid_shape",
       "contype": "c",
-      "definition": "CHECK (((validation <> 'Valid'::lt_validation) OR ((training_minutes IS NOT NULL) AND (distance_km IS NOT NULL))))"
+      "definition": "CHECK (((validation <> 'Valid'::text) OR ((training_minutes IS NOT NULL) AND (distance_km IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -4352,14 +4436,21 @@
       "table_name": "readiness_decision",
       "conname": "decision_terminal_invalidation_shape",
       "contype": "c",
-      "definition": "CHECK ((((invalidated_at IS NULL) AND (invalidated_by IS NULL) AND (invalidation_reason IS NULL) AND (invalidation_dependency_revision IS NULL) AND (invalidation_scope IS NULL) AND (invalidation_effective_at IS NULL)) OR ((decision = 'Approved'::lt_decision) AND (invalidated_at IS NOT NULL) AND (invalidated_by IS NOT NULL) AND (invalidation_reason IS NOT NULL) AND (length(TRIM(BOTH FROM invalidation_reason)) > 0) AND (invalidation_dependency_revision IS NOT NULL) AND (invalidation_dependency_revision > 0) AND (invalidated_at >= decided_at) AND (invalidation_scope IS NOT NULL) AND ((invalidation_scope = 'HistoricalReviewRequired'::lt_invalidation_scope) OR ((invalidation_scope = 'ProspectiveOnly'::lt_invalidation_scope) AND (invalidation_effective_at IS NOT NULL) AND (invalidation_effective_at >= decided_at))))))"
+      "definition": "CHECK ((((invalidated_at IS NULL) AND (invalidated_by IS NULL) AND (invalidation_reason IS NULL) AND (invalidation_dependency_revision IS NULL) AND (invalidation_scope IS NULL) AND (invalidation_effective_at IS NULL)) OR ((decision = 'Approved'::text) AND (invalidated_at IS NOT NULL) AND (invalidated_by IS NOT NULL) AND (invalidation_reason IS NOT NULL) AND (length(TRIM(BOTH FROM invalidation_reason)) > 0) AND (invalidation_dependency_revision IS NOT NULL) AND (invalidation_dependency_revision > 0) AND (invalidated_at >= decided_at) AND (invalidation_scope IS NOT NULL) AND ((invalidation_scope = 'HistoricalReviewRequired'::text) OR ((invalidation_scope = 'ProspectiveOnly'::text) AND (invalidation_effective_at IS NOT NULL) AND (invalidation_effective_at >= decided_at))))))"
     },
     {
       "schema_name": "public",
       "table_name": "readiness_decision",
       "conname": "decline_reason",
       "contype": "c",
-      "definition": "CHECK (((decision <> 'NotApproved'::lt_decision) OR (length(TRIM(BOTH FROM reason)) > 0)))"
+      "definition": "CHECK (((decision <> 'NotApproved'::text) OR (length(TRIM(BOTH FROM reason)) > 0)))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "readiness_decision",
+      "conname": "readiness_decision_decision_known",
+      "contype": "c",
+      "definition": "CHECK ((decision = ANY (ARRAY['Approved'::text, 'NotApproved'::text])))"
     },
     {
       "schema_name": "public",
@@ -4378,6 +4469,13 @@
     {
       "schema_name": "public",
       "table_name": "readiness_decision",
+      "conname": "readiness_decision_invalidation_scope_known",
+      "contype": "c",
+      "definition": "CHECK ((invalidation_scope = ANY (ARRAY['ProspectiveOnly'::text, 'HistoricalReviewRequired'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "readiness_decision",
       "conname": "readiness_decision_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (id)"
@@ -4388,6 +4486,13 @@
       "conname": "evaluation_dependency_positive",
       "contype": "c",
       "definition": "CHECK ((dependency_revision > 0))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "readiness_evaluation",
+      "conname": "readiness_evaluation_formal_status_known",
+      "contype": "c",
+      "definition": "CHECK ((formal_status = ANY (ARRAY['Incomplete'::text, 'Satisfied'::text, 'Unverified'::text])))"
     },
     {
       "schema_name": "public",
@@ -4489,6 +4594,13 @@
     },
     {
       "schema_name": "public",
+      "table_name": "readiness_requirement_result",
+      "conname": "readiness_requirement_result_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Incomplete'::text, 'Satisfied'::text, 'Unverified'::text])))"
+    },
+    {
+      "schema_name": "public",
       "table_name": "reporting_declaration",
       "conname": "reporting_declaration_pkey",
       "contype": "p",
@@ -4546,6 +4658,13 @@
     {
       "schema_name": "public",
       "table_name": "theory_attendance",
+      "conname": "theory_attendance_attendance_known",
+      "contype": "c",
+      "definition": "CHECK ((attendance = ANY (ARRAY['Present'::text, 'Absent'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "theory_attendance",
       "conname": "theory_attendance_enrollment_id_school_id_student_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (enrollment_id, school_id, student_id) REFERENCES student_training(id, school_id, student_id) DEFERRABLE"
@@ -4576,7 +4695,7 @@
       "table_name": "theory_record_version",
       "conname": "theory_confirmed_valid",
       "contype": "c",
-      "definition": "CHECK (((confirmed_at IS NULL) OR (validation = 'Valid'::lt_validation)))"
+      "definition": "CHECK (((confirmed_at IS NULL) OR (validation = 'Valid'::text)))"
     },
     {
       "schema_name": "public",
@@ -4612,6 +4731,13 @@
       "conname": "theory_record_version_source_snapshot_id_school_id_lesson__fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (source_snapshot_id, school_id, lesson_id) REFERENCES lesson_source_snapshot(id, school_id, lesson_id) DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "theory_record_version",
+      "conname": "theory_record_version_validation_known",
+      "contype": "c",
+      "definition": "CHECK ((validation = ANY (ARRAY['Incomplete'::text, 'Valid'::text, 'Invalid'::text])))"
     },
     {
       "schema_name": "public",
@@ -4653,7 +4779,14 @@
       "table_name": "training_evidence_check",
       "conname": "evidence_check_scope_shape",
       "contype": "c",
-      "definition": "CHECK ((((check_scope = 'Snapshot'::lt_check_scope) AND (evidence_item_id IS NULL)) OR ((check_scope = 'EvidenceItem'::lt_check_scope) AND (evidence_item_id IS NOT NULL))))"
+      "definition": "CHECK ((((check_scope = 'Snapshot'::text) AND (evidence_item_id IS NULL)) OR ((check_scope = 'EvidenceItem'::text) AND (evidence_item_id IS NOT NULL))))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_check",
+      "conname": "training_evidence_check_check_scope_known",
+      "contype": "c",
+      "definition": "CHECK ((check_scope = ANY (ARRAY['Snapshot'::text, 'EvidenceItem'::text])))"
     },
     {
       "schema_name": "public",
@@ -4661,6 +4794,13 @@
       "conname": "training_evidence_check_evidence_item_id_school_id_snapsho_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (evidence_item_id, school_id, snapshot_id) REFERENCES training_evidence_item(id, school_id, snapshot_id) DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_check",
+      "conname": "training_evidence_check_outcome_known",
+      "contype": "c",
+      "definition": "CHECK ((outcome = ANY (ARRAY['Satisfied'::text, 'Unsatisfied'::text, 'Unverified'::text])))"
     },
     {
       "schema_name": "public",
@@ -4765,7 +4905,7 @@
       "table_name": "training_evidence_snapshot",
       "conname": "ready_evidence_basis",
       "contype": "c",
-      "definition": "CHECK (((status <> 'Ready'::lt_evidence_status) OR ((checklist_version_id IS NOT NULL) AND (source_verified_at IS NOT NULL))))"
+      "definition": "CHECK (((status <> 'Ready'::text) OR ((checklist_version_id IS NOT NULL) AND (source_verified_at IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -4777,9 +4917,23 @@
     {
       "schema_name": "public",
       "table_name": "training_evidence_snapshot",
+      "conname": "training_evidence_snapshot_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Journal'::text, 'CompletionReport'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_snapshot",
       "conname": "training_evidence_snapshot_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_snapshot",
+      "conname": "training_evidence_snapshot_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Ready'::text, 'Incomplete'::text])))"
     },
     {
       "schema_name": "public",
@@ -4821,7 +4975,7 @@
       "table_name": "training_program_version",
       "conname": "program_publication_shape",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Draft'::lt_program_status) AND (published_at IS NULL) AND (published_by IS NULL) AND (retired_at IS NULL)) OR ((status = 'Published'::lt_program_status) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NULL) AND legal_basis_verified) OR ((status = 'Retired'::lt_program_status) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NOT NULL) AND (retired_at >= published_at) AND legal_basis_verified)))"
+      "definition": "CHECK ((((status = 'Draft'::text) AND (published_at IS NULL) AND (published_by IS NULL) AND (retired_at IS NULL)) OR ((status = 'Published'::text) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NULL) AND legal_basis_verified) OR ((status = 'Retired'::text) AND (published_at IS NOT NULL) AND (published_by IS NOT NULL) AND (retired_at IS NOT NULL) AND (retired_at >= published_at) AND legal_basis_verified)))"
     },
     {
       "schema_name": "public",
@@ -4835,7 +4989,7 @@
       "table_name": "training_program_version",
       "conname": "published_checklist",
       "contype": "c",
-      "definition": "CHECK (((status = 'Draft'::lt_program_status) OR (journal_checklist_version_id IS NOT NULL)))"
+      "definition": "CHECK (((status = 'Draft'::text) OR (journal_checklist_version_id IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -4850,6 +5004,13 @@
       "conname": "training_program_version_program_id_school_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (program_id, school_id) REFERENCES training_program(id, school_id) DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_program_version",
+      "conname": "training_program_version_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Draft'::text, 'Published'::text, 'Retired'::text])))"
     },
     {
       "schema_name": "public",
@@ -5886,19 +6047,7 @@
   "policies": [
     {
       "schemaname": "public",
-      "tablename": "document_release_decision",
-      "policyname": "document_release_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "public"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "training_program",
+      "tablename": "admission_requirement",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -5910,31 +6059,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "training_program_version",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "program_rule_source",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "training_topic",
+      "tablename": "assessment",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -5970,6 +6095,30 @@
     },
     {
       "schemaname": "public",
+      "tablename": "assessment_readiness",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "assessment_result_version",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
       "tablename": "assessment_topic",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
@@ -5982,7 +6131,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "admission_requirement",
+      "tablename": "assessment_topic_result",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -5994,7 +6143,67 @@
     },
     {
       "schemaname": "public",
-      "tablename": "student_training",
+      "tablename": "document_release_decision",
+      "policyname": "document_release_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "public"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "enrollment_source_state",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "inbox_message",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "learning_audit_event",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "learning_operation",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson_planning_policy",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -6019,330 +6228,18 @@
     {
       "schemaname": "public",
       "tablename": "lesson_source_state",
-      "policyname": "tenant_scope",
+      "policyname": "reconciliation_sources",
       "permissive": "PERMISSIVE",
       "roles": [
-        "v_learning_tracking_runtime"
+        "v_learning_tracking_delivery"
       ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
     },
     {
       "schemaname": "public",
-      "tablename": "practical_training_record",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "practical_record_version",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "practical_record_topic",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "practical_record_response",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "theory_training_record",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "theory_record_version",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "theory_attendance",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "assessment_readiness",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "readiness_evaluation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "readiness_requirement_result",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "readiness_evidence_basis",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "readiness_decision",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "assessment",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "assessment_result_version",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "assessment_topic_result",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "training_evidence_snapshot",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "training_evidence_item",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "training_evidence_check",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "reporting_declaration",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "learning_audit_event",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "lesson_planning_policy",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "learning_operation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "outbox_message",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "inbox_message",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "enrollment_source_state",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "policy_attestation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_learning_tracking_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "school_source_state",
+      "tablename": "lesson_source_state",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -6366,15 +6263,159 @@
     },
     {
       "schemaname": "public",
-      "tablename": "lesson_source_state",
-      "policyname": "reconciliation_sources",
+      "tablename": "outbox_message",
+      "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
-        "v_learning_tracking_delivery"
+        "v_learning_tracking_runtime"
       ],
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": null
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "policy_attestation",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "practical_record_response",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "practical_record_topic",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "practical_record_version",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "practical_training_record",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "program_rule_source",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "readiness_decision",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "readiness_evaluation",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "readiness_evidence_basis",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "readiness_requirement_result",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "reporting_declaration",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "school_source_state",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
     },
     {
       "schemaname": "public",
@@ -6387,6 +6428,126 @@
       "cmd": "SELECT",
       "qual": "true",
       "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "student_training",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "theory_attendance",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "theory_record_version",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "theory_training_record",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "training_evidence_check",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "training_evidence_item",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "training_evidence_snapshot",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "training_program",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "training_program_version",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "training_topic",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_learning_tracking_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
     }
   ],
   "rowLevelSecurity": [
@@ -6398,61 +6559,13 @@
     },
     {
       "schema_name": "public",
-      "table_name": "document_release_decision",
-      "enabled": true,
-      "forced": true
-    },
-    {
-      "schema_name": "public",
-      "table_name": "inbox_message",
+      "table_name": "admission_requirement",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "enrollment_source_state",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "policy_attestation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "school_source_state",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson_planning_policy",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "learning_operation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "outbox_message",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "training_program",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "training_program_version",
+      "table_name": "assessment",
       "enabled": true,
       "forced": false
     },
@@ -6464,7 +6577,67 @@
     },
     {
       "schema_name": "public",
-      "table_name": "student_training",
+      "table_name": "assessment_definition_version",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_readiness",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_result_version",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_topic",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_topic_result",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "document_release_decision",
+      "enabled": true,
+      "forced": true
+    },
+    {
+      "schema_name": "public",
+      "table_name": "enrollment_source_state",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "inbox_message",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "learning_audit_event",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "learning_operation",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_planning_policy",
       "enabled": true,
       "forced": false
     },
@@ -6482,19 +6655,13 @@
     },
     {
       "schema_name": "public",
-      "table_name": "practical_training_record",
+      "table_name": "outbox_message",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "practical_record_version",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "practical_record_topic",
+      "table_name": "policy_attestation",
       "enabled": true,
       "forced": false
     },
@@ -6506,67 +6673,19 @@
     },
     {
       "schema_name": "public",
-      "table_name": "theory_training_record",
+      "table_name": "practical_record_topic",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "theory_record_version",
+      "table_name": "practical_record_version",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "theory_attendance",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "assessment_readiness",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "readiness_evaluation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "readiness_requirement_result",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "readiness_evidence_basis",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "readiness_decision",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "assessment",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "assessment_result_version",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "assessment_topic_result",
+      "table_name": "practical_training_record",
       "enabled": true,
       "forced": false
     },
@@ -6578,43 +6697,25 @@
     },
     {
       "schema_name": "public",
-      "table_name": "training_topic",
+      "table_name": "readiness_decision",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "assessment_definition_version",
+      "table_name": "readiness_evaluation",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "assessment_topic",
+      "table_name": "readiness_evidence_basis",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "admission_requirement",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "training_evidence_snapshot",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "training_evidence_item",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "training_evidence_check",
+      "table_name": "readiness_requirement_result",
       "enabled": true,
       "forced": false
     },
@@ -6626,24 +6727,72 @@
     },
     {
       "schema_name": "public",
-      "table_name": "learning_audit_event",
+      "table_name": "school_source_state",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "student_training",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "theory_attendance",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "theory_record_version",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "theory_training_record",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_check",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_item",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_evidence_snapshot",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_program",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_program_version",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "training_topic",
       "enabled": true,
       "forced": false
     }
   ],
   "relationships": [
-    {
-      "child_schema": "public",
-      "child_table": "assessment_topic",
-      "parent_schema": "public",
-      "parent_table": "training_topic",
-      "conname": "assessment_topic_topic_id_school_id_program_version_id_fkey",
-      "child_columns": [
-        "topic_id",
-        "school_id",
-        "program_version_id"
-      ]
-    },
     {
       "child_schema": "public",
       "child_table": "admission_requirement",
@@ -6670,58 +6819,26 @@
     },
     {
       "child_schema": "public",
-      "child_table": "student_training",
+      "child_table": "assessment",
       "parent_schema": "public",
-      "parent_table": "training_program_version",
-      "conname": "student_training_program_version_id_school_id_fkey",
+      "parent_table": "assessment_definition_version",
+      "conname": "assessment_definition_version_id_school_id_program_version_fkey",
       "child_columns": [
-        "program_version_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "lesson_source_state",
-      "parent_schema": "public",
-      "parent_table": "lesson_source_snapshot",
-      "conname": "lesson_source_state_current_snapshot_id_school_id_lesson_i_fkey",
-      "child_columns": [
-        "current_snapshot_id",
+        "definition_version_id",
         "school_id",
-        "lesson_id"
+        "program_version_id"
       ]
     },
     {
       "child_schema": "public",
-      "child_table": "training_program_version",
+      "child_table": "assessment",
       "parent_schema": "public",
-      "parent_table": "training_program",
-      "conname": "training_program_version_program_id_school_id_fkey",
+      "parent_table": "student_training",
+      "conname": "assessment_enrollment_id_school_id_program_version_id_fkey",
       "child_columns": [
-        "program_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "program_rule_source",
-      "parent_schema": "public",
-      "parent_table": "training_program_version",
-      "conname": "program_rule_source_program_version_id_school_id_fkey",
-      "child_columns": [
-        "program_version_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "training_topic",
-      "parent_schema": "public",
-      "parent_table": "training_program_version",
-      "conname": "training_topic_program_version_id_school_id_fkey",
-      "child_columns": [
-        "program_version_id",
-        "school_id"
+        "enrollment_id",
+        "school_id",
+        "program_version_id"
       ]
     },
     {
@@ -6761,6 +6878,92 @@
     },
     {
       "child_schema": "public",
+      "child_table": "assessment_readiness",
+      "parent_schema": "public",
+      "parent_table": "readiness_decision",
+      "conname": "assessment_readiness_current_decision_id_school_id_id_fkey",
+      "child_columns": [
+        "current_decision_id",
+        "school_id",
+        "id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_readiness",
+      "parent_schema": "public",
+      "parent_table": "readiness_evaluation",
+      "conname": "assessment_readiness_current_evaluation_id_school_id_id_fkey",
+      "child_columns": [
+        "current_evaluation_id",
+        "school_id",
+        "id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_readiness",
+      "parent_schema": "public",
+      "parent_table": "assessment_definition_version",
+      "conname": "assessment_readiness_definition_version_id_school_id_progr_fkey",
+      "child_columns": [
+        "definition_version_id",
+        "school_id",
+        "program_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_readiness",
+      "parent_schema": "public",
+      "parent_table": "student_training",
+      "conname": "assessment_readiness_enrollment_id_school_id_program_versi_fkey",
+      "child_columns": [
+        "enrollment_id",
+        "school_id",
+        "program_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_result_version",
+      "parent_schema": "public",
+      "parent_table": "assessment",
+      "conname": "assessment_result_version_assessment_id_school_id_enrollme_fkey",
+      "child_columns": [
+        "assessment_id",
+        "school_id",
+        "enrollment_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_result_version",
+      "parent_schema": "public",
+      "parent_table": "readiness_decision",
+      "conname": "assessment_result_version_readiness_decision_id_school_id__fkey",
+      "child_columns": [
+        "readiness_decision_id",
+        "school_id",
+        "readiness_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_result_version",
+      "parent_schema": "public",
+      "parent_table": "assessment_readiness",
+      "conname": "assessment_result_version_readiness_id_school_id_enrollmen_fkey",
+      "child_columns": [
+        "readiness_id",
+        "school_id",
+        "enrollment_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
       "child_table": "assessment_topic",
       "parent_schema": "public",
       "parent_table": "assessment_definition_version",
@@ -6773,62 +6976,84 @@
     },
     {
       "child_schema": "public",
-      "child_table": "practical_training_record",
+      "child_table": "assessment_topic",
       "parent_schema": "public",
-      "parent_table": "student_training",
-      "conname": "practical_training_record_enrollment_id_school_id_fkey",
+      "parent_table": "training_topic",
+      "conname": "assessment_topic_topic_id_school_id_program_version_id_fkey",
       "child_columns": [
-        "enrollment_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "practical_record_version",
-      "parent_schema": "public",
-      "parent_table": "practical_training_record",
-      "conname": "practical_record_version_record_id_school_id_enrollment_id_fkey",
-      "child_columns": [
-        "record_id",
-        "school_id",
-        "enrollment_id",
-        "lesson_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "practical_record_version",
-      "parent_schema": "public",
-      "parent_table": "student_training",
-      "conname": "practical_record_version_enrollment_id_school_id_program_v_fkey",
-      "child_columns": [
-        "enrollment_id",
+        "topic_id",
         "school_id",
         "program_version_id"
       ]
     },
     {
       "child_schema": "public",
-      "child_table": "practical_record_version",
+      "child_table": "assessment_topic_result",
+      "parent_schema": "public",
+      "parent_table": "assessment_topic",
+      "conname": "assessment_topic_result_assessment_topic_id_school_id_defi_fkey",
+      "child_columns": [
+        "assessment_topic_id",
+        "school_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "assessment_topic_result",
+      "parent_schema": "public",
+      "parent_table": "assessment_result_version",
+      "conname": "assessment_topic_result_result_version_id_school_id_defini_fkey",
+      "child_columns": [
+        "result_version_id",
+        "school_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "learning_audit_event",
       "parent_schema": "public",
       "parent_table": "lesson_source_snapshot",
-      "conname": "practical_record_version_source_snapshot_id_school_id_less_fkey",
+      "conname": "learning_audit_event_source_snapshot_id_school_id_fkey",
       "child_columns": [
         "source_snapshot_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "lesson_planning_policy",
+      "parent_schema": "public",
+      "parent_table": "training_program_version",
+      "conname": "lesson_planning_policy_program_version_id_school_id_fkey",
+      "child_columns": [
+        "program_version_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "lesson_source_state",
+      "parent_schema": "public",
+      "parent_table": "lesson_source_snapshot",
+      "conname": "lesson_source_state_current_snapshot_id_school_id_lesson_i_fkey",
+      "child_columns": [
+        "current_snapshot_id",
         "school_id",
         "lesson_id"
       ]
     },
     {
       "child_schema": "public",
-      "child_table": "practical_training_record",
+      "child_table": "practical_record_response",
       "parent_schema": "public",
       "parent_table": "practical_record_version",
-      "conname": "practical_training_record_current_version_id_school_id_id_fkey",
+      "conname": "practical_record_response_record_version_id_school_id_reco_fkey",
       "child_columns": [
-        "current_version_id",
+        "record_version_id",
         "school_id",
-        "id"
+        "record_id"
       ]
     },
     {
@@ -6857,14 +7082,238 @@
     },
     {
       "child_schema": "public",
-      "child_table": "practical_record_response",
+      "child_table": "practical_record_version",
+      "parent_schema": "public",
+      "parent_table": "student_training",
+      "conname": "practical_record_version_enrollment_id_school_id_program_v_fkey",
+      "child_columns": [
+        "enrollment_id",
+        "school_id",
+        "program_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "practical_record_version",
+      "parent_schema": "public",
+      "parent_table": "practical_training_record",
+      "conname": "practical_record_version_record_id_school_id_enrollment_id_fkey",
+      "child_columns": [
+        "record_id",
+        "school_id",
+        "enrollment_id",
+        "lesson_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "practical_record_version",
+      "parent_schema": "public",
+      "parent_table": "lesson_source_snapshot",
+      "conname": "practical_record_version_source_snapshot_id_school_id_less_fkey",
+      "child_columns": [
+        "source_snapshot_id",
+        "school_id",
+        "lesson_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "practical_training_record",
       "parent_schema": "public",
       "parent_table": "practical_record_version",
-      "conname": "practical_record_response_record_version_id_school_id_reco_fkey",
+      "conname": "practical_training_record_current_version_id_school_id_id_fkey",
+      "child_columns": [
+        "current_version_id",
+        "school_id",
+        "id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "practical_training_record",
+      "parent_schema": "public",
+      "parent_table": "student_training",
+      "conname": "practical_training_record_enrollment_id_school_id_fkey",
+      "child_columns": [
+        "enrollment_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "program_rule_source",
+      "parent_schema": "public",
+      "parent_table": "training_program_version",
+      "conname": "program_rule_source_program_version_id_school_id_fkey",
+      "child_columns": [
+        "program_version_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_decision",
+      "parent_schema": "public",
+      "parent_table": "readiness_evaluation",
+      "conname": "readiness_decision_evaluation_id_school_id_enrollment_id_fkey",
+      "child_columns": [
+        "evaluation_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_decision",
+      "parent_schema": "public",
+      "parent_table": "readiness_evaluation",
+      "conname": "readiness_decision_evaluation_id_school_id_readiness_id_fkey",
+      "child_columns": [
+        "evaluation_id",
+        "school_id",
+        "readiness_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_evaluation",
+      "parent_schema": "public",
+      "parent_table": "assessment_readiness",
+      "conname": "readiness_evaluation_readiness_id_school_id_definition_ver_fkey",
+      "child_columns": [
+        "readiness_id",
+        "school_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_evaluation",
+      "parent_schema": "public",
+      "parent_table": "assessment_readiness",
+      "conname": "readiness_evaluation_readiness_id_school_id_enrollment_id_fkey",
+      "child_columns": [
+        "readiness_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_evidence_basis",
+      "parent_schema": "public",
+      "parent_table": "readiness_evaluation",
+      "conname": "readiness_evidence_basis_evaluation_id_school_id_enrollmen_fkey",
+      "child_columns": [
+        "evaluation_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_evidence_basis",
+      "parent_schema": "public",
+      "parent_table": "practical_record_version",
+      "conname": "readiness_evidence_basis_practical_record_version_id_schoo_fkey",
+      "child_columns": [
+        "practical_record_version_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_evidence_basis",
+      "parent_schema": "public",
+      "parent_table": "assessment_result_version",
+      "conname": "readiness_evidence_basis_result_version_id_school_id_enrol_fkey",
+      "child_columns": [
+        "result_version_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_evidence_basis",
+      "parent_schema": "public",
+      "parent_table": "theory_attendance",
+      "conname": "readiness_evidence_basis_theory_attendance_id_school_id_en_fkey",
+      "child_columns": [
+        "theory_attendance_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_requirement_result",
+      "parent_schema": "public",
+      "parent_table": "readiness_evaluation",
+      "conname": "readiness_requirement_result_evaluation_id_school_id_defin_fkey",
+      "child_columns": [
+        "evaluation_id",
+        "school_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "readiness_requirement_result",
+      "parent_schema": "public",
+      "parent_table": "admission_requirement",
+      "conname": "readiness_requirement_result_requirement_id_school_id_defi_fkey",
+      "child_columns": [
+        "requirement_id",
+        "school_id",
+        "definition_version_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "reporting_declaration",
+      "parent_schema": "public",
+      "parent_table": "training_evidence_snapshot",
+      "conname": "reporting_declaration_snapshot_id_school_id_fkey",
+      "child_columns": [
+        "snapshot_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "student_training",
+      "parent_schema": "public",
+      "parent_table": "training_program_version",
+      "conname": "student_training_program_version_id_school_id_fkey",
+      "child_columns": [
+        "program_version_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "theory_attendance",
+      "parent_schema": "public",
+      "parent_table": "student_training",
+      "conname": "theory_attendance_enrollment_id_school_id_student_id_fkey",
+      "child_columns": [
+        "enrollment_id",
+        "school_id",
+        "student_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "theory_attendance",
+      "parent_schema": "public",
+      "parent_table": "theory_record_version",
+      "conname": "theory_attendance_record_version_id_school_id_fkey",
       "child_columns": [
         "record_version_id",
-        "school_id",
-        "record_id"
+        "school_id"
       ]
     },
     {
@@ -6905,299 +7354,22 @@
     },
     {
       "child_schema": "public",
-      "child_table": "theory_attendance",
+      "child_table": "training_evidence_check",
       "parent_schema": "public",
-      "parent_table": "theory_record_version",
-      "conname": "theory_attendance_record_version_id_school_id_fkey",
+      "parent_table": "training_evidence_item",
+      "conname": "training_evidence_check_evidence_item_id_school_id_snapsho_fkey",
       "child_columns": [
-        "record_version_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "theory_attendance",
-      "parent_schema": "public",
-      "parent_table": "student_training",
-      "conname": "theory_attendance_enrollment_id_school_id_student_id_fkey",
-      "child_columns": [
-        "enrollment_id",
+        "evidence_item_id",
         "school_id",
-        "student_id"
+        "snapshot_id"
       ]
     },
     {
       "child_schema": "public",
-      "child_table": "assessment_readiness",
-      "parent_schema": "public",
-      "parent_table": "student_training",
-      "conname": "assessment_readiness_enrollment_id_school_id_program_versi_fkey",
-      "child_columns": [
-        "enrollment_id",
-        "school_id",
-        "program_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_readiness",
-      "parent_schema": "public",
-      "parent_table": "assessment_definition_version",
-      "conname": "assessment_readiness_definition_version_id_school_id_progr_fkey",
-      "child_columns": [
-        "definition_version_id",
-        "school_id",
-        "program_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_evaluation",
-      "parent_schema": "public",
-      "parent_table": "assessment_readiness",
-      "conname": "readiness_evaluation_readiness_id_school_id_enrollment_id_fkey",
-      "child_columns": [
-        "readiness_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_evaluation",
-      "parent_schema": "public",
-      "parent_table": "assessment_readiness",
-      "conname": "readiness_evaluation_readiness_id_school_id_definition_ver_fkey",
-      "child_columns": [
-        "readiness_id",
-        "school_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_readiness",
-      "parent_schema": "public",
-      "parent_table": "readiness_evaluation",
-      "conname": "assessment_readiness_current_evaluation_id_school_id_id_fkey",
-      "child_columns": [
-        "current_evaluation_id",
-        "school_id",
-        "id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_requirement_result",
-      "parent_schema": "public",
-      "parent_table": "readiness_evaluation",
-      "conname": "readiness_requirement_result_evaluation_id_school_id_defin_fkey",
-      "child_columns": [
-        "evaluation_id",
-        "school_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_requirement_result",
-      "parent_schema": "public",
-      "parent_table": "admission_requirement",
-      "conname": "readiness_requirement_result_requirement_id_school_id_defi_fkey",
-      "child_columns": [
-        "requirement_id",
-        "school_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_evidence_basis",
-      "parent_schema": "public",
-      "parent_table": "readiness_evaluation",
-      "conname": "readiness_evidence_basis_evaluation_id_school_id_enrollmen_fkey",
-      "child_columns": [
-        "evaluation_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_evidence_basis",
-      "parent_schema": "public",
-      "parent_table": "practical_record_version",
-      "conname": "readiness_evidence_basis_practical_record_version_id_schoo_fkey",
-      "child_columns": [
-        "practical_record_version_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_evidence_basis",
-      "parent_schema": "public",
-      "parent_table": "theory_attendance",
-      "conname": "readiness_evidence_basis_theory_attendance_id_school_id_en_fkey",
-      "child_columns": [
-        "theory_attendance_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_evidence_basis",
-      "parent_schema": "public",
-      "parent_table": "assessment_result_version",
-      "conname": "readiness_evidence_basis_result_version_id_school_id_enrol_fkey",
-      "child_columns": [
-        "result_version_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_decision",
-      "parent_schema": "public",
-      "parent_table": "readiness_evaluation",
-      "conname": "readiness_decision_evaluation_id_school_id_readiness_id_fkey",
-      "child_columns": [
-        "evaluation_id",
-        "school_id",
-        "readiness_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "readiness_decision",
-      "parent_schema": "public",
-      "parent_table": "readiness_evaluation",
-      "conname": "readiness_decision_evaluation_id_school_id_enrollment_id_fkey",
-      "child_columns": [
-        "evaluation_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_readiness",
-      "parent_schema": "public",
-      "parent_table": "readiness_decision",
-      "conname": "assessment_readiness_current_decision_id_school_id_id_fkey",
-      "child_columns": [
-        "current_decision_id",
-        "school_id",
-        "id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment",
-      "parent_schema": "public",
-      "parent_table": "student_training",
-      "conname": "assessment_enrollment_id_school_id_program_version_id_fkey",
-      "child_columns": [
-        "enrollment_id",
-        "school_id",
-        "program_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment",
-      "parent_schema": "public",
-      "parent_table": "assessment_definition_version",
-      "conname": "assessment_definition_version_id_school_id_program_version_fkey",
-      "child_columns": [
-        "definition_version_id",
-        "school_id",
-        "program_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_result_version",
-      "parent_schema": "public",
-      "parent_table": "assessment",
-      "conname": "assessment_result_version_assessment_id_school_id_enrollme_fkey",
-      "child_columns": [
-        "assessment_id",
-        "school_id",
-        "enrollment_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_result_version",
-      "parent_schema": "public",
-      "parent_table": "assessment_readiness",
-      "conname": "assessment_result_version_readiness_id_school_id_enrollmen_fkey",
-      "child_columns": [
-        "readiness_id",
-        "school_id",
-        "enrollment_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_result_version",
-      "parent_schema": "public",
-      "parent_table": "readiness_decision",
-      "conname": "assessment_result_version_readiness_decision_id_school_id__fkey",
-      "child_columns": [
-        "readiness_decision_id",
-        "school_id",
-        "readiness_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_topic_result",
-      "parent_schema": "public",
-      "parent_table": "assessment_result_version",
-      "conname": "assessment_topic_result_result_version_id_school_id_defini_fkey",
-      "child_columns": [
-        "result_version_id",
-        "school_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "assessment_topic_result",
-      "parent_schema": "public",
-      "parent_table": "assessment_topic",
-      "conname": "assessment_topic_result_assessment_topic_id_school_id_defi_fkey",
-      "child_columns": [
-        "assessment_topic_id",
-        "school_id",
-        "definition_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "training_evidence_snapshot",
-      "parent_schema": "public",
-      "parent_table": "student_training",
-      "conname": "training_evidence_snapshot_enrollment_id_school_id_program_fkey",
-      "child_columns": [
-        "enrollment_id",
-        "school_id",
-        "program_version_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "training_evidence_item",
+      "child_table": "training_evidence_check",
       "parent_schema": "public",
       "parent_table": "training_evidence_snapshot",
-      "conname": "training_evidence_item_snapshot_id_school_id_enrollment_id_fkey",
+      "conname": "training_evidence_check_snapshot_id_school_id_enrollment_i_fkey",
       "child_columns": [
         "snapshot_id",
         "school_id",
@@ -7220,10 +7392,34 @@
       "child_schema": "public",
       "child_table": "training_evidence_item",
       "parent_schema": "public",
+      "parent_table": "readiness_decision",
+      "conname": "training_evidence_item_readiness_decision_id_school_id_enr_fkey",
+      "child_columns": [
+        "readiness_decision_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "training_evidence_item",
+      "parent_schema": "public",
       "parent_table": "assessment_result_version",
       "conname": "training_evidence_item_result_version_id_school_id_enrollm_fkey",
       "child_columns": [
         "result_version_id",
+        "school_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "training_evidence_item",
+      "parent_schema": "public",
+      "parent_table": "training_evidence_snapshot",
+      "conname": "training_evidence_item_snapshot_id_school_id_enrollment_id_fkey",
+      "child_columns": [
+        "snapshot_id",
         "school_id",
         "enrollment_id"
       ]
@@ -7242,68 +7438,33 @@
     },
     {
       "child_schema": "public",
-      "child_table": "training_evidence_item",
+      "child_table": "training_evidence_snapshot",
       "parent_schema": "public",
-      "parent_table": "readiness_decision",
-      "conname": "training_evidence_item_readiness_decision_id_school_id_enr_fkey",
+      "parent_table": "student_training",
+      "conname": "training_evidence_snapshot_enrollment_id_school_id_program_fkey",
       "child_columns": [
-        "readiness_decision_id",
+        "enrollment_id",
         "school_id",
-        "enrollment_id"
+        "program_version_id"
       ]
     },
     {
       "child_schema": "public",
-      "child_table": "training_evidence_check",
+      "child_table": "training_program_version",
       "parent_schema": "public",
-      "parent_table": "training_evidence_snapshot",
-      "conname": "training_evidence_check_snapshot_id_school_id_enrollment_i_fkey",
+      "parent_table": "training_program",
+      "conname": "training_program_version_program_id_school_id_fkey",
       "child_columns": [
-        "snapshot_id",
-        "school_id",
-        "enrollment_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "training_evidence_check",
-      "parent_schema": "public",
-      "parent_table": "training_evidence_item",
-      "conname": "training_evidence_check_evidence_item_id_school_id_snapsho_fkey",
-      "child_columns": [
-        "evidence_item_id",
-        "school_id",
-        "snapshot_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "reporting_declaration",
-      "parent_schema": "public",
-      "parent_table": "training_evidence_snapshot",
-      "conname": "reporting_declaration_snapshot_id_school_id_fkey",
-      "child_columns": [
-        "snapshot_id",
+        "program_id",
         "school_id"
       ]
     },
     {
       "child_schema": "public",
-      "child_table": "learning_audit_event",
-      "parent_schema": "public",
-      "parent_table": "lesson_source_snapshot",
-      "conname": "learning_audit_event_source_snapshot_id_school_id_fkey",
-      "child_columns": [
-        "source_snapshot_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "lesson_planning_policy",
+      "child_table": "training_topic",
       "parent_schema": "public",
       "parent_table": "training_program_version",
-      "conname": "lesson_planning_policy_program_version_id_school_id_fkey",
+      "conname": "training_topic_program_version_id_school_id_fkey",
       "child_columns": [
         "program_version_id",
         "school_id"
