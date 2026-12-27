@@ -9,7 +9,7 @@ Three login roles, all `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLIC
 | `vairas_chat_operator` | a person enabling or disabling a model deployment | SELECT on `ai_model_deployment` and UPDATE of its `enabled` column only; cannot read any conversation |
 
 The service refuses to initialize when it is connected as a superuser or as a role that does not own the database
-(`Startup/ChatProvisioning.cs`).
+(`Startup/DatabaseProvisioning.cs`).
 
 ## Why row isolation was selected for this context
 
