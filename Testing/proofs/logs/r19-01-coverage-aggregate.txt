@@ -1,0 +1,12 @@
+Backend line coverage 83.79% (41307/49301), branch 68.67%
+  Vairas.Authentication: 92.48% lines, 71.97% branches
+  Vairas.ChatBackend: 87.92% lines, 70.48% branches
+  Vairas.DocumentManagement: 88.22% lines, 77.36% branches
+  Vairas.Gateway: 97.72% lines, 94.44% branches
+  Vairas.LearningTracking: 83.18% lines, 60.84% branches
+  Vairas.McpServer: 96.83% lines, 88.01% branches
+  Vairas.Notifications: 88.17% lines, 81.62% branches
+  Vairas.Scheduling: 77.51% lines, 66.93% branches
+  Vairas.SchoolManagement: 72.7% lines, 59.36% branches
+  Vairas.UserManagement: 86.53% lines, 57.29% branches
+  Vairas.VehicleManagement: 86.09% lines, 62.57% branches
