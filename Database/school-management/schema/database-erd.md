@@ -36,7 +36,7 @@ erDiagram
   SCHOOL {
     uuid school_id PK
     varchar_200_ name
-    sm_status status
+    text status
     bigint revision
   }
   SCHOOL_OPERATION {
@@ -59,7 +59,7 @@ erDiagram
     uuid school_id PK,FK
     uuid last_operation_id FK
     uuid user_id
-    sm_role role
+    text role
     timestamptz started_at
   }
   MEMBERSHIP_PERMISSION_GRANT {
@@ -68,7 +68,7 @@ erDiagram
     uuid membership_id FK
     uuid granted_operation_id FK
     uuid ended_operation_id FK
-    sm_permission permission
+    text permission
     timestamptz started_at
     timestamptz ended_at
   }
@@ -85,8 +85,8 @@ erDiagram
     uuid school_id PK,FK
     bigint enrollment_revision PK
     uuid operation_id FK
-    sm_enrollment_status from_status
-    sm_enrollment_status to_status
+    text from_status
+    text to_status
     timestamptz effective_at
   }
   TRAINING_GROUP {
@@ -132,7 +132,7 @@ erDiagram
     uuid enrollment_id FK
     uuid student_id
     bigint enrollment_revision
-    sm_enrollment_status enrollment_status
+    text enrollment_status
   }
   SCHOOL_INVITATION {
     uuid invitation_id PK
@@ -144,7 +144,7 @@ erDiagram
     uuid result_enrollment_id FK
     uuid revoked_operation_id FK
     uuid target_user_id
-    sm_role role
+    text role
     varchar_20_ category_code
   }
 ```

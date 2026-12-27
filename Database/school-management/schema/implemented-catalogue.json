@@ -97,9 +97,9 @@
       "table_name": "branch",
       "ordinal_position": 8,
       "column_name": "status",
-      "udt_name": "sm_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Active'::sm_status",
+      "column_default": "'Active'::text",
       "character_maximum_length": null
     },
     {
@@ -157,7 +157,7 @@
       "table_name": "enrollment_status_history",
       "ordinal_position": 4,
       "column_name": "from_status",
-      "udt_name": "sm_enrollment_status",
+      "udt_name": "text",
       "is_nullable": "YES",
       "column_default": null,
       "character_maximum_length": null
@@ -167,7 +167,7 @@
       "table_name": "enrollment_status_history",
       "ordinal_position": 5,
       "column_name": "to_status",
-      "udt_name": "sm_enrollment_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -307,7 +307,7 @@
       "table_name": "group_roster_member",
       "ordinal_position": 8,
       "column_name": "enrollment_status",
-      "udt_name": "sm_enrollment_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -517,7 +517,7 @@
       "table_name": "membership_permission_grant",
       "ordinal_position": 4,
       "column_name": "permission",
-      "udt_name": "sm_permission",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -707,9 +707,9 @@
       "table_name": "school",
       "ordinal_position": 3,
       "column_name": "status",
-      "udt_name": "sm_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Active'::sm_status",
+      "column_default": "'Active'::text",
       "character_maximum_length": null
     },
     {
@@ -917,7 +917,7 @@
       "table_name": "school_invitation",
       "ordinal_position": 4,
       "column_name": "role",
-      "udt_name": "sm_role",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -947,9 +947,9 @@
       "table_name": "school_invitation",
       "ordinal_position": 7,
       "column_name": "status",
-      "udt_name": "sm_invitation_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Pending'::sm_invitation_status",
+      "column_default": "'Pending'::text",
       "character_maximum_length": null
     },
     {
@@ -1217,7 +1217,7 @@
       "table_name": "school_membership",
       "ordinal_position": 4,
       "column_name": "role",
-      "udt_name": "sm_role",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1377,7 +1377,7 @@
       "table_name": "school_operation",
       "ordinal_position": 12,
       "column_name": "channel",
-      "udt_name": "sm_channel",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1387,7 +1387,7 @@
       "table_name": "school_operation",
       "ordinal_position": 13,
       "column_name": "status",
-      "udt_name": "sm_operation_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1537,9 +1537,9 @@
       "table_name": "student_enrollment",
       "ordinal_position": 7,
       "column_name": "status",
-      "udt_name": "sm_enrollment_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Active'::sm_enrollment_status",
+      "column_default": "'Active'::text",
       "character_maximum_length": null
     },
     {
@@ -1891,17 +1891,24 @@
     },
     {
       "schema_name": "public",
+      "table_name": "branch",
+      "conname": "branch_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Active'::text, 'Inactive'::text])))"
+    },
+    {
+      "schema_name": "public",
       "table_name": "enrollment_status_history",
       "conname": "completion_basis_required",
       "contype": "c",
-      "definition": "CHECK (((to_status <> 'Completed'::sm_enrollment_status) OR ((completion_evidence_id IS NOT NULL) AND (completion_dependency_revision IS NOT NULL) AND (completion_dependency_revision > 0) AND (completion_verified_at IS NOT NULL))))"
+      "definition": "CHECK (((to_status <> 'Completed'::text) OR ((completion_evidence_id IS NOT NULL) AND (completion_dependency_revision IS NOT NULL) AND (completion_dependency_revision > 0) AND (completion_verified_at IS NOT NULL))))"
     },
     {
       "schema_name": "public",
       "table_name": "enrollment_status_history",
       "conname": "enrollment_history_immediate_terminal",
       "contype": "c",
-      "definition": "CHECK ((isfinite(effective_at) AND isfinite(recorded_at) AND ((to_status = 'Active'::sm_enrollment_status) OR (effective_at = recorded_at))))"
+      "definition": "CHECK ((isfinite(effective_at) AND isfinite(recorded_at) AND ((to_status = 'Active'::text) OR (effective_at = recorded_at))))"
     },
     {
       "schema_name": "public",
@@ -1915,7 +1922,7 @@
       "table_name": "enrollment_status_history",
       "conname": "enrollment_history_transition",
       "contype": "c",
-      "definition": "CHECK ((((from_status IS NULL) AND (to_status = 'Active'::sm_enrollment_status)) OR ((from_status IS NOT NULL) AND (from_status = 'Active'::sm_enrollment_status) AND (to_status <> 'Active'::sm_enrollment_status))))"
+      "definition": "CHECK ((((from_status IS NULL) AND (to_status = 'Active'::text)) OR ((from_status IS NOT NULL) AND (from_status = 'Active'::text) AND (to_status <> 'Active'::text))))"
     },
     {
       "schema_name": "public",
@@ -1923,6 +1930,13 @@
       "conname": "enrollment_status_history_enrollment_id_school_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (enrollment_id, school_id) REFERENCES student_enrollment(enrollment_id, school_id) ON DELETE RESTRICT DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "enrollment_status_history",
+      "conname": "enrollment_status_history_from_status_known",
+      "contype": "c",
+      "definition": "CHECK ((from_status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text])))"
     },
     {
       "schema_name": "public",
@@ -1937,6 +1951,20 @@
       "conname": "enrollment_status_history_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (enrollment_id, school_id, enrollment_revision)"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "enrollment_status_history",
+      "conname": "enrollment_status_history_to_status_known",
+      "contype": "c",
+      "definition": "CHECK ((to_status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "group_roster_member",
+      "conname": "group_roster_member_enrollment_status_known",
+      "contype": "c",
+      "definition": "CHECK ((enrollment_status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text])))"
     },
     {
       "schema_name": "public",
@@ -1978,7 +2006,7 @@
       "table_name": "group_roster_member",
       "conname": "roster_enrollment_shape",
       "contype": "c",
-      "definition": "CHECK ((((enrollment_status = 'Active'::sm_enrollment_status) AND (enrollment_ended_at IS NULL)) OR ((enrollment_status <> 'Active'::sm_enrollment_status) AND (enrollment_ended_at IS NOT NULL))))"
+      "definition": "CHECK ((((enrollment_status = 'Active'::text) AND (enrollment_ended_at IS NULL)) OR ((enrollment_status <> 'Active'::text) AND (enrollment_ended_at IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -2074,6 +2102,13 @@
     {
       "schema_name": "public",
       "table_name": "membership_permission_grant",
+      "conname": "membership_permission_grant_permission_known",
+      "contype": "c",
+      "definition": "CHECK ((permission = ANY (ARRAY['Assessor'::text, 'SchoolRuleOwner'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "membership_permission_grant",
       "conname": "membership_permission_grant_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (grant_id, school_id)"
@@ -2143,6 +2178,13 @@
     },
     {
       "schema_name": "public",
+      "table_name": "school",
+      "conname": "school_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Active'::text, 'Inactive'::text])))"
+    },
+    {
+      "schema_name": "public",
       "table_name": "school_coordination",
       "conname": "PK_school_coordination",
       "contype": "p",
@@ -2160,14 +2202,14 @@
       "table_name": "school_invitation",
       "conname": "invitation_admin_platform_basis",
       "contype": "c",
-      "definition": "CHECK (((role <> 'Administrator'::sm_role) OR (issuer_membership_id IS NULL)))"
+      "definition": "CHECK (((role <> 'Administrator'::text) OR (issuer_membership_id IS NULL)))"
     },
     {
       "schema_name": "public",
       "table_name": "school_invitation",
       "conname": "invitation_category_shape",
       "contype": "c",
-      "definition": "CHECK ((((role = 'Student'::sm_role) AND (category_code IS NOT NULL) AND (length(TRIM(BOTH FROM category_code)) > 0)) OR ((role <> 'Student'::sm_role) AND (category_code IS NULL))))"
+      "definition": "CHECK ((((role = 'Student'::text) AND (category_code IS NOT NULL) AND (length(TRIM(BOTH FROM category_code)) > 0)) OR ((role <> 'Student'::text) AND (category_code IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -2188,7 +2230,7 @@
       "table_name": "school_invitation",
       "conname": "invitation_state_shape",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Pending'::sm_invitation_status) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL)) OR ((status = 'Accepted'::sm_invitation_status) AND (accepted_operation_id IS NOT NULL) AND (accepted_at IS NOT NULL) AND (result_membership_id IS NOT NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL) AND (((role = 'Student'::sm_role) AND (result_enrollment_id IS NOT NULL)) OR ((role <> 'Student'::sm_role) AND (result_enrollment_id IS NULL)))) OR ((status = 'Revoked'::sm_invitation_status) AND (revoked_operation_id IS NOT NULL) AND (revoked_at IS NOT NULL) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL))))"
+      "definition": "CHECK ((((status = 'Pending'::text) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL)) OR ((status = 'Accepted'::text) AND (accepted_operation_id IS NOT NULL) AND (accepted_at IS NOT NULL) AND (result_membership_id IS NOT NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL) AND (((role = 'Student'::text) AND (result_enrollment_id IS NOT NULL)) OR ((role <> 'Student'::text) AND (result_enrollment_id IS NULL)))) OR ((status = 'Revoked'::text) AND (revoked_operation_id IS NOT NULL) AND (revoked_at IS NOT NULL) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -2242,9 +2284,23 @@
     {
       "schema_name": "public",
       "table_name": "school_invitation",
+      "conname": "school_invitation_role_known",
+      "contype": "c",
+      "definition": "CHECK ((role = ANY (ARRAY['Student'::text, 'Teacher'::text, 'Administrator'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "school_invitation",
       "conname": "school_invitation_school_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "school_invitation",
+      "conname": "school_invitation_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Pending'::text, 'Accepted'::text, 'Revoked'::text])))"
     },
     {
       "schema_name": "public",
@@ -2284,6 +2340,13 @@
     {
       "schema_name": "public",
       "table_name": "school_membership",
+      "conname": "school_membership_role_known",
+      "contype": "c",
+      "definition": "CHECK ((role = ANY (ARRAY['Student'::text, 'Teacher'::text, 'Administrator'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "school_membership",
       "conname": "school_membership_school_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE"
@@ -2314,7 +2377,7 @@
       "table_name": "school_operation",
       "conname": "operation_coordinated_commit",
       "contype": "c",
-      "definition": "CHECK (((status <> 'Committed'::sm_operation_status) OR (coordination_required = false) OR (resulting_school_revision IS NOT NULL)))"
+      "definition": "CHECK (((status <> 'Committed'::text) OR (coordination_required = false) OR (resulting_school_revision IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -2335,7 +2398,7 @@
       "table_name": "school_operation",
       "conname": "operation_mcp_confirmation",
       "contype": "c",
-      "definition": "CHECK (((status <> 'Committed'::sm_operation_status) OR (channel <> 'MCP'::sm_channel) OR (confirmation_id IS NOT NULL)))"
+      "definition": "CHECK (((status <> 'Committed'::text) OR (channel <> 'MCP'::text) OR (confirmation_id IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -2349,7 +2412,7 @@
       "table_name": "school_operation",
       "conname": "operation_resolution_shape",
       "contype": "c",
-      "definition": "CHECK ((((status = ANY (ARRAY['Committed'::sm_operation_status, 'Rejected'::sm_operation_status])) AND (resolved_at IS NOT NULL)) OR ((status = ANY (ARRAY['Pending'::sm_operation_status, 'ReconciliationPending'::sm_operation_status])) AND (resolved_at IS NULL))))"
+      "definition": "CHECK ((((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (resolved_at IS NOT NULL)) OR ((status = ANY (ARRAY['Pending'::text, 'ReconciliationPending'::text])) AND (resolved_at IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -2368,6 +2431,13 @@
     {
       "schema_name": "public",
       "table_name": "school_operation",
+      "conname": "school_operation_channel_known",
+      "contype": "c",
+      "definition": "CHECK ((channel = ANY (ARRAY['Web'::text, 'MCP'::text, 'Internal'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "school_operation",
       "conname": "school_operation_pkey",
       "contype": "p",
       "definition": "PRIMARY KEY (operation_id, school_id)"
@@ -2378,6 +2448,13 @@
       "conname": "school_operation_school_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "school_operation",
+      "conname": "school_operation_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Pending'::text, 'Committed'::text, 'Rejected'::text, 'ReconciliationPending'::text])))"
     },
     {
       "schema_name": "public",
@@ -2398,7 +2475,7 @@
       "table_name": "student_enrollment",
       "conname": "enrollment_lifecycle_shape",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Active'::sm_enrollment_status) AND (ended_at IS NULL)) OR ((status <> 'Active'::sm_enrollment_status) AND (ended_at IS NOT NULL) AND (ended_at = status_changed_at))))"
+      "definition": "CHECK ((((status = 'Active'::text) AND (ended_at IS NULL)) OR ((status <> 'Active'::text) AND (ended_at IS NOT NULL) AND (ended_at = status_changed_at))))"
     },
     {
       "schema_name": "public",
@@ -2427,6 +2504,13 @@
       "conname": "student_enrollment_school_id_fkey",
       "contype": "f",
       "definition": "FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "student_enrollment",
+      "conname": "student_enrollment_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text])))"
     },
     {
       "schema_name": "public",
@@ -2771,7 +2855,7 @@
       "tablename": "school_operation",
       "indexname": "sm_one_unresolved_coordination_per_school",
       "tablespace": null,
-      "indexdef": "CREATE UNIQUE INDEX sm_one_unresolved_coordination_per_school ON public.school_operation USING btree (school_id) WHERE (coordination_required AND (status = ANY (ARRAY['Pending'::sm_operation_status, 'ReconciliationPending'::sm_operation_status])))"
+      "indexdef": "CREATE UNIQUE INDEX sm_one_unresolved_coordination_per_school ON public.school_operation USING btree (school_id) WHERE (coordination_required AND (status = ANY (ARRAY['Pending'::text, 'ReconciliationPending'::text])))"
     },
     {
       "schemaname": "public",
@@ -2868,6 +2952,66 @@
   "policies": [
     {
       "schemaname": "public",
+      "tablename": "branch",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "enrollment_status_history",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "group_roster_member",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "group_roster_revision",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "membership_permission_grant",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
       "tablename": "membership_review",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
@@ -2892,7 +3036,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "school_operation",
+      "tablename": "school_coordination",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -2904,7 +3048,31 @@
     },
     {
       "schemaname": "public",
-      "tablename": "branch",
+      "tablename": "school_invitation",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "school_learning_outbox",
+      "policyname": "learning_delivery",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_school_management_delivery"
+      ],
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "school_learning_outbox",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -2928,7 +3096,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "membership_permission_grant",
+      "tablename": "school_operation",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -2941,30 +3109,6 @@
     {
       "schemaname": "public",
       "tablename": "student_enrollment",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "enrollment_status_history",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "training_group",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -3000,67 +3144,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "group_roster_revision",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "group_roster_member",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "school_invitation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "school_coordination",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "school_learning_outbox",
-      "policyname": "learning_delivery",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_school_management_delivery"
-      ],
-      "cmd": "ALL",
-      "qual": "true",
-      "with_check": "true"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "school_learning_outbox",
+      "tablename": "training_group",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -3080,8 +3164,38 @@
     },
     {
       "schema_name": "public",
+      "table_name": "branch",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "enrollment_status_history",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "group_roster_member",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "group_roster_revision",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
       "table_name": "integration_inbox",
       "enabled": false,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "membership_permission_grant",
+      "enabled": true,
       "forced": false
     },
     {
@@ -3098,13 +3212,19 @@
     },
     {
       "schema_name": "public",
-      "table_name": "school_operation",
+      "table_name": "school_coordination",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "branch",
+      "table_name": "school_invitation",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "school_learning_outbox",
       "enabled": true,
       "forced": false
     },
@@ -3116,25 +3236,13 @@
     },
     {
       "schema_name": "public",
-      "table_name": "membership_permission_grant",
+      "table_name": "school_operation",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
       "table_name": "student_enrollment",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "enrollment_status_history",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "training_group",
       "enabled": true,
       "forced": false
     },
@@ -3152,31 +3260,7 @@
     },
     {
       "schema_name": "public",
-      "table_name": "group_roster_revision",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "group_roster_member",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "school_invitation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "school_coordination",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "school_learning_outbox",
+      "table_name": "training_group",
       "enabled": true,
       "forced": false
     }
@@ -3184,12 +3268,22 @@
   "relationships": [
     {
       "child_schema": "public",
-      "child_table": "membership_permission_grant",
+      "child_table": "branch",
       "parent_schema": "public",
       "parent_table": "school_operation",
-      "conname": "membership_permission_grant_ended_operation_id_school_id_fkey",
+      "conname": "branch_last_operation_id_school_id_fkey",
       "child_columns": [
-        "ended_operation_id",
+        "last_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "branch",
+      "parent_schema": "public",
+      "parent_table": "school",
+      "conname": "branch_school_id_fkey",
+      "child_columns": [
         "school_id"
       ]
     },
@@ -3212,6 +3306,214 @@
       "conname": "enrollment_status_history_operation_id_school_id_fkey",
       "child_columns": [
         "operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "group_roster_member",
+      "parent_schema": "public",
+      "parent_table": "group_roster_revision",
+      "conname": "group_roster_member_group_id_school_id_membership_revision_fkey",
+      "child_columns": [
+        "group_id",
+        "school_id",
+        "membership_revision"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "group_roster_member",
+      "parent_schema": "public",
+      "parent_table": "student_group_membership",
+      "conname": "group_roster_member_membership_id_school_id_group_id_enrol_fkey",
+      "child_columns": [
+        "membership_id",
+        "school_id",
+        "group_id",
+        "enrollment_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "group_roster_revision",
+      "parent_schema": "public",
+      "parent_table": "training_group",
+      "conname": "group_roster_revision_group_id_school_id_fkey",
+      "child_columns": [
+        "group_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "group_roster_revision",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "group_roster_revision_operation_id_school_id_fkey",
+      "child_columns": [
+        "operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "membership_permission_grant",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "membership_permission_grant_ended_operation_id_school_id_fkey",
+      "child_columns": [
+        "ended_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "membership_permission_grant",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "membership_permission_grant_granted_operation_id_school_id_fkey",
+      "child_columns": [
+        "granted_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "membership_permission_grant",
+      "parent_schema": "public",
+      "parent_table": "school_membership",
+      "conname": "membership_permission_grant_membership_id_school_id_fkey",
+      "child_columns": [
+        "membership_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "school_invitation_accepted_operation_id_school_id_fkey",
+      "child_columns": [
+        "accepted_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "school_invitation_issued_operation_id_school_id_fkey",
+      "child_columns": [
+        "issued_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "school_membership",
+      "conname": "school_invitation_issuer_membership_id_school_id_fkey",
+      "child_columns": [
+        "issuer_membership_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "student_enrollment",
+      "conname": "school_invitation_result_enrollment_id_school_id_fkey",
+      "child_columns": [
+        "result_enrollment_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "school_membership",
+      "conname": "school_invitation_result_membership_id_school_id_fkey",
+      "child_columns": [
+        "result_membership_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "school_invitation_revoked_operation_id_school_id_fkey",
+      "child_columns": [
+        "revoked_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_invitation",
+      "parent_schema": "public",
+      "parent_table": "school",
+      "conname": "school_invitation_school_id_fkey",
+      "child_columns": [
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_membership",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "school_membership_last_operation_id_school_id_fkey",
+      "child_columns": [
+        "last_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_membership",
+      "parent_schema": "public",
+      "parent_table": "school",
+      "conname": "school_membership_school_id_fkey",
+      "child_columns": [
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "school_operation",
+      "parent_schema": "public",
+      "parent_table": "school",
+      "conname": "school_operation_school_id_fkey",
+      "child_columns": [
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "student_enrollment",
+      "parent_schema": "public",
+      "parent_table": "school_operation",
+      "conname": "student_enrollment_last_operation_id_school_id_fkey",
+      "child_columns": [
+        "last_operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "student_enrollment",
+      "parent_schema": "public",
+      "parent_table": "school",
+      "conname": "student_enrollment_school_id_fkey",
+      "child_columns": [
         "school_id"
       ]
     },
@@ -3261,127 +3563,12 @@
     },
     {
       "child_schema": "public",
-      "child_table": "school_invitation",
-      "parent_schema": "public",
-      "parent_table": "school",
-      "conname": "school_invitation_school_id_fkey",
-      "child_columns": [
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_invitation",
-      "parent_schema": "public",
-      "parent_table": "school_membership",
-      "conname": "school_invitation_issuer_membership_id_school_id_fkey",
-      "child_columns": [
-        "issuer_membership_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_invitation",
+      "child_table": "teacher_group_assignment",
       "parent_schema": "public",
       "parent_table": "school_operation",
-      "conname": "school_invitation_issued_operation_id_school_id_fkey",
+      "conname": "teacher_group_assignment_last_operation_id_school_id_fkey",
       "child_columns": [
-        "issued_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_invitation",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "school_invitation_accepted_operation_id_school_id_fkey",
-      "child_columns": [
-        "accepted_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_invitation",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "school_invitation_revoked_operation_id_school_id_fkey",
-      "child_columns": [
-        "revoked_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_invitation",
-      "parent_schema": "public",
-      "parent_table": "school_membership",
-      "conname": "school_invitation_result_membership_id_school_id_fkey",
-      "child_columns": [
-        "result_membership_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_invitation",
-      "parent_schema": "public",
-      "parent_table": "student_enrollment",
-      "conname": "school_invitation_result_enrollment_id_school_id_fkey",
-      "child_columns": [
-        "result_enrollment_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_operation",
-      "parent_schema": "public",
-      "parent_table": "school",
-      "conname": "school_operation_school_id_fkey",
-      "child_columns": [
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "branch",
-      "parent_schema": "public",
-      "parent_table": "school",
-      "conname": "branch_school_id_fkey",
-      "child_columns": [
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_membership",
-      "parent_schema": "public",
-      "parent_table": "school",
-      "conname": "school_membership_school_id_fkey",
-      "child_columns": [
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "student_enrollment",
-      "parent_schema": "public",
-      "parent_table": "school",
-      "conname": "student_enrollment_school_id_fkey",
-      "child_columns": [
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "training_group",
-      "parent_schema": "public",
-      "parent_table": "school",
-      "conname": "training_group_school_id_fkey",
-      "child_columns": [
+        "last_operation_id",
         "school_id"
       ]
     },
@@ -3398,39 +3585,6 @@
     },
     {
       "child_schema": "public",
-      "child_table": "branch",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "branch_last_operation_id_school_id_fkey",
-      "child_columns": [
-        "last_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "school_membership",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "school_membership_last_operation_id_school_id_fkey",
-      "child_columns": [
-        "last_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "student_enrollment",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "student_enrollment_last_operation_id_school_id_fkey",
-      "child_columns": [
-        "last_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
       "child_table": "training_group",
       "parent_schema": "public",
       "parent_table": "school_operation",
@@ -3442,82 +3596,12 @@
     },
     {
       "child_schema": "public",
-      "child_table": "membership_permission_grant",
+      "child_table": "training_group",
       "parent_schema": "public",
-      "parent_table": "school_membership",
-      "conname": "membership_permission_grant_membership_id_school_id_fkey",
+      "parent_table": "school",
+      "conname": "training_group_school_id_fkey",
       "child_columns": [
-        "membership_id",
         "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "membership_permission_grant",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "membership_permission_grant_granted_operation_id_school_id_fkey",
-      "child_columns": [
-        "granted_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "teacher_group_assignment",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "teacher_group_assignment_last_operation_id_school_id_fkey",
-      "child_columns": [
-        "last_operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "group_roster_revision",
-      "parent_schema": "public",
-      "parent_table": "training_group",
-      "conname": "group_roster_revision_group_id_school_id_fkey",
-      "child_columns": [
-        "group_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "group_roster_revision",
-      "parent_schema": "public",
-      "parent_table": "school_operation",
-      "conname": "group_roster_revision_operation_id_school_id_fkey",
-      "child_columns": [
-        "operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "group_roster_member",
-      "parent_schema": "public",
-      "parent_table": "group_roster_revision",
-      "conname": "group_roster_member_group_id_school_id_membership_revision_fkey",
-      "child_columns": [
-        "group_id",
-        "school_id",
-        "membership_revision"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "group_roster_member",
-      "parent_schema": "public",
-      "parent_table": "student_group_membership",
-      "conname": "group_roster_member_membership_id_school_id_group_id_enrol_fkey",
-      "child_columns": [
-        "membership_id",
-        "school_id",
-        "group_id",
-        "enrollment_id"
       ]
     }
   ]

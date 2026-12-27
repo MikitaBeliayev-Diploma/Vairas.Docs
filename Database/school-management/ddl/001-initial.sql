@@ -1,50 +1,7 @@
-CREATE TYPE "sm_status" AS ENUM (
-  'Active',
-  'Inactive'
-);
-
-CREATE TYPE "sm_role" AS ENUM (
-  'Student',
-  'Teacher',
-  'Administrator'
-);
-
-CREATE TYPE "sm_permission" AS ENUM (
-  'Assessor',
-  'SchoolRuleOwner'
-);
-
-CREATE TYPE "sm_enrollment_status" AS ENUM (
-  'Active',
-  'Completed',
-  'Withdrawn',
-  'Transferred',
-  'Cancelled'
-);
-
-CREATE TYPE "sm_operation_status" AS ENUM (
-  'Pending',
-  'Committed',
-  'Rejected',
-  'ReconciliationPending'
-);
-
-CREATE TYPE "sm_channel" AS ENUM (
-  'Web',
-  'MCP',
-  'Internal'
-);
-
-CREATE TYPE "sm_invitation_status" AS ENUM (
-  'Pending',
-  'Accepted',
-  'Revoked'
-);
-
 CREATE TABLE "school" (
   "school_id" uuid PRIMARY KEY NOT NULL,
   "name" varchar(200) NOT NULL,
-  "status" sm_status NOT NULL DEFAULT 'Active',
+  "status" text NOT NULL DEFAULT 'Active' CONSTRAINT "school_status_known" CHECK ("status" IN ('Active', 'Inactive')),
   "revision" bigint NOT NULL DEFAULT 1,
   "created_at" timestamptz NOT NULL,
   "updated_at" timestamptz NOT NULL,
@@ -64,8 +21,8 @@ CREATE TABLE "school_operation" (
   "expected_school_revision" bigint,
   "resulting_school_revision" bigint,
   "actor_user_id" uuid NOT NULL,
-  "channel" sm_channel NOT NULL,
-  "status" sm_operation_status NOT NULL,
+  "channel" text NOT NULL CONSTRAINT "school_operation_channel_known" CHECK ("channel" IN ('Web', 'MCP', 'Internal')),
+  "status" text NOT NULL CONSTRAINT "school_operation_status_known" CHECK ("status" IN ('Pending', 'Committed', 'Rejected', 'ReconciliationPending')),
   "request_fingerprint" varchar(64) NOT NULL,
   "requested_at" timestamptz NOT NULL,
   "resolved_at" timestamptz,
@@ -94,7 +51,7 @@ CREATE TABLE "branch" (
   "city" varchar(120),
   "postal_code" varchar(30),
   "country_code" varchar(2),
-  "status" sm_status NOT NULL DEFAULT 'Active',
+  "status" text NOT NULL DEFAULT 'Active' CONSTRAINT "branch_status_known" CHECK ("status" IN ('Active', 'Inactive')),
   "revision" bigint NOT NULL DEFAULT 1,
   "last_operation_id" uuid NOT NULL,
   CONSTRAINT "branch_name_revision" CHECK (length(trim(name)) > 0 AND revision > 0),
@@ -105,7 +62,7 @@ CREATE TABLE "school_membership" (
   "membership_id" uuid NOT NULL,
   "school_id" uuid NOT NULL,
   "user_id" uuid NOT NULL,
-  "role" sm_role NOT NULL,
+  "role" text NOT NULL CONSTRAINT "school_membership_role_known" CHECK ("role" IN ('Student', 'Teacher', 'Administrator')),
   "started_at" timestamptz NOT NULL,
   "ended_at" timestamptz,
   "revision" bigint NOT NULL DEFAULT 1,
@@ -119,7 +76,7 @@ CREATE TABLE "membership_permission_grant" (
   "grant_id" uuid NOT NULL,
   "school_id" uuid NOT NULL,
   "membership_id" uuid NOT NULL,
-  "permission" sm_permission NOT NULL,
+  "permission" text NOT NULL CONSTRAINT "membership_permission_grant_permission_known" CHECK ("permission" IN ('Assessor', 'SchoolRuleOwner')),
   "started_at" timestamptz NOT NULL,
   "ended_at" timestamptz,
   "granted_operation_id" uuid NOT NULL,
@@ -136,7 +93,7 @@ CREATE TABLE "student_enrollment" (
   "category_code" varchar(20) NOT NULL,
   "started_at" timestamptz NOT NULL,
   "ended_at" timestamptz,
-  "status" sm_enrollment_status NOT NULL DEFAULT 'Active',
+  "status" text NOT NULL DEFAULT 'Active' CONSTRAINT "student_enrollment_status_known" CHECK ("status" IN ('Active', 'Completed', 'Withdrawn', 'Transferred', 'Cancelled')),
   "status_changed_at" timestamptz NOT NULL DEFAULT (clock_timestamp()),
   "revision" bigint NOT NULL DEFAULT 1,
   "last_operation_id" uuid NOT NULL,
@@ -151,8 +108,8 @@ CREATE TABLE "enrollment_status_history" (
   "enrollment_id" uuid NOT NULL,
   "school_id" uuid NOT NULL,
   "enrollment_revision" bigint NOT NULL,
-  "from_status" sm_enrollment_status,
-  "to_status" sm_enrollment_status NOT NULL,
+  "from_status" text CONSTRAINT "enrollment_status_history_from_status_known" CHECK ("from_status" IN ('Active', 'Completed', 'Withdrawn', 'Transferred', 'Cancelled')),
+  "to_status" text NOT NULL CONSTRAINT "enrollment_status_history_to_status_known" CHECK ("to_status" IN ('Active', 'Completed', 'Withdrawn', 'Transferred', 'Cancelled')),
   "effective_at" timestamptz NOT NULL,
   "recorded_at" timestamptz NOT NULL DEFAULT (clock_timestamp()),
   "operation_id" uuid NOT NULL,
@@ -231,7 +188,7 @@ CREATE TABLE "group_roster_member" (
   "enrollment_id" uuid NOT NULL,
   "student_id" uuid NOT NULL,
   "enrollment_revision" bigint NOT NULL,
-  "enrollment_status" sm_enrollment_status NOT NULL,
+  "enrollment_status" text NOT NULL CONSTRAINT "group_roster_member_enrollment_status_known" CHECK ("enrollment_status" IN ('Active', 'Completed', 'Withdrawn', 'Transferred', 'Cancelled')),
   "category_code" varchar(20) NOT NULL,
   "enrollment_started_at" timestamptz NOT NULL,
   "enrollment_ended_at" timestamptz,
@@ -248,10 +205,10 @@ CREATE TABLE "school_invitation" (
   "invitation_id" uuid NOT NULL,
   "school_id" uuid NOT NULL,
   "target_user_id" uuid NOT NULL,
-  "role" sm_role NOT NULL,
+  "role" text NOT NULL CONSTRAINT "school_invitation_role_known" CHECK ("role" IN ('Student', 'Teacher', 'Administrator')),
   "category_code" varchar(20),
   "issuer_membership_id" uuid,
-  "status" sm_invitation_status NOT NULL DEFAULT 'Pending',
+  "status" text NOT NULL DEFAULT 'Pending' CONSTRAINT "school_invitation_status_known" CHECK ("status" IN ('Pending', 'Accepted', 'Revoked')),
   "revision" bigint NOT NULL DEFAULT 1,
   "created_at" timestamptz NOT NULL,
   "expires_at" timestamptz NOT NULL,

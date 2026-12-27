@@ -56,10 +56,10 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - branch.branch_name_revision: `CHECK (((length(TRIM(BOTH FROM name)) > 0) AND (revision > 0)))`.
 - branch.branch_pkey: `PRIMARY KEY (branch_id, school_id)`.
 - branch.branch_school_id_fkey: `FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE`.
-- enrollment_status_history.completion_basis_required: `CHECK (((to_status <> 'Completed'::sm_enrollment_status) OR ((completion_evidence_id IS NOT NULL) AND (completion_dependency_revision IS NOT NULL) AND (completion_dependency_revision > 0) AND (completion_verified_at IS NOT NULL))))`.
-- enrollment_status_history.enrollment_history_immediate_terminal: `CHECK ((isfinite(effective_at) AND isfinite(recorded_at) AND ((to_status = 'Active'::sm_enrollment_status) OR (effective_at = recorded_at))))`.
+- enrollment_status_history.completion_basis_required: `CHECK (((to_status <> 'Completed'::text) OR ((completion_evidence_id IS NOT NULL) AND (completion_dependency_revision IS NOT NULL) AND (completion_dependency_revision > 0) AND (completion_verified_at IS NOT NULL))))`.
+- enrollment_status_history.enrollment_history_immediate_terminal: `CHECK ((isfinite(effective_at) AND isfinite(recorded_at) AND ((to_status = 'Active'::text) OR (effective_at = recorded_at))))`.
 - enrollment_status_history.enrollment_history_revision: `CHECK ((enrollment_revision > 0))`.
-- enrollment_status_history.enrollment_history_transition: `CHECK ((((from_status IS NULL) AND (to_status = 'Active'::sm_enrollment_status)) OR ((from_status IS NOT NULL) AND (from_status = 'Active'::sm_enrollment_status) AND (to_status <> 'Active'::sm_enrollment_status))))`.
+- enrollment_status_history.enrollment_history_transition: `CHECK ((((from_status IS NULL) AND (to_status = 'Active'::text)) OR ((from_status IS NOT NULL) AND (from_status = 'Active'::text) AND (to_status <> 'Active'::text))))`.
 - enrollment_status_history.enrollment_status_history_enrollment_id_school_id_fkey: `FOREIGN KEY (enrollment_id, school_id) REFERENCES student_enrollment(enrollment_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - enrollment_status_history.enrollment_status_history_operation_id_school_id_fkey: `FOREIGN KEY (operation_id, school_id) REFERENCES school_operation(operation_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - enrollment_status_history.enrollment_status_history_pkey: `PRIMARY KEY (enrollment_id, school_id, enrollment_revision)`.
@@ -68,7 +68,7 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - group_roster_member.group_roster_member_pkey: `PRIMARY KEY (group_id, school_id, membership_revision, membership_id)`.
 - group_roster_member.roster_enrollment_basis: `CHECK (((enrollment_revision > 0) AND (length(TRIM(BOTH FROM category_code)) > 0)))`.
 - group_roster_member.roster_enrollment_period: `CHECK (((enrollment_ended_at IS NULL) OR (enrollment_ended_at > enrollment_started_at)))`.
-- group_roster_member.roster_enrollment_shape: `CHECK ((((enrollment_status = 'Active'::sm_enrollment_status) AND (enrollment_ended_at IS NULL)) OR ((enrollment_status <> 'Active'::sm_enrollment_status) AND (enrollment_ended_at IS NOT NULL))))`.
+- group_roster_member.roster_enrollment_shape: `CHECK ((((enrollment_status = 'Active'::text) AND (enrollment_ended_at IS NULL)) OR ((enrollment_status <> 'Active'::text) AND (enrollment_ended_at IS NOT NULL))))`.
 - group_roster_member.roster_membership_period: `CHECK (((left_at IS NULL) OR (left_at > joined_at)))`.
 - group_roster_revision.group_roster_revision_group_id_school_id_fkey: `FOREIGN KEY (group_id, school_id) REFERENCES training_group(group_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - group_roster_revision.group_roster_revision_operation_id_school_id_fkey: `FOREIGN KEY (operation_id, school_id) REFERENCES school_operation(operation_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
@@ -86,11 +86,11 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - school.school_pkey: `PRIMARY KEY (school_id)`.
 - school.school_revision_time: `CHECK (((revision > 0) AND (updated_at >= created_at)))`.
 - school_invitation.invitation_accept_time: `CHECK (((accepted_at IS NULL) OR (isfinite(accepted_at) AND (accepted_at >= created_at) AND (accepted_at < expires_at))))`.
-- school_invitation.invitation_admin_platform_basis: `CHECK (((role <> 'Administrator'::sm_role) OR (issuer_membership_id IS NULL)))`.
-- school_invitation.invitation_category_shape: `CHECK ((((role = 'Student'::sm_role) AND (category_code IS NOT NULL) AND (length(TRIM(BOTH FROM category_code)) > 0)) OR ((role <> 'Student'::sm_role) AND (category_code IS NULL))))`.
+- school_invitation.invitation_admin_platform_basis: `CHECK (((role <> 'Administrator'::text) OR (issuer_membership_id IS NULL)))`.
+- school_invitation.invitation_category_shape: `CHECK ((((role = 'Student'::text) AND (category_code IS NOT NULL) AND (length(TRIM(BOTH FROM category_code)) > 0)) OR ((role <> 'Student'::text) AND (category_code IS NULL))))`.
 - school_invitation.invitation_revision_expiry: `CHECK (((revision > 0) AND isfinite(created_at) AND isfinite(expires_at) AND (expires_at > created_at)))`.
 - school_invitation.invitation_revoke_time: `CHECK (((revoked_at IS NULL) OR (isfinite(revoked_at) AND (revoked_at >= created_at))))`.
-- school_invitation.invitation_state_shape: `CHECK ((((status = 'Pending'::sm_invitation_status) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL)) OR ((status = 'Accepted'::sm_invitation_status) AND (accepted_operation_id IS NOT NULL) AND (accepted_at IS NOT NULL) AND (result_membership_id IS NOT NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL) AND (((role = 'Student'::sm_role) AND (result_enrollment_id IS NOT NULL)) OR ((role <> 'Student'::sm_role) AND (result_enrollment_id IS NULL)))) OR ((status = 'Revoked'::sm_invitation_status) AND (revoked_operation_id IS NOT NULL) AND (revoked_at IS NOT NULL) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL))))`.
+- school_invitation.invitation_state_shape: `CHECK ((((status = 'Pending'::text) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL)) OR ((status = 'Accepted'::text) AND (accepted_operation_id IS NOT NULL) AND (accepted_at IS NOT NULL) AND (result_membership_id IS NOT NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL) AND (((role = 'Student'::text) AND (result_enrollment_id IS NOT NULL)) OR ((role <> 'Student'::text) AND (result_enrollment_id IS NULL)))) OR ((status = 'Revoked'::text) AND (revoked_operation_id IS NOT NULL) AND (revoked_at IS NOT NULL) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL))))`.
 - school_invitation.school_invitation_accepted_operation_id_school_id_fkey: `FOREIGN KEY (accepted_operation_id, school_id) REFERENCES school_operation(operation_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - school_invitation.school_invitation_issued_operation_id_school_id_fkey: `FOREIGN KEY (issued_operation_id, school_id) REFERENCES school_operation(operation_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - school_invitation.school_invitation_issuer_membership_id_school_id_fkey: `FOREIGN KEY (issuer_membership_id, school_id) REFERENCES school_membership(membership_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
@@ -107,19 +107,19 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - school_membership.sm_membership_finite: `CHECK ((isfinite(started_at) AND ((ended_at IS NULL) OR isfinite(ended_at))))`.
 - school_membership.sm_membership_no_overlap: `EXCLUDE USING gist (school_id WITH =, user_id WITH =, role WITH =, tstzrange(started_at, ended_at, '[)'::text) WITH &&)`.
 - school_operation.operation_confirmation_pair: `CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL)))`.
-- school_operation.operation_coordinated_commit: `CHECK (((status <> 'Committed'::sm_operation_status) OR (coordination_required = false) OR (resulting_school_revision IS NOT NULL)))`.
+- school_operation.operation_coordinated_commit: `CHECK (((status <> 'Committed'::text) OR (coordination_required = false) OR (resulting_school_revision IS NOT NULL)))`.
 - school_operation.operation_coordination_revisions: `CHECK ((((coordination_required = false) AND (expected_school_revision IS NULL) AND (resulting_school_revision IS NULL)) OR ((coordination_required = true) AND (expected_school_revision IS NOT NULL) AND (expected_school_revision > 0) AND ((resulting_school_revision IS NULL) OR (resulting_school_revision = (expected_school_revision + 1))))))`.
 - school_operation.operation_expected_revision: `CHECK (((expected_revision IS NULL) OR (expected_revision > 0)))`.
-- school_operation.operation_mcp_confirmation: `CHECK (((status <> 'Committed'::sm_operation_status) OR (channel <> 'MCP'::sm_channel) OR (confirmation_id IS NOT NULL)))`.
+- school_operation.operation_mcp_confirmation: `CHECK (((status <> 'Committed'::text) OR (channel <> 'MCP'::text) OR (confirmation_id IS NOT NULL)))`.
 - school_operation.operation_required_metadata: `CHECK (((length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length((request_fingerprint)::text) = 64)))`.
-- school_operation.operation_resolution_shape: `CHECK ((((status = ANY (ARRAY['Committed'::sm_operation_status, 'Rejected'::sm_operation_status])) AND (resolved_at IS NOT NULL)) OR ((status = ANY (ARRAY['Pending'::sm_operation_status, 'ReconciliationPending'::sm_operation_status])) AND (resolved_at IS NULL))))`.
+- school_operation.operation_resolution_shape: `CHECK ((((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (resolved_at IS NOT NULL)) OR ((status = ANY (ARRAY['Pending'::text, 'ReconciliationPending'::text])) AND (resolved_at IS NULL))))`.
 - school_operation.operation_resolution_time: `CHECK (((resolved_at IS NULL) OR (resolved_at >= requested_at)))`.
 - school_operation.operation_result_revision: `CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0)))`.
 - school_operation.school_operation_pkey: `PRIMARY KEY (operation_id, school_id)`.
 - school_operation.school_operation_school_id_fkey: `FOREIGN KEY (school_id) REFERENCES school(school_id) ON DELETE RESTRICT DEFERRABLE`.
 - student_enrollment.enrollment_category_revision: `CHECK (((length(TRIM(BOTH FROM category_code)) > 0) AND (revision > 0)))`.
 - student_enrollment.enrollment_finite_lifecycle: `CHECK ((isfinite(started_at) AND isfinite(status_changed_at) AND ((ended_at IS NULL) OR isfinite(ended_at))))`.
-- student_enrollment.enrollment_lifecycle_shape: `CHECK ((((status = 'Active'::sm_enrollment_status) AND (ended_at IS NULL)) OR ((status <> 'Active'::sm_enrollment_status) AND (ended_at IS NOT NULL) AND (ended_at = status_changed_at))))`.
+- student_enrollment.enrollment_lifecycle_shape: `CHECK ((((status = 'Active'::text) AND (ended_at IS NULL)) OR ((status <> 'Active'::text) AND (ended_at IS NOT NULL) AND (ended_at = status_changed_at))))`.
 - student_enrollment.enrollment_period: `CHECK (((ended_at IS NULL) OR (ended_at > started_at)))`.
 - student_enrollment.student_enrollment_last_operation_id_school_id_fkey: `FOREIGN KEY (last_operation_id, school_id) REFERENCES school_operation(operation_id, school_id) ON DELETE RESTRICT DEFERRABLE`.
 - student_enrollment.student_enrollment_pkey: `PRIMARY KEY (enrollment_id, school_id)`.

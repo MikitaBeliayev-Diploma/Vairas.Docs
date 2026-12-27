@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict CQGGwKWEFBLjkjjzEtlm1c2W0sHrDofCBAnLo0cNjeGWPqWfjb05JoCz1pN8Hj0
+\restrict cVUOhZeJmTrPjiwzYuRtbb9PPDVsAAfjToZspKFtTMsLYznTWXKZQnEEcrQ53ic
 
 -- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
 -- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
@@ -23,99 +23,14 @@ SET row_security = off;
 -- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
+CREATE SCHEMA public;
 
 
 --
--- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
 --
 
-CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
-
-
---
--- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
-
-
---
--- Name: sm_channel; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_channel AS ENUM (
-    'Web',
-    'MCP',
-    'Internal'
-);
-
-
---
--- Name: sm_enrollment_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_enrollment_status AS ENUM (
-    'Active',
-    'Completed',
-    'Withdrawn',
-    'Transferred',
-    'Cancelled'
-);
-
-
---
--- Name: sm_invitation_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_invitation_status AS ENUM (
-    'Pending',
-    'Accepted',
-    'Revoked'
-);
-
-
---
--- Name: sm_operation_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_operation_status AS ENUM (
-    'Pending',
-    'Committed',
-    'Rejected',
-    'ReconciliationPending'
-);
-
-
---
--- Name: sm_permission; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_permission AS ENUM (
-    'Assessor',
-    'SchoolRuleOwner'
-);
-
-
---
--- Name: sm_role; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_role AS ENUM (
-    'Student',
-    'Teacher',
-    'Administrator'
-);
-
-
---
--- Name: sm_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.sm_status AS ENUM (
-    'Active',
-    'Inactive'
-);
+COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 --
@@ -260,10 +175,11 @@ CREATE TABLE public.branch (
     city character varying(120),
     postal_code character varying(30),
     country_code character varying(2),
-    status public.sm_status DEFAULT 'Active'::public.sm_status NOT NULL,
+    status text DEFAULT 'Active'::text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     last_operation_id uuid NOT NULL,
-    CONSTRAINT branch_name_revision CHECK (((length(TRIM(BOTH FROM name)) > 0) AND (revision > 0)))
+    CONSTRAINT branch_name_revision CHECK (((length(TRIM(BOTH FROM name)) > 0) AND (revision > 0))),
+    CONSTRAINT branch_status_known CHECK ((status = ANY (ARRAY['Active'::text, 'Inactive'::text])))
 );
 
 
@@ -275,18 +191,20 @@ CREATE TABLE public.enrollment_status_history (
     enrollment_id uuid NOT NULL,
     school_id uuid NOT NULL,
     enrollment_revision bigint NOT NULL,
-    from_status public.sm_enrollment_status,
-    to_status public.sm_enrollment_status NOT NULL,
+    from_status text,
+    to_status text NOT NULL,
     effective_at timestamp with time zone NOT NULL,
     recorded_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     operation_id uuid NOT NULL,
     completion_evidence_id uuid,
     completion_dependency_revision bigint,
     completion_verified_at timestamp with time zone,
-    CONSTRAINT completion_basis_required CHECK (((to_status <> 'Completed'::public.sm_enrollment_status) OR ((completion_evidence_id IS NOT NULL) AND (completion_dependency_revision IS NOT NULL) AND (completion_dependency_revision > 0) AND (completion_verified_at IS NOT NULL)))),
-    CONSTRAINT enrollment_history_immediate_terminal CHECK ((isfinite(effective_at) AND isfinite(recorded_at) AND ((to_status = 'Active'::public.sm_enrollment_status) OR (effective_at = recorded_at)))),
+    CONSTRAINT completion_basis_required CHECK (((to_status <> 'Completed'::text) OR ((completion_evidence_id IS NOT NULL) AND (completion_dependency_revision IS NOT NULL) AND (completion_dependency_revision > 0) AND (completion_verified_at IS NOT NULL)))),
+    CONSTRAINT enrollment_history_immediate_terminal CHECK ((isfinite(effective_at) AND isfinite(recorded_at) AND ((to_status = 'Active'::text) OR (effective_at = recorded_at)))),
     CONSTRAINT enrollment_history_revision CHECK ((enrollment_revision > 0)),
-    CONSTRAINT enrollment_history_transition CHECK ((((from_status IS NULL) AND (to_status = 'Active'::public.sm_enrollment_status)) OR ((from_status IS NOT NULL) AND (from_status = 'Active'::public.sm_enrollment_status) AND (to_status <> 'Active'::public.sm_enrollment_status))))
+    CONSTRAINT enrollment_history_transition CHECK ((((from_status IS NULL) AND (to_status = 'Active'::text)) OR ((from_status IS NOT NULL) AND (from_status = 'Active'::text) AND (to_status <> 'Active'::text)))),
+    CONSTRAINT enrollment_status_history_from_status_known CHECK ((from_status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text]))),
+    CONSTRAINT enrollment_status_history_to_status_known CHECK ((to_status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text])))
 );
 
 
@@ -302,15 +220,16 @@ CREATE TABLE public.group_roster_member (
     enrollment_id uuid NOT NULL,
     student_id uuid NOT NULL,
     enrollment_revision bigint NOT NULL,
-    enrollment_status public.sm_enrollment_status NOT NULL,
+    enrollment_status text NOT NULL,
     category_code character varying(20) NOT NULL,
     enrollment_started_at timestamp with time zone NOT NULL,
     enrollment_ended_at timestamp with time zone,
     joined_at timestamp with time zone NOT NULL,
     left_at timestamp with time zone,
+    CONSTRAINT group_roster_member_enrollment_status_known CHECK ((enrollment_status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text]))),
     CONSTRAINT roster_enrollment_basis CHECK (((enrollment_revision > 0) AND (length(TRIM(BOTH FROM category_code)) > 0))),
     CONSTRAINT roster_enrollment_period CHECK (((enrollment_ended_at IS NULL) OR (enrollment_ended_at > enrollment_started_at))),
-    CONSTRAINT roster_enrollment_shape CHECK ((((enrollment_status = 'Active'::public.sm_enrollment_status) AND (enrollment_ended_at IS NULL)) OR ((enrollment_status <> 'Active'::public.sm_enrollment_status) AND (enrollment_ended_at IS NOT NULL)))),
+    CONSTRAINT roster_enrollment_shape CHECK ((((enrollment_status = 'Active'::text) AND (enrollment_ended_at IS NULL)) OR ((enrollment_status <> 'Active'::text) AND (enrollment_ended_at IS NOT NULL)))),
     CONSTRAINT roster_membership_period CHECK (((left_at IS NULL) OR (left_at > joined_at)))
 );
 
@@ -354,13 +273,14 @@ CREATE TABLE public.membership_permission_grant (
     grant_id uuid NOT NULL,
     school_id uuid NOT NULL,
     membership_id uuid NOT NULL,
-    permission public.sm_permission NOT NULL,
+    permission text NOT NULL,
     started_at timestamp with time zone NOT NULL,
     ended_at timestamp with time zone,
     granted_operation_id uuid NOT NULL,
     ended_operation_id uuid,
     CONSTRAINT grant_end_evidence CHECK (((ended_at IS NULL) = (ended_operation_id IS NULL))),
     CONSTRAINT grant_period CHECK (((ended_at IS NULL) OR (ended_at > started_at))),
+    CONSTRAINT membership_permission_grant_permission_known CHECK ((permission = ANY (ARRAY['Assessor'::text, 'SchoolRuleOwner'::text]))),
     CONSTRAINT sm_grant_finite CHECK ((isfinite(started_at) AND ((ended_at IS NULL) OR isfinite(ended_at))))
 );
 
@@ -395,12 +315,13 @@ CREATE TABLE public.membership_review (
 CREATE TABLE public.school (
     school_id uuid NOT NULL,
     name character varying(200) NOT NULL,
-    status public.sm_status DEFAULT 'Active'::public.sm_status NOT NULL,
+    status text DEFAULT 'Active'::text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     CONSTRAINT school_name_nonempty CHECK ((length(TRIM(BOTH FROM name)) > 0)),
-    CONSTRAINT school_revision_time CHECK (((revision > 0) AND (updated_at >= created_at)))
+    CONSTRAINT school_revision_time CHECK (((revision > 0) AND (updated_at >= created_at))),
+    CONSTRAINT school_status_known CHECK ((status = ANY (ARRAY['Active'::text, 'Inactive'::text])))
 );
 
 
@@ -434,10 +355,10 @@ CREATE TABLE public.school_invitation (
     invitation_id uuid NOT NULL,
     school_id uuid NOT NULL,
     target_user_id uuid NOT NULL,
-    role public.sm_role NOT NULL,
+    role text NOT NULL,
     category_code character varying(20),
     issuer_membership_id uuid,
-    status public.sm_invitation_status DEFAULT 'Pending'::public.sm_invitation_status NOT NULL,
+    status text DEFAULT 'Pending'::text NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     expires_at timestamp with time zone NOT NULL,
@@ -449,11 +370,13 @@ CREATE TABLE public.school_invitation (
     revoked_operation_id uuid,
     revoked_at timestamp with time zone,
     CONSTRAINT invitation_accept_time CHECK (((accepted_at IS NULL) OR (isfinite(accepted_at) AND (accepted_at >= created_at) AND (accepted_at < expires_at)))),
-    CONSTRAINT invitation_admin_platform_basis CHECK (((role <> 'Administrator'::public.sm_role) OR (issuer_membership_id IS NULL))),
-    CONSTRAINT invitation_category_shape CHECK ((((role = 'Student'::public.sm_role) AND (category_code IS NOT NULL) AND (length(TRIM(BOTH FROM category_code)) > 0)) OR ((role <> 'Student'::public.sm_role) AND (category_code IS NULL)))),
+    CONSTRAINT invitation_admin_platform_basis CHECK (((role <> 'Administrator'::text) OR (issuer_membership_id IS NULL))),
+    CONSTRAINT invitation_category_shape CHECK ((((role = 'Student'::text) AND (category_code IS NOT NULL) AND (length(TRIM(BOTH FROM category_code)) > 0)) OR ((role <> 'Student'::text) AND (category_code IS NULL)))),
     CONSTRAINT invitation_revision_expiry CHECK (((revision > 0) AND isfinite(created_at) AND isfinite(expires_at) AND (expires_at > created_at))),
     CONSTRAINT invitation_revoke_time CHECK (((revoked_at IS NULL) OR (isfinite(revoked_at) AND (revoked_at >= created_at)))),
-    CONSTRAINT invitation_state_shape CHECK ((((status = 'Pending'::public.sm_invitation_status) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL)) OR ((status = 'Accepted'::public.sm_invitation_status) AND (accepted_operation_id IS NOT NULL) AND (accepted_at IS NOT NULL) AND (result_membership_id IS NOT NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL) AND (((role = 'Student'::public.sm_role) AND (result_enrollment_id IS NOT NULL)) OR ((role <> 'Student'::public.sm_role) AND (result_enrollment_id IS NULL)))) OR ((status = 'Revoked'::public.sm_invitation_status) AND (revoked_operation_id IS NOT NULL) AND (revoked_at IS NOT NULL) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL))))
+    CONSTRAINT invitation_state_shape CHECK ((((status = 'Pending'::text) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL)) OR ((status = 'Accepted'::text) AND (accepted_operation_id IS NOT NULL) AND (accepted_at IS NOT NULL) AND (result_membership_id IS NOT NULL) AND (revoked_operation_id IS NULL) AND (revoked_at IS NULL) AND (((role = 'Student'::text) AND (result_enrollment_id IS NOT NULL)) OR ((role <> 'Student'::text) AND (result_enrollment_id IS NULL)))) OR ((status = 'Revoked'::text) AND (revoked_operation_id IS NOT NULL) AND (revoked_at IS NOT NULL) AND (accepted_operation_id IS NULL) AND (accepted_at IS NULL) AND (result_membership_id IS NULL) AND (result_enrollment_id IS NULL)))),
+    CONSTRAINT school_invitation_role_known CHECK ((role = ANY (ARRAY['Student'::text, 'Teacher'::text, 'Administrator'::text]))),
+    CONSTRAINT school_invitation_status_known CHECK ((status = ANY (ARRAY['Pending'::text, 'Accepted'::text, 'Revoked'::text])))
 );
 
 
@@ -486,13 +409,14 @@ CREATE TABLE public.school_membership (
     membership_id uuid NOT NULL,
     school_id uuid NOT NULL,
     user_id uuid NOT NULL,
-    role public.sm_role NOT NULL,
+    role text NOT NULL,
     started_at timestamp with time zone NOT NULL,
     ended_at timestamp with time zone,
     revision bigint DEFAULT 1 NOT NULL,
     last_operation_id uuid NOT NULL,
     CONSTRAINT membership_period CHECK (((ended_at IS NULL) OR (ended_at > started_at))),
     CONSTRAINT membership_revision CHECK ((revision > 0)),
+    CONSTRAINT school_membership_role_known CHECK ((role = ANY (ARRAY['Student'::text, 'Teacher'::text, 'Administrator'::text]))),
     CONSTRAINT sm_membership_finite CHECK ((isfinite(started_at) AND ((ended_at IS NULL) OR isfinite(ended_at))))
 );
 
@@ -513,8 +437,8 @@ CREATE TABLE public.school_operation (
     expected_school_revision bigint,
     resulting_school_revision bigint,
     actor_user_id uuid NOT NULL,
-    channel public.sm_channel NOT NULL,
-    status public.sm_operation_status NOT NULL,
+    channel text NOT NULL,
+    status text NOT NULL,
     request_fingerprint character varying(64) NOT NULL,
     requested_at timestamp with time zone NOT NULL,
     resolved_at timestamp with time zone,
@@ -524,14 +448,16 @@ CREATE TABLE public.school_operation (
     confirmation_id uuid,
     confirmed_at timestamp with time zone,
     CONSTRAINT operation_confirmation_pair CHECK (((confirmation_id IS NULL) = (confirmed_at IS NULL))),
-    CONSTRAINT operation_coordinated_commit CHECK (((status <> 'Committed'::public.sm_operation_status) OR (coordination_required = false) OR (resulting_school_revision IS NOT NULL))),
+    CONSTRAINT operation_coordinated_commit CHECK (((status <> 'Committed'::text) OR (coordination_required = false) OR (resulting_school_revision IS NOT NULL))),
     CONSTRAINT operation_coordination_revisions CHECK ((((coordination_required = false) AND (expected_school_revision IS NULL) AND (resulting_school_revision IS NULL)) OR ((coordination_required = true) AND (expected_school_revision IS NOT NULL) AND (expected_school_revision > 0) AND ((resulting_school_revision IS NULL) OR (resulting_school_revision = (expected_school_revision + 1)))))),
     CONSTRAINT operation_expected_revision CHECK (((expected_revision IS NULL) OR (expected_revision > 0))),
-    CONSTRAINT operation_mcp_confirmation CHECK (((status <> 'Committed'::public.sm_operation_status) OR (channel <> 'MCP'::public.sm_channel) OR (confirmation_id IS NOT NULL))),
+    CONSTRAINT operation_mcp_confirmation CHECK (((status <> 'Committed'::text) OR (channel <> 'MCP'::text) OR (confirmation_id IS NOT NULL))),
     CONSTRAINT operation_required_metadata CHECK (((length(TRIM(BOTH FROM command_name)) > 0) AND (length(TRIM(BOTH FROM authority_basis)) > 0) AND (length((request_fingerprint)::text) = 64))),
-    CONSTRAINT operation_resolution_shape CHECK ((((status = ANY (ARRAY['Committed'::public.sm_operation_status, 'Rejected'::public.sm_operation_status])) AND (resolved_at IS NOT NULL)) OR ((status = ANY (ARRAY['Pending'::public.sm_operation_status, 'ReconciliationPending'::public.sm_operation_status])) AND (resolved_at IS NULL)))),
+    CONSTRAINT operation_resolution_shape CHECK ((((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (resolved_at IS NOT NULL)) OR ((status = ANY (ARRAY['Pending'::text, 'ReconciliationPending'::text])) AND (resolved_at IS NULL)))),
     CONSTRAINT operation_resolution_time CHECK (((resolved_at IS NULL) OR (resolved_at >= requested_at))),
-    CONSTRAINT operation_result_revision CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0)))
+    CONSTRAINT operation_result_revision CHECK (((resulting_revision IS NULL) OR (resulting_revision > 0))),
+    CONSTRAINT school_operation_channel_known CHECK ((channel = ANY (ARRAY['Web'::text, 'MCP'::text, 'Internal'::text]))),
+    CONSTRAINT school_operation_status_known CHECK ((status = ANY (ARRAY['Pending'::text, 'Committed'::text, 'Rejected'::text, 'ReconciliationPending'::text])))
 );
 
 
@@ -546,14 +472,15 @@ CREATE TABLE public.student_enrollment (
     category_code character varying(20) NOT NULL,
     started_at timestamp with time zone NOT NULL,
     ended_at timestamp with time zone,
-    status public.sm_enrollment_status DEFAULT 'Active'::public.sm_enrollment_status NOT NULL,
+    status text DEFAULT 'Active'::text NOT NULL,
     status_changed_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     revision bigint DEFAULT 1 NOT NULL,
     last_operation_id uuid NOT NULL,
     CONSTRAINT enrollment_category_revision CHECK (((length(TRIM(BOTH FROM category_code)) > 0) AND (revision > 0))),
     CONSTRAINT enrollment_finite_lifecycle CHECK ((isfinite(started_at) AND isfinite(status_changed_at) AND ((ended_at IS NULL) OR isfinite(ended_at)))),
-    CONSTRAINT enrollment_lifecycle_shape CHECK ((((status = 'Active'::public.sm_enrollment_status) AND (ended_at IS NULL)) OR ((status <> 'Active'::public.sm_enrollment_status) AND (ended_at IS NOT NULL) AND (ended_at = status_changed_at)))),
-    CONSTRAINT enrollment_period CHECK (((ended_at IS NULL) OR (ended_at > started_at)))
+    CONSTRAINT enrollment_lifecycle_shape CHECK ((((status = 'Active'::text) AND (ended_at IS NULL)) OR ((status <> 'Active'::text) AND (ended_at IS NOT NULL) AND (ended_at = status_changed_at)))),
+    CONSTRAINT enrollment_period CHECK (((ended_at IS NULL) OR (ended_at > started_at))),
+    CONSTRAINT student_enrollment_status_known CHECK ((status = ANY (ARRAY['Active'::text, 'Completed'::text, 'Withdrawn'::text, 'Transferred'::text, 'Cancelled'::text])))
 );
 
 
@@ -875,7 +802,7 @@ CREATE UNIQUE INDEX sm_enrollment_global_identity ON public.student_enrollment U
 -- Name: sm_one_unresolved_coordination_per_school; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX sm_one_unresolved_coordination_per_school ON public.school_operation USING btree (school_id) WHERE (coordination_required AND (status = ANY (ARRAY['Pending'::public.sm_operation_status, 'ReconciliationPending'::public.sm_operation_status])));
+CREATE UNIQUE INDEX sm_one_unresolved_coordination_per_school ON public.school_operation USING btree (school_id) WHERE (coordination_required AND (status = ANY (ARRAY['Pending'::text, 'ReconciliationPending'::text])));
 
 
 --
@@ -1443,5 +1370,5 @@ ALTER TABLE public.training_group ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict CQGGwKWEFBLjkjjzEtlm1c2W0sHrDofCBAnLo0cNjeGWPqWfjb05JoCz1pN8Hj0
+\unrestrict cVUOhZeJmTrPjiwzYuRtbb9PPDVsAAfjToZspKFtTMsLYznTWXKZQnEEcrQ53ic
 
