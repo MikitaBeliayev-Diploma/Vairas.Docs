@@ -34,7 +34,7 @@ erDiagram
     int revision PK
     uuid school_id FK
     uuid confirmed_operation_id FK
-    request_status status
+    text status
     date planning_start
     date planning_end
   }
@@ -88,7 +88,7 @@ erDiagram
     uuid request_id FK
     int request_revision FK
     uuid series_id FK
-    lesson_kind kind
+    text kind
     uuid student_id
     uuid enrollment_id
   }
@@ -101,8 +101,8 @@ erDiagram
   RECURRING_LESSON_SERIES {
     uuid id PK
     uuid school_id
-    lesson_kind kind
-    recurrence_frequency frequency
+    text kind
+    text frequency
   }
   LESSON {
     timestamptz starts_at
@@ -111,7 +111,7 @@ erDiagram
     timestamptz actual_end
     uuid id PK
     uuid school_id FK
-    lesson_kind kind FK
+    text kind FK
     uuid series_id FK
     uuid source_candidate_id FK
     uuid branch_id
@@ -155,13 +155,13 @@ erDiagram
     uuid lesson_id FK
     uuid operation_id FK
     int revision
-    lesson_status previous_status
+    text previous_status
     timestamptz previous_start
   }
   ASSESSMENT_APPOINTMENT {
     uuid id PK
     uuid school_id
-    lesson_kind kind
+    text kind
     uuid enrollment_id
   }
 ```

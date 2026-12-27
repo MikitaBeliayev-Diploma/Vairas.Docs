@@ -47,7 +47,7 @@
       "table_name": "assessment_appointment",
       "ordinal_position": 3,
       "column_name": "kind",
-      "udt_name": "lesson_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -167,9 +167,9 @@
       "table_name": "assessment_appointment",
       "ordinal_position": 15,
       "column_name": "status",
-      "udt_name": "lesson_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Scheduled'::lesson_status",
+      "column_default": "'Scheduled'::text",
       "character_maximum_length": null
     },
     {
@@ -237,7 +237,7 @@
       "table_name": "candidate_lesson",
       "ordinal_position": 4,
       "column_name": "kind",
-      "udt_name": "lesson_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -537,7 +537,7 @@
       "table_name": "lesson",
       "ordinal_position": 3,
       "column_name": "kind",
-      "udt_name": "lesson_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -637,9 +637,9 @@
       "table_name": "lesson",
       "ordinal_position": 13,
       "column_name": "status",
-      "udt_name": "lesson_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Scheduled'::lesson_status",
+      "column_default": "'Scheduled'::text",
       "character_maximum_length": null
     },
     {
@@ -777,7 +777,7 @@
       "table_name": "lesson_change",
       "ordinal_position": 6,
       "column_name": "previous_status",
-      "udt_name": "lesson_status",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1217,7 +1217,7 @@
       "table_name": "recurring_lesson_series",
       "ordinal_position": 3,
       "column_name": "kind",
-      "udt_name": "lesson_kind",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1227,7 +1227,7 @@
       "table_name": "recurring_lesson_series",
       "ordinal_position": 4,
       "column_name": "frequency",
-      "udt_name": "recurrence_frequency",
+      "udt_name": "text",
       "is_nullable": "NO",
       "column_default": null,
       "character_maximum_length": null
@@ -1407,9 +1407,9 @@
       "table_name": "reservation_claim",
       "ordinal_position": 10,
       "column_name": "status",
-      "udt_name": "reservation_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Active'::reservation_status",
+      "column_default": "'Active'::text",
       "character_maximum_length": null
     },
     {
@@ -1517,9 +1517,9 @@
       "table_name": "scheduling_operation",
       "ordinal_position": 9,
       "column_name": "status",
-      "udt_name": "operation_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Pending'::operation_status",
+      "column_default": "'Pending'::text",
       "character_maximum_length": null
     },
     {
@@ -1697,9 +1697,9 @@
       "table_name": "scheduling_request",
       "ordinal_position": 4,
       "column_name": "status",
-      "udt_name": "request_status",
+      "udt_name": "text",
       "is_nullable": "NO",
-      "column_default": "'Draft'::request_status",
+      "column_default": "'Draft'::text",
       "character_maximum_length": null
     },
     {
@@ -2528,6 +2528,20 @@
     {
       "schema_name": "public",
       "table_name": "assessment_appointment",
+      "conname": "assessment_appointment_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_appointment",
+      "conname": "assessment_appointment_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_appointment",
       "conname": "assessment_interval",
       "contype": "c",
       "definition": "CHECK ((ends_at > starts_at))"
@@ -2537,7 +2551,7 @@
       "table_name": "assessment_appointment",
       "conname": "assessment_type",
       "contype": "c",
-      "definition": "CHECK ((((kind = 'Practical'::lesson_kind) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::lesson_kind) AND (vehicle_id IS NULL))))"
+      "definition": "CHECK ((((kind = 'Practical'::text) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::text) AND (vehicle_id IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -2577,9 +2591,16 @@
     {
       "schema_name": "public",
       "table_name": "candidate_lesson",
+      "conname": "candidate_lesson_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "candidate_lesson",
       "conname": "candidate_type",
       "contype": "c",
-      "definition": "CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))"
+      "definition": "CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -2670,7 +2691,7 @@
       "table_name": "lesson",
       "conname": "lesson_completed_requires_actuals",
       "contype": "c",
-      "definition": "CHECK (((status <> 'Completed'::lesson_status) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL))))"
+      "definition": "CHECK (((status <> 'Completed'::text) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -2682,9 +2703,16 @@
     {
       "schema_name": "public",
       "table_name": "lesson",
+      "conname": "lesson_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson",
       "conname": "lesson_membership_basis",
       "contype": "c",
-      "definition": "CHECK ((((kind = 'Practical'::lesson_kind) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0))))"
+      "definition": "CHECK ((((kind = 'Practical'::text) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0))))"
     },
     {
       "schema_name": "public",
@@ -2703,9 +2731,16 @@
     {
       "schema_name": "public",
       "table_name": "lesson",
+      "conname": "lesson_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson",
       "conname": "lesson_type",
       "contype": "c",
-      "definition": "CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))"
+      "definition": "CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -2748,6 +2783,13 @@
       "conname": "history_revision_positive",
       "contype": "c",
       "definition": "CHECK ((revision > 1))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_change",
+      "conname": "lesson_change_previous_status_known",
+      "contype": "c",
+      "definition": "CHECK ((previous_status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))"
     },
     {
       "schema_name": "public",
@@ -2852,7 +2894,21 @@
       "table_name": "recurring_lesson_series",
       "conname": "recurrence_weekdays",
       "contype": "c",
-      "definition": "CHECK ((((frequency = 'Daily'::recurrence_frequency) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::recurrence_frequency) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]))))"
+      "definition": "CHECK ((((frequency = 'Daily'::text) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::text) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]))))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "recurring_lesson_series",
+      "conname": "recurring_lesson_series_frequency_known",
+      "contype": "c",
+      "definition": "CHECK ((frequency = ANY (ARRAY['Daily'::text, 'Weekly'::text])))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "recurring_lesson_series",
+      "conname": "recurring_lesson_series_kind_known",
+      "contype": "c",
+      "definition": "CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))"
     },
     {
       "schema_name": "public",
@@ -2887,7 +2943,7 @@
       "table_name": "reservation_claim",
       "conname": "active_resource_no_overlap",
       "contype": "x",
-      "definition": "EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::reservation_status))"
+      "definition": "EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::text))"
     },
     {
       "schema_name": "public",
@@ -2915,7 +2971,14 @@
       "table_name": "reservation_claim",
       "conname": "claim_release",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Active'::reservation_status) AND (released_at IS NULL)) OR ((status = 'Released'::reservation_status) AND (released_at IS NOT NULL) AND (released_at >= created_at))))"
+      "definition": "CHECK ((((status = 'Active'::text) AND (released_at IS NULL)) OR ((status = 'Released'::text) AND (released_at IS NOT NULL) AND (released_at >= created_at))))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "reservation_claim",
+      "conname": "reservation_claim_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Active'::text, 'Released'::text])))"
     },
     {
       "schema_name": "public",
@@ -2992,7 +3055,7 @@
       "table_name": "scheduling_operation",
       "conname": "operation_finished",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Pending'::operation_status) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::operation_status) OR ((status = ANY (ARRAY['Committed'::operation_status, 'Rejected'::operation_status])) AND (finished_at IS NOT NULL))))"
+      "definition": "CHECK ((((status = 'Pending'::text) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::text) OR ((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (finished_at IS NOT NULL))))"
     },
     {
       "schema_name": "public",
@@ -3007,6 +3070,13 @@
       "conname": "operation_target_xor",
       "contype": "c",
       "definition": "CHECK (((target_lesson_id IS NULL) OR (target_appointment_id IS NULL)))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "scheduling_operation",
+      "conname": "scheduling_operation_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Committed'::text, 'Pending'::text, 'ReconciliationPending'::text, 'Rejected'::text])))"
     },
     {
       "schema_name": "public",
@@ -3055,7 +3125,7 @@
       "table_name": "scheduling_request",
       "conname": "request_confirmed_metadata",
       "contype": "c",
-      "definition": "CHECK ((((status = 'Confirmed'::request_status) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::request_status) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL))))"
+      "definition": "CHECK ((((status = 'Confirmed'::text) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::text) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL))))"
     },
     {
       "schema_name": "public",
@@ -3069,7 +3139,7 @@
       "table_name": "scheduling_request",
       "conname": "request_ready_metadata",
       "contype": "c",
-      "definition": "CHECK (((status <> ALL (ARRAY['Ready'::request_status, 'Confirmed'::request_status])) OR (generated_at IS NOT NULL)))"
+      "definition": "CHECK (((status <> ALL (ARRAY['Ready'::text, 'Confirmed'::text])) OR (generated_at IS NOT NULL)))"
     },
     {
       "schema_name": "public",
@@ -3097,7 +3167,14 @@
       "table_name": "scheduling_request",
       "conname": "request_validated_metadata",
       "contype": "c",
-      "definition": "CHECK (((status <> ALL (ARRAY['Submitted'::request_status, 'Ready'::request_status, 'Infeasible'::request_status, 'Stale'::request_status, 'Superseded'::request_status, 'Confirmed'::request_status])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL))))"
+      "definition": "CHECK (((status <> ALL (ARRAY['Submitted'::text, 'Ready'::text, 'Infeasible'::text, 'Stale'::text, 'Superseded'::text, 'Confirmed'::text])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL))))"
+    },
+    {
+      "schema_name": "public",
+      "table_name": "scheduling_request",
+      "conname": "scheduling_request_status_known",
+      "contype": "c",
+      "definition": "CHECK ((status = ANY (ARRAY['Confirmed'::text, 'Draft'::text, 'Infeasible'::text, 'Ready'::text, 'Rejected'::text, 'Stale'::text, 'Submitted'::text, 'Superseded'::text])))"
     },
     {
       "schema_name": "public",
@@ -3589,7 +3666,7 @@
       "tablename": "reservation_claim",
       "indexname": "active_resource_no_overlap",
       "tablespace": null,
-      "indexdef": "CREATE INDEX active_resource_no_overlap ON public.reservation_claim USING gist (resource_kind, resource_key, tstzrange(starts_at, ends_at, '[)'::text)) WHERE (status = 'Active'::reservation_status)"
+      "indexdef": "CREATE INDEX active_resource_no_overlap ON public.reservation_claim USING gist (resource_kind, resource_key, tstzrange(starts_at, ends_at, '[)'::text)) WHERE (status = 'Active'::text)"
     },
     {
       "schemaname": "public",
@@ -3805,6 +3882,222 @@
   "policies": [
     {
       "schemaname": "public",
+      "tablename": "assessment_appointment",
+      "policyname": "reservation_internal",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_reservation_authority"
+      ],
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "assessment_appointment",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "candidate_lesson",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = candidate_lesson.request_id) AND (p.revision = candidate_lesson.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = candidate_lesson.request_id) AND (p.revision = candidate_lesson.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "candidate_lesson_participant",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(EXISTS ( SELECT 1\n   FROM candidate_lesson p\n  WHERE ((p.id = candidate_lesson_participant.candidate_lesson_id) AND ((NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid IS NOT NULL))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM candidate_lesson p\n  WHERE ((p.id = candidate_lesson_participant.candidate_lesson_id) AND ((NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid IS NOT NULL))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "gate_command",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson",
+      "policyname": "reservation_internal",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_reservation_authority"
+      ],
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson_change",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson_participant",
+      "policyname": "reservation_internal",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_reservation_authority"
+      ],
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson_participant",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(EXISTS ( SELECT 1\n   FROM lesson p\n  WHERE ((p.id = lesson_participant.lesson_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM lesson p\n  WHERE ((p.id = lesson_participant.lesson_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "lesson_review",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "outbox_message",
+      "policyname": "outbox_worker",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_outbox"
+      ],
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "outbox_message",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "recurring_lesson_series",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "reservation_claim",
+      "policyname": "reservation_internal",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_reservation_authority"
+      ],
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "reservation_claim",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "scheduling_operation",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
+      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "scheduling_operation_rule",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(EXISTS ( SELECT 1\n   FROM scheduling_operation p\n  WHERE ((p.id = scheduling_operation_rule.operation_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM scheduling_operation p\n  WHERE ((p.id = scheduling_operation_rule.operation_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
+    },
+    {
+      "schemaname": "public",
       "tablename": "scheduling_request",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
@@ -3853,6 +4146,18 @@
     },
     {
       "schemaname": "public",
+      "tablename": "scheduling_request_rule",
+      "policyname": "tenant_scope",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "v_scheduling_runtime"
+      ],
+      "cmd": "ALL",
+      "qual": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = scheduling_request_rule.request_id) AND (p.revision = scheduling_request_rule.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = scheduling_request_rule.request_id) AND (p.revision = scheduling_request_rule.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
+    },
+    {
+      "schemaname": "public",
       "tablename": "scheduling_request_window",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
@@ -3873,210 +4178,6 @@
       ],
       "cmd": "ALL",
       "qual": "(((NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid IS NOT NULL) AND ((school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid) OR (school_id IS NULL)))",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "scheduling_request_rule",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = scheduling_request_rule.request_id) AND (p.revision = scheduling_request_rule.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = scheduling_request_rule.request_id) AND (p.revision = scheduling_request_rule.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "scheduling_operation_rule",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM scheduling_operation p\n  WHERE ((p.id = scheduling_operation_rule.operation_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM scheduling_operation p\n  WHERE ((p.id = scheduling_operation_rule.operation_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "candidate_lesson",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = candidate_lesson.request_id) AND (p.revision = candidate_lesson.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM scheduling_request p\n  WHERE ((p.id = candidate_lesson.request_id) AND (p.revision = candidate_lesson.request_revision) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "candidate_lesson_participant",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM candidate_lesson p\n  WHERE ((p.id = candidate_lesson_participant.candidate_lesson_id) AND ((NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid IS NOT NULL))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM candidate_lesson p\n  WHERE ((p.id = candidate_lesson_participant.candidate_lesson_id) AND ((NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid IS NOT NULL))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "recurring_lesson_series",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "lesson",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "lesson_participant",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM lesson p\n  WHERE ((p.id = lesson_participant.lesson_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM lesson p\n  WHERE ((p.id = lesson_participant.lesson_id) AND (p.school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid))))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "scheduling_operation",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "reservation_claim",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "lesson_change",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "assessment_appointment",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "reservation_claim",
-      "policyname": "reservation_internal",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_reservation_authority"
-      ],
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": null
-    },
-    {
-      "schemaname": "public",
-      "tablename": "lesson",
-      "policyname": "reservation_internal",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_reservation_authority"
-      ],
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": null
-    },
-    {
-      "schemaname": "public",
-      "tablename": "assessment_appointment",
-      "policyname": "reservation_internal",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_reservation_authority"
-      ],
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": null
-    },
-    {
-      "schemaname": "public",
-      "tablename": "vehicle_guard",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "vehicle_block",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
-      "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "gate_command",
-      "policyname": "tenant_scope",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_runtime"
-      ],
-      "cmd": "ALL",
-      "qual": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)",
       "with_check": "(school_id = (NULLIF(current_setting('vairas.school_id'::text, true), ''::text))::uuid)"
     },
     {
@@ -4105,7 +4206,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "outbox_message",
+      "tablename": "vehicle_block",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -4117,31 +4218,7 @@
     },
     {
       "schemaname": "public",
-      "tablename": "lesson_participant",
-      "policyname": "reservation_internal",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_reservation_authority"
-      ],
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": null
-    },
-    {
-      "schemaname": "public",
-      "tablename": "outbox_message",
-      "policyname": "outbox_worker",
-      "permissive": "PERMISSIVE",
-      "roles": [
-        "v_scheduling_outbox"
-      ],
-      "cmd": "ALL",
-      "qual": "true",
-      "with_check": "true"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "lesson_review",
+      "tablename": "vehicle_guard",
       "policyname": "tenant_scope",
       "permissive": "PERMISSIVE",
       "roles": [
@@ -4153,6 +4230,18 @@
     }
   ],
   "rowLevelSecurity": [
+    {
+      "schema_name": "public",
+      "table_name": "__EFMigrationsHistory",
+      "enabled": false,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "assessment_appointment",
+      "enabled": true,
+      "forced": false
+    },
     {
       "schema_name": "public",
       "table_name": "candidate_lesson",
@@ -4167,13 +4256,37 @@
     },
     {
       "schema_name": "public",
-      "table_name": "__EFMigrationsHistory",
+      "table_name": "gate_command",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "integration_inbox",
       "enabled": false,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "recurring_lesson_series",
+      "table_name": "lesson",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_change",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_participant",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "lesson_review",
       "enabled": true,
       "forced": false
     },
@@ -4185,7 +4298,25 @@
     },
     {
       "schema_name": "public",
-      "table_name": "school_barrier",
+      "table_name": "recurring_lesson_series",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "reservation_claim",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "scheduling_operation",
+      "enabled": true,
+      "forced": false
+    },
+    {
+      "schema_name": "public",
+      "table_name": "scheduling_operation_rule",
       "enabled": true,
       "forced": false
     },
@@ -4215,49 +4346,13 @@
     },
     {
       "schema_name": "public",
-      "table_name": "scheduling_request_window",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
       "table_name": "scheduling_request_rule",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "scheduling_operation_rule",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson_participant",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "scheduling_operation",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "reservation_claim",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson_change",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "assessment_appointment",
+      "table_name": "scheduling_request_window",
       "enabled": true,
       "forced": false
     },
@@ -4269,19 +4364,7 @@
     },
     {
       "schema_name": "public",
-      "table_name": "vehicle_guard",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "vehicle_block",
-      "enabled": true,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "gate_command",
+      "table_name": "school_barrier",
       "enabled": true,
       "forced": false
     },
@@ -4293,19 +4376,13 @@
     },
     {
       "schema_name": "public",
-      "table_name": "lesson",
+      "table_name": "vehicle_block",
       "enabled": true,
       "forced": false
     },
     {
       "schema_name": "public",
-      "table_name": "integration_inbox",
-      "enabled": false,
-      "forced": false
-    },
-    {
-      "schema_name": "public",
-      "table_name": "lesson_review",
+      "table_name": "vehicle_guard",
       "enabled": true,
       "forced": false
     }
@@ -4319,6 +4396,17 @@
       "conname": "FK_candidate_lesson_recurring_lesson_series_series_id",
       "child_columns": [
         "series_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "candidate_lesson",
+      "parent_schema": "public",
+      "parent_table": "scheduling_request",
+      "conname": "FK_candidate_lesson_scheduling_request_request_id_request_revi~",
+      "child_columns": [
+        "request_id",
+        "request_revision"
       ]
     },
     {
@@ -4355,16 +4443,6 @@
     },
     {
       "child_schema": "public",
-      "child_table": "lesson_participant",
-      "parent_schema": "public",
-      "parent_table": "lesson",
-      "conname": "FK_lesson_participant_lesson_lesson_id",
-      "child_columns": [
-        "lesson_id"
-      ]
-    },
-    {
-      "child_schema": "public",
       "child_table": "lesson_change",
       "parent_schema": "public",
       "parent_table": "lesson",
@@ -4372,6 +4450,27 @@
       "child_columns": [
         "lesson_id",
         "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "lesson_change",
+      "parent_schema": "public",
+      "parent_table": "scheduling_operation",
+      "conname": "FK_lesson_change_scheduling_operation_operation_id_school_id",
+      "child_columns": [
+        "operation_id",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "lesson_participant",
+      "parent_schema": "public",
+      "parent_table": "lesson",
+      "conname": "FK_lesson_participant_lesson_lesson_id",
+      "child_columns": [
+        "lesson_id"
       ]
     },
     {
@@ -4398,13 +4497,13 @@
     },
     {
       "child_schema": "public",
-      "child_table": "scheduling_request_group",
+      "child_table": "reservation_claim",
       "parent_schema": "public",
-      "parent_table": "scheduling_request",
-      "conname": "FK_scheduling_request_group_scheduling_request_request_id_requ~",
+      "parent_table": "scheduling_operation",
+      "conname": "FK_reservation_claim_scheduling_operation_operation_id_school_~",
       "child_columns": [
-        "request_id",
-        "request_revision"
+        "operation_id",
+        "school_id"
       ]
     },
     {
@@ -4453,6 +4552,18 @@
     },
     {
       "child_schema": "public",
+      "child_table": "scheduling_operation",
+      "parent_schema": "public",
+      "parent_table": "scheduling_request",
+      "conname": "FK_scheduling_operation_scheduling_request_request_id_request_~",
+      "child_columns": [
+        "request_id",
+        "request_revision",
+        "school_id"
+      ]
+    },
+    {
+      "child_schema": "public",
       "child_table": "scheduling_operation_rule",
       "parent_schema": "public",
       "parent_table": "scheduling_operation",
@@ -4488,6 +4599,17 @@
       "parent_schema": "public",
       "parent_table": "scheduling_request",
       "conname": "FK_scheduling_request_enrollment_scheduling_request_request_id~",
+      "child_columns": [
+        "request_id",
+        "request_revision"
+      ]
+    },
+    {
+      "child_schema": "public",
+      "child_table": "scheduling_request_group",
+      "parent_schema": "public",
+      "parent_table": "scheduling_request",
+      "conname": "FK_scheduling_request_group_scheduling_request_request_id_requ~",
       "child_columns": [
         "request_id",
         "request_revision"
@@ -4534,51 +4656,6 @@
       "child_columns": [
         "request_id",
         "request_revision"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "candidate_lesson",
-      "parent_schema": "public",
-      "parent_table": "scheduling_request",
-      "conname": "FK_candidate_lesson_scheduling_request_request_id_request_revi~",
-      "child_columns": [
-        "request_id",
-        "request_revision"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "lesson_change",
-      "parent_schema": "public",
-      "parent_table": "scheduling_operation",
-      "conname": "FK_lesson_change_scheduling_operation_operation_id_school_id",
-      "child_columns": [
-        "operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "reservation_claim",
-      "parent_schema": "public",
-      "parent_table": "scheduling_operation",
-      "conname": "FK_reservation_claim_scheduling_operation_operation_id_school_~",
-      "child_columns": [
-        "operation_id",
-        "school_id"
-      ]
-    },
-    {
-      "child_schema": "public",
-      "child_table": "scheduling_operation",
-      "parent_schema": "public",
-      "parent_table": "scheduling_request",
-      "conname": "FK_scheduling_operation_scheduling_request_request_id_request_~",
-      "child_columns": [
-        "request_id",
-        "request_revision",
-        "school_id"
       ]
     }
   ]

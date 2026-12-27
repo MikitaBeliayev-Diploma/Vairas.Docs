@@ -51,14 +51,17 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - __EFMigrationsHistory.PK___EFMigrationsHistory: `PRIMARY KEY ("MigrationId")`.
 - assessment_appointment.AK_assessment_appointment_id_school_id: `UNIQUE (id, school_id)`.
 - assessment_appointment.PK_assessment_appointment: `PRIMARY KEY (id)`.
+- assessment_appointment.assessment_appointment_kind_known: `CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))`.
+- assessment_appointment.assessment_appointment_status_known: `CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))`.
 - assessment_appointment.assessment_interval: `CHECK ((ends_at > starts_at))`.
-- assessment_appointment.assessment_type: `CHECK ((((kind = 'Practical'::lesson_kind) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::lesson_kind) AND (vehicle_id IS NULL))))`.
+- assessment_appointment.assessment_type: `CHECK ((((kind = 'Practical'::text) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::text) AND (vehicle_id IS NULL))))`.
 - candidate_lesson.AK_candidate_lesson_id_request_id_request_revision: `UNIQUE (id, request_id, request_revision)`.
 - candidate_lesson.FK_candidate_lesson_recurring_lesson_series_series_id: `FOREIGN KEY (series_id) REFERENCES recurring_lesson_series(id) ON DELETE RESTRICT`.
 - candidate_lesson.FK_candidate_lesson_scheduling_request_request_id_request_revi~: `FOREIGN KEY (request_id, request_revision) REFERENCES scheduling_request(id, revision) ON DELETE RESTRICT`.
 - candidate_lesson.PK_candidate_lesson: `PRIMARY KEY (id)`.
 - candidate_lesson.candidate_interval: `CHECK ((ends_at > starts_at))`.
-- candidate_lesson.candidate_type: `CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))`.
+- candidate_lesson.candidate_lesson_kind_known: `CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))`.
+- candidate_lesson.candidate_type: `CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))`.
 - candidate_lesson_participant.FK_candidate_lesson_participant_candidate_lesson_candidate_les~: `FOREIGN KEY (candidate_lesson_id) REFERENCES candidate_lesson(id) ON DELETE RESTRICT`.
 - candidate_lesson_participant.PK_candidate_lesson_participant: `PRIMARY KEY (candidate_lesson_id, enrollment_id)`.
 - candidate_lesson_participant.candidate_lesson_participant_membership_revision: `CHECK ((membership_revision > 0))`.
@@ -67,14 +70,17 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - lesson.FK_lesson_recurring_lesson_series_series_id_school_id_kind: `FOREIGN KEY (series_id, school_id, kind) REFERENCES recurring_lesson_series(id, school_id, kind) ON DELETE RESTRICT`.
 - lesson.PK_lesson: `PRIMARY KEY (id)`.
 - lesson.lesson_interval: `CHECK ((ends_at > starts_at))`.
-- lesson.lesson_membership_basis: `CHECK ((((kind = 'Practical'::lesson_kind) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0))))`.
+- lesson.lesson_kind_known: `CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))`.
+- lesson.lesson_membership_basis: `CHECK ((((kind = 'Practical'::text) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0))))`.
 - lesson.lesson_revision_positive: `CHECK ((revision > 0))`.
-- lesson.lesson_type: `CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))`.
+- lesson.lesson_status_known: `CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))`.
+- lesson.lesson_type: `CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))`.
 - lesson_change.FK_lesson_change_lesson_lesson_id_school_id: `FOREIGN KEY (lesson_id, school_id) REFERENCES lesson(id, school_id) ON DELETE RESTRICT`.
 - lesson_change.FK_lesson_change_scheduling_operation_operation_id_school_id: `FOREIGN KEY (operation_id, school_id) REFERENCES scheduling_operation(id, school_id) ON DELETE RESTRICT`.
 - lesson_change.PK_lesson_change: `PRIMARY KEY (id)`.
 - lesson_change.history_previous_interval: `CHECK ((previous_end > previous_start))`.
 - lesson_change.history_revision_positive: `CHECK ((revision > 1))`.
+- lesson_change.lesson_change_previous_status_known: `CHECK ((previous_status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))`.
 - lesson_participant.FK_lesson_participant_lesson_lesson_id: `FOREIGN KEY (lesson_id) REFERENCES lesson(id) ON DELETE RESTRICT`.
 - lesson_participant.PK_lesson_participant: `PRIMARY KEY (lesson_id, enrollment_id)`.
 - lesson_participant.lesson_participant_membership_revision: `CHECK ((membership_revision > 0))`.
@@ -84,16 +90,19 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - recurring_lesson_series.recurrence_end_choice: `CHECK (((((ends_on IS NOT NULL))::integer + ((occurrence_count IS NOT NULL))::integer) = 1))`.
 - recurring_lesson_series.recurrence_end_range: `CHECK (((ends_on IS NULL) OR (ends_on >= starts_on)))`.
 - recurring_lesson_series.recurrence_positive: `CHECK (((recurrence_interval > 0) AND (duration_minutes > 0)))`.
-- recurring_lesson_series.recurrence_weekdays: `CHECK ((((frequency = 'Daily'::recurrence_frequency) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::recurrence_frequency) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]))))`.
+- recurring_lesson_series.recurrence_weekdays: `CHECK ((((frequency = 'Daily'::text) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::text) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]))))`.
+- recurring_lesson_series.recurring_lesson_series_frequency_known: `CHECK ((frequency = ANY (ARRAY['Daily'::text, 'Weekly'::text])))`.
+- recurring_lesson_series.recurring_lesson_series_kind_known: `CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))`.
 - reservation_claim.FK_reservation_claim_assessment_appointment_assessment_appoint~: `FOREIGN KEY (assessment_appointment_id, school_id) REFERENCES assessment_appointment(id, school_id) ON DELETE RESTRICT`.
 - reservation_claim.FK_reservation_claim_lesson_lesson_id_school_id: `FOREIGN KEY (lesson_id, school_id) REFERENCES lesson(id, school_id) ON DELETE RESTRICT`.
 - reservation_claim.FK_reservation_claim_scheduling_operation_operation_id_school_~: `FOREIGN KEY (operation_id, school_id) REFERENCES scheduling_operation(id, school_id) ON DELETE RESTRICT`.
 - reservation_claim.PK_reservation_claim: `PRIMARY KEY (id)`.
-- reservation_claim.active_resource_no_overlap: `EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::reservation_status))`.
+- reservation_claim.active_resource_no_overlap: `EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::text))`.
 - reservation_claim.claim_interval: `CHECK ((ends_at > starts_at))`.
 - reservation_claim.claim_kind: `CHECK (((resource_kind)::text = ANY ((ARRAY['Student'::character varying, 'Instructor'::character varying, 'Vehicle'::character varying, 'Group'::character varying])::text[])))`.
 - reservation_claim.claim_owner: `CHECK (((((lesson_id IS NOT NULL))::integer + ((assessment_appointment_id IS NOT NULL))::integer) = 1))`.
-- reservation_claim.claim_release: `CHECK ((((status = 'Active'::reservation_status) AND (released_at IS NULL)) OR ((status = 'Released'::reservation_status) AND (released_at IS NOT NULL) AND (released_at >= created_at))))`.
+- reservation_claim.claim_release: `CHECK ((((status = 'Active'::text) AND (released_at IS NULL)) OR ((status = 'Released'::text) AND (released_at IS NOT NULL) AND (released_at >= created_at))))`.
+- reservation_claim.reservation_claim_status_known: `CHECK ((status = ANY (ARRAY['Active'::text, 'Released'::text])))`.
 - scheduling_operation.AK_scheduling_operation_id_school_id: `UNIQUE (id, school_id)`.
 - scheduling_operation.FK_scheduling_operation_assessment_appointment_result_appointm~: `FOREIGN KEY (result_appointment_id, school_id) REFERENCES assessment_appointment(id, school_id) ON DELETE RESTRICT`.
 - scheduling_operation.FK_scheduling_operation_assessment_appointment_target_appointm~: `FOREIGN KEY (target_appointment_id, school_id) REFERENCES assessment_appointment(id, school_id) ON DELETE RESTRICT`.
@@ -104,22 +113,24 @@ Current remote owner/API gaps do not by themselves invalidate relational design.
 - scheduling_operation.operation_action: `CHECK (((action_type)::text = ANY ((ARRAY['ConfirmSchedule'::character varying, 'CreateLesson'::character varying, 'Reschedule'::character varying, 'Cancel'::character varying, 'ChangeGroup'::character varying, 'CompleteLesson'::character varying, 'CreateAssessment'::character varying, 'CancelAssessment'::character varying])::text[])))`.
 - scheduling_operation.operation_channel: `CHECK (((channel)::text = ANY ((ARRAY['Web'::character varying, 'MCP'::character varying, 'Internal'::character varying])::text[])))`.
 - scheduling_operation.operation_expected_revision: `CHECK (((expected_lesson_revision IS NULL) OR (expected_lesson_revision > 0)))`.
-- scheduling_operation.operation_finished: `CHECK ((((status = 'Pending'::operation_status) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::operation_status) OR ((status = ANY (ARRAY['Committed'::operation_status, 'Rejected'::operation_status])) AND (finished_at IS NOT NULL))))`.
+- scheduling_operation.operation_finished: `CHECK ((((status = 'Pending'::text) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::text) OR ((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (finished_at IS NOT NULL))))`.
 - scheduling_operation.operation_request_pair: `CHECK (((request_id IS NULL) = (request_revision IS NULL)))`.
 - scheduling_operation.operation_target_xor: `CHECK (((target_lesson_id IS NULL) OR (target_appointment_id IS NULL)))`.
+- scheduling_operation.scheduling_operation_status_known: `CHECK ((status = ANY (ARRAY['Committed'::text, 'Pending'::text, 'ReconciliationPending'::text, 'Rejected'::text])))`.
 - scheduling_operation_rule.FK_scheduling_operation_rule_scheduling_operation_operation_id: `FOREIGN KEY (operation_id) REFERENCES scheduling_operation(id) ON DELETE RESTRICT`.
 - scheduling_operation_rule.FK_scheduling_operation_rule_scheduling_rule_version_rule_vers~: `FOREIGN KEY (rule_version_id) REFERENCES scheduling_rule_version(id) ON DELETE RESTRICT`.
 - scheduling_operation_rule.PK_scheduling_operation_rule: `PRIMARY KEY (operation_id, rule_version_id)`.
 - scheduling_request.AK_scheduling_request_id_revision_school_id: `UNIQUE (id, revision, school_id)`.
 - scheduling_request.FK_scheduling_request_scheduling_operation_confirmed_operation~: `FOREIGN KEY (confirmed_operation_id, school_id) REFERENCES scheduling_operation(id, school_id) ON DELETE RESTRICT`.
 - scheduling_request.PK_scheduling_request: `PRIMARY KEY (id, revision)`.
-- scheduling_request.request_confirmed_metadata: `CHECK ((((status = 'Confirmed'::request_status) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::request_status) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL))))`.
+- scheduling_request.request_confirmed_metadata: `CHECK ((((status = 'Confirmed'::text) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::text) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL))))`.
 - scheduling_request.request_period: `CHECK (((planning_start IS NULL) OR (planning_end IS NULL) OR (planning_end >= planning_start)))`.
-- scheduling_request.request_ready_metadata: `CHECK (((status <> ALL (ARRAY['Ready'::request_status, 'Confirmed'::request_status])) OR (generated_at IS NOT NULL)))`.
+- scheduling_request.request_ready_metadata: `CHECK (((status <> ALL (ARRAY['Ready'::text, 'Confirmed'::text])) OR (generated_at IS NOT NULL)))`.
 - scheduling_request.request_revision_positive: `CHECK ((revision > 0))`.
 - scheduling_request.request_single_school: `EXCLUDE USING gist (id WITH =, school_id WITH <>)`.
 - scheduling_request.request_submitted_pair: `CHECK (((submitted_at IS NULL) = (submitted_by_user_id IS NULL)))`.
-- scheduling_request.request_validated_metadata: `CHECK (((status <> ALL (ARRAY['Submitted'::request_status, 'Ready'::request_status, 'Infeasible'::request_status, 'Stale'::request_status, 'Superseded'::request_status, 'Confirmed'::request_status])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL))))`.
+- scheduling_request.request_validated_metadata: `CHECK (((status <> ALL (ARRAY['Submitted'::text, 'Ready'::text, 'Infeasible'::text, 'Stale'::text, 'Superseded'::text, 'Confirmed'::text])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL))))`.
+- scheduling_request.scheduling_request_status_known: `CHECK ((status = ANY (ARRAY['Confirmed'::text, 'Draft'::text, 'Infeasible'::text, 'Ready'::text, 'Rejected'::text, 'Stale'::text, 'Submitted'::text, 'Superseded'::text])))`.
 - scheduling_request_enrollment.FK_scheduling_request_enrollment_scheduling_request_request_id~: `FOREIGN KEY (request_id, request_revision) REFERENCES scheduling_request(id, revision) ON DELETE RESTRICT`.
 - scheduling_request_enrollment.PK_scheduling_request_enrollment: `PRIMARY KEY (request_id, request_revision, enrollment_id)`.
 - scheduling_request_enrollment.scheduling_request_enrollment_revision: `CHECK ((request_revision > 0))`.

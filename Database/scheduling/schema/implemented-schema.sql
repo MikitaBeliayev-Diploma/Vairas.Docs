@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict FzQA7k96hcVvoyl8eKKwnpwDMXru2QZPSWxyNzFyt1DoCbAlw6jSDlEZwSZWtvp
+\restrict 0EWzdbSTGnbSofExcp4KQfNz4FZalqbcwgXIq9bbF7qCU99arVUyQQVxGJjTjpN
 
--- Dumped from database version 17.12 (Debian 17.12-1.pgdg13+1)
--- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg13+1)
+-- Dumped from database version 17.12 (Debian 17.12-1.pgdg12+1)
+-- Dumped by pg_dump version 17.12 (Debian 17.12-1.pgdg12+1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -23,91 +23,14 @@ SET row_security = off;
 -- Name: public; Type: SCHEMA; Schema: -; Owner: -
 --
 
--- *not* creating schema, since initdb creates it
+CREATE SCHEMA public;
 
 
 --
--- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
 --
 
-CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
-
-
---
--- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
-
-
---
--- Name: lesson_kind; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lesson_kind AS ENUM (
-    'Practical',
-    'Theory'
-);
-
-
---
--- Name: lesson_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.lesson_status AS ENUM (
-    'Cancelled',
-    'Completed',
-    'NoShow',
-    'Scheduled'
-);
-
-
---
--- Name: operation_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.operation_status AS ENUM (
-    'Committed',
-    'Pending',
-    'ReconciliationPending',
-    'Rejected'
-);
-
-
---
--- Name: recurrence_frequency; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.recurrence_frequency AS ENUM (
-    'Daily',
-    'Weekly'
-);
-
-
---
--- Name: request_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.request_status AS ENUM (
-    'Confirmed',
-    'Draft',
-    'Infeasible',
-    'Ready',
-    'Rejected',
-    'Stale',
-    'Submitted',
-    'Superseded'
-);
-
-
---
--- Name: reservation_status; Type: TYPE; Schema: public; Owner: -
---
-
-CREATE TYPE public.reservation_status AS ENUM (
-    'Active',
-    'Released'
-);
+COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 --
@@ -118,7 +41,7 @@ CREATE FUNCTION public.integration_inbox_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN RAISE EXCEPTION 'Integration inbox is append-only'; END $$;
+BEGIN RAISE EXCEPTION 'Integration inbox is append-only'; END $$;
 
 
 --
@@ -129,13 +52,13 @@ CREATE FUNCTION public.lesson_review_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    BEGIN
-     IF TG_OP='DELETE' OR OLD.resolved_at IS NOT NULL THEN RAISE EXCEPTION 'Lesson review history is immutable'; END IF;
-     IF (NEW.id,NEW.school_id,NEW.target_kind,NEW.target_id,NEW.reason_code,NEW.subject_role,NEW.subject_user_id,NEW.source_event_id,NEW.raised_at)
-        IS DISTINCT FROM (OLD.id,OLD.school_id,OLD.target_kind,OLD.target_id,OLD.reason_code,OLD.subject_role,OLD.subject_user_id,OLD.source_event_id,OLD.raised_at)
-     THEN RAISE EXCEPTION 'Lesson review identity is immutable'; END IF;
-     RETURN NEW;
-    END $$;
+BEGIN
+ IF TG_OP='DELETE' OR OLD.resolved_at IS NOT NULL THEN RAISE EXCEPTION 'Lesson review history is immutable'; END IF;
+ IF (NEW.id,NEW.school_id,NEW.target_kind,NEW.target_id,NEW.reason_code,NEW.subject_role,NEW.subject_user_id,NEW.source_event_id,NEW.raised_at)
+    IS DISTINCT FROM (OLD.id,OLD.school_id,OLD.target_kind,OLD.target_id,OLD.reason_code,OLD.subject_role,OLD.subject_user_id,OLD.source_event_id,OLD.raised_at)
+ THEN RAISE EXCEPTION 'Lesson review identity is immutable'; END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -146,8 +69,8 @@ CREATE FUNCTION public.scheduling_immutable() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$ BEGIN
-     RAISE EXCEPTION 'Scheduling evidence is immutable' USING ERRCODE='23514';
-    END $$;
+ RAISE EXCEPTION 'Scheduling evidence is immutable' USING ERRCODE='23514';
+END $$;
 
 
 --
@@ -158,54 +81,54 @@ CREATE FUNCTION public.scheduling_import_legal_rules(catalogue jsonb, allow_synt
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-    DECLARE item jsonb; prior scheduling_rule_version; added integer := 0; decided_by uuid; decided_at timestamptz;
-      v_rule uuid; v_revision integer; v_code text; v_category text; v_limit numeric(12,3); v_unit text; v_from timestamptz; v_to timestamptz; v_source text;
-    BEGIN
-      IF jsonb_typeof(catalogue) IS DISTINCT FROM 'object' OR jsonb_typeof(catalogue->'rules') IS DISTINCT FROM 'array'
-         OR coalesce(btrim(catalogue->>'catalogueId'), '') = '' OR jsonb_typeof(catalogue->'synthetic') IS DISTINCT FROM 'boolean' THEN
-        RAISE EXCEPTION 'legal catalogue shape: catalogueId, synthetic and rules are required';
+DECLARE item jsonb; prior scheduling_rule_version; added integer := 0; decided_by uuid; decided_at timestamptz;
+  v_rule uuid; v_revision integer; v_code text; v_category text; v_limit numeric(12,3); v_unit text; v_from timestamptz; v_to timestamptz; v_source text;
+BEGIN
+  IF jsonb_typeof(catalogue) IS DISTINCT FROM 'object' OR jsonb_typeof(catalogue->'rules') IS DISTINCT FROM 'array'
+     OR coalesce(btrim(catalogue->>'catalogueId'), '') = '' OR jsonb_typeof(catalogue->'synthetic') IS DISTINCT FROM 'boolean' THEN
+    RAISE EXCEPTION 'legal catalogue shape: catalogueId, synthetic and rules are required';
+  END IF;
+  IF (catalogue->>'synthetic')::boolean AND NOT allow_synthetic THEN
+    RAISE EXCEPTION 'synthetic legal catalogue refused: it is not a verified legal source';
+  END IF;
+  decided_by := (catalogue->'verification'->>'decidedByUserId')::uuid;
+  decided_at := (catalogue->'verification'->>'decidedAt')::timestamptz;
+  IF decided_by IS NULL OR decided_at IS NULL OR coalesce(btrim(catalogue->'verification'->>'decision'), '') <> 'Verified' THEN
+    RAISE EXCEPTION 'legal catalogue requires a recorded Verified decision with its actor and time';
+  END IF;
+  FOR item IN SELECT value FROM jsonb_array_elements(catalogue->'rules') LOOP
+    v_rule := (item->>'ruleId')::uuid; v_revision := (item->>'revision')::integer; v_code := item->>'ruleCode';
+    v_category := nullif(item->>'categoryCode', ''); v_limit := (item->>'numericLimit')::numeric(12,3); v_unit := nullif(item->>'unit', '');
+    v_from := (item->>'effectiveFrom')::timestamptz; v_to := (item->>'effectiveTo')::timestamptz; v_source := btrim(coalesce(item->>'sourceReference', ''));
+    IF v_rule IS NULL OR v_revision IS NULL OR v_from IS NULL OR v_source = '' OR v_code NOT IN ('LEGAL_TRAINING_HOUR_MINUTES','LEGAL_MAX_PRACTICAL_MINUTES_PER_DAY',
+       'LEGAL_MAX_THEORY_MINUTES_PER_DAY','LEGAL_MINIMUM_BREAK_MINUTES','LEGAL_PRACTICAL_INDIVIDUAL','LEGAL_INSTRUCTOR_ELIGIBILITY','LEGAL_CATEGORY_ELIGIBILITY') THEN
+      RAISE EXCEPTION 'legal rule shape: %', item;
+    END IF;
+    SELECT * INTO prior FROM scheduling_rule_version WHERE rule_id = v_rule AND revision = v_revision;
+    IF FOUND THEN
+      -- A published revision is immutable: the same catalogue may be imported again, a different one needs a new revision.
+      IF prior.source_kind <> 'Legal' OR prior.rule_code <> v_code OR prior.category_code IS DISTINCT FROM v_category OR prior.numeric_limit IS DISTINCT FROM v_limit
+         OR prior.unit IS DISTINCT FROM v_unit OR prior.effective_from <> v_from OR prior.effective_to IS DISTINCT FROM v_to OR prior.source_reference <> v_source THEN
+        RAISE EXCEPTION 'legal rule % revision % is already published with different content', v_rule, v_revision;
       END IF;
-      IF (catalogue->>'synthetic')::boolean AND NOT allow_synthetic THEN
-        RAISE EXCEPTION 'synthetic legal catalogue refused: it is not a verified legal source';
-      END IF;
-      decided_by := (catalogue->'verification'->>'decidedByUserId')::uuid;
-      decided_at := (catalogue->'verification'->>'decidedAt')::timestamptz;
-      IF decided_by IS NULL OR decided_at IS NULL OR coalesce(btrim(catalogue->'verification'->>'decision'), '') <> 'Verified' THEN
-        RAISE EXCEPTION 'legal catalogue requires a recorded Verified decision with its actor and time';
-      END IF;
-      FOR item IN SELECT value FROM jsonb_array_elements(catalogue->'rules') LOOP
-        v_rule := (item->>'ruleId')::uuid; v_revision := (item->>'revision')::integer; v_code := item->>'ruleCode';
-        v_category := nullif(item->>'categoryCode', ''); v_limit := (item->>'numericLimit')::numeric(12,3); v_unit := nullif(item->>'unit', '');
-        v_from := (item->>'effectiveFrom')::timestamptz; v_to := (item->>'effectiveTo')::timestamptz; v_source := btrim(coalesce(item->>'sourceReference', ''));
-        IF v_rule IS NULL OR v_revision IS NULL OR v_from IS NULL OR v_source = '' OR v_code NOT IN ('LEGAL_TRAINING_HOUR_MINUTES','LEGAL_MAX_PRACTICAL_MINUTES_PER_DAY',
-           'LEGAL_MAX_THEORY_MINUTES_PER_DAY','LEGAL_MINIMUM_BREAK_MINUTES','LEGAL_PRACTICAL_INDIVIDUAL','LEGAL_INSTRUCTOR_ELIGIBILITY','LEGAL_CATEGORY_ELIGIBILITY') THEN
-          RAISE EXCEPTION 'legal rule shape: %', item;
-        END IF;
-        SELECT * INTO prior FROM scheduling_rule_version WHERE rule_id = v_rule AND revision = v_revision;
-        IF FOUND THEN
-          -- A published revision is immutable: the same catalogue may be imported again, a different one needs a new revision.
-          IF prior.source_kind <> 'Legal' OR prior.rule_code <> v_code OR prior.category_code IS DISTINCT FROM v_category OR prior.numeric_limit IS DISTINCT FROM v_limit
-             OR prior.unit IS DISTINCT FROM v_unit OR prior.effective_from <> v_from OR prior.effective_to IS DISTINCT FROM v_to OR prior.source_reference <> v_source THEN
-            RAISE EXCEPTION 'legal rule % revision % is already published with different content', v_rule, v_revision;
-          END IF;
-          CONTINUE;
-        END IF;
-        IF v_revision <> coalesce((SELECT max(revision) FROM scheduling_rule_version WHERE rule_id = v_rule), 0) + 1 THEN
-          RAISE EXCEPTION 'legal rule % revision % does not follow the published history', v_rule, v_revision;
-        END IF;
-        IF EXISTS(SELECT 1 FROM scheduling_rule_version WHERE rule_id = v_rule AND (source_kind <> 'Legal' OR rule_code <> v_code)) THEN
-          RAISE EXCEPTION 'rule % belongs to another rule', v_rule;
-        END IF;
-        INSERT INTO scheduling_rule_version(id, rule_id, revision, source_kind, school_id, category_code, rule_code, severity, override_policy, scope_kind,
-          decision_reason, numeric_limit, unit, effective_from, effective_to, source_reference, verification_status, decided_at, created_by_user_id, created_at, decided_by_user_id)
-        VALUES (gen_random_uuid(), v_rule, v_revision, 'Legal', NULL, v_category, v_code, 'Hard', 'Locked', 'School',
-          left('Catalogue ' || btrim(catalogue->>'catalogueId'), 500), v_limit, v_unit, v_from, v_to, v_source, 'Verified', decided_at, decided_by, clock_timestamp(), decided_by);
-        added := added + 1;
-      END LOOP;
-      -- Proposals computed under the previous mandatory rules must be generated again.
-      IF added > 0 THEN UPDATE scheduling_request SET status = 'Stale' WHERE status = 'Ready'; END IF;
-      RETURN added;
-    END $$;
+      CONTINUE;
+    END IF;
+    IF v_revision <> coalesce((SELECT max(revision) FROM scheduling_rule_version WHERE rule_id = v_rule), 0) + 1 THEN
+      RAISE EXCEPTION 'legal rule % revision % does not follow the published history', v_rule, v_revision;
+    END IF;
+    IF EXISTS(SELECT 1 FROM scheduling_rule_version WHERE rule_id = v_rule AND (source_kind <> 'Legal' OR rule_code <> v_code)) THEN
+      RAISE EXCEPTION 'rule % belongs to another rule', v_rule;
+    END IF;
+    INSERT INTO scheduling_rule_version(id, rule_id, revision, source_kind, school_id, category_code, rule_code, severity, override_policy, scope_kind,
+      decision_reason, numeric_limit, unit, effective_from, effective_to, source_reference, verification_status, decided_at, created_by_user_id, created_at, decided_by_user_id)
+    VALUES (gen_random_uuid(), v_rule, v_revision, 'Legal', NULL, v_category, v_code, 'Hard', 'Locked', 'School',
+      left('Catalogue ' || btrim(catalogue->>'catalogueId'), 500), v_limit, v_unit, v_from, v_to, v_source, 'Verified', decided_at, decided_by, clock_timestamp(), decided_by);
+    added := added + 1;
+  END LOOP;
+  -- Proposals computed under the previous mandatory rules must be generated again.
+  IF added > 0 THEN UPDATE scheduling_request SET status = 'Stale' WHERE status = 'Ready'; END IF;
+  RETURN added;
+END $$;
 
 
 --
@@ -216,13 +139,13 @@ CREATE FUNCTION public.scheduling_operation_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$ BEGIN
-     IF OLD.status IN ('Committed','Rejected') OR
-       (to_jsonb(NEW)-ARRAY['status','finished_at','result_lesson_id','result_appointment_id','outcome_code','result_json','http_status'])
-       IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','finished_at','result_lesson_id','result_appointment_id','outcome_code','result_json','http_status']) THEN
-      RAISE EXCEPTION 'Immutable command identity or terminal outcome' USING ERRCODE='23514';
-     END IF;
-     RETURN NEW;
-    END $$;
+ IF OLD.status IN ('Committed','Rejected') OR
+   (to_jsonb(NEW)-ARRAY['status','finished_at','result_lesson_id','result_appointment_id','outcome_code','result_json','http_status'])
+   IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','finished_at','result_lesson_id','result_appointment_id','outcome_code','result_json','http_status']) THEN
+  RAISE EXCEPTION 'Immutable command identity or terminal outcome' USING ERRCODE='23514';
+ END IF;
+ RETURN NEW;
+END $$;
 
 
 --
@@ -233,13 +156,13 @@ CREATE FUNCTION public.scheduling_request_guard() RETURNS trigger
     LANGUAGE plpgsql
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$ BEGIN
-     IF OLD.status <> 'Draft' AND (to_jsonb(NEW)-ARRAY['status','generated_at','confirmed_at','confirmed_operation_id'])
-     IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','generated_at','confirmed_at','confirmed_operation_id']) THEN
-      RAISE EXCEPTION 'Submitted inputs are immutable' USING ERRCODE='23514';
-     END IF;
-     IF OLD.status='Confirmed' THEN RAISE EXCEPTION 'Confirmed request is immutable' USING ERRCODE='23514'; END IF;
-     RETURN NEW;
-    END $$;
+ IF OLD.status <> 'Draft' AND (to_jsonb(NEW)-ARRAY['status','generated_at','confirmed_at','confirmed_operation_id'])
+ IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','generated_at','confirmed_at','confirmed_operation_id']) THEN
+  RAISE EXCEPTION 'Submitted inputs are immutable' USING ERRCODE='23514';
+ END IF;
+ IF OLD.status='Confirmed' THEN RAISE EXCEPTION 'Confirmed request is immutable' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
 
 
 SET default_tablespace = '';
@@ -263,7 +186,7 @@ CREATE TABLE public."__EFMigrationsHistory" (
 CREATE TABLE public.assessment_appointment (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
-    kind public.lesson_kind NOT NULL,
+    kind text NOT NULL,
     enrollment_id uuid NOT NULL,
     student_id uuid NOT NULL,
     assessment_definition_id uuid NOT NULL,
@@ -275,12 +198,14 @@ CREATE TABLE public.assessment_appointment (
     category_code character varying(16) NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    status public.lesson_status DEFAULT 'Scheduled'::public.lesson_status NOT NULL,
+    status text DEFAULT 'Scheduled'::text NOT NULL,
     created_at timestamp with time zone NOT NULL,
     readiness_evaluation_id uuid DEFAULT '00000000-0000-0000-0000-000000000000'::uuid NOT NULL,
     revision integer DEFAULT 1 NOT NULL,
+    CONSTRAINT assessment_appointment_kind_known CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))),
+    CONSTRAINT assessment_appointment_status_known CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text]))),
     CONSTRAINT assessment_interval CHECK ((ends_at > starts_at)),
-    CONSTRAINT assessment_type CHECK ((((kind = 'Practical'::public.lesson_kind) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::public.lesson_kind) AND (vehicle_id IS NULL))))
+    CONSTRAINT assessment_type CHECK ((((kind = 'Practical'::text) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::text) AND (vehicle_id IS NULL))))
 );
 
 
@@ -292,7 +217,7 @@ CREATE TABLE public.candidate_lesson (
     id uuid NOT NULL,
     request_id uuid NOT NULL,
     request_revision integer NOT NULL,
-    kind public.lesson_kind NOT NULL,
+    kind text NOT NULL,
     student_id uuid,
     enrollment_id uuid,
     group_id uuid,
@@ -304,7 +229,8 @@ CREATE TABLE public.candidate_lesson (
     ends_at timestamp with time zone NOT NULL,
     category_code character varying(16) NOT NULL,
     CONSTRAINT candidate_interval CHECK ((ends_at > starts_at)),
-    CONSTRAINT candidate_type CHECK ((((kind = 'Practical'::public.lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::public.lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))
+    CONSTRAINT candidate_lesson_kind_known CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))),
+    CONSTRAINT candidate_type CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))
 );
 
 
@@ -359,7 +285,7 @@ CREATE TABLE public.integration_inbox (
 CREATE TABLE public.lesson (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
-    kind public.lesson_kind NOT NULL,
+    kind text NOT NULL,
     branch_id uuid NOT NULL,
     teacher_id uuid NOT NULL,
     enrollment_id uuid,
@@ -369,7 +295,7 @@ CREATE TABLE public.lesson (
     group_membership_revision bigint,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    status public.lesson_status DEFAULT 'Scheduled'::public.lesson_status NOT NULL,
+    status text DEFAULT 'Scheduled'::text NOT NULL,
     revision integer DEFAULT 1 NOT NULL,
     series_id uuid,
     source_candidate_id uuid,
@@ -379,12 +305,14 @@ CREATE TABLE public.lesson (
     actual_end timestamp with time zone,
     reason character varying(500),
     CONSTRAINT lesson_actual_interval CHECK ((((actual_start IS NULL) AND (actual_end IS NULL)) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL) AND (actual_end > actual_start)))),
-    CONSTRAINT lesson_completed_requires_actuals CHECK (((status <> 'Completed'::public.lesson_status) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))),
+    CONSTRAINT lesson_completed_requires_actuals CHECK (((status <> 'Completed'::text) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))),
     CONSTRAINT lesson_interval CHECK ((ends_at > starts_at)),
-    CONSTRAINT lesson_membership_basis CHECK ((((kind = 'Practical'::public.lesson_kind) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::public.lesson_kind) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0)))),
+    CONSTRAINT lesson_kind_known CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))),
+    CONSTRAINT lesson_membership_basis CHECK ((((kind = 'Practical'::text) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0)))),
     CONSTRAINT lesson_reason CHECK (((reason IS NULL) OR (((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text)))),
     CONSTRAINT lesson_revision_positive CHECK ((revision > 0)),
-    CONSTRAINT lesson_type CHECK ((((kind = 'Practical'::public.lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::public.lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))
+    CONSTRAINT lesson_status_known CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text]))),
+    CONSTRAINT lesson_type CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL))))
 );
 
 
@@ -398,7 +326,7 @@ CREATE TABLE public.lesson_change (
     lesson_id uuid NOT NULL,
     operation_id uuid NOT NULL,
     revision integer NOT NULL,
-    previous_status public.lesson_status NOT NULL,
+    previous_status text NOT NULL,
     previous_start timestamp with time zone NOT NULL,
     previous_end timestamp with time zone NOT NULL,
     previous_teacher_id uuid NOT NULL,
@@ -411,7 +339,8 @@ CREATE TABLE public.lesson_change (
     previous_actual_end timestamp with time zone,
     CONSTRAINT history_actual_interval CHECK ((((previous_actual_start IS NULL) AND (previous_actual_end IS NULL)) OR ((previous_actual_start IS NOT NULL) AND (previous_actual_end IS NOT NULL) AND (previous_actual_end > previous_actual_start)))),
     CONSTRAINT history_previous_interval CHECK ((previous_end > previous_start)),
-    CONSTRAINT history_revision_positive CHECK ((revision > 1))
+    CONSTRAINT history_revision_positive CHECK ((revision > 1)),
+    CONSTRAINT lesson_change_previous_status_known CHECK ((previous_status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text])))
 );
 
 
@@ -481,8 +410,8 @@ CREATE TABLE public.outbox_message (
 CREATE TABLE public.recurring_lesson_series (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
-    kind public.lesson_kind NOT NULL,
-    frequency public.recurrence_frequency NOT NULL,
+    kind text NOT NULL,
+    frequency text NOT NULL,
     recurrence_interval integer DEFAULT 1 NOT NULL,
     weekdays smallint[],
     local_start_time time without time zone NOT NULL,
@@ -495,7 +424,9 @@ CREATE TABLE public.recurring_lesson_series (
     CONSTRAINT recurrence_end_choice CHECK (((((ends_on IS NOT NULL))::integer + ((occurrence_count IS NOT NULL))::integer) = 1)),
     CONSTRAINT recurrence_end_range CHECK (((ends_on IS NULL) OR (ends_on >= starts_on))),
     CONSTRAINT recurrence_positive CHECK (((recurrence_interval > 0) AND (duration_minutes > 0))),
-    CONSTRAINT recurrence_weekdays CHECK ((((frequency = 'Daily'::public.recurrence_frequency) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::public.recurrence_frequency) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint]))))
+    CONSTRAINT recurrence_weekdays CHECK ((((frequency = 'Daily'::text) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::text) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint])))),
+    CONSTRAINT recurring_lesson_series_frequency_known CHECK ((frequency = ANY (ARRAY['Daily'::text, 'Weekly'::text]))),
+    CONSTRAINT recurring_lesson_series_kind_known CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text])))
 );
 
 
@@ -513,13 +444,14 @@ CREATE TABLE public.reservation_claim (
     resource_key uuid NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    status public.reservation_status DEFAULT 'Active'::public.reservation_status NOT NULL,
+    status text DEFAULT 'Active'::text NOT NULL,
     created_at timestamp with time zone NOT NULL,
     released_at timestamp with time zone,
     CONSTRAINT claim_interval CHECK ((ends_at > starts_at)),
     CONSTRAINT claim_kind CHECK (((resource_kind)::text = ANY ((ARRAY['Student'::character varying, 'Instructor'::character varying, 'Vehicle'::character varying, 'Group'::character varying])::text[]))),
     CONSTRAINT claim_owner CHECK (((((lesson_id IS NOT NULL))::integer + ((assessment_appointment_id IS NOT NULL))::integer) = 1)),
-    CONSTRAINT claim_release CHECK ((((status = 'Active'::public.reservation_status) AND (released_at IS NULL)) OR ((status = 'Released'::public.reservation_status) AND (released_at IS NOT NULL) AND (released_at >= created_at))))
+    CONSTRAINT claim_release CHECK ((((status = 'Active'::text) AND (released_at IS NULL)) OR ((status = 'Released'::text) AND (released_at IS NOT NULL) AND (released_at >= created_at)))),
+    CONSTRAINT reservation_claim_status_known CHECK ((status = ANY (ARRAY['Active'::text, 'Released'::text])))
 );
 
 
@@ -536,7 +468,7 @@ CREATE TABLE public.scheduling_operation (
     actor_user_id uuid NOT NULL,
     channel character varying(16) NOT NULL,
     reason character varying(500),
-    status public.operation_status DEFAULT 'Pending'::public.operation_status NOT NULL,
+    status text DEFAULT 'Pending'::text NOT NULL,
     started_at timestamp with time zone NOT NULL,
     finished_at timestamp with time zone,
     target_lesson_id uuid,
@@ -552,9 +484,10 @@ CREATE TABLE public.scheduling_operation (
     CONSTRAINT operation_action CHECK (((action_type)::text = ANY ((ARRAY['ConfirmSchedule'::character varying, 'CreateLesson'::character varying, 'Reschedule'::character varying, 'Cancel'::character varying, 'ChangeGroup'::character varying, 'CompleteLesson'::character varying, 'CorrectActualInterval'::character varying, 'CreateAssessment'::character varying, 'CancelAssessment'::character varying, 'CreateDraft'::character varying, 'ReviseDraft'::character varying, 'SubmitRequest'::character varying, 'GenerateProposal'::character varying, 'PublishRule'::character varying])::text[]))),
     CONSTRAINT operation_channel CHECK (((channel)::text = ANY ((ARRAY['Web'::character varying, 'MCP'::character varying, 'Internal'::character varying])::text[]))),
     CONSTRAINT operation_expected_revision CHECK (((expected_lesson_revision IS NULL) OR (expected_lesson_revision > 0))),
-    CONSTRAINT operation_finished CHECK ((((status = 'Pending'::public.operation_status) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::public.operation_status) OR ((status = ANY (ARRAY['Committed'::public.operation_status, 'Rejected'::public.operation_status])) AND (finished_at IS NOT NULL)))),
+    CONSTRAINT operation_finished CHECK ((((status = 'Pending'::text) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::text) OR ((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (finished_at IS NOT NULL)))),
     CONSTRAINT operation_request_pair CHECK (((request_id IS NULL) = (request_revision IS NULL))),
-    CONSTRAINT operation_target_xor CHECK (((target_lesson_id IS NULL) OR (target_appointment_id IS NULL)))
+    CONSTRAINT operation_target_xor CHECK (((target_lesson_id IS NULL) OR (target_appointment_id IS NULL))),
+    CONSTRAINT scheduling_operation_status_known CHECK ((status = ANY (ARRAY['Committed'::text, 'Pending'::text, 'ReconciliationPending'::text, 'Rejected'::text])))
 );
 
 
@@ -576,7 +509,7 @@ CREATE TABLE public.scheduling_request (
     id uuid NOT NULL,
     revision integer NOT NULL,
     school_id uuid NOT NULL,
-    status public.request_status DEFAULT 'Draft'::public.request_status NOT NULL,
+    status text DEFAULT 'Draft'::text NOT NULL,
     planning_start date,
     planning_end date,
     submitted_by_user_id uuid,
@@ -589,12 +522,13 @@ CREATE TABLE public.scheduling_request (
     inputs_json text DEFAULT '{}'::text NOT NULL,
     basis_json text DEFAULT ''::text NOT NULL,
     school_revision bigint DEFAULT 0 NOT NULL,
-    CONSTRAINT request_confirmed_metadata CHECK ((((status = 'Confirmed'::public.request_status) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::public.request_status) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL)))),
+    CONSTRAINT request_confirmed_metadata CHECK ((((status = 'Confirmed'::text) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::text) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL)))),
     CONSTRAINT request_period CHECK (((planning_start IS NULL) OR (planning_end IS NULL) OR (planning_end >= planning_start))),
-    CONSTRAINT request_ready_metadata CHECK (((status <> ALL (ARRAY['Ready'::public.request_status, 'Confirmed'::public.request_status])) OR (generated_at IS NOT NULL))),
+    CONSTRAINT request_ready_metadata CHECK (((status <> ALL (ARRAY['Ready'::text, 'Confirmed'::text])) OR (generated_at IS NOT NULL))),
     CONSTRAINT request_revision_positive CHECK ((revision > 0)),
     CONSTRAINT request_submitted_pair CHECK (((submitted_at IS NULL) = (submitted_by_user_id IS NULL))),
-    CONSTRAINT request_validated_metadata CHECK (((status <> ALL (ARRAY['Submitted'::public.request_status, 'Ready'::public.request_status, 'Infeasible'::public.request_status, 'Stale'::public.request_status, 'Superseded'::public.request_status, 'Confirmed'::public.request_status])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL))))
+    CONSTRAINT request_validated_metadata CHECK (((status <> ALL (ARRAY['Submitted'::text, 'Ready'::text, 'Infeasible'::text, 'Stale'::text, 'Superseded'::text, 'Confirmed'::text])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL)))),
+    CONSTRAINT scheduling_request_status_known CHECK ((status = ANY (ARRAY['Confirmed'::text, 'Draft'::text, 'Infeasible'::text, 'Ready'::text, 'Rejected'::text, 'Stale'::text, 'Submitted'::text, 'Superseded'::text])))
 );
 
 
@@ -1024,7 +958,7 @@ ALTER TABLE ONLY public.vehicle_guard
 --
 
 ALTER TABLE ONLY public.reservation_claim
-    ADD CONSTRAINT active_resource_no_overlap EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::public.reservation_status));
+    ADD CONSTRAINT active_resource_no_overlap EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::text));
 
 
 --
@@ -1923,5 +1857,5 @@ ALTER TABLE public.vehicle_guard ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict FzQA7k96hcVvoyl8eKKwnpwDMXru2QZPSWxyNzFyt1DoCbAlw6jSDlEZwSZWtvp
+\unrestrict 0EWzdbSTGnbSofExcp4KQfNz4FZalqbcwgXIq9bbF7qCU99arVUyQQVxGJjTjpN
 

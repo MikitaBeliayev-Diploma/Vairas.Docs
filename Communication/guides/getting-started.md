@@ -69,10 +69,10 @@ A command that changes data needs an `Idempotency-Key` header with a new UUID. R
 Errors use one shape (RFC 9457 problem details) with a stable machine `code` and a `correlationId` that also appears in logs and traces:
 
 ```json
-{ "title": "The operation conflicts with the current state.", "status": 409, "code": "RESOURCE_UNAVAILABLE", "correlationId": "…" }
+{ "title": "The requested time is not available.", "status": 409, "code": "RESOURCE_CONFLICT", "reason": "RESOURCE_UNAVAILABLE", "correlationId": "…" }
 ```
 
-Decide on `code`, not on the text. The codes and how to react to each status are in [errors and reliability](errors-and-reliability.md).
+Decide on `code`, not on the text; where the answer has a `reason`, it names the exact cause within that kind of refusal. The codes and how to react to each status are in [errors and reliability](errors-and-reliability.md).
 
 ## Continue
 

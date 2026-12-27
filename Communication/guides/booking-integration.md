@@ -29,15 +29,17 @@ curl.exe -s --cacert $ca -H $auth -H "Idempotency-Key: $key" -H "Content-Type: a
 
 ### 3. React to the other outcomes
 
+A refusal carries the kind of refusal in `code` and the exact cause in `reason`; choose the reaction by `reason`.
+
 | Answer | Meaning | What to do |
 |---|---|---|
-| `409 RESOURCE_UNAVAILABLE` | someone is no longer free at that time | return to step 1 and choose another slot |
-| `409 BUSINESS_RULE_REJECTED` | a legal or school rule forbids the lesson | choose another time |
+| `409 RESOURCE_CONFLICT`, reason `RESOURCE_UNAVAILABLE` | someone is no longer free at that time | return to step 1 and choose another slot |
+| `409 RESOURCE_CONFLICT`, reason `BUSINESS_RULE_REJECTED` | a legal or school rule forbids the lesson | choose another time |
 | `403` / `404` | no booking permission, or the resource is not in this school | do not retry |
 | `503` | a dependency could not be verified | retry later with the **same** key |
 | `202` or no answer | the outcome is not known yet | `GET /api/v1/scheduling-operations/{key}` until it says `Committed` or `Rejected`; never send a new key for the same intent |
 
-Repeating step 2 with the same key and the same body returns the first outcome and books nothing twice. The same key with a different body is `409 IDEMPOTENCY_KEY_REUSED`.
+Repeating step 2 with the same key and the same body returns the first outcome and books nothing twice. The same key with a different body is `409 RESOURCE_CONFLICT` with the reason `IDEMPOTENCY_KEY_REUSED`.
 
 ## Part B — through the assistant
 

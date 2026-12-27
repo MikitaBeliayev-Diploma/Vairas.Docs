@@ -27,7 +27,7 @@ psql "$MIGRATION_DSN" -v ON_ERROR_STOP=1 -f security/reliability-grants.sql
 psql "$MIGRATION_DSN" -v ON_ERROR_STOP=1 -c "SET vairas.demo = on" -f seeds/seed-demo.sql
 ```
 
-Initial DDL is for an empty database. Run seeds only against an isolated demo database. Fixed vocabularies are defined by enums/CHECK constraints; synthetic business configuration is in the demo seed where applicable.
+Initial DDL is for an empty database. Run seeds only against an isolated demo database. Fixed vocabularies are defined by CHECK constraints on text columns; synthetic business configuration is in the demo seed where applicable.
 
 [Database overview](../README.md)
 
