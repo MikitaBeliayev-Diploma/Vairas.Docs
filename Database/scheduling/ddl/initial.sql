@@ -5,18 +5,12 @@
 );
 
 START TRANSACTION;
-CREATE TYPE lesson_kind AS ENUM ('Practical', 'Theory');
-CREATE TYPE lesson_status AS ENUM ('Cancelled', 'Completed', 'NoShow', 'Scheduled');
-CREATE TYPE operation_status AS ENUM ('Committed', 'Pending', 'ReconciliationPending', 'Rejected');
-CREATE TYPE recurrence_frequency AS ENUM ('Daily', 'Weekly');
-CREATE TYPE request_status AS ENUM ('Confirmed', 'Draft', 'Infeasible', 'Ready', 'Rejected', 'Stale', 'Submitted', 'Superseded');
-CREATE TYPE reservation_status AS ENUM ('Active', 'Released');
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE assessment_appointment (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
-    kind lesson_kind NOT NULL,
+    kind text NOT NULL CONSTRAINT assessment_appointment_kind_known CHECK (kind IN ('Practical', 'Theory')),
     enrollment_id uuid NOT NULL,
     student_id uuid NOT NULL,
     assessment_definition_id uuid NOT NULL,
@@ -28,7 +22,7 @@ CREATE TABLE assessment_appointment (
     category_code character varying(16) NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    status lesson_status NOT NULL DEFAULT 'Scheduled'::lesson_status,
+    status text NOT NULL DEFAULT 'Scheduled' CONSTRAINT assessment_appointment_status_known CHECK (status IN ('Cancelled', 'Completed', 'NoShow', 'Scheduled')),
     created_at timestamp with time zone NOT NULL,
     CONSTRAINT "PK_assessment_appointment" PRIMARY KEY (id),
     CONSTRAINT "AK_assessment_appointment_id_school_id" UNIQUE (id, school_id),
@@ -39,8 +33,8 @@ CREATE TABLE assessment_appointment (
 CREATE TABLE recurring_lesson_series (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
-    kind lesson_kind NOT NULL,
-    frequency recurrence_frequency NOT NULL,
+    kind text NOT NULL CONSTRAINT recurring_lesson_series_kind_known CHECK (kind IN ('Practical', 'Theory')),
+    frequency text NOT NULL CONSTRAINT recurring_lesson_series_frequency_known CHECK (frequency IN ('Daily', 'Weekly')),
     recurrence_interval integer NOT NULL DEFAULT 1,
     weekdays smallint[],
     local_start_time time NOT NULL,
@@ -98,7 +92,7 @@ CREATE TABLE candidate_lesson (
     id uuid NOT NULL,
     request_id uuid NOT NULL,
     request_revision integer NOT NULL,
-    kind lesson_kind NOT NULL,
+    kind text NOT NULL CONSTRAINT candidate_lesson_kind_known CHECK (kind IN ('Practical', 'Theory')),
     student_id uuid,
     enrollment_id uuid,
     group_id uuid,
@@ -129,7 +123,7 @@ CREATE TABLE candidate_lesson_participant (
 CREATE TABLE lesson (
     id uuid NOT NULL,
     school_id uuid NOT NULL,
-    kind lesson_kind NOT NULL,
+    kind text NOT NULL CONSTRAINT lesson_kind_known CHECK (kind IN ('Practical', 'Theory')),
     branch_id uuid NOT NULL,
     teacher_id uuid NOT NULL,
     enrollment_id uuid,
@@ -139,7 +133,7 @@ CREATE TABLE lesson (
     group_membership_revision bigint,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    status lesson_status NOT NULL DEFAULT 'Scheduled'::lesson_status,
+    status text NOT NULL DEFAULT 'Scheduled' CONSTRAINT lesson_status_known CHECK (status IN ('Cancelled', 'Completed', 'NoShow', 'Scheduled')),
     revision integer NOT NULL DEFAULT 1,
     series_id uuid,
     source_candidate_id uuid,
@@ -171,7 +165,7 @@ CREATE TABLE lesson_change (
     lesson_id uuid NOT NULL,
     operation_id uuid NOT NULL,
     revision integer NOT NULL,
-    previous_status lesson_status NOT NULL,
+    previous_status text NOT NULL CONSTRAINT lesson_change_previous_status_known CHECK (previous_status IN ('Cancelled', 'Completed', 'NoShow', 'Scheduled')),
     previous_start timestamp with time zone NOT NULL,
     previous_end timestamp with time zone NOT NULL,
     previous_teacher_id uuid NOT NULL,
@@ -196,7 +190,7 @@ CREATE TABLE reservation_claim (
     resource_key uuid NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    status reservation_status NOT NULL DEFAULT 'Active'::reservation_status,
+    status text NOT NULL DEFAULT 'Active' CONSTRAINT reservation_claim_status_known CHECK (status IN ('Active', 'Released')),
     created_at timestamp with time zone NOT NULL,
     released_at timestamp with time zone,
     CONSTRAINT "PK_reservation_claim" PRIMARY KEY (id),
@@ -217,7 +211,7 @@ CREATE TABLE scheduling_operation (
     actor_user_id uuid NOT NULL,
     channel character varying(16) NOT NULL,
     reason character varying(500),
-    status operation_status NOT NULL DEFAULT 'Pending'::operation_status,
+    status text NOT NULL DEFAULT 'Pending' CONSTRAINT scheduling_operation_status_known CHECK (status IN ('Committed', 'Pending', 'ReconciliationPending', 'Rejected')),
     started_at timestamp with time zone NOT NULL,
     finished_at timestamp with time zone,
     target_lesson_id uuid,
@@ -253,7 +247,7 @@ CREATE TABLE scheduling_request (
     id uuid NOT NULL,
     revision integer NOT NULL,
     school_id uuid NOT NULL,
-    status request_status NOT NULL DEFAULT 'Draft'::request_status,
+    status text NOT NULL DEFAULT 'Draft' CONSTRAINT scheduling_request_status_known CHECK (status IN ('Confirmed', 'Draft', 'Infeasible', 'Ready', 'Rejected', 'Stale', 'Submitted', 'Superseded')),
     planning_start date,
     planning_end date,
     submitted_by_user_id uuid,

@@ -15,9 +15,10 @@ createPracticalLesson:
     status: 409
     body:
       type: about:blank
-      title: The operation conflicts with the current state.
+      title: The requested time is not available.
       status: 409
-      code: RESOURCE_UNAVAILABLE
+      code: RESOURCE_CONFLICT
+      reason: RESOURCE_UNAVAILABLE
       correlationId: 635a940a-f71b-5440-9bee-b7e811fbce6c
 createTheoryLesson:
   request:

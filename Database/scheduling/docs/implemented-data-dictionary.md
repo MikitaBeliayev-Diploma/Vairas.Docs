@@ -1,6 +1,6 @@
 # Implemented data dictionary — scheduling
 
-Observed synthetic PostgreSQL database: `vairas_scheduling`. Exported from migrated local runtime on 2026-11-25. Schema-only evidence; no business rows are included.
+Observed synthetic PostgreSQL database: `vairas_scheduling`. Exported from migrated local runtime on 2026-12-27. Schema-only evidence; no business rows are included.
 
 Migrations in the owning service remain the schema evolution authority. Existing design dictionaries are preserved separately. Cross-service UUID references are not physical foreign keys unless listed below.
 
@@ -10,7 +10,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | __EFMigrationsHistory | ProductVersion | varchar | NO |  | 32 |
 | public | assessment_appointment | id | uuid | NO |  |  |
 | public | assessment_appointment | school_id | uuid | NO |  |  |
-| public | assessment_appointment | kind | lesson_kind | NO |  |  |
+| public | assessment_appointment | kind | text | NO |  |  |
 | public | assessment_appointment | enrollment_id | uuid | NO |  |  |
 | public | assessment_appointment | student_id | uuid | NO |  |  |
 | public | assessment_appointment | assessment_definition_id | uuid | NO |  |  |
@@ -22,14 +22,14 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | assessment_appointment | category_code | varchar | NO |  | 16 |
 | public | assessment_appointment | starts_at | timestamptz | NO |  |  |
 | public | assessment_appointment | ends_at | timestamptz | NO |  |  |
-| public | assessment_appointment | status | lesson_status | NO | 'Scheduled'::lesson_status |  |
+| public | assessment_appointment | status | text | NO | 'Scheduled'::text |  |
 | public | assessment_appointment | created_at | timestamptz | NO |  |  |
 | public | assessment_appointment | readiness_evaluation_id | uuid | NO | '00000000-0000-0000-0000-000000000000'::uuid |  |
 | public | assessment_appointment | revision | int4 | NO | 1 |  |
 | public | candidate_lesson | id | uuid | NO |  |  |
 | public | candidate_lesson | request_id | uuid | NO |  |  |
 | public | candidate_lesson | request_revision | int4 | NO |  |  |
-| public | candidate_lesson | kind | lesson_kind | NO |  |  |
+| public | candidate_lesson | kind | text | NO |  |  |
 | public | candidate_lesson | student_id | uuid | YES |  |  |
 | public | candidate_lesson | enrollment_id | uuid | YES |  |  |
 | public | candidate_lesson | group_id | uuid | YES |  |  |
@@ -59,7 +59,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | integration_inbox | processed_at | timestamptz | NO |  |  |
 | public | lesson | id | uuid | NO |  |  |
 | public | lesson | school_id | uuid | NO |  |  |
-| public | lesson | kind | lesson_kind | NO |  |  |
+| public | lesson | kind | text | NO |  |  |
 | public | lesson | branch_id | uuid | NO |  |  |
 | public | lesson | teacher_id | uuid | NO |  |  |
 | public | lesson | enrollment_id | uuid | YES |  |  |
@@ -69,7 +69,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | lesson | group_membership_revision | int8 | YES |  |  |
 | public | lesson | starts_at | timestamptz | NO |  |  |
 | public | lesson | ends_at | timestamptz | NO |  |  |
-| public | lesson | status | lesson_status | NO | 'Scheduled'::lesson_status |  |
+| public | lesson | status | text | NO | 'Scheduled'::text |  |
 | public | lesson | revision | int4 | NO | 1 |  |
 | public | lesson | series_id | uuid | YES |  |  |
 | public | lesson | source_candidate_id | uuid | YES |  |  |
@@ -83,7 +83,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | lesson_change | lesson_id | uuid | NO |  |  |
 | public | lesson_change | operation_id | uuid | NO |  |  |
 | public | lesson_change | revision | int4 | NO |  |  |
-| public | lesson_change | previous_status | lesson_status | NO |  |  |
+| public | lesson_change | previous_status | text | NO |  |  |
 | public | lesson_change | previous_start | timestamptz | NO |  |  |
 | public | lesson_change | previous_end | timestamptz | NO |  |  |
 | public | lesson_change | previous_teacher_id | uuid | NO |  |  |
@@ -127,8 +127,8 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | outbox_message | trace_parent | varchar | YES |  | 64 |
 | public | recurring_lesson_series | id | uuid | NO |  |  |
 | public | recurring_lesson_series | school_id | uuid | NO |  |  |
-| public | recurring_lesson_series | kind | lesson_kind | NO |  |  |
-| public | recurring_lesson_series | frequency | recurrence_frequency | NO |  |  |
+| public | recurring_lesson_series | kind | text | NO |  |  |
+| public | recurring_lesson_series | frequency | text | NO |  |  |
 | public | recurring_lesson_series | recurrence_interval | int4 | NO | 1 |  |
 | public | recurring_lesson_series | weekdays | _int2 | YES |  |  |
 | public | recurring_lesson_series | local_start_time | time | NO |  |  |
@@ -146,7 +146,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | reservation_claim | resource_key | uuid | NO |  |  |
 | public | reservation_claim | starts_at | timestamptz | NO |  |  |
 | public | reservation_claim | ends_at | timestamptz | NO |  |  |
-| public | reservation_claim | status | reservation_status | NO | 'Active'::reservation_status |  |
+| public | reservation_claim | status | text | NO | 'Active'::text |  |
 | public | reservation_claim | created_at | timestamptz | NO |  |  |
 | public | reservation_claim | released_at | timestamptz | YES |  |  |
 | public | scheduling_operation | id | uuid | NO |  |  |
@@ -157,7 +157,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | scheduling_operation | actor_user_id | uuid | NO |  |  |
 | public | scheduling_operation | channel | varchar | NO |  | 16 |
 | public | scheduling_operation | reason | varchar | YES |  | 500 |
-| public | scheduling_operation | status | operation_status | NO | 'Pending'::operation_status |  |
+| public | scheduling_operation | status | text | NO | 'Pending'::text |  |
 | public | scheduling_operation | started_at | timestamptz | NO |  |  |
 | public | scheduling_operation | finished_at | timestamptz | YES |  |  |
 | public | scheduling_operation | target_lesson_id | uuid | YES |  |  |
@@ -175,7 +175,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public | scheduling_request | id | uuid | NO |  |  |
 | public | scheduling_request | revision | int4 | NO |  |  |
 | public | scheduling_request | school_id | uuid | NO |  |  |
-| public | scheduling_request | status | request_status | NO | 'Draft'::request_status |  |
+| public | scheduling_request | status | text | NO | 'Draft'::text |  |
 | public | scheduling_request | planning_start | date | YES |  |  |
 | public | scheduling_request | planning_end | date | YES |  |  |
 | public | scheduling_request | submitted_by_user_id | uuid | YES |  |  |
@@ -264,14 +264,17 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.__EFMigrationsHistory | PK___EFMigrationsHistory | PRIMARY KEY ("MigrationId") |
 | public.assessment_appointment | AK_assessment_appointment_id_school_id | UNIQUE (id, school_id) |
 | public.assessment_appointment | PK_assessment_appointment | PRIMARY KEY (id) |
+| public.assessment_appointment | assessment_appointment_kind_known | CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))) |
+| public.assessment_appointment | assessment_appointment_status_known | CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text]))) |
 | public.assessment_appointment | assessment_interval | CHECK ((ends_at > starts_at)) |
-| public.assessment_appointment | assessment_type | CHECK ((((kind = 'Practical'::lesson_kind) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::lesson_kind) AND (vehicle_id IS NULL)))) |
+| public.assessment_appointment | assessment_type | CHECK ((((kind = 'Practical'::text) AND (vehicle_id IS NOT NULL)) OR ((kind = 'Theory'::text) AND (vehicle_id IS NULL)))) |
 | public.candidate_lesson | AK_candidate_lesson_id_request_id_request_revision | UNIQUE (id, request_id, request_revision) |
 | public.candidate_lesson | FK_candidate_lesson_recurring_lesson_series_series_id | FOREIGN KEY (series_id) REFERENCES recurring_lesson_series(id) ON DELETE RESTRICT |
 | public.candidate_lesson | FK_candidate_lesson_scheduling_request_request_id_request_revi~ | FOREIGN KEY (request_id, request_revision) REFERENCES scheduling_request(id, revision) ON DELETE RESTRICT |
 | public.candidate_lesson | PK_candidate_lesson | PRIMARY KEY (id) |
 | public.candidate_lesson | candidate_interval | CHECK ((ends_at > starts_at)) |
-| public.candidate_lesson | candidate_type | CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL)))) |
+| public.candidate_lesson | candidate_lesson_kind_known | CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))) |
+| public.candidate_lesson | candidate_type | CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL)))) |
 | public.candidate_lesson_participant | FK_candidate_lesson_participant_candidate_lesson_candidate_les~ | FOREIGN KEY (candidate_lesson_id) REFERENCES candidate_lesson(id) ON DELETE RESTRICT |
 | public.candidate_lesson_participant | PK_candidate_lesson_participant | PRIMARY KEY (candidate_lesson_id, enrollment_id) |
 | public.candidate_lesson_participant | candidate_lesson_participant_membership_revision | CHECK ((membership_revision > 0)) |
@@ -284,18 +287,21 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.lesson | FK_lesson_recurring_lesson_series_series_id_school_id_kind | FOREIGN KEY (series_id, school_id, kind) REFERENCES recurring_lesson_series(id, school_id, kind) ON DELETE RESTRICT |
 | public.lesson | PK_lesson | PRIMARY KEY (id) |
 | public.lesson | lesson_actual_interval | CHECK ((((actual_start IS NULL) AND (actual_end IS NULL)) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL) AND (actual_end > actual_start)))) |
-| public.lesson | lesson_completed_requires_actuals | CHECK (((status <> 'Completed'::lesson_status) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))) |
+| public.lesson | lesson_completed_requires_actuals | CHECK (((status <> 'Completed'::text) OR ((actual_start IS NOT NULL) AND (actual_end IS NOT NULL)))) |
 | public.lesson | lesson_interval | CHECK ((ends_at > starts_at)) |
-| public.lesson | lesson_membership_basis | CHECK ((((kind = 'Practical'::lesson_kind) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0)))) |
+| public.lesson | lesson_kind_known | CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))) |
+| public.lesson | lesson_membership_basis | CHECK ((((kind = 'Practical'::text) AND (group_membership_revision IS NULL)) OR ((kind = 'Theory'::text) AND (group_membership_revision IS NOT NULL) AND (group_membership_revision > 0)))) |
 | public.lesson | lesson_reason | CHECK (((reason IS NULL) OR (((reason)::text = btrim((reason)::text)) AND ((reason)::text <> ''::text)))) |
 | public.lesson | lesson_revision_positive | CHECK ((revision > 0)) |
-| public.lesson | lesson_type | CHECK ((((kind = 'Practical'::lesson_kind) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::lesson_kind) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL)))) |
+| public.lesson | lesson_status_known | CHECK ((status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text]))) |
+| public.lesson | lesson_type | CHECK ((((kind = 'Practical'::text) AND (enrollment_id IS NOT NULL) AND (student_id IS NOT NULL) AND (vehicle_id IS NOT NULL) AND (group_id IS NULL)) OR ((kind = 'Theory'::text) AND (group_id IS NOT NULL) AND (enrollment_id IS NULL) AND (student_id IS NULL) AND (vehicle_id IS NULL)))) |
 | public.lesson_change | FK_lesson_change_lesson_lesson_id_school_id | FOREIGN KEY (lesson_id, school_id) REFERENCES lesson(id, school_id) ON DELETE RESTRICT |
 | public.lesson_change | FK_lesson_change_scheduling_operation_operation_id_school_id | FOREIGN KEY (operation_id, school_id) REFERENCES scheduling_operation(id, school_id) ON DELETE RESTRICT |
 | public.lesson_change | PK_lesson_change | PRIMARY KEY (id) |
 | public.lesson_change | history_actual_interval | CHECK ((((previous_actual_start IS NULL) AND (previous_actual_end IS NULL)) OR ((previous_actual_start IS NOT NULL) AND (previous_actual_end IS NOT NULL) AND (previous_actual_end > previous_actual_start)))) |
 | public.lesson_change | history_previous_interval | CHECK ((previous_end > previous_start)) |
 | public.lesson_change | history_revision_positive | CHECK ((revision > 1)) |
+| public.lesson_change | lesson_change_previous_status_known | CHECK ((previous_status = ANY (ARRAY['Cancelled'::text, 'Completed'::text, 'NoShow'::text, 'Scheduled'::text]))) |
 | public.lesson_participant | FK_lesson_participant_lesson_lesson_id | FOREIGN KEY (lesson_id) REFERENCES lesson(id) ON DELETE RESTRICT |
 | public.lesson_participant | PK_lesson_participant | PRIMARY KEY (lesson_id, enrollment_id) |
 | public.lesson_participant | lesson_participant_membership_revision | CHECK ((membership_revision > 0)) |
@@ -310,16 +316,19 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.recurring_lesson_series | recurrence_end_choice | CHECK (((((ends_on IS NOT NULL))::integer + ((occurrence_count IS NOT NULL))::integer) = 1)) |
 | public.recurring_lesson_series | recurrence_end_range | CHECK (((ends_on IS NULL) OR (ends_on >= starts_on))) |
 | public.recurring_lesson_series | recurrence_positive | CHECK (((recurrence_interval > 0) AND (duration_minutes > 0))) |
-| public.recurring_lesson_series | recurrence_weekdays | CHECK ((((frequency = 'Daily'::recurrence_frequency) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::recurrence_frequency) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint])))) |
+| public.recurring_lesson_series | recurrence_weekdays | CHECK ((((frequency = 'Daily'::text) AND (COALESCE(cardinality(weekdays), 0) = 0)) OR ((frequency = 'Weekly'::text) AND (weekdays IS NOT NULL) AND ((cardinality(weekdays) >= 1) AND (cardinality(weekdays) <= 7)) AND (weekdays <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint])))) |
+| public.recurring_lesson_series | recurring_lesson_series_frequency_known | CHECK ((frequency = ANY (ARRAY['Daily'::text, 'Weekly'::text]))) |
+| public.recurring_lesson_series | recurring_lesson_series_kind_known | CHECK ((kind = ANY (ARRAY['Practical'::text, 'Theory'::text]))) |
 | public.reservation_claim | FK_reservation_claim_assessment_appointment_assessment_appoint~ | FOREIGN KEY (assessment_appointment_id, school_id) REFERENCES assessment_appointment(id, school_id) ON DELETE RESTRICT |
 | public.reservation_claim | FK_reservation_claim_lesson_lesson_id_school_id | FOREIGN KEY (lesson_id, school_id) REFERENCES lesson(id, school_id) ON DELETE RESTRICT |
 | public.reservation_claim | FK_reservation_claim_scheduling_operation_operation_id_school_~ | FOREIGN KEY (operation_id, school_id) REFERENCES scheduling_operation(id, school_id) ON DELETE RESTRICT |
 | public.reservation_claim | PK_reservation_claim | PRIMARY KEY (id) |
-| public.reservation_claim | active_resource_no_overlap | EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::reservation_status)) |
+| public.reservation_claim | active_resource_no_overlap | EXCLUDE USING gist (resource_kind WITH =, resource_key WITH =, tstzrange(starts_at, ends_at, '[)'::text) WITH &&) WHERE ((status = 'Active'::text)) |
 | public.reservation_claim | claim_interval | CHECK ((ends_at > starts_at)) |
 | public.reservation_claim | claim_kind | CHECK (((resource_kind)::text = ANY ((ARRAY['Student'::character varying, 'Instructor'::character varying, 'Vehicle'::character varying, 'Group'::character varying])::text[]))) |
 | public.reservation_claim | claim_owner | CHECK (((((lesson_id IS NOT NULL))::integer + ((assessment_appointment_id IS NOT NULL))::integer) = 1)) |
-| public.reservation_claim | claim_release | CHECK ((((status = 'Active'::reservation_status) AND (released_at IS NULL)) OR ((status = 'Released'::reservation_status) AND (released_at IS NOT NULL) AND (released_at >= created_at)))) |
+| public.reservation_claim | claim_release | CHECK ((((status = 'Active'::text) AND (released_at IS NULL)) OR ((status = 'Released'::text) AND (released_at IS NOT NULL) AND (released_at >= created_at)))) |
+| public.reservation_claim | reservation_claim_status_known | CHECK ((status = ANY (ARRAY['Active'::text, 'Released'::text]))) |
 | public.scheduling_operation | AK_scheduling_operation_id_school_id | UNIQUE (id, school_id) |
 | public.scheduling_operation | FK_scheduling_operation_assessment_appointment_result_appointm~ | FOREIGN KEY (result_appointment_id, school_id) REFERENCES assessment_appointment(id, school_id) ON DELETE RESTRICT |
 | public.scheduling_operation | FK_scheduling_operation_assessment_appointment_target_appointm~ | FOREIGN KEY (target_appointment_id, school_id) REFERENCES assessment_appointment(id, school_id) ON DELETE RESTRICT |
@@ -330,22 +339,24 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.scheduling_operation | operation_action | CHECK (((action_type)::text = ANY ((ARRAY['ConfirmSchedule'::character varying, 'CreateLesson'::character varying, 'Reschedule'::character varying, 'Cancel'::character varying, 'ChangeGroup'::character varying, 'CompleteLesson'::character varying, 'CorrectActualInterval'::character varying, 'CreateAssessment'::character varying, 'CancelAssessment'::character varying, 'CreateDraft'::character varying, 'ReviseDraft'::character varying, 'SubmitRequest'::character varying, 'GenerateProposal'::character varying, 'PublishRule'::character varying])::text[]))) |
 | public.scheduling_operation | operation_channel | CHECK (((channel)::text = ANY ((ARRAY['Web'::character varying, 'MCP'::character varying, 'Internal'::character varying])::text[]))) |
 | public.scheduling_operation | operation_expected_revision | CHECK (((expected_lesson_revision IS NULL) OR (expected_lesson_revision > 0))) |
-| public.scheduling_operation | operation_finished | CHECK ((((status = 'Pending'::operation_status) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::operation_status) OR ((status = ANY (ARRAY['Committed'::operation_status, 'Rejected'::operation_status])) AND (finished_at IS NOT NULL)))) |
+| public.scheduling_operation | operation_finished | CHECK ((((status = 'Pending'::text) AND (finished_at IS NULL)) OR (status = 'ReconciliationPending'::text) OR ((status = ANY (ARRAY['Committed'::text, 'Rejected'::text])) AND (finished_at IS NOT NULL)))) |
 | public.scheduling_operation | operation_request_pair | CHECK (((request_id IS NULL) = (request_revision IS NULL))) |
 | public.scheduling_operation | operation_target_xor | CHECK (((target_lesson_id IS NULL) OR (target_appointment_id IS NULL))) |
+| public.scheduling_operation | scheduling_operation_status_known | CHECK ((status = ANY (ARRAY['Committed'::text, 'Pending'::text, 'ReconciliationPending'::text, 'Rejected'::text]))) |
 | public.scheduling_operation_rule | FK_scheduling_operation_rule_scheduling_operation_operation_id | FOREIGN KEY (operation_id) REFERENCES scheduling_operation(id) ON DELETE RESTRICT |
 | public.scheduling_operation_rule | FK_scheduling_operation_rule_scheduling_rule_version_rule_vers~ | FOREIGN KEY (rule_version_id) REFERENCES scheduling_rule_version(id) ON DELETE RESTRICT |
 | public.scheduling_operation_rule | PK_scheduling_operation_rule | PRIMARY KEY (operation_id, rule_version_id) |
 | public.scheduling_request | AK_scheduling_request_id_revision_school_id | UNIQUE (id, revision, school_id) |
 | public.scheduling_request | FK_scheduling_request_scheduling_operation_confirmed_operation~ | FOREIGN KEY (confirmed_operation_id, school_id) REFERENCES scheduling_operation(id, school_id) ON DELETE RESTRICT |
 | public.scheduling_request | PK_scheduling_request | PRIMARY KEY (id, revision) |
-| public.scheduling_request | request_confirmed_metadata | CHECK ((((status = 'Confirmed'::request_status) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::request_status) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL)))) |
+| public.scheduling_request | request_confirmed_metadata | CHECK ((((status = 'Confirmed'::text) AND (confirmed_at IS NOT NULL) AND (confirmed_operation_id IS NOT NULL)) OR ((status <> 'Confirmed'::text) AND (confirmed_at IS NULL) AND (confirmed_operation_id IS NULL)))) |
 | public.scheduling_request | request_period | CHECK (((planning_start IS NULL) OR (planning_end IS NULL) OR (planning_end >= planning_start))) |
-| public.scheduling_request | request_ready_metadata | CHECK (((status <> ALL (ARRAY['Ready'::request_status, 'Confirmed'::request_status])) OR (generated_at IS NOT NULL))) |
+| public.scheduling_request | request_ready_metadata | CHECK (((status <> ALL (ARRAY['Ready'::text, 'Confirmed'::text])) OR (generated_at IS NOT NULL))) |
 | public.scheduling_request | request_revision_positive | CHECK ((revision > 0)) |
 | public.scheduling_request | request_single_school | EXCLUDE USING gist (id WITH =, school_id WITH <>) |
 | public.scheduling_request | request_submitted_pair | CHECK (((submitted_at IS NULL) = (submitted_by_user_id IS NULL))) |
-| public.scheduling_request | request_validated_metadata | CHECK (((status <> ALL (ARRAY['Submitted'::request_status, 'Ready'::request_status, 'Infeasible'::request_status, 'Stale'::request_status, 'Superseded'::request_status, 'Confirmed'::request_status])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL)))) |
+| public.scheduling_request | request_validated_metadata | CHECK (((status <> ALL (ARRAY['Submitted'::text, 'Ready'::text, 'Infeasible'::text, 'Stale'::text, 'Superseded'::text, 'Confirmed'::text])) OR ((submitted_at IS NOT NULL) AND (planning_start IS NOT NULL) AND (planning_end IS NOT NULL)))) |
+| public.scheduling_request | scheduling_request_status_known | CHECK ((status = ANY (ARRAY['Confirmed'::text, 'Draft'::text, 'Infeasible'::text, 'Ready'::text, 'Rejected'::text, 'Stale'::text, 'Submitted'::text, 'Superseded'::text]))) |
 | public.scheduling_request_enrollment | FK_scheduling_request_enrollment_scheduling_request_request_id~ | FOREIGN KEY (request_id, request_revision) REFERENCES scheduling_request(id, revision) ON DELETE RESTRICT |
 | public.scheduling_request_enrollment | PK_scheduling_request_enrollment | PRIMARY KEY (request_id, request_revision, enrollment_id) |
 | public.scheduling_request_enrollment | scheduling_request_enrollment_revision | CHECK ((request_revision > 0)) |
@@ -420,7 +431,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.reservation_claim | IX_reservation_claim_operation_id_school_id | CREATE INDEX "IX_reservation_claim_operation_id_school_id" ON public.reservation_claim USING btree (operation_id, school_id) |
 | public.reservation_claim | IX_reservation_claim_resource_kind_resource_key_starts_at_ends~ | CREATE INDEX "IX_reservation_claim_resource_kind_resource_key_starts_at_ends~" ON public.reservation_claim USING btree (resource_kind, resource_key, starts_at, ends_at) |
 | public.reservation_claim | PK_reservation_claim | CREATE UNIQUE INDEX "PK_reservation_claim" ON public.reservation_claim USING btree (id) |
-| public.reservation_claim | active_resource_no_overlap | CREATE INDEX active_resource_no_overlap ON public.reservation_claim USING gist (resource_kind, resource_key, tstzrange(starts_at, ends_at, '[)'::text)) WHERE (status = 'Active'::reservation_status) |
+| public.reservation_claim | active_resource_no_overlap | CREATE INDEX active_resource_no_overlap ON public.reservation_claim USING gist (resource_kind, resource_key, tstzrange(starts_at, ends_at, '[)'::text)) WHERE (status = 'Active'::text) |
 | public.scheduling_operation | AK_scheduling_operation_id_school_id | CREATE UNIQUE INDEX "AK_scheduling_operation_id_school_id" ON public.scheduling_operation USING btree (id, school_id) |
 | public.scheduling_operation | IX_scheduling_operation_request_id_request_revision_school_id | CREATE INDEX "IX_scheduling_operation_request_id_request_revision_school_id" ON public.scheduling_operation USING btree (request_id, request_revision, school_id) |
 | public.scheduling_operation | IX_scheduling_operation_result_appointment_id_school_id | CREATE INDEX "IX_scheduling_operation_result_appointment_id_school_id" ON public.scheduling_operation USING btree (result_appointment_id, school_id) |
@@ -456,31 +467,31 @@ Migrations in the owning service remain the schema evolution authority. Existing
 
 | Schema / table | Enabled | Forced |
 |---|---|---|
+| public.__EFMigrationsHistory | False | False |
+| public.assessment_appointment | True | False |
 | public.candidate_lesson | True | False |
 | public.candidate_lesson_participant | True | False |
-| public.__EFMigrationsHistory | False | False |
-| public.recurring_lesson_series | True | False |
+| public.gate_command | True | False |
+| public.integration_inbox | False | False |
+| public.lesson | True | False |
+| public.lesson_change | True | False |
+| public.lesson_participant | True | False |
+| public.lesson_review | True | False |
 | public.outbox_message | True | False |
-| public.school_barrier | True | False |
+| public.recurring_lesson_series | True | False |
+| public.reservation_claim | True | False |
+| public.scheduling_operation | True | False |
+| public.scheduling_operation_rule | True | False |
 | public.scheduling_request | True | False |
 | public.scheduling_request_enrollment | True | False |
 | public.scheduling_request_group | True | False |
 | public.scheduling_request_resource | True | False |
-| public.scheduling_request_window | True | False |
 | public.scheduling_request_rule | True | False |
-| public.scheduling_operation_rule | True | False |
-| public.lesson_participant | True | False |
-| public.scheduling_operation | True | False |
-| public.reservation_claim | True | False |
-| public.lesson_change | True | False |
-| public.assessment_appointment | True | False |
+| public.scheduling_request_window | True | False |
 | public.scheduling_rule_version | True | False |
-| public.vehicle_guard | True | False |
-| public.vehicle_block | True | False |
-| public.gate_command | True | False |
+| public.school_barrier | True | False |
 | public.school_transition | True | False |
-| public.lesson | True | False |
-| public.integration_inbox | False | False |
-| public.lesson_review | True | False |
+| public.vehicle_block | True | False |
+| public.vehicle_guard | True | False |
 
 Policy expressions and command/role restrictions are retained verbatim in `../schema/implemented-catalogue.json` and `../schema/implemented-schema.sql`. Schema DDL also contains functions and triggers enforcing integrity and audit invariants.

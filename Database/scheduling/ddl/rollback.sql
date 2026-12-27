@@ -43,7 +43,6 @@ DROP TABLE lesson;
 
 DROP TABLE candidate_lesson;
 
-DROP TYPE request_status,lesson_kind,lesson_status,operation_status,reservation_status,recurrence_frequency;
 
 DELETE FROM "__EFMigrationsHistory"
 WHERE "MigrationId" = '20261115192213_InitialScheduling';

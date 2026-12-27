@@ -3,46 +3,6 @@ Project Vairas_Scheduling_RuleBased {
   Note: 'D-044 business baseline plus G-01 actual interval and explicit 2026-11-24 reliability implementation. 23 tables; no cross-service database FKs. UTC instants; Europe/Vilnius calendar. See implementation.md for storage and authority boundaries. Implemented; extended 2026-11-30 with the tables added during implementation: integration_inbox, lesson_review.'
 }
 
-Enum request_status {
-  Draft
-  Submitted
-  Ready
-  Infeasible
-  Rejected
-  Stale
-  Superseded
-  Confirmed
-}
-
-Enum lesson_kind {
-  Practical
-  Theory
-}
-
-Enum lesson_status {
-  Scheduled
-  Completed
-  Cancelled
-  NoShow
-}
-
-Enum operation_status {
-  Pending
-  Committed
-  Rejected
-  ReconciliationPending
-}
-
-Enum reservation_status {
-  Active
-  Released
-}
-
-Enum recurrence_frequency {
-  Daily
-  Weekly
-}
-
 
 
 
@@ -59,7 +19,7 @@ Table scheduling_request {
   id uuid [not null]
   revision int [not null]
   school_id uuid [not null]
-  status request_status [not null, default: 'Draft']
+  status text [not null, default: 'Draft', note: 'One of: Draft, Submitted, Ready, Infeasible, Rejected, Stale, Superseded, Confirmed']
   planning_start date
   planning_end date
   submitted_by_user_id uuid
@@ -219,7 +179,7 @@ Table candidate_lesson {
   id uuid [pk]
   request_id uuid [not null]
   request_revision int [not null]
-  kind lesson_kind [not null]
+  kind text [not null, note: 'One of: Practical, Theory']
   student_id uuid
   enrollment_id uuid [note: 'Required for Practical, null for Theory']
   group_id uuid [note: 'Required for Theory, null for Practical']
@@ -260,8 +220,8 @@ Table candidate_lesson_participant {
 Table recurring_lesson_series {
   id uuid [pk]
   school_id uuid [not null]
-  kind lesson_kind [not null]
-  frequency recurrence_frequency [not null]
+  kind text [not null, note: 'One of: Practical, Theory']
+  frequency text [not null, note: 'One of: Daily, Weekly']
   recurrence_interval int [not null, default: 1]
   weekdays "smallint[]" [note: 'ISO days 1..7, Monday..Sunday; nonempty unique set for Weekly, empty for Daily']
   local_start_time time [not null]
@@ -286,7 +246,7 @@ Table recurring_lesson_series {
 Table lesson {
   id uuid [pk]
   school_id uuid [not null]
-  kind lesson_kind [not null]
+  kind text [not null, note: 'One of: Practical, Theory']
   branch_id uuid [not null]
   teacher_id uuid [not null]
   enrollment_id uuid [note: 'Required for Practical, null for Theory']
@@ -298,7 +258,7 @@ Table lesson {
   ends_at timestamptz [not null]
   actual_start timestamptz
   actual_end timestamptz
-  status lesson_status [not null, default: 'Scheduled']
+  status text [not null, default: 'Scheduled', note: 'One of: Scheduled, Completed, Cancelled, NoShow']
   revision int [not null, default: 1, note: 'Retained by owner: optimistic concurrency token; update only if expected revision matches']
   series_id uuid
   source_candidate_id uuid [unique, note: 'At most one committed lesson from a candidate. Manual lessons may have no candidate source']
@@ -352,7 +312,7 @@ Table scheduling_operation {
   actor_user_id uuid [not null]
   channel varchar(16) [not null, note: 'Web / MCP']
   reason varchar(500)
-  status operation_status [not null, default: 'Pending']
+  status text [not null, default: 'Pending', note: 'One of: Pending, Committed, Rejected, ReconciliationPending']
   started_at timestamptz [not null]
   finished_at timestamptz
   target_lesson_id uuid
@@ -386,7 +346,7 @@ Table reservation_claim {
   resource_key uuid [not null, note: 'Existing student_id, teacher_id, vehicle_id or group_id according to kind; never EnrollmentId or a new global-person surrogate']
   starts_at timestamptz [not null]
   ends_at timestamptz [not null]
-  status reservation_status [not null, default: 'Active']
+  status text [not null, default: 'Active', note: 'One of: Active, Released']
   created_at timestamptz [not null]
   released_at timestamptz
   indexes {
@@ -411,7 +371,7 @@ Table lesson_change {
   lesson_id uuid [not null]
   operation_id uuid [not null]
   revision int [not null, note: 'New revision after the change; previous state belongs to revision - 1']
-  previous_status lesson_status [not null]
+  previous_status text [not null, note: 'One of: Scheduled, Completed, Cancelled, NoShow']
   previous_actual_start timestamptz
   previous_actual_end timestamptz
   previous_start timestamptz [not null]
@@ -442,7 +402,7 @@ Table assessment_appointment {
 
   id uuid [pk]
   school_id uuid [not null]
-  kind lesson_kind [not null]
+  kind text [not null, note: 'One of: Practical, Theory']
   enrollment_id uuid [not null]
   student_id uuid [not null]
   assessment_definition_id uuid [not null]
@@ -454,7 +414,7 @@ Table assessment_appointment {
   category_code varchar(16) [not null]
   starts_at timestamptz [not null]
   ends_at timestamptz [not null]
-  status lesson_status [not null, default: 'Scheduled']
+  status text [not null, default: 'Scheduled', note: 'One of: Scheduled, Completed, Cancelled, NoShow']
   created_at timestamptz [not null]
   indexes {
     (id, school_id) [unique]

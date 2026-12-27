@@ -6,7 +6,7 @@ erDiagram
   public_assessment_appointment {
     uuid id
     uuid school_id
-    lesson_kind kind
+    text kind
     uuid enrollment_id
     uuid student_id
     uuid assessment_definition_id
@@ -18,7 +18,7 @@ erDiagram
     varchar category_code
     timestamptz starts_at
     timestamptz ends_at
-    lesson_status status
+    text status
     timestamptz created_at
     uuid readiness_evaluation_id
     int4 revision
@@ -27,7 +27,7 @@ erDiagram
     uuid id
     uuid request_id
     int4 request_revision
-    lesson_kind kind
+    text kind
     uuid student_id
     uuid enrollment_id
     uuid group_id
@@ -65,7 +65,7 @@ erDiagram
   public_lesson {
     uuid id
     uuid school_id
-    lesson_kind kind
+    text kind
     uuid branch_id
     uuid teacher_id
     uuid enrollment_id
@@ -75,7 +75,7 @@ erDiagram
     int8 group_membership_revision
     timestamptz starts_at
     timestamptz ends_at
-    lesson_status status
+    text status
     int4 revision
     uuid series_id
     uuid source_candidate_id
@@ -91,7 +91,7 @@ erDiagram
     uuid lesson_id
     uuid operation_id
     int4 revision
-    lesson_status previous_status
+    text previous_status
     timestamptz previous_start
     timestamptz previous_end
     uuid previous_teacher_id
@@ -143,8 +143,8 @@ erDiagram
   public_recurring_lesson_series {
     uuid id
     uuid school_id
-    lesson_kind kind
-    recurrence_frequency frequency
+    text kind
+    text frequency
     int4 recurrence_interval
     _int2 weekdays
     time local_start_time
@@ -164,7 +164,7 @@ erDiagram
     uuid resource_key
     timestamptz starts_at
     timestamptz ends_at
-    reservation_status status
+    text status
     timestamptz created_at
     timestamptz released_at
   }
@@ -177,7 +177,7 @@ erDiagram
     uuid actor_user_id
     varchar channel
     varchar reason
-    operation_status status
+    text status
     timestamptz started_at
     timestamptz finished_at
     uuid target_lesson_id
@@ -199,7 +199,7 @@ erDiagram
     uuid id
     int4 revision
     uuid school_id
-    request_status status
+    text status
     date planning_start
     date planning_end
     uuid submitted_by_user_id
@@ -302,27 +302,27 @@ erDiagram
     uuid school_id
   }
   public_recurring_lesson_series o|--o{ public_candidate_lesson : "FK_candidate_lesson_recurring_lesson_series_series_id"
+  public_scheduling_request ||--o{ public_candidate_lesson : "FK_candidate_lesson_scheduling_request_request_id_request_revi~"
   public_candidate_lesson ||--o{ public_candidate_lesson_participant : "FK_candidate_lesson_participant_candidate_lesson_candidate_les~"
   public_candidate_lesson o|--o{ public_lesson : "FK_lesson_candidate_lesson_source_candidate_id"
   public_recurring_lesson_series o|--o{ public_lesson : "FK_lesson_recurring_lesson_series_series_id_school_id_kind"
-  public_lesson ||--o{ public_lesson_participant : "FK_lesson_participant_lesson_lesson_id"
   public_lesson ||--o{ public_lesson_change : "FK_lesson_change_lesson_lesson_id_school_id"
+  public_scheduling_operation ||--o{ public_lesson_change : "FK_lesson_change_scheduling_operation_operation_id_school_id"
+  public_lesson ||--o{ public_lesson_participant : "FK_lesson_participant_lesson_lesson_id"
   public_assessment_appointment o|--o{ public_reservation_claim : "FK_reservation_claim_assessment_appointment_assessment_appoint~"
   public_lesson o|--o{ public_reservation_claim : "FK_reservation_claim_lesson_lesson_id_school_id"
-  public_scheduling_request ||--o{ public_scheduling_request_group : "FK_scheduling_request_group_scheduling_request_request_id_requ~"
+  public_scheduling_operation ||--o{ public_reservation_claim : "FK_reservation_claim_scheduling_operation_operation_id_school_~"
   public_assessment_appointment o|--o{ public_scheduling_operation : "FK_scheduling_operation_assessment_appointment_result_appointm~"
   public_assessment_appointment o|--o{ public_scheduling_operation : "FK_scheduling_operation_assessment_appointment_target_appointm~"
   public_lesson o|--o{ public_scheduling_operation : "FK_scheduling_operation_lesson_result_lesson_id_school_id"
   public_lesson o|--o{ public_scheduling_operation : "FK_scheduling_operation_lesson_target_lesson_id_school_id"
+  public_scheduling_request o|--o{ public_scheduling_operation : "FK_scheduling_operation_scheduling_request_request_id_request_~"
   public_scheduling_operation ||--o{ public_scheduling_operation_rule : "FK_scheduling_operation_rule_scheduling_operation_operation_id"
   public_scheduling_rule_version ||--o{ public_scheduling_operation_rule : "FK_scheduling_operation_rule_scheduling_rule_version_rule_vers~"
   public_scheduling_operation o|--o{ public_scheduling_request : "FK_scheduling_request_scheduling_operation_confirmed_operation~"
   public_scheduling_request ||--o{ public_scheduling_request_enrollment : "FK_scheduling_request_enrollment_scheduling_request_request_id~"
+  public_scheduling_request ||--o{ public_scheduling_request_group : "FK_scheduling_request_group_scheduling_request_request_id_requ~"
   public_scheduling_request ||--o{ public_scheduling_request_resource : "FK_scheduling_request_resource_scheduling_request_request_id_r~"
   public_scheduling_request ||--o{ public_scheduling_request_rule : "FK_scheduling_request_rule_scheduling_request_request_id_reque~"
   public_scheduling_rule_version ||--o{ public_scheduling_request_rule : "FK_scheduling_request_rule_scheduling_rule_version_rule_versio~"
   public_scheduling_request ||--o{ public_scheduling_request_window : "FK_scheduling_request_window_scheduling_request_request_id_req~"
-  public_scheduling_request ||--o{ public_candidate_lesson : "FK_candidate_lesson_scheduling_request_request_id_request_revi~"
-  public_scheduling_operation ||--o{ public_lesson_change : "FK_lesson_change_scheduling_operation_operation_id_school_id"
-  public_scheduling_operation ||--o{ public_reservation_claim : "FK_reservation_claim_scheduling_operation_operation_id_school_~"
-  public_scheduling_request o|--o{ public_scheduling_operation : "FK_scheduling_operation_scheduling_request_request_id_request_~"

@@ -10,7 +10,9 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 
 | Method | Path | Operation | Summary |
 |---|---|---|---|
-| POST | `/internal/v1/lesson-actions/resolve` | [resolveLessonAction](#resolvelessonaction) | Recover an existing command or durably fence its late execution; never dispatch a new command. |
+| GET | `/internal/v1/notifications/lessons/{lessonId}` | [getLessonNotificationSource](#getlessonnotificationsource) | Read the current lesson revision, state, interval and committed enrollment recipients. |
+| POST | `/internal/v1/learning/allocations` | [getLearningAllocations](#getlearningallocations) | Return existing curriculum allocations without treating planned time as learning credit. |
+| GET | `/internal/v1/learning/assessment-appointments/{appointmentId}` | [getLearningAssessmentAppointment](#getlearningassessmentappointment) | Return an exact retained calendar appointment and pinned definition identity. |
 | GET | `/internal/v1/lessons/{lessonId}/training-source` | [getLessonTrainingSource](#getlessontrainingsource) | Return one consistent physical source revision to the authorized Learning workload. |
 | POST | `/internal/v1/vehicle-blocks` | [createVehicleBookingBlock](#createvehiclebookingblock) | Acquire an immediate durable vehicle booking block. |
 | GET | `/internal/v1/vehicle-blocks/by-operation/{operationId}` | [getVehicleBlockCommandOutcome](#getvehicleblockcommandoutcome) | Resolve a lost vehicle block acknowledgement. |
@@ -19,51 +21,40 @@ Server: `https://localhost:7300` — Local stack started by Backend/local/stack.
 | GET | `/internal/v1/school-eligibility-operations/{operationId}` | [getSchoolEligibilityOutcome](#getschooleligibilityoutcome) | Resolve School coordination by its exact immutable operation identity. |
 | POST | `/internal/v1/school-eligibility-operations/{operationId}/{decision}` | [finishSchoolEligibility](#finishschooleligibility) | Finalize only after verifying the authoritative School decision. |
 | GET | `/internal/v1/schools/{schoolId}/lesson-impacts` | [getSchoolLessonImpacts](#getschoollessonimpacts) | Return only the owning school's future allocations for preparing an exact change. |
-| POST | `/internal/v1/learning/allocations` | [getLearningAllocations](#getlearningallocations) | Return existing curriculum allocations without treating planned time as learning credit. |
-| GET | `/internal/v1/learning/assessment-appointments/{appointmentId}` | [getLearningAssessmentAppointment](#getlearningassessmentappointment) | Return an exact retained calendar appointment and pinned definition identity. |
-| GET | `/internal/v1/notifications/lessons/{lessonId}` | [getLessonNotificationSource](#getlessonnotificationsource) | Read the current lesson revision, state, interval and committed enrollment recipients. |
+| POST | `/internal/v1/lesson-actions/resolve` | [resolveLessonAction](#resolvelessonaction) | Recover an existing command or durably fence its late execution; never dispatch a new command. |
 
-## ConfirmedLessons
+## NotificationSource
 
-Execution of a lesson change that a person confirmed in the assistant.
+Facts the Notifications service reads to compose a message for the right recipients.
 
-### resolveLessonAction
+### getLessonNotificationSource
 
-`POST /internal/v1/lesson-actions/resolve`
+`GET /internal/v1/notifications/lessons/{lessonId}`
 
-Recover an existing command or durably fence its late execution; never dispatch a new command.
+Read the current lesson revision, state, interval and committed enrollment recipients.
 
-Request
-
-```json
-{
-  "binding": {
-    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-    "conversationId": "081840cb-9d42-5174-ae54-79c50cd97f40",
-    "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
-    "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
-    "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
-    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
-    "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
-    "kind": "example",
-    "actionDigest": "abababababababababababababababababababababababababababababababab",
-    "commandDigest": "abababababababababababababababababababababababababababababababab"
-  },
-  "arguments": {},
-  "sourceRevisions": {}
-}
-```
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `lessonId` | path | yes | string (uuid) |
+| `schoolId` | query | no | string (uuid) |
 
 Response 200
 
 ```json
 {
-  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
+  "revision": 1,
+  "kind": "example",
   "status": "example",
-  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
-  "version": 1,
-  "code": "EXAMPLE_CODE",
-  "httpStatus": 1
+  "startsAt": "2026-12-01T10:00:00Z",
+  "endsAt": "2026-12-01T10:45:00Z",
+  "enrollmentIds": [
+    "2cc78201-af41-5d29-baaf-1963161de06a"
+  ],
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "assessedAt": "2026-12-01T10:00:00Z",
+  "outcome": "example"
 }
 ```
 
@@ -74,8 +65,105 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "163f99dd-aaa5-5b37-b4b3-e6030b9d989e"
+  "code": "RESOURCE_CONFLICT",
+  "correlationId": "9203239f-aab1-5be9-9092-4fb788fcfdac"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+
+## LearningIntegration
+
+Facts Learning Tracking reads to keep training records consistent.
+
+### getLearningAllocations
+
+`POST /internal/v1/learning/allocations`
+
+Return existing curriculum allocations without treating planned time as learning credit.
+
+Request
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentIds": [
+    "2cc78201-af41-5d29-baaf-1963161de06a"
+  ],
+  "groupIds": [
+    "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9"
+  ]
+}
+```
+
+Response 200
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "revision": 1,
+  "items": [
+    {
+      "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+      "kind": "Practical",
+      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+      "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
+      "minutes": 1,
+      "status": "example"
+    }
+  ]
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "RESOURCE_CONFLICT",
+  "correlationId": "4309b761-f11f-59e7-ab3f-0d4782ddc426"
+}
+```
+
+Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
+
+### getLearningAssessmentAppointment
+
+`GET /internal/v1/learning/assessment-appointments/{appointmentId}`
+
+Return an exact retained calendar appointment and pinned definition identity.
+
+| Parameter | In | Required | Type |
+|---|---|---|---|
+| `appointmentId` | path | yes | string (uuid) |
+| `schoolId` | query | no | string (uuid) |
+
+Response 200
+
+```json
+{
+  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
+  "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
+  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "status": "example",
+  "startsAt": "2026-12-01T10:00:00Z",
+  "endsAt": "2026-12-01T10:45:00Z"
+}
+```
+
+Response 409
+
+```json
+{
+  "type": "about:blank",
+  "title": "The operation conflicts with the current state.",
+  "status": 409,
+  "code": "RESOURCE_CONFLICT",
+  "correlationId": "410b5969-f60c-5651-bb4c-b95389b7ca3d"
 }
 ```
 
@@ -125,7 +213,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "4dd84608-235d-5ffc-91c4-ba66b0063e05"
 }
 ```
@@ -209,7 +297,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "94fe6fa7-0d3c-522c-9cde-6190109661cf"
 }
 ```
@@ -257,7 +345,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "56e9d027-0c6f-5f23-9f4b-889b526b9150"
 }
 ```
@@ -319,7 +407,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "9c50cf10-d8b6-5606-860a-3927f5865467"
 }
 ```
@@ -355,7 +443,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "c629a28a-0450-592e-b3a9-d333a4457206"
 }
 ```
@@ -392,7 +480,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "adf4e79b-6a4a-53c6-9e9a-b426aca66e1e"
 }
 ```
@@ -443,7 +531,7 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
+  "code": "RESOURCE_CONFLICT",
   "correlationId": "ee3d3134-2105-5a48-90bc-128b875dae68"
 }
 ```
@@ -451,27 +539,34 @@ Response 409
 Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
 
 
-## LearningIntegration
+## ConfirmedLessons
 
-Facts Learning Tracking reads to keep training records consistent.
+Execution of a lesson change that a person confirmed in the assistant.
 
-### getLearningAllocations
+### resolveLessonAction
 
-`POST /internal/v1/learning/allocations`
+`POST /internal/v1/lesson-actions/resolve`
 
-Return existing curriculum allocations without treating planned time as learning credit.
+Recover an existing command or durably fence its late execution; never dispatch a new command.
 
 Request
 
 ```json
 {
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "enrollmentIds": [
-    "2cc78201-af41-5d29-baaf-1963161de06a"
-  ],
-  "groupIds": [
-    "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9"
-  ]
+  "binding": {
+    "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
+    "conversationId": "081840cb-9d42-5174-ae54-79c50cd97f40",
+    "previewId": "5d900eef-c5f4-5332-b0da-68bcd4c13554",
+    "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
+    "identityId": "bf402a10-ebfa-5298-9fbe-3fb2c1968698",
+    "userId": "edc978de-7662-5375-8a62-3b7df78c7a53",
+    "sessionId": "7ab0160a-ef63-5e91-9170-af019ceed33a",
+    "kind": "example",
+    "actionDigest": "abababababababababababababababababababababababababababababababab",
+    "commandDigest": "abababababababababababababababababababababababababababababababab"
+  },
+  "arguments": {},
+  "sourceRevisions": {}
 }
 ```
 
@@ -479,57 +574,12 @@ Response 200
 
 ```json
 {
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "revision": 1,
-  "items": [
-    {
-      "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
-      "kind": "Practical",
-      "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-      "groupId": "4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9",
-      "minutes": 1,
-      "status": "example"
-    }
-  ]
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "4309b761-f11f-59e7-ab3f-0d4782ddc426"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
-### getLearningAssessmentAppointment
-
-`GET /internal/v1/learning/assessment-appointments/{appointmentId}`
-
-Return an exact retained calendar appointment and pinned definition identity.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `appointmentId` | path | yes | string (uuid) |
-| `schoolId` | query | no | string (uuid) |
-
-Response 200
-
-```json
-{
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "enrollmentId": "2cc78201-af41-5d29-baaf-1963161de06a",
-  "definitionVersionId": "623c9bb5-d440-57d6-90ce-2ae743cacf38",
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
+  "operationId": "18118013-b684-5539-8c48-36a3f33aba57",
   "status": "example",
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z"
+  "lessonId": "bc47dd24-95b5-5473-a75b-2d9119b80423",
+  "version": 1,
+  "code": "EXAMPLE_CODE",
+  "httpStatus": 1
 }
 ```
 
@@ -540,58 +590,8 @@ Response 409
   "type": "about:blank",
   "title": "The operation conflicts with the current state.",
   "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "410b5969-f60c-5651-bb4c-b95389b7ca3d"
-}
-```
-
-Statuses: `200`, `400`, `401`, `403`, `404`, `409`, `422`, `503`
-
-
-## NotificationSource
-
-Facts the Notifications service reads to compose a message for the right recipients.
-
-### getLessonNotificationSource
-
-`GET /internal/v1/notifications/lessons/{lessonId}`
-
-Read the current lesson revision, state, interval and committed enrollment recipients.
-
-| Parameter | In | Required | Type |
-|---|---|---|---|
-| `lessonId` | path | yes | string (uuid) |
-| `schoolId` | query | no | string (uuid) |
-
-Response 200
-
-```json
-{
-  "schoolId": "1f441068-6e79-5914-ab05-3401f0fe865e",
-  "sourceId": "75219865-fc1b-5a52-b800-f3883727c5eb",
-  "revision": 1,
-  "kind": "example",
-  "status": "example",
-  "startsAt": "2026-12-01T10:00:00Z",
-  "endsAt": "2026-12-01T10:45:00Z",
-  "enrollmentIds": [
-    "2cc78201-af41-5d29-baaf-1963161de06a"
-  ],
-  "teacherId": "1fd1965c-8346-5e8a-9267-4d5aa2176800",
-  "assessedAt": "2026-12-01T10:00:00Z",
-  "outcome": "example"
-}
-```
-
-Response 409
-
-```json
-{
-  "type": "about:blank",
-  "title": "The operation conflicts with the current state.",
-  "status": 409,
-  "code": "REVISION_CONFLICT",
-  "correlationId": "9203239f-aab1-5be9-9092-4fb788fcfdac"
+  "code": "RESOURCE_CONFLICT",
+  "correlationId": "163f99dd-aaa5-5b37-b4b3-e6030b9d989e"
 }
 ```
 

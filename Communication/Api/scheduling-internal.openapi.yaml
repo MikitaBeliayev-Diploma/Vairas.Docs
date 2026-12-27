@@ -11,37 +11,104 @@ servers:
 - url: https://localhost:7300
   description: Local stack started by Backend/local/stack.py; replace with the deployed origin.
 paths:
-  /internal/v1/lesson-actions/resolve:
+  /internal/v1/notifications/lessons/{lessonId}:
+    get:
+      tags:
+      - NotificationSource
+      summary: Read the current lesson revision, state, interval and committed enrollment recipients.
+      operationId: getLessonNotificationSource
+      parameters:
+      - name: lessonId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/NotificationSourceResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSourceResponse'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
+                revision: 1
+                kind: example
+                status: example
+                startsAt: '2026-12-01T10:00:00Z'
+                endsAt: '2026-12-01T10:45:00Z'
+                enrollmentIds:
+                - 2cc78201-af41-5d29-baaf-1963161de06a
+                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                assessedAt: '2026-12-01T10:00:00Z'
+                outcome: example
+            text/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSourceResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '401':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '403':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '404':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '409':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 9203239f-aab1-5be9-9092-4fb788fcfdac
+        '422':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '503':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+      security:
+      - workloadBearer: []
+  /internal/v1/learning/allocations:
     post:
       tags:
-      - ConfirmedLessons
-      summary: Recover an existing command or durably fence its late execution; never dispatch a new command.
-      operationId: resolveLessonAction
+      - LearningIntegration
+      summary: Return existing curriculum allocations without treating planned time as learning credit.
+      operationId: getLearningAllocations
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LessonAction'
+              $ref: '#/components/schemas/LearningAllocationsRequest'
             example:
-              binding:
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                conversationId: 081840cb-9d42-5174-ae54-79c50cd97f40
-                previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
-                operationId: 18118013-b684-5539-8c48-36a3f33aba57
-                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
-                userId: edc978de-7662-5375-8a62-3b7df78c7a53
-                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
-                kind: example
-                actionDigest: abababababababababababababababababababababababababababababababab
-                commandDigest: abababababababababababababababababababababababababababababababab
-              arguments: {}
-              sourceRevisions: {}
+              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+              enrollmentIds:
+              - 2cc78201-af41-5d29-baaf-1963161de06a
+              groupIds:
+              - 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
           text/json:
             schema:
-              $ref: '#/components/schemas/LessonAction'
+              $ref: '#/components/schemas/LearningAllocationsRequest'
           application/*+json:
             schema:
-              $ref: '#/components/schemas/LessonAction'
+              $ref: '#/components/schemas/LearningAllocationsRequest'
         required: true
       responses:
         '200':
@@ -49,42 +116,122 @@ paths:
           content:
             text/plain:
               schema:
-                $ref: '#/components/schemas/LessonActionReceipt'
+                $ref: '#/components/schemas/LearningAllocationsResponse'
             application/json:
               schema:
-                $ref: '#/components/schemas/LessonActionReceipt'
+                $ref: '#/components/schemas/LearningAllocationsResponse'
               example:
-                operationId: 18118013-b684-5539-8c48-36a3f33aba57
-                status: example
-                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
-                version: 1
-                code: EXAMPLE_CODE
-                httpStatus: 1
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                revision: 1
+                items:
+                - lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                  kind: Practical
+                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                  groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
+                  minutes: 1
+                  status: example
             text/json:
               schema:
-                $ref: '#/components/schemas/LessonActionReceipt'
+                $ref: '#/components/schemas/LearningAllocationsResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
-                correlationId: 163f99dd-aaa5-5b37-b4b3-e6030b9d989e
+                code: RESOURCE_CONFLICT
+                correlationId: 4309b761-f11f-59e7-ab3f-0d4782ddc426
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+      security:
+      - workloadBearer: []
+  /internal/v1/learning/assessment-appointments/{appointmentId}:
+    get:
+      tags:
+      - LearningIntegration
+      summary: Return an exact retained calendar appointment and pinned definition identity.
+      operationId: getLearningAssessmentAppointment
+      parameters:
+      - name: appointmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: schoolId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/LearningAppointmentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearningAppointmentResponse'
+              example:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
+                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                status: example
+                startsAt: '2026-12-01T10:00:00Z'
+                endsAt: '2026-12-01T10:45:00Z'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/LearningAppointmentResponse'
+        '400':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '401':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '403':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '404':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '409':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+          content:
+            application/problem+json:
+              example:
+                type: about:blank
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 410b5969-f60c-5651-bb4c-b95389b7ca3d
+        '422':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
+        '503':
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/lessons/{lessonId}/training-source:
@@ -134,27 +281,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrainingSourceResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 4dd84608-235d-5ffc-91c4-ba66b0063e05
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/vehicle-blocks:
@@ -221,17 +375,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/BlockOutcome'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/vehicle-blocks/by-operation/{operationId}:
@@ -273,27 +433,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/BlockOutcome'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 94fe6fa7-0d3c-522c-9cde-6190109661cf
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/vehicle-blocks/{blockId}/release:
@@ -347,27 +514,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/BlockOutcome'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 56e9d027-0c6f-5f23-9f4b-889b526b9150
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/school-eligibility-operations:
@@ -426,27 +600,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransitionOutcome'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 9c50cf10-d8b6-5606-860a-3927f5865467
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/school-eligibility-operations/{operationId}:
@@ -486,27 +667,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransitionOutcome'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: c629a28a-0450-592e-b3a9-d333a4457206
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/school-eligibility-operations/{operationId}/{decision}:
@@ -551,27 +739,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransitionOutcome'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: adf4e79b-6a4a-53c6-9e9a-b426aca66e1e
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
   /internal/v1/schools/{schoolId}/lesson-impacts:
@@ -637,52 +832,67 @@ paths:
                 items:
                   $ref: '#/components/schemas/LessonResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: ee3d3134-2105-5a48-90bc-128b875dae68
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
-  /internal/v1/learning/allocations:
+  /internal/v1/lesson-actions/resolve:
     post:
       tags:
-      - LearningIntegration
-      summary: Return existing curriculum allocations without treating planned time as learning credit.
-      operationId: getLearningAllocations
+      - ConfirmedLessons
+      summary: Recover an existing command or durably fence its late execution; never dispatch a new command.
+      operationId: resolveLessonAction
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LearningAllocationsRequest'
+              $ref: '#/components/schemas/LessonAction'
             example:
-              schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-              enrollmentIds:
-              - 2cc78201-af41-5d29-baaf-1963161de06a
-              groupIds:
-              - 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
+              binding:
+                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
+                conversationId: 081840cb-9d42-5174-ae54-79c50cd97f40
+                previewId: 5d900eef-c5f4-5332-b0da-68bcd4c13554
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
+                identityId: bf402a10-ebfa-5298-9fbe-3fb2c1968698
+                userId: edc978de-7662-5375-8a62-3b7df78c7a53
+                sessionId: 7ab0160a-ef63-5e91-9170-af019ceed33a
+                kind: example
+                actionDigest: abababababababababababababababababababababababababababababababab
+                commandDigest: abababababababababababababababababababababababababababababababab
+              arguments: {}
+              sourceRevisions: {}
           text/json:
             schema:
-              $ref: '#/components/schemas/LearningAllocationsRequest'
+              $ref: '#/components/schemas/LessonAction'
           application/*+json:
             schema:
-              $ref: '#/components/schemas/LearningAllocationsRequest'
+              $ref: '#/components/schemas/LessonAction'
         required: true
       responses:
         '200':
@@ -690,176 +900,49 @@ paths:
           content:
             text/plain:
               schema:
-                $ref: '#/components/schemas/LearningAllocationsResponse'
+                $ref: '#/components/schemas/LessonActionReceipt'
             application/json:
               schema:
-                $ref: '#/components/schemas/LearningAllocationsResponse'
+                $ref: '#/components/schemas/LessonActionReceipt'
               example:
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                revision: 1
-                items:
-                - lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
-                  kind: Practical
-                  enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                  groupId: 4b2a9b4f-9bf0-524e-8bd4-ca015fb0a2b9
-                  minutes: 1
-                  status: example
-            text/json:
-              schema:
-                $ref: '#/components/schemas/LearningAllocationsResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 4309b761-f11f-59e7-ab3f-0d4782ddc426
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
-  /internal/v1/learning/assessment-appointments/{appointmentId}:
-    get:
-      tags:
-      - LearningIntegration
-      summary: Return an exact retained calendar appointment and pinned definition identity.
-      operationId: getLearningAssessmentAppointment
-      parameters:
-      - name: appointmentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/LearningAppointmentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LearningAppointmentResponse'
-              example:
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                definitionVersionId: 623c9bb5-d440-57d6-90ce-2ae743cacf38
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
+                operationId: 18118013-b684-5539-8c48-36a3f33aba57
                 status: example
-                startsAt: '2026-12-01T10:00:00Z'
-                endsAt: '2026-12-01T10:45:00Z'
+                lessonId: bc47dd24-95b5-5473-a75b-2d9119b80423
+                version: 1
+                code: EXAMPLE_CODE
+                httpStatus: 1
             text/json:
               schema:
-                $ref: '#/components/schemas/LearningAppointmentResponse'
+                $ref: '#/components/schemas/LessonActionReceipt'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
           content:
             application/problem+json:
               example:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
-                correlationId: 410b5969-f60c-5651-bb4c-b95389b7ca3d
+                code: RESOURCE_CONFLICT
+                correlationId: 163f99dd-aaa5-5b37-b4b3-e6030b9d989e
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-      security:
-      - workloadBearer: []
-  /internal/v1/notifications/lessons/{lessonId}:
-    get:
-      tags:
-      - NotificationSource
-      summary: Read the current lesson revision, state, interval and committed enrollment recipients.
-      operationId: getLessonNotificationSource
-      parameters:
-      - name: lessonId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: schoolId
-        in: query
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/NotificationSourceResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NotificationSourceResponse'
-              example:
-                schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                sourceId: 75219865-fc1b-5a52-b800-f3883727c5eb
-                revision: 1
-                kind: example
-                status: example
-                startsAt: '2026-12-01T10:00:00Z'
-                endsAt: '2026-12-01T10:45:00Z'
-                enrollmentIds:
-                - 2cc78201-af41-5d29-baaf-1963161de06a
-                teacherId: 1fd1965c-8346-5e8a-9267-4d5aa2176800
-                assessedAt: '2026-12-01T10:00:00Z'
-                outcome: example
-            text/json:
-              schema:
-                $ref: '#/components/schemas/NotificationSourceResponse'
-        '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-          content:
-            application/problem+json:
-              example:
-                type: about:blank
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 9203239f-aab1-5be9-9092-4fb788fcfdac
-        '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
-        '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly
+            was refused. Another school's state is never disclosed.
       security:
       - workloadBearer: []
 components:
@@ -910,6 +993,7 @@ components:
         endsAt:
           type: string
           format: date-time
+      description: Discoverable assessment allocation with its exact enrollment and definition identities.
     AssessmentRequest:
       required:
       - schoolId
@@ -954,6 +1038,7 @@ components:
           - 'null'
           - string
           format: uuid
+      description: Appointment allocation; readiness and results are owned by Learning.
     AssessmentResponse:
       required:
       - appointmentId
@@ -984,6 +1069,7 @@ components:
         endsAt:
           type: string
           format: date-time
+      description: Appointment identity and optimistic revision.
     AvailabilityResponse:
       required:
       - schoolId
@@ -997,6 +1083,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TimeWindow'
+      description: Bounded provisional slots, without reservations.
     BlockOutcome:
       required:
       - operationId
@@ -1025,6 +1112,7 @@ components:
           type:
           - 'null'
           - string
+      description: Stable vehicle gate outcome, including deterministic rejection.
     CancelLessonRequest:
       required:
       - expectedVersion
@@ -1039,6 +1127,7 @@ components:
           format: int32
         reason:
           type: string
+      description: Cancel a resource allocation.
     CompleteLessonRequest:
       required:
       - expectedVersion
@@ -1058,6 +1147,7 @@ components:
         actualEnd:
           type: string
           format: date-time
+      description: Physical completion facts, distinct from credited teaching minutes.
     CorrectIntervalRequest:
       required:
       - expectedVersion
@@ -1080,6 +1170,7 @@ components:
           format: date-time
         reason:
           type: string
+      description: Audited replacement of physical completion facts.
     CreateBlockRequest:
       required:
       - schoolId
@@ -1102,6 +1193,7 @@ components:
           type: string
         conflictPolicy:
           type: string
+      description: Immediate open-ended vehicle block, owned by one immutable Saga command.
     CreateLessonRequest:
       required:
       - schoolId
@@ -1157,6 +1249,7 @@ components:
           description: 'Optional, practical lessons only (US-010 additional lesson). Trimmed; blank is treated as omitted; at most 500 characters
             after trimming, otherwise 400 VALIDATION_FAILED. Part of the operation intent: retrying the same Idempotency-Key with a different
             reason is 409 IDEMPOTENCY_KEY_REUSED.'
+      description: Exact physical interval, school and resources of a lesson command.
     DraftInputs:
       required:
       - schoolId
@@ -1240,6 +1333,8 @@ components:
           - array
           items:
             type: string
+          description: 'Problems the owners named when this draft was saved (AC-007, AC-009): set by the service, never taken from the caller.'
+      description: Incomplete editable draft; a validated submission freezes it.
     JsonElement: {}
     LearningAllocation:
       required:
@@ -1274,6 +1369,7 @@ components:
           format: int32
         status:
           type: string
+      description: Scheduled physical allocation duration, never credited teaching minutes.
     LearningAllocationsRequest:
       required:
       - schoolId
@@ -1294,6 +1390,7 @@ components:
           items:
             type: string
             format: uuid
+      description: Bounded curriculum allocation query for the authorized Learning workload.
     LearningAllocationsResponse:
       required:
       - schoolId
@@ -1314,6 +1411,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LearningAllocation'
+      description: Stable sorted current allocation basis.
     LearningAppointmentResponse:
       required:
       - schoolId
@@ -1345,6 +1443,7 @@ components:
         endsAt:
           type: string
           format: date-time
+      description: Exact optional calendar appointment identity for Learning result validation.
     LessonAction:
       required:
       - binding
@@ -1485,6 +1584,7 @@ components:
           - 'null'
           - string
           format: date-time
+      description: 'One earlier state of a lesson: the values it had before the change that produced the revision.'
     LessonKind:
       enum:
       - Practical
@@ -1508,6 +1608,7 @@ components:
           $ref: '#/components/schemas/JsonElement'
         display:
           $ref: '#/components/schemas/JsonElement'
+      description: Exact advisory owner basis. No lesson, operation, claim or event is written.
     LessonResponse:
       required:
       - lessonId
@@ -1594,6 +1695,7 @@ components:
           - 'null'
           - string
           description: Immutable reason recorded when the practical lesson was scheduled; null when none was given.
+      description: Saved lesson view, independent of EF entities.
     LessonReviewResponse:
       required:
       - reviewId
@@ -1714,6 +1816,7 @@ components:
           type:
           - 'null'
           - string
+      description: Minimal current owner fact and exact committed participant identities; no email or personal details.
     OperationResponse:
       required:
       - operationId
@@ -1736,6 +1839,7 @@ components:
           type:
           - 'null'
           - string
+      description: Reconciliation result under the original operation identity.
     OperationStatus:
       enum:
       - Pending
@@ -1793,6 +1897,7 @@ components:
           - array
           items:
             type: string
+      description: Generated unconfirmed placements, or an infeasibility explained without disclosing anything.
     RecurrenceFrequency:
       enum:
       - Daily
@@ -1846,6 +1951,7 @@ components:
         demandId:
           type: string
           format: uuid
+      description: Daily or weekly local series expanded into concrete candidates.
     ReleaseBlockRequest:
       required:
       - schoolId
@@ -1865,6 +1971,7 @@ components:
           format: uuid
         reason:
           type: string
+      description: Release exactly the block acquired by the original operation.
     RequestListItem:
       required:
       - request
@@ -1886,6 +1993,7 @@ components:
           format: date-time
         hasProposal:
           type: boolean
+      description: Discoverable latest school request revision and retained planning inputs.
     RequestPage:
       required:
       - items
@@ -1903,6 +2011,7 @@ components:
           - integer
           - string
           format: int32
+      description: A bounded page of authorized school scheduling requests.
     RequestResponse:
       required:
       - requestId
@@ -1930,6 +2039,7 @@ components:
           type: array
           items:
             type: string
+      description: Current immutable request revision and safe validation issues.
     RequestStatus:
       enum:
       - Draft
@@ -1962,6 +2072,7 @@ components:
           format: date-time
         reason:
           type: string
+      description: Move the slot without changing participant identity.
     ResolveLessonReviewRequest:
       required:
       - note
@@ -1980,6 +2091,7 @@ components:
           - integer
           - string
           format: int32
+      description: Optimistic source revision for an action.
     RosterChange:
       required:
       - lessonId
@@ -2007,6 +2119,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Participant'
+      description: Future lesson's complete replacement roster under an exact School membership version.
     RuleResponse:
       required:
       - ruleVersionId
@@ -2029,6 +2142,7 @@ components:
           format: int32
         status:
           type: string
+      description: Published immutable school rule version.
     RuleVersionDetail:
       required:
       - ruleVersionId
@@ -2098,6 +2212,7 @@ components:
           type: boolean
         effectiveNow:
           type: boolean
+      description: One immutable rule version with its effective interval; Superseded means a later revision of the same rule exists.
     SchoolRuleRequest:
       required:
       - schoolId
@@ -2157,6 +2272,7 @@ components:
         reason:
           type: string
           default: ''
+      description: One versioned school-owned numeric rule; creation uses expectedRevision zero.
     SchoolTransitionRequest:
       required:
       - schoolId
@@ -2217,6 +2333,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RosterChange'
+      description: School's prepared immutable eligibility delta; effective admission is hidden until finalization.
     TimeWindow:
       required:
       - startsAt
@@ -2229,6 +2346,7 @@ components:
         endsAt:
           type: string
           format: date-time
+      description: Half-open UTC interval.
     TrainingSourceResponse:
       required:
       - lessonId
@@ -2305,6 +2423,7 @@ components:
           - 'null'
           - string
           format: uuid
+      description: Verified current source of lesson lifecycle and physical time.
     TransitionOutcome:
       required:
       - operationId
@@ -2327,6 +2446,7 @@ components:
           - integer
           - string
           format: int64
+      description: Durable coordination receipt under one School operation identity.
   securitySchemes:
     bearerAuth:
       type: http

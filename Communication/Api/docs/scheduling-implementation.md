@@ -31,7 +31,7 @@ The shared Documentation update explicitly records these amendments and migratio
 - **Invalid drafts (AC-009, AC-084).** A draft with a wrong time window or a reversed period is saved; `missingItems` names `InvalidTimeWindow` or `PlanningPeriod`, and such a draft cannot be submitted.
 - **Request states (AC-088).** Generation and confirmation answer `REQUEST_NOT_SUBMITTED`, `REQUEST_STALE`, `PROPOSAL_ALREADY_GENERATED` or `REQUEST_CONFIRMED`.
 - **Refusals of owning services.** A business refusal (400, 409, 422) from School Management, Learning Tracking or Vehicle Management keeps its code and status class instead of becoming `503 DEPENDENCY_UNAVAILABLE`; only an outage is reported as unavailable.
-- **Lost race (AC-083, AC-089).** A booking that loses a concurrent race for a slot answers `409 RESOURCE_UNAVAILABLE`, the same as a slot that was already taken.
+- **Lost race (AC-083, AC-089).** A booking that loses a concurrent race for a slot answers 409 with the reason `RESOURCE_UNAVAILABLE`, the same as a slot that was already taken.
 - **Clock.** A release or a resolution is never recorded earlier than the claim or review it closes.
 
 ## Decisions recorded on 2026-12-01, second round

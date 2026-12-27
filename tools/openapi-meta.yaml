@@ -54,6 +54,8 @@ services:
     export: Vairas.Scheduling/api/scheduling.openapi.json
     port: 7300
     title: Scheduling
+    problemCodes:
+      '409': RESOURCE_CONFLICT
     tags:
       Lessons: Booking, rescheduling, cancelling and completing practical and theory lessons; lesson lists and availability.
       Planning: Scheduling drafts, submitted requests, generated proposals, confirmation, school rules and assessment appointments.

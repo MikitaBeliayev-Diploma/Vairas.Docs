@@ -19,7 +19,7 @@ Source model note: Request revision identifies an exact frozen input/candidate b
 | id | uuid | NOT NULL; default none | PK(id,revision); UNIQUE(id,revision,school_id) | Stable identifier within scheduling_request ownership/relationship; source is the local aggregate unless explicitly marked external. | Operational/configuration metadata; restricted if linked to a person |
 | revision | int | NOT NULL; default none | PK(id,revision); UNIQUE(id,revision,school_id) | Positive version of this scheduling_request consistency basis; handlers use exact expected revision/CAS, not CHECK alone. | Operational/configuration metadata; restricted if linked to a person |
 | school_id | uuid | NOT NULL; default none | UNIQUE(id,revision,school_id); local FK (confirmed_operation_id,school_id) → scheduling_operation(id,school_id) | Tenant owner SchoolId; validated by School Management. A UUID or local FK is not authorization. | Scoped identifier; linkability/access control required |
-| status | request_status | NOT NULL; default Draft | Non-key attribute | Lifecycle/evaluation state of scheduling_request; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default Draft | Non-key attribute | Lifecycle/evaluation state of scheduling_request; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | planning_start | date | NULL; default none | Non-key attribute | Scheduling allocation interval, not actual credited teaching time. | Operational/configuration metadata; restricted if linked to a person |
 | planning_end | date | NULL; default none | Non-key attribute | Scheduling allocation interval, not actual credited teaching time. | Operational/configuration metadata; restricted if linked to a person |
 | submitted_by_user_id | uuid | NULL; default none | Non-key attribute | Stable identifier within scheduling_request ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
@@ -264,7 +264,7 @@ Source model note: Unconfirmed placements reserve nothing. Rule versions selecte
 | id | uuid | NOT NULL; default none | PK(id); UNIQUE(id,request_id,request_revision) | Stable identifier within candidate_lesson ownership/relationship; source is the local aggregate unless explicitly marked external. | Operational/configuration metadata; restricted if linked to a person |
 | request_id | uuid | NOT NULL; default none | UNIQUE(id,request_id,request_revision); local FK (request_id,request_revision) → scheduling_request(id,revision) | Stable identifier within candidate_lesson ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
 | request_revision | int | NOT NULL; default none | UNIQUE(id,request_id,request_revision); local FK (request_id,request_revision) → scheduling_request(id,revision) | Exact retained request_revision of referenced source/configuration; records provenance, not a permanent authorization permit. | Operational/configuration metadata; restricted if linked to a person |
-| kind | lesson_kind | NOT NULL; default none | Non-key attribute | Kind belonging to candidate_lesson; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| kind | text | NOT NULL; default none | Non-key attribute | Kind belonging to candidate_lesson; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | student_id | uuid | NULL; default none | Non-key attribute | Logical student_id owned by User Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Pseudonymous personal/security identifier |
 | enrollment_id | uuid | NULL; default none | Non-key attribute | Required for Practical, null for Theory | Scoped identifier; linkability/access control required |
 | group_id | uuid | NULL; default none | Non-key attribute | Required for Theory, null for Practical | Scoped identifier; linkability/access control required |
@@ -327,8 +327,8 @@ Source model note: Concrete lessons remain independent. Require positive interva
 |---|---|---|---|---|---|
 | id | uuid | NOT NULL; default none | PK(id); UNIQUE(id,school_id,kind) | Stable identifier within recurring_lesson_series ownership/relationship; source is the local aggregate unless explicitly marked external. | Operational/configuration metadata; restricted if linked to a person |
 | school_id | uuid | NOT NULL; default none | UNIQUE(id,school_id,kind) | Tenant owner SchoolId; validated by School Management. A UUID or local FK is not authorization. | Scoped identifier; linkability/access control required |
-| kind | lesson_kind | NOT NULL; default none | UNIQUE(id,school_id,kind) | Kind belonging to recurring_lesson_series; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
-| frequency | recurrence_frequency | NOT NULL; default none | Non-key attribute | Frequency belonging to recurring_lesson_series; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| kind | text | NOT NULL; default none | UNIQUE(id,school_id,kind) | Kind belonging to recurring_lesson_series; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| frequency | text | NOT NULL; default none | Non-key attribute | Frequency belonging to recurring_lesson_series; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | recurrence_interval | int | NOT NULL; default 1 | Non-key attribute | Recurrence interval belonging to recurring_lesson_series; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | weekdays | smallint[] | NULL; default none | Non-key attribute | ISO days 1..7, Monday..Sunday; nonempty unique set for Weekly, empty for Daily | Operational/configuration metadata; restricted if linked to a person |
 | local_start_time | time | NOT NULL; default none | Non-key attribute | Scheduling allocation interval, not actual credited teaching time. | Operational/configuration metadata; restricted if linked to a person |
@@ -365,7 +365,7 @@ Source model note: Practical: one enrollment/student/vehicle, no group. Theory: 
 |---|---|---|---|---|---|
 | id | uuid | NOT NULL; default none | PK(id); UNIQUE(id,school_id) | Stable identifier within lesson ownership/relationship; source is the local aggregate unless explicitly marked external. | Operational/configuration metadata; restricted if linked to a person |
 | school_id | uuid | NOT NULL; default none | UNIQUE(id,school_id); local FK (series_id,school_id,kind) → recurring_lesson_series(id,school_id,kind) | Tenant owner SchoolId; validated by School Management. A UUID or local FK is not authorization. | Scoped identifier; linkability/access control required |
-| kind | lesson_kind | NOT NULL; default none | local FK (series_id,school_id,kind) → recurring_lesson_series(id,school_id,kind) | Kind belonging to lesson; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| kind | text | NOT NULL; default none | local FK (series_id,school_id,kind) → recurring_lesson_series(id,school_id,kind) | Kind belonging to lesson; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | branch_id | uuid | NOT NULL; default none | Non-key attribute | Logical branch_id owned by School Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Scoped identifier; linkability/access control required |
 | teacher_id | uuid | NOT NULL; default none | Non-key attribute | Logical teacher_id owned by User Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Pseudonymous personal/security identifier |
 | enrollment_id | uuid | NULL; default none | Non-key attribute | Required for Practical, null for Theory | Scoped identifier; linkability/access control required |
@@ -377,7 +377,7 @@ Source model note: Practical: one enrollment/student/vehicle, no group. Theory: 
 | ends_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded ends instant for lesson; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | actual_start | timestamptz | NULL; default none | Non-key attribute | Verified physical start, separate from planned starts_at; required for Completed. | Operational metadata linked to a person |
 | actual_end | timestamptz | NULL; default none | Non-key attribute | Verified physical end strictly after actual_start; required for Completed. | Operational metadata linked to a person |
-| status | lesson_status | NOT NULL; default Scheduled | Non-key attribute | Lifecycle/evaluation state of lesson; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default Scheduled | Non-key attribute | Lifecycle/evaluation state of lesson; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | revision | int | NOT NULL; default 1 | Non-key attribute | Retained by owner: optimistic concurrency token; update only if expected revision matches | Operational/configuration metadata; restricted if linked to a person |
 | series_id | uuid | NULL; default none | local FK (series_id,school_id,kind) → recurring_lesson_series(id,school_id,kind) | Stable identifier within lesson ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
 | source_candidate_id | uuid | NULL; default none | UNIQUE(source_candidate_id); local FK (source_candidate_id) → candidate_lesson(id) | At most one committed lesson from a candidate. Manual lessons may have no candidate source | Scoped identifier; linkability/access control required |
@@ -448,7 +448,7 @@ Source model note: No fingerprint or idempotency key columns. Operation id is th
 | actor_user_id | uuid | NOT NULL; default none | Non-key attribute | Logical actor_user_id owned by User Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Pseudonymous personal/security identifier |
 | channel | varchar(16) | NOT NULL; default none | Non-key attribute | Web / MCP | Operational/configuration metadata; restricted if linked to a person |
 | reason | varchar(500) | NULL; default none | Non-key attribute | Reason belonging to scheduling_operation; set by the owning application command/source contract, constrained below. | Restricted free text/document/payload; may contain personal data |
-| status | operation_status | NOT NULL; default Pending | Non-key attribute | Lifecycle/evaluation state of scheduling_operation; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default Pending | Non-key attribute | Lifecycle/evaluation state of scheduling_operation; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | started_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded started instant for scheduling_operation; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | finished_at | timestamptz | NULL; default none | Non-key attribute | Recorded finished instant for scheduling_operation; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | target_lesson_id | uuid | NULL; default none | local FK (target_lesson_id,school_id) → lesson(id,school_id) | Stable identifier within scheduling_operation ownership/relationship; source is the local aggregate unless explicitly marked external. | Scoped identifier; linkability/access control required |
@@ -494,7 +494,7 @@ Source model note: A small EF Core migration installs PostgreSQL EXCLUDE for Act
 | resource_key | uuid | NOT NULL; default none | Non-key attribute | Existing student_id, teacher_id, vehicle_id or group_id according to kind; never EnrollmentId or a new global-person surrogate | Operational/configuration metadata; restricted if linked to a person |
 | starts_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded starts instant for reservation_claim; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | ends_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded ends instant for reservation_claim; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
-| status | reservation_status | NOT NULL; default Active | Non-key attribute | Lifecycle/evaluation state of reservation_claim; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default Active | Non-key attribute | Lifecycle/evaluation state of reservation_claim; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for reservation_claim; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | released_at | timestamptz | NULL; default none | Non-key attribute | Recorded released instant for reservation_claim; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 
@@ -530,7 +530,7 @@ Source model note: Append-only OLD-state snapshot on lesson mutation. Rule snaps
 | revision | int | NOT NULL; default none | UNIQUE(lesson_id,revision) | New revision after the change; previous state belongs to revision - 1 | Operational/configuration metadata; restricted if linked to a person |
 | previous_actual_start | timestamptz | NULL; default none | Non-key attribute | Previous physical start retained on the OLD-state snapshot; legacy unknown remains NULL. | Operational metadata linked to a person |
 | previous_actual_end | timestamptz | NULL; default none | Non-key attribute | Previous physical end paired with previous_actual_start. | Operational metadata linked to a person |
-| previous_status | lesson_status | NOT NULL; default none | Non-key attribute | Previous status belonging to lesson_change; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| previous_status | text | NOT NULL; default none | Non-key attribute | Previous status belonging to lesson_change; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | previous_start | timestamptz | NOT NULL; default none | Non-key attribute | Scheduling allocation interval, not actual credited teaching time. | Operational/configuration metadata; restricted if linked to a person |
 | previous_end | timestamptz | NOT NULL; default none | Non-key attribute | Scheduling allocation interval, not actual credited teaching time. | Operational/configuration metadata; restricted if linked to a person |
 | previous_teacher_id | uuid | NOT NULL; default none | Non-key attribute | Logical previous_teacher_id owned by User Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Pseudonymous personal/security identifier |
@@ -565,7 +565,7 @@ Source model note: Time/resource appointment only; no assessment result or readi
 |---|---|---|---|---|---|
 | id | uuid | NOT NULL; default none | PK(id); UNIQUE(id,school_id) | Stable identifier within assessment_appointment ownership/relationship; source is the local aggregate unless explicitly marked external. | Operational/configuration metadata; restricted if linked to a person |
 | school_id | uuid | NOT NULL; default none | UNIQUE(id,school_id) | Tenant owner SchoolId; validated by School Management. A UUID or local FK is not authorization. | Scoped identifier; linkability/access control required |
-| kind | lesson_kind | NOT NULL; default none | Non-key attribute | Kind belonging to assessment_appointment; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
+| kind | text | NOT NULL; default none | Non-key attribute | Kind belonging to assessment_appointment; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | enrollment_id | uuid | NOT NULL; default none | Non-key attribute | Logical enrollment_id owned by School Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Scoped identifier; linkability/access control required |
 | student_id | uuid | NOT NULL; default none | Non-key attribute | Logical student_id owned by User Management; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Pseudonymous personal/security identifier |
 | assessment_definition_id | uuid | NOT NULL; default none | Non-key attribute | Logical assessment_definition_id owned by Learning Tracking; receive from authenticated/owner-validated contract, never cross-service SQL FK. | Scoped identifier; linkability/access control required |
@@ -577,7 +577,7 @@ Source model note: Time/resource appointment only; no assessment result or readi
 | category_code | varchar(16) | NOT NULL; default none | Non-key attribute | Category code belonging to assessment_appointment; set by the owning application command/source contract, constrained below. | Operational/configuration metadata; restricted if linked to a person |
 | starts_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded starts instant for assessment_appointment; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 | ends_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded ends instant for assessment_appointment; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
-| status | lesson_status | NOT NULL; default Scheduled | Non-key attribute | Lifecycle/evaluation state of assessment_appointment; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
+| status | text | NOT NULL; default Scheduled | Non-key attribute | Lifecycle/evaluation state of assessment_appointment; enum/check vocabulary below; transition is not implied by a type alone. | Operational/configuration metadata; restricted if linked to a person |
 | created_at | timestamptz | NOT NULL; default none | Non-key attribute | Recorded created instant for assessment_appointment; timestamptz/UTC wire format, server/source authority per lifecycle. | Operational/configuration metadata; restricted if linked to a person |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
@@ -594,16 +594,16 @@ Source model note: Time/resource appointment only; no assessment result or readi
 
 Immutable design attributes: `allocation/identity after creation; cancel+new appointment for change`.
 
-## Enum vocabulary
+## Vocabularies
 
-- `request_status`: Draft, Submitted, Ready, Infeasible, Rejected, Stale, Superseded, Confirmed.
-- `lesson_kind`: Practical, Theory.
-- `lesson_status`: Scheduled, Completed, Cancelled, NoShow.
-- `operation_status`: Pending, Committed, Rejected, ReconciliationPending.
-- `reservation_status`: Active, Released.
-- `recurrence_frequency`: Daily, Weekly.
+Each vocabulary column is `text` holding the name of the value (migration `EnumsAsText`, 2026-12-27). A `CHECK` named `<table>_<column>_known` lists the values the column accepts; there are no PostgreSQL enum types.
 
-Supplemental partial indexes, exclusion/trigger/function rules and deployed CHECK definitions are recorded in [logical schema](logical-schema.md) and verification. External IDs are owner API references, not permission grants.
+- request status (`scheduling_request.status`): Draft, Submitted, Ready, Infeasible, Rejected, Stale, Superseded, Confirmed.
+- lesson kind (`lesson.kind`, `candidate_lesson.kind`, `recurring_lesson_series.kind`, `assessment_appointment.kind`): Practical, Theory.
+- lesson status (`lesson.status`, `lesson_change.previous_status`, `assessment_appointment.status`): Scheduled, Completed, Cancelled, NoShow.
+- operation status (`scheduling_operation.status`): Pending, Committed, Rejected, ReconciliationPending.
+- reservation status (`reservation_claim.status`): Active, Released.
+- recurrence frequency (`recurring_lesson_series.frequency`): Daily, Weekly.
 
 ## integration_inbox
 
@@ -684,7 +684,7 @@ Stored result of one vehicle-gate command (Block or Release) sent by Vehicle Man
 
 - PK `(id)`.
 
-**Lifecycle / immutable / audit:** Append-only (trigger gate_command_immutable; runtime role has SELECT and INSERT only). Written by GateService.BlockAsync and ReleaseAsync; a repeat with another fingerprint is refused as COMMAND_PAYLOAD_MISMATCH, an exact repeat replays the stored result.
+**Lifecycle / immutable / audit:** Append-only (trigger gate_command_immutable; runtime role has SELECT and INSERT only). Written by VehicleBlockService.BlockAsync and ReleaseAsync; a repeat with another fingerprint is refused as COMMAND_PAYLOAD_MISMATCH, an exact repeat replays the stored result.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_scheduling_runtime).
 
@@ -702,7 +702,7 @@ One row per school: the lowest School revision a caller must have seen, and the 
 
 - PK `(school_id)`.
 
-**Lifecycle / immutable / audit:** Mutable, one row per school. Set by GateService.PrepareAsync, cleared by TransitionAsync (floor moves to the new revision on commit, back to the old one on abort). Every booking, planning and assessment operation checks it first and answers ELIGIBILITY_RECONCILIATION_PENDING while it is raised.
+**Lifecycle / immutable / audit:** Mutable, one row per school. Set by SchoolTransitionService.PrepareAsync, cleared by TransitionAsync (floor moves to the new revision on commit, back to the old one on abort). Every booking, planning and assessment operation checks it first and answers ELIGIBILITY_RECONCILIATION_PENDING while it is raised.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_scheduling_runtime).
 
@@ -749,7 +749,7 @@ Durable block on booking one vehicle, owned by the Vehicle Management Saga that 
 - PK `(id)`.
 - INDEX `IX_vehicle_block_vehicle_id_status` `(vehicle_id, status)`.
 
-**Lifecycle / immutable / audit:** Active -> Released. Inserted by GateService.BlockAsync only when the vehicle has no active block and no future reservation (otherwise the request is rejected and nothing is stored); released by ReleaseAsync with reason Reactivated or CompensateFailedTransition, which must name the owning operation. Booking, availability search and assistant previews refuse a vehicle with an active block.
+**Lifecycle / immutable / audit:** Active -> Released. Inserted by VehicleBlockService.BlockAsync only when the vehicle has no active block and no future reservation (otherwise the request is rejected and nothing is stored); released by ReleaseAsync with reason Reactivated or CompensateFailedTransition, which must name the owning operation. Booking, availability search and assistant previews refuse a vehicle with an active block.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_scheduling_runtime).
 
@@ -766,7 +766,7 @@ Lock row per vehicle. Block, release and booking of the same vehicle take it FOR
 
 - PK `(vehicle_id)`.
 
-**Lifecycle / immutable / audit:** Inserted on first use and never changed (SchedulingStore.GuardVehicleCoreAsync). A vehicle guarded under another school is reported as RESOURCE_UNAVAILABLE.
+**Lifecycle / immutable / audit:** Inserted on first use and never changed (VehicleBlockRepository). A vehicle guarded under another school is reported as RESOURCE_UNAVAILABLE.
 
 **Isolation:** Row-level security enabled; policies: `tenant_scope` (ALL, roles v_scheduling_runtime).
 
