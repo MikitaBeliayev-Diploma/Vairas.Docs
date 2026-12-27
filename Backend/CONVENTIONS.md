@@ -67,8 +67,7 @@ directly in `Security/`: every file belongs to a topic folder.
 is `Vairas.McpServer/security`; `python Vairas.McpServer/scripts/sync-policy.py --write` distributes it and the same
 script without `--write` checks the copies. A copy takes the namespace of its folder
 (`Vairas.<Service>.Security.Delegation`), and that is the only difference from the source the script allows. These
-files are never edited in a service: change the source, then sync. A service is switched to this layout by adding it
-to `BY_TOPIC` in the script.
+files are never edited in a service: change the source, then sync.
 
 `Business/Models` is for types that stay inside the business layer or describe the caller (`ActorContext`).
 `Business/Requests` is for the body of an outgoing call to another service, not for incoming HTTP requests.

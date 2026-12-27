@@ -37,8 +37,8 @@ flowchart LR
 | Chat Backend | Conversations, tool loop (≤ 4 tool calls and 1 preview per message), previews, confirmations, execution, audit | `Backend/Vairas.ChatBackend/Vairas.ChatBackend.Business/Services/` (one service per subject) |
 | Prompt library | Versioned system prompt: base rules + three scenario templates | `Vairas.ChatBackend/Prompts/*.md`, `Integrations/PromptLibrary.cs` |
 | Model adapter | One chat-completions call per step via `Microsoft.Extensions.AI`, 20 s limit, 2048 output tokens; a throttled call (429) is repeated at most twice, a content-filter block becomes a refusal | `Vairas.ChatBackend/Integrations/AzureModelAdapter.cs` |
-| Tool catalogue | Seven tools with closed JSON schemas, argument normalisation, school binding | `Vairas.ChatBackend.Business/Services/ToolCatalog.cs` (identical in `Vairas.McpServer.Business/ToolCatalog.cs`) |
-| MCP Server | Executes tools against owner services with delegated tokens; admission before and after every call | `Backend/Vairas.McpServer/Vairas.McpServer.Business/ToolExecutor.cs` |
+| Tool catalogue | Seven tools with closed JSON schemas, argument normalisation, school binding | `Vairas.ChatBackend.Business/Services/ToolCatalog.cs` (the same list in `Vairas.McpServer.Business/Services/ToolCatalog.cs`) |
+| MCP Server | Executes tools against owner services with delegated tokens; admission before and after every call | `Backend/Vairas.McpServer/Vairas.McpServer.Business/Services/ToolExecutor.cs` |
 | Owner services | Authorise every read for the real user; re-check a confirmed change before committing it | Scheduling, School Management, Learning Tracking, User Management |
 
 Detailed sequence of one request (read and preview → confirm → execute): [diagram 11](<../Microservices architecture/assets/diagrams/11-ai-agent-tool-sequence.md>).
