@@ -98,19 +98,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -124,10 +124,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -202,19 +202,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -228,10 +228,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -314,19 +314,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -340,10 +340,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -420,19 +420,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -446,10 +446,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -563,19 +563,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -589,10 +589,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -709,19 +709,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -735,10 +735,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -821,19 +821,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -847,10 +847,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -941,19 +941,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -967,10 +967,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1082,19 +1082,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1108,10 +1108,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1193,19 +1193,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1219,10 +1219,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1341,19 +1341,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1367,10 +1367,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1458,19 +1458,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1484,10 +1484,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1600,19 +1600,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1626,10 +1626,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1709,19 +1709,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1735,10 +1735,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1836,19 +1836,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1862,10 +1862,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -1940,19 +1940,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -1966,10 +1966,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -2052,19 +2052,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -2078,10 +2078,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -2147,19 +2147,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -2173,10 +2173,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -2318,19 +2318,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -2344,10 +2344,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -2561,19 +2561,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -2587,10 +2587,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -2815,19 +2815,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -2841,10 +2841,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -2975,19 +2975,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3001,10 +3001,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3178,19 +3178,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3204,10 +3204,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3281,19 +3281,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3307,10 +3307,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3380,19 +3380,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3406,10 +3406,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3501,19 +3501,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3527,10 +3527,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3627,19 +3627,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3653,10 +3653,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3724,19 +3724,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3750,10 +3750,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3866,19 +3866,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -3892,10 +3892,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -3981,19 +3981,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4007,10 +4007,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4132,19 +4132,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4158,10 +4158,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4280,19 +4280,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4306,10 +4306,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4429,19 +4429,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4455,10 +4455,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4567,19 +4567,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4593,10 +4593,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4677,19 +4677,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4703,10 +4703,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4824,19 +4824,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4850,10 +4850,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -4967,19 +4967,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -4993,10 +4993,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5066,19 +5066,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5092,10 +5092,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5175,19 +5175,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5201,10 +5201,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5293,19 +5293,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5319,10 +5319,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5407,19 +5407,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5433,10 +5433,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5508,19 +5508,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5534,10 +5534,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5610,19 +5610,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5636,10 +5636,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5771,19 +5771,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5797,10 +5797,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5862,19 +5862,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -5888,10 +5888,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -5980,19 +5980,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -6006,10 +6006,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [
@@ -6081,19 +6081,19 @@
             }
           },
           "400": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "401": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "403": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "404": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "409": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed.",
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed.",
             "content": {
               "application/problem+json": {
                 "example": {
@@ -6107,10 +6107,10 @@
             }
           },
           "422": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           },
           "503": {
-            "description": "ProblemDetails with stable code and correlationId; another school's state is never disclosed."
+            "description": "ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school's state is never disclosed."
           }
         },
         "security": [

@@ -2,7 +2,7 @@
 
 ## Error format and recovery
 
-Business APIs document `application/problem+json`: `title`, numeric HTTP `status`, stable `code`, and `correlationId`; optional `type`, `instance`, validation `errors` and rejected `operation` add context. Health probes return plain text instead. OAuth token error conventions are a provider integration decision; the current expected provider view documents a problem response but clients rely only on non-success status.
+Business APIs document `application/problem+json`: `title`, numeric HTTP `status`, stable `code`, and `correlationId`; optional `type`, `instance`, `reason`, validation `errors` and rejected `operation` add context. Health probes return plain text instead. OAuth token error conventions are a provider integration decision; the current expected provider view documents a problem response but clients rely only on non-success status.
 
 | HTTP | Implemented User Management examples | Client action |
 |---|---|---|
@@ -16,7 +16,7 @@ Business APIs document `application/problem+json`: `title`, numeric HTTP `status
 | 503 | `DEPENDENCY_UNAVAILABLE`, `DATABASE_UNAVAILABLE` | Restore authority and reconcile mutations before retrying |
 | 500 | `INTERNAL_ERROR` | Preserve correlation ID; investigate and reconcile |
 
-Every service returns the same problem shape with its own stable codes; the codes of each operation are listed in the HTTP reference. Learning Tracking answers on its public routes (`/api/v1`) with the code of the kind of refusal — `VALIDATION_FAILED`, `ACCESS_DENIED`, `NOT_FOUND`, `RESOURCE_CONFLICT`, `BUSINESS_RULE_REJECTED`, `DEPENDENCY_UNAVAILABLE` — and states the reason in `title`. Its service-to-service routes (`/internal/v1`) keep the code of the reason itself, such as `PROGRAMME_VERSION_UNVERIFIED`, because Scheduling stores that code with a planning request and passes it on. User Management response lists and examples are operation-specific: reads have no revision/idempotency or human-confirmation errors; public writes have no MCP-confirmation errors. Bootstrap can reject an inactive target with 422 `USER_INACTIVE`. Problem details must not expose other schools' identifiers, database messages or secrets.
+Every service returns the same problem shape with its own stable codes; the codes of each operation are listed in the HTTP reference. Learning Tracking and Chat answer on their public routes (`/api/v1`) with the code of the kind of refusal — `VALIDATION_FAILED`, `ACCESS_DENIED`, `NOT_FOUND`, `RESOURCE_CONFLICT`, `BUSINESS_RULE_REJECTED`, `DEPENDENCY_UNAVAILABLE` — state the reason in `title` and send the stable code of that reason as `reason`, for example `"code": "RESOURCE_CONFLICT", "reason": "THEORY_RECORD_EXISTS"`. A client that acts on one refusal and not on another of the same kind compares `reason`; `title` and `detail` are text for a person and are never parsed (RFC 9457). The service-to-service routes of Learning Tracking (`/internal/v1`) carry no `reason`: there `code` is the code of the reason itself, such as `PROGRAMME_VERSION_UNVERIFIED`, because Scheduling stores that code with a planning request and passes it on. User Management response lists and examples are operation-specific: reads have no revision/idempotency or human-confirmation errors; public writes have no MCP-confirmation errors. Bootstrap can reject an inactive target with 422 `USER_INACTIVE`. Problem details must not expose other schools' identifiers, database messages or secrets.
 
 ## Idempotency and revisions
 
