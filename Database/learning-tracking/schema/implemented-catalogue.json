@@ -4064,7 +4064,7 @@
       "table_name": "document_release_decision",
       "conname": "document_release_decision_purpose_check",
       "contype": "c",
-      "definition": "CHECK ((purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text])))"
+      "definition": "CHECK ((purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text, 'Withdrawal'::text])))"
     },
     {
       "schema_name": "public",
@@ -5359,9 +5359,9 @@
     {
       "schemaname": "public",
       "tablename": "document_release_decision",
-      "indexname": "document_release_decision_publication_idx",
+      "indexname": "document_release_decision_release_idx",
       "tablespace": null,
-      "indexdef": "CREATE INDEX document_release_decision_publication_idx ON public.document_release_decision USING btree (snapshot_id) WHERE ((purpose = 'Publication'::text) AND (status = 'Accepted'::text))"
+      "indexdef": "CREATE INDEX document_release_decision_release_idx ON public.document_release_decision USING btree (snapshot_id, decided_at DESC) WHERE ((purpose = ANY (ARRAY['Publication'::text, 'Withdrawal'::text])) AND (status = 'Accepted'::text))"
     },
     {
       "schemaname": "public",
