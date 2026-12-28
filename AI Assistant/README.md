@@ -31,10 +31,10 @@ lesson bookings and moves that are executed only after an explicit human confirm
 | API description | [api.md](api.md); OpenAPI [`Communication/Api/chat.openapi.yaml`](../Communication/Api/chat.openapi.yaml) | Redocly lint, 0 errors |
 | Limitations | [limitations.md](limitations.md), [user-guide.md — what the assistant does not do](user-guide.md#what-the-assistant-does-not-do) | `RefusedActionTests` |
 | User guide | [user-guide.md](user-guide.md) | screenshots in [proofs/](proofs/README.md#screenshots) |
-| **Tool use (7 tools, ≥ 3 required)** | `ToolCatalog.cs` (Chat and MCP), MCP Server `Backend/Vairas.McpServer`; [api.md §2](api.md#2-tools-available-to-the-model-mcp) | Chat tests 114/114, MCP tests 98/98, Chat real-owner service tests 2/2; live run [live-theory-booking.log](proofs/logs/live-theory-booking.txt) 10/10 |
+| **Tool use (7 tools, ≥ 3 required)** | `ToolCatalog.cs` (Chat and MCP), MCP Server `Backend/Vairas.McpServer`; [api.md §2](api.md#2-tools-available-to-the-model-mcp) | Chat tests 230/230 ([log](proofs/logs/chat-tests-2026-12-28.txt)), MCP tests 236/236 ([log](proofs/logs/mcp-tests-2026-12-28.txt)), Chat real-owner service tests 2/2; live run [live-theory-booking.log](proofs/logs/live-theory-booking.txt) 10/10 |
 | Human-in-the-loop for every change | preview → exact confirmation → execution: `ActionPreviewService.cs`, `LessonExecutionService.cs` | `LessonExecutionServiceTests`, `LessonExecutionPostgresTests`, MCP `ConfirmedActionPolicyTests`, e2e `Frontend/e2e/live.spec.mjs` |
 | Monitoring and audit | OpenTelemetry → Jaeger / Application Insights; `assistant_run` (prompt version, tokens, status), `tool_invocation`; school audit page — [architecture.md §4](architecture.md#4-monitoring-and-audit) | Jaeger `http://localhost:16686` on the local stack; **Administration → Reviews & audit** |
-| Parallel users | 10 simultaneous conversations | real model: 10/10, slowest 9.6 s ([eval-real-model-2026-12-04.txt](proofs/logs/eval-real-model-2026-12-04.txt)); model double: 10/10, slowest 2.5 s ([eval-harness-final.log](proofs/logs/eval-harness-final.txt)) |
+| Parallel users | 10 simultaneous conversations | real model: 10/10 on a fresh quota window, slowest 9.6 s; 8/10 and 1/10 directly after other load, the rest throttled by Azure OpenAI ([eval-real-model-2026-12-04.txt](proofs/logs/eval-real-model-2026-12-04.txt)); model double: 10/10, slowest 2.5 s ([eval-harness-final.log](proofs/logs/eval-harness-final.txt)) |
 
 ## Repositories
 

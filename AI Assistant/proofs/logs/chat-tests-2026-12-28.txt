@@ -1,0 +1,9 @@
+Chat Backend tests — 2026-12-28, main a3c5a96, `dotnet test Vairas.ChatBackend.slnx -c Release`
+and `dotnet test Vairas.ChatBackend.ServiceTests -c Release` (summary lines of the test runner).
+
+Passed!  - Failed:     0, Passed:    58, Skipped:     0, Total:    58 - Vairas.ChatBackend.Domain.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    94, Skipped:     0, Total:    94 - Vairas.ChatBackend.Business.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    78, Skipped:     0, Total:    78 - Vairas.ChatBackend.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2 - Vairas.ChatBackend.ServiceTests.dll (net10.0)
+
+Solution: 230 of 230. Service tests with real owner services: 2 of 2.

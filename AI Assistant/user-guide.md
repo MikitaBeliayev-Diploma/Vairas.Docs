@@ -13,6 +13,9 @@ incomplete, so anything important is shown again on a confirmation card or on th
 
 You can write in English, Lithuanian or Russian; the assistant answers in the language of your message.
 
+Answers are shown with formatting: lists, tables, bold text and code are rendered from the markdown the model writes.
+HTML and images in an answer are not rendered.
+
 Examples: "What lessons do I have this week?", "Show my progress", "Find a free 45-minute slot on Friday for …",
 "Move tomorrow's lesson of … to 15:00 because the learner asked".
 
@@ -45,7 +48,7 @@ this under **Administration → Reviews & audit**.
 
 | Limit | Value |
 |---|---|
-| Message length | 2000 characters |
+| Message length | 2000 characters (the server itself accepts up to 16 384 bytes) |
 | Messages | 20 per minute per user |
 | Period for reading lessons | up to 31 days per question |
 | Lessons in one answer | up to 50 |
