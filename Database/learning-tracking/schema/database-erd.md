@@ -57,6 +57,7 @@ erDiagram
   TRAINING_EVIDENCE_SNAPSHOT ||--o{ TRAINING_EVIDENCE_CHECK : "snapshot_id+school_id+enrollment_id"
   TRAINING_EVIDENCE_ITEM o|--o{ TRAINING_EVIDENCE_CHECK : "evidence_item_id+school_id+snapshot_id"
   TRAINING_EVIDENCE_SNAPSHOT ||--o{ REPORTING_DECLARATION : "snapshot_id+school_id"
+  TRAINING_EVIDENCE_SNAPSHOT |o--o{ DOCUMENT_RELEASE_DECISION : "snapshot_id+school_id+enrollment_id"
   LESSON_SOURCE_SNAPSHOT o|--o{ LEARNING_AUDIT_EVENT : "source_snapshot_id+school_id"
   TRAINING_PROGRAM {
     uuid id PK
@@ -350,6 +351,8 @@ erDiagram
         uuid actor_id
         text fingerprint
         text status
+        uuid snapshot_id
+        text purpose
     }
     enrollment_source_state {
         uuid id

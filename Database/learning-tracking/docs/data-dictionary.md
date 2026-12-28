@@ -1143,17 +1143,25 @@ Learning Tracking's verdict on whether Document Management may use a document ve
 | evaluated_revision | bigint | NOT NULL; default none | Non-key attribute | Evidence dependency revision that was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
 | decided_at | timestamptz | NOT NULL; default none | Non-key attribute | When the verdict was made. | Technical identifier or metadata; linkable to a person only through other tables |
 | reason | text | NOT NULL; default none | Non-key attribute | Fixed system sentence explaining the verdict; not user text. | Technical identifier or metadata; linkable to a person only through other tables |
+| snapshot_id | uuid | NULL; default none | FK (with school_id, enrollment_id) → training_evidence_snapshot | Evidence snapshot the document was rendered from. NULL only in decisions made before migration ReleaseDecisionSubject (2026-12-28). | Technical identifier or metadata; linkable to a person only through other tables |
+| purpose | text | NULL; default none | Non-key attribute | Publication or CurrentUse. NULL together with snapshot_id. | Technical identifier or metadata; linkable to a person only through other tables |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
 
 - PK `(id)`.
+- FK `(snapshot_id, school_id, enrollment_id)` → `training_evidence_snapshot(id, school_id, enrollment_id)`.
+- INDEX `(snapshot_id) WHERE purpose = 'Publication' AND status = 'Accepted'` — document_release_decision_publication_idx.
 
 **Row CHECKs:**
 
 - `(evaluated_revision >= 0)` — document_release_decision_evaluated_revision_check.
 - `(status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))` — document_release_decision_status_check.
+- `(purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text]))` — document_release_decision_purpose_check.
+- `((snapshot_id IS NULL) = (purpose IS NULL))` — document_release_decision_subject_check.
 
-**Lifecycle / immutable / audit:** Immutable (trigger document_release_immutable). Written by LearningService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.
+**Use:** a reporting declaration needs an accepted Publication of the same snapshot (AC-080). Document Management asks for that decision only after an administrator reviewed the version. A decision without a snapshot does not count, so a report published before the migration is generated, reviewed and published again. A later withdrawal is not reported to Learning Tracking.
+
+**Lifecycle / immutable / audit:** Immutable (trigger document_release_immutable). Written by DocumentReleaseService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.
 
 **Isolation:** Row-level security forced; policies: `document_release_scope` (ALL, roles public).
 
