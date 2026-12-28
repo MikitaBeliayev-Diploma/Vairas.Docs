@@ -708,21 +708,21 @@ Table document_release_decision {
   id uuid [pk, not null, note: 'Decision id; equals the Document Management operation id.']
   school_id uuid [not null, note: 'Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists.']
   enrollment_id uuid [not null, note: 'Enrollment whose evidence was evaluated.']
-  actor_id uuid [not null, note: 'User on whose behalf the decision was asked: an administrator for Publication; an administrator, teacher or student for CurrentUse.']
+  actor_id uuid [not null, note: 'User on whose behalf the decision was asked: an administrator for Publication and Withdrawal; an administrator, teacher or student for CurrentUse.']
   fingerprint text [not null, note: 'SHA-256 of the request.']
   status text [not null, note: 'Accepted or Rejected.']
   evaluated_revision bigint [not null, note: 'Evidence dependency revision that was evaluated.']
   decided_at timestamptz [not null, note: 'When the verdict was made.']
   reason text [not null, note: 'Fixed system sentence explaining the verdict; not user text.']
   snapshot_id uuid [note: 'Evidence snapshot the document was rendered from; NULL only in decisions made before 2026-12-28.']
-  purpose text [note: 'Publication or CurrentUse; NULL together with snapshot_id.']
+  purpose text [note: 'Publication, CurrentUse or Withdrawal; NULL together with snapshot_id.']
   checks {
     `(evaluated_revision >= 0)` [name: 'document_release_decision_evaluated_revision_check']
     `(status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))` [name: 'document_release_decision_status_check']
-    `(purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text]))` [name: 'document_release_decision_purpose_check']
+    `(purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text, 'Withdrawal'::text]))` [name: 'document_release_decision_purpose_check']
     `((snapshot_id IS NULL) = (purpose IS NULL))` [name: 'document_release_decision_subject_check']
   }
-  Note: 'Learning Tracking\'s verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. Asked for two purposes: Publication, and CurrentUse - every selection or non-historical download of a published version - so the table grows with downloads. Immutable (trigger document_release_immutable). Written by DocumentReleaseService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.'
+  Note: 'Learning Tracking\'s verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. Asked for two purposes: Publication, and CurrentUse - every selection or non-historical download of a published version - so the table grows with downloads. A third purpose, Withdrawal, is not a question: Document Management tells that a version published as ready is being withdrawn, it is recorded as accepted without a look at the evidence, and from then on the report of that snapshot cannot be declared as reported until it is published again. Immutable (trigger document_release_immutable). Written by DocumentReleaseService.DecideDocumentAsync on request of Document Management and replayed for a repeat; FORCE row-level security.'
 }
 
 Table enrollment_source_state {

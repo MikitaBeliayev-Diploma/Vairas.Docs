@@ -1130,33 +1130,33 @@ Supplemental partial indexes, exclusion/trigger/function rules and deployed CHEC
 
 ## document_release_decision
 
-Learning Tracking's verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. Asked for two purposes: Publication, and CurrentUse - every selection or non-historical download of a published version - so the table grows with downloads.
+Learning Tracking's verdict on whether Document Management may use a document version now, because the training evidence it was rendered from is still current and complete. Asked for two purposes: Publication, and CurrentUse - every selection or non-historical download of a published version - so the table grows with downloads. A third purpose, Withdrawal, is not a question: Document Management tells that a version published as ready is being withdrawn, it is recorded as accepted without a look at the evidence, and from then on the report of that snapshot cannot be declared as reported until it is published again.
 
 | Column | PostgreSQL type | Null / default | Key / relationship | Meaning and source | Classification |
 |---|---|---|---|---|---|
 | id | uuid | NOT NULL; default none | PK(id) | Decision id; equals the Document Management operation id. | Technical identifier or metadata; linkable to a person only through other tables |
 | school_id | uuid | NOT NULL; default none | Non-key attribute | Tenant owner (external School Management id); compared with the session school by row-level security where a policy exists. | Technical identifier or metadata; linkable to a person only through other tables |
 | enrollment_id | uuid | NOT NULL; default none | Non-key attribute | Enrollment whose evidence was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
-| actor_id | uuid | NOT NULL; default none | Non-key attribute | User on whose behalf the decision was asked: an administrator for Publication; an administrator, teacher or student for CurrentUse. | Technical identifier or metadata; linkable to a person only through other tables |
+| actor_id | uuid | NOT NULL; default none | Non-key attribute | User on whose behalf the decision was asked: an administrator for Publication and Withdrawal; an administrator, teacher or student for CurrentUse. | Technical identifier or metadata; linkable to a person only through other tables |
 | fingerprint | text | NOT NULL; default none | Non-key attribute | SHA-256 of the request. | Technical identifier or metadata; linkable to a person only through other tables |
 | status | text | NOT NULL; default none | Non-key attribute | Accepted or Rejected. | Technical identifier or metadata; linkable to a person only through other tables |
 | evaluated_revision | bigint | NOT NULL; default none | Non-key attribute | Evidence dependency revision that was evaluated. | Technical identifier or metadata; linkable to a person only through other tables |
 | decided_at | timestamptz | NOT NULL; default none | Non-key attribute | When the verdict was made. | Technical identifier or metadata; linkable to a person only through other tables |
 | reason | text | NOT NULL; default none | Non-key attribute | Fixed system sentence explaining the verdict; not user text. | Technical identifier or metadata; linkable to a person only through other tables |
 | snapshot_id | uuid | NULL; default none | FK (with school_id, enrollment_id) → training_evidence_snapshot | Evidence snapshot the document was rendered from. NULL only in decisions made before migration ReleaseDecisionSubject (2026-12-28). | Technical identifier or metadata; linkable to a person only through other tables |
-| purpose | text | NULL; default none | Non-key attribute | Publication or CurrentUse. NULL together with snapshot_id. | Technical identifier or metadata; linkable to a person only through other tables |
+| purpose | text | NULL; default none | Non-key attribute | Publication, CurrentUse or Withdrawal. NULL together with snapshot_id. | Technical identifier or metadata; linkable to a person only through other tables |
 
 **Keys and index declarations** (PK/UNIQUE indexes are implicit; do not add duplicate indexes):
 
 - PK `(id)`.
 - FK `(snapshot_id, school_id, enrollment_id)` → `training_evidence_snapshot(id, school_id, enrollment_id)`.
-- INDEX `(snapshot_id) WHERE purpose = 'Publication' AND status = 'Accepted'` — document_release_decision_publication_idx.
+- INDEX `(snapshot_id, decided_at DESC) WHERE purpose IN ('Publication', 'Withdrawal') AND status = 'Accepted'` — document_release_decision_release_idx; finds the latest publication or withdrawal of a snapshot.
 
 **Row CHECKs:**
 
 - `(evaluated_revision >= 0)` — document_release_decision_evaluated_revision_check.
 - `(status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))` — document_release_decision_status_check.
-- `(purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text]))` — document_release_decision_purpose_check.
+- `(purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text, 'Withdrawal'::text]))` — document_release_decision_purpose_check.
 - `((snapshot_id IS NULL) = (purpose IS NULL))` — document_release_decision_subject_check.
 
 **Use:** a reporting declaration needs an accepted Publication of the same snapshot (AC-080). Document Management asks for that decision only after an administrator reviewed the version. A decision without a snapshot does not count, so a report published before the migration is generated, reviewed and published again. A later withdrawal is not reported to Learning Tracking.
