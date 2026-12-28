@@ -53,7 +53,7 @@ The shared Documentation update explicitly records these amendments and migratio
 
 ## Decisions recorded on 2026-12-03
 
-- **Reservation authority outage (AC-096).** Any failure to read the cross-school reservation authority (connection, credentials, permissions) is a non-disclosing 503 `RESERVATION_AUTHORITY_UNAVAILABLE`; the caller's transaction is rolled back and nothing is allocated.
+- **Reservation authority outage (AC-096).** Any failure to read the cross-school reservation authority (connection, credentials, permissions) is a non-disclosing 503 `RESERVATION_AUTHORITY_UNAVAILABLE`; the caller's transaction is rolled back and nothing is allocated. A command whose transaction cannot be opened at all, because the database does not answer or another writer holds the lock longer than three seconds, is refused with 503 as well.
 - **Vehicles in a draft (AC-009).** When a draft is saved, every vehicle/instructor/branch/category combination the plan would use is checked with Vehicle Management; an ineligible one is kept with the draft as `Planning:VEHICLE_NOT_ELIGIBLE`. As with other draft problems this is advice: the submission asks again.
 - **Unverified programme version (AC-054).** Learning Tracking answers 422 `PROGRAMME_VERSION_UNVERIFIED` when the draft's programme version is not legally verified, not in effect or lacks its journal checklist; the draft keeps it as `Planning:PROGRAMME_VERSION_UNVERIFIED`. 503 remains for sources that could not be read.
 - **Group and programme association (AC-006).** School Management checks that the caller administers the school before it asks any owner about the referenced student, teacher, group or programme; anyone else receives the same 404.

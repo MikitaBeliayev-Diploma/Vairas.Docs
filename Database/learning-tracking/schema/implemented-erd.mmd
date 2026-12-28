@@ -101,6 +101,8 @@ erDiagram
     int8 evaluated_revision
     timestamptz decided_at
     text reason
+    uuid snapshot_id
+    text purpose
   }
   public_enrollment_source_state {
     uuid id
@@ -469,6 +471,7 @@ erDiagram
   public_training_topic ||--o{ public_assessment_topic : "assessment_topic_topic_id_school_id_program_version_id_fkey"
   public_assessment_topic ||--o{ public_assessment_topic_result : "assessment_topic_result_assessment_topic_id_school_id_defi_fkey"
   public_assessment_result_version ||--o{ public_assessment_topic_result : "assessment_topic_result_result_version_id_school_id_defini_fkey"
+  public_training_evidence_snapshot o|--o{ public_document_release_decision : "document_release_decision_snapshot_fkey"
   public_lesson_source_snapshot o|--o{ public_learning_audit_event : "learning_audit_event_source_snapshot_id_school_id_fkey"
   public_training_program_version ||--o{ public_lesson_planning_policy : "lesson_planning_policy_program_version_id_school_id_fkey"
   public_lesson_source_snapshot ||--o{ public_lesson_source_state : "lesson_source_state_current_snapshot_id_school_id_lesson_i_fkey"
