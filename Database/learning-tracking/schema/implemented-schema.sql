@@ -354,7 +354,7 @@ CREATE TABLE public.document_release_decision (
     snapshot_id uuid,
     purpose text,
     CONSTRAINT document_release_decision_evaluated_revision_check CHECK ((evaluated_revision >= 0)),
-    CONSTRAINT document_release_decision_purpose_check CHECK ((purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text]))),
+    CONSTRAINT document_release_decision_purpose_check CHECK ((purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text, 'Withdrawal'::text]))),
     CONSTRAINT document_release_decision_status_check CHECK ((status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))),
     CONSTRAINT document_release_decision_subject_check CHECK (((snapshot_id IS NULL) = (purpose IS NULL)))
 );
@@ -1506,10 +1506,10 @@ CREATE UNIQUE INDEX assessment_topic_result_result_version_id_assessment_topic__
 
 
 --
--- Name: document_release_decision_publication_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: document_release_decision_release_idx; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX document_release_decision_publication_idx ON public.document_release_decision USING btree (snapshot_id) WHERE ((purpose = 'Publication'::text) AND (status = 'Accepted'::text));
+CREATE INDEX document_release_decision_release_idx ON public.document_release_decision USING btree (snapshot_id, decided_at DESC) WHERE ((purpose = ANY (ARRAY['Publication'::text, 'Withdrawal'::text])) AND (status = 'Accepted'::text));
 
 
 --

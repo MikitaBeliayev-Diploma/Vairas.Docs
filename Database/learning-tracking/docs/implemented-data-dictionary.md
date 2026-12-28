@@ -430,7 +430,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.assessment_topic_result | assessment_topic_result_result_version_id_school_id_defini_fkey | FOREIGN KEY (result_version_id, school_id, definition_version_id) REFERENCES assessment_result_version(id, school_id, definition_version_id) DEFERRABLE |
 | public.document_release_decision | document_release_decision_evaluated_revision_check | CHECK ((evaluated_revision >= 0)) |
 | public.document_release_decision | document_release_decision_pkey | PRIMARY KEY (id) |
-| public.document_release_decision | document_release_decision_purpose_check | CHECK ((purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text]))) |
+| public.document_release_decision | document_release_decision_purpose_check | CHECK ((purpose = ANY (ARRAY['Publication'::text, 'CurrentUse'::text, 'Withdrawal'::text]))) |
 | public.document_release_decision | document_release_decision_snapshot_fkey | FOREIGN KEY (snapshot_id, school_id, enrollment_id) REFERENCES training_evidence_snapshot(id, school_id, enrollment_id) |
 | public.document_release_decision | document_release_decision_status_check | CHECK ((status = ANY (ARRAY['Accepted'::text, 'Rejected'::text]))) |
 | public.document_release_decision | document_release_decision_subject_check | CHECK (((snapshot_id IS NULL) = (purpose IS NULL))) |
@@ -620,7 +620,7 @@ Migrations in the owning service remain the schema evolution authority. Existing
 | public.assessment_topic_result | assessment_topic_result_pkey | CREATE UNIQUE INDEX assessment_topic_result_pkey ON public.assessment_topic_result USING btree (id) |
 | public.assessment_topic_result | assessment_topic_result_result_version_id_assessment_topic__idx | CREATE UNIQUE INDEX assessment_topic_result_result_version_id_assessment_topic__idx ON public.assessment_topic_result USING btree (result_version_id, assessment_topic_id, school_id) |
 | public.document_release_decision | document_release_decision_pkey | CREATE UNIQUE INDEX document_release_decision_pkey ON public.document_release_decision USING btree (id) |
-| public.document_release_decision | document_release_decision_publication_idx | CREATE INDEX document_release_decision_publication_idx ON public.document_release_decision USING btree (snapshot_id) WHERE ((purpose = 'Publication'::text) AND (status = 'Accepted'::text)) |
+| public.document_release_decision | document_release_decision_release_idx | CREATE INDEX document_release_decision_release_idx ON public.document_release_decision USING btree (snapshot_id, decided_at DESC) WHERE ((purpose = ANY (ARRAY['Publication'::text, 'Withdrawal'::text])) AND (status = 'Accepted'::text)) |
 | public.enrollment_source_state | enrollment_source_state_pkey | CREATE UNIQUE INDEX enrollment_source_state_pkey ON public.enrollment_source_state USING btree (id) |
 | public.inbox_message | inbox_message_pkey | CREATE UNIQUE INDEX inbox_message_pkey ON public.inbox_message USING btree (id) |
 | public.learning_audit_event | learning_audit_event_id_school_id_idx | CREATE UNIQUE INDEX learning_audit_event_id_school_id_idx ON public.learning_audit_event USING btree (id, school_id) |
