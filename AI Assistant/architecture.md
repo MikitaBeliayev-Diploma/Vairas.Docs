@@ -91,7 +91,7 @@ Alternatives considered:
 registered deployment row in the Chat database (`--register-model`). The adapter works against the
 `Microsoft.Extensions.AI` `IChatClient` abstraction, so another provider would need one new adapter class.
 
-**Testing without a model.** A deterministic local double of the Azure OpenAI wire protocol (`Backend/local/model_fake.py`)
+**Testing without a model.** A deterministic local double of the Azure OpenAI wire protocol (`model_fake.py` of the local stack harness, kept outside the service repositories)
 is used by the local stack and the end-to-end scenarios. It returns tool calls but does not write natural-language answers;
 quality of answers is evaluated separately with a real deployment ([evaluation.md](evaluation.md)).
 
@@ -103,7 +103,7 @@ quality of answers is evaluated separately with a real deployment ([evaluation.m
 | Exact human confirmation before execution (digest, owner, expiry 5 min) | `ActionPreviewService.cs`, `LessonExecutionService.cs`, `action_confirmation` table, guard triggers |
 | Delegated token per user, session, school and tool | Authentication token exchange; `ReadPreviewDelegation.cs` in every owner |
 | Closed argument schemas, school binding | `ToolCatalog.Normalize` → `INVALID_TOOL_ARGUMENTS`, `MISSING_TOOL_ARGUMENT` |
-| Limits per message | `TOOL_LIMIT_EXCEEDED`, `PREVIEW_LIMIT_EXCEEDED`; 20 messages/min per user; 2000 characters |
+| Limits per message | `TOOL_LIMIT_EXCEEDED`, `PREVIEW_LIMIT_EXCEEDED`; 20 messages/min per user; 2000 characters per message in the interface, 16 384 bytes accepted by the server (`ChatLimits.MessageBytes`) |
 | No real personal data to the model until privacy documents exist | `Model:RealPersonalDataEnabled=true` stops start-up |
 | No personal data in the system prompt | `PromptLibrary.cs` placeholders are only date and limits |
 

@@ -7,12 +7,12 @@ How the assistant is evaluated with a real model, and what has been run so far. 
 
 | Check | State |
 |---|---|
-| Tool loop, MCP delegation, previews, exact confirmation, execution, audit | **Verified** with a deterministic local model double (`Backend/local/scenarios.py`, service tests) |
+| Tool loop, MCP delegation, previews, exact confirmation, execution, audit | **Verified** with a deterministic local model double (end-to-end scenarios of the local harness, service tests) |
 | Evaluation harness (this protocol's script) | **Verified** in harness-check mode against the local model double |
-| Answers of a real model to the 12 reference dialogues | **Run 2026-12-04** on the deployed stack with Azure OpenAI `gpt-4.1-mini`: 11 of 12 acceptable — see below and [evaluation-results.md](evaluation-results.md) |
-| Response time under 10 s with a real model | 12 of 12 dialogues under 10 s (2.5–9.0 s); one earlier single message took 10.9 s |
+| Answers of a real model to the 12 reference dialogues | **Run twice on 2026-12-04** on the deployed stack with Azure OpenAI `gpt-4.1-mini`: 11 of 12 acceptable in the first run, **12 of 12** after the fixes — see [the results](#results-of-the-real-model-run) and [evaluation-results.md](evaluation-results.md) |
+| Response time under 10 s with a real model | 12 of 12 reference dialogues under 10 s (2.4–9.2 s); the additional booking by name took 17.4 s (four model calls) |
 | Lithuanian and Russian answers | Verified: dialogue 3 answered in Russian, dialogue 8 in Lithuanian |
-| 10 parallel users with a real model | 9 of 10 answered, slowest 9.4 s; one request ended with 503 (cause not established, most likely model throttling — see below) |
+| 10 parallel users with a real model | 10 of 10 on a fresh quota window (slowest 9.6 s); directly after other load 8 of 10 and 1 of 10, the rest ended with 503 because Azure OpenAI answered 429 — see [the results](#results-of-the-real-model-run) |
 
 ## What is measured
 
@@ -29,7 +29,9 @@ judged by reading the recorded answers against the expectations in [dialogues.md
 
 ## How to run it
 
-1. Start the local stack and create the scenario dataset (`Backend/local/README.md`).
+1. Start the local stack and create the scenario dataset. The stack harness (`Backend/local` on the development
+   machine: start scripts, the model double, the scenarios) is kept outside the service repositories, so this run
+   cannot be repeated from the repositories alone; the tests in the repositories can.
 2. Give the Chat service a model deployment. Put the values below into a local file that is **not** in git, for example
    `Backend/local/.state/chat-model.env`, and pass them to the Chat container as environment variables:
 

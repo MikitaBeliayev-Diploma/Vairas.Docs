@@ -45,7 +45,7 @@ this under **Administration → Reviews & audit**.
 
 | Limit | Value |
 |---|---|
-| Message length | 2000 characters |
+| Message length | 2000 characters (the server itself accepts up to 16 384 bytes) |
 | Messages | 20 per minute per user |
 | Period for reading lessons | up to 31 days per question |
 | Lessons in one answer | up to 50 |
