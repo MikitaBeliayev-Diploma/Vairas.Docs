@@ -14,7 +14,7 @@ paths:
   /api/v1/schools/{schoolId}/document-templates:
     get:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: List school-owned templates and their retained versions.
       operationId: listDocumentTemplates
       parameters:
@@ -41,14 +41,14 @@ paths:
               example:
               - templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -158,7 +158,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 52838fab-cf63-5d06-a843-d869617b3883
         '422':
           description: Business rule rejected
@@ -224,7 +224,7 @@ paths:
       - bearerAuth: []
     post:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: Create a typed template root without an active version.
       operationId: createDocumentTemplate
       parameters:
@@ -268,14 +268,14 @@ paths:
               example:
                 templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -383,7 +383,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 52838fab-cf63-5d06-a843-d869617b3883
         '422':
           description: Business rule rejected
@@ -450,7 +450,7 @@ paths:
   /api/v1/schools/{schoolId}/document-templates/{templateId}:
     get:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: Read one school-owned template.
       operationId: getDocumentTemplate
       parameters:
@@ -479,14 +479,14 @@ paths:
               example:
                 templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -594,7 +594,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 2d12967d-48b0-5182-a08f-cf3bfda0b774
         '422':
           description: Business rule rejected
@@ -660,7 +660,7 @@ paths:
       - bearerAuth: []
     put:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: Rename a template under exact parent revision.
       operationId: renameDocumentTemplate
       parameters:
@@ -710,14 +710,14 @@ paths:
               example:
                 templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -825,7 +825,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 2d12967d-48b0-5182-a08f-cf3bfda0b774
         '422':
           description: Business rule rejected
@@ -892,7 +892,7 @@ paths:
   /api/v1/schools/{schoolId}/document-templates/{templateId}/versions:
     post:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: Add an immutable Draft version from a Clean uploaded DOCX.
       operationId: addDocumentTemplateVersion
       parameters:
@@ -942,14 +942,14 @@ paths:
               example:
                 templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -1057,7 +1057,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 0f3d8772-adff-5d8b-8a09-4ead1a67e334
         '422':
           description: Business rule rejected
@@ -1124,7 +1124,7 @@ paths:
   /api/v1/schools/{schoolId}/document-templates/{templateId}/versions/{versionId}/activate:
     post:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: Activate an own Draft and archive the previous active template version atomically.
       operationId: activateDocumentTemplateVersion
       parameters:
@@ -1180,14 +1180,14 @@ paths:
               example:
                 templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -1295,7 +1295,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 295dd3ee-2a73-5575-bdfc-55a21b75f01b
         '422':
           description: Business rule rejected
@@ -1362,7 +1362,7 @@ paths:
   /api/v1/schools/{schoolId}/document-templates/{templateId}/versions/{versionId}/archive:
     post:
       tags:
-      - Documents
+      - DocumentTemplates
       summary: Archive a Draft or Active version without editing its bytes.
       operationId: archiveDocumentTemplateVersion
       parameters:
@@ -1418,14 +1418,14 @@ paths:
               example:
                 templateId: 88935e36-1b7f-5e9a-8b18-6019b005c404
                 schoolId: 1f441068-6e79-5914-ab05-3401f0fe865e
-                kind: example
+                kind: TrainingContract
                 name: Example
                 activeVersionId: e4dda23a-4a09-5bd7-bfe9-3bd95233f03a
                 revision: 1
                 versions:
                 - templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
                   versionNo: 1
-                  status: example
+                  status: Draft
                   fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
             text/json:
               schema:
@@ -1533,7 +1533,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 51e7655f-34c7-5a11-9f21-e14808161204
         '422':
           description: Business rule rejected
@@ -1600,7 +1600,7 @@ paths:
   /api/v1/schools/{schoolId}/document-files:
     post:
       tags:
-      - Documents
+      - DocumentFiles
       summary: Upload a DOCX Template or PDF SignedCopy; Pending scans cannot be referenced.
       operationId: uploadDocumentFile
       parameters:
@@ -1659,7 +1659,7 @@ paths:
                 $ref: '#/components/schemas/FileResponse'
               example:
                 fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
-                scanStatus: example
+                scanStatus: Pending
                 sha256: example
                 byteLength: 1
             text/json:
@@ -1768,7 +1768,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: fa57b286-3ca7-5d12-a9b1-0a6f672eec46
         '422':
           description: Business rule rejected
@@ -1835,7 +1835,7 @@ paths:
   /api/v1/schools/{schoolId}/document-files/{fileId}:
     get:
       tags:
-      - Documents
+      - DocumentFiles
       summary: Read an uploaded file's scan receipt without exposing Blob keys.
       operationId: getDocumentFileStatus
       parameters:
@@ -1863,7 +1863,7 @@ paths:
                 $ref: '#/components/schemas/FileResponse'
               example:
                 fileId: 19ca72f6-0694-5d55-b008-4408d85c61f4
-                scanStatus: example
+                scanStatus: Pending
                 sha256: example
                 byteLength: 1
             text/json:
@@ -1972,7 +1972,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 57bdc6c8-5cce-557e-8cb4-01f2f8267e47
         '422':
           description: Business rule rejected
@@ -2039,7 +2039,7 @@ paths:
   /api/v1/schools/{schoolId}/contracts:
     post:
       tags:
-      - Documents
+      - DocumentGeneration
       summary: Generate an immutable contract asynchronously from current authorized owner projections.
       operationId: generateTrainingContract
       parameters:
@@ -2083,13 +2083,13 @@ paths:
                 $ref: '#/components/schemas/DocumentJobResponse'
               example:
                 jobId: 67eddfff-5339-5cbc-8b9f-afc625f11573
-                status: example
+                status: Pending
                 documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
                 ready: true
                 missingItems:
                 - example
                 sourceSnapshotVersion: '1'
-                documentState: example
+                documentState: Prepared
                 errorCode: EXAMPLE_CODE
             text/json:
               schema:
@@ -2197,7 +2197,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: fdad6b3f-27d0-5e17-93df-95720dc9da8c
         '422':
           description: Business rule rejected
@@ -2264,7 +2264,7 @@ paths:
   /api/v1/enrollments/{enrollmentId}/journals:
     post:
       tags:
-      - Documents
+      - DocumentGeneration
       summary: Generate a PracticalJournal Prepared version from exact Learning evidence.
       operationId: generatePracticalJournal
       parameters:
@@ -2313,13 +2313,13 @@ paths:
                 $ref: '#/components/schemas/DocumentJobResponse'
               example:
                 jobId: 67eddfff-5339-5cbc-8b9f-afc625f11573
-                status: example
+                status: Pending
                 documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
                 ready: true
                 missingItems:
                 - example
                 sourceSnapshotVersion: '1'
-                documentState: example
+                documentState: Prepared
                 errorCode: EXAMPLE_CODE
             text/json:
               schema:
@@ -2427,7 +2427,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: df42028e-f426-5572-81b2-232180f76c5c
         '422':
           description: Business rule rejected
@@ -2494,7 +2494,7 @@ paths:
   /api/v1/enrollments/{enrollmentId}/completion-reports:
     post:
       tags:
-      - Documents
+      - DocumentGeneration
       summary: Prepare an internal CompletionReport for explicit human review and publication.
       operationId: generateCompletionReport
       parameters:
@@ -2543,13 +2543,13 @@ paths:
                 $ref: '#/components/schemas/DocumentJobResponse'
               example:
                 jobId: 67eddfff-5339-5cbc-8b9f-afc625f11573
-                status: example
+                status: Pending
                 documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
                 ready: true
                 missingItems:
                 - example
                 sourceSnapshotVersion: '1'
-                documentState: example
+                documentState: Prepared
                 errorCode: EXAMPLE_CODE
             text/json:
               schema:
@@ -2657,7 +2657,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 9dfad8eb-3441-5f46-8be2-6409f484e300
         '422':
           description: Business rule rejected
@@ -2724,7 +2724,7 @@ paths:
   /api/v1/document-jobs/{jobId}:
     get:
       tags:
-      - Documents
+      - DocumentGeneration
       summary: Read durable generation progress separately from document readiness.
       operationId: getDocumentJob
       parameters:
@@ -2752,13 +2752,13 @@ paths:
                 $ref: '#/components/schemas/DocumentJobResponse'
               example:
                 jobId: 67eddfff-5339-5cbc-8b9f-afc625f11573
-                status: example
+                status: Pending
                 documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
                 ready: true
                 missingItems:
                 - example
                 sourceSnapshotVersion: '1'
-                documentState: example
+                documentState: Prepared
                 errorCode: EXAMPLE_CODE
             text/json:
               schema:
@@ -2866,7 +2866,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 75527370-1f32-5beb-851d-08e72c6cecf6
         '422':
           description: Business rule rejected
@@ -2933,7 +2933,7 @@ paths:
   /api/v1/enrollments/{enrollmentId}/contracts:
     get:
       tags:
-      - Documents
+      - TrainingContracts
       summary: Read a contract and retained signed-copy metadata.
       operationId: listEnrollmentContracts
       parameters:
@@ -2968,7 +2968,7 @@ paths:
                 enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
                 studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
                 templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                status: example
+                status: Generated
                 revision: 1
                 replacesContractId: f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9
                 signedCopies:
@@ -3087,7 +3087,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 21e76363-9798-5307-9517-cf8265fcf20c
         '422':
           description: Business rule rejected
@@ -3154,7 +3154,7 @@ paths:
   /api/v1/schools/{schoolId}/contracts/{contractId}:
     get:
       tags:
-      - Documents
+      - TrainingContracts
       summary: Read a contract and retained signed-copy metadata.
       operationId: getTrainingContract
       parameters:
@@ -3185,7 +3185,7 @@ paths:
                 enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
                 studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
                 templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                status: example
+                status: Generated
                 revision: 1
                 replacesContractId: f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9
                 signedCopies:
@@ -3302,7 +3302,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 016a1368-c413-5a5d-94a9-878f9b763b51
         '422':
           description: Business rule rejected
@@ -3369,7 +3369,7 @@ paths:
   /api/v1/schools/{schoolId}/contracts/{contractId}/signed-copies:
     post:
       tags:
-      - Documents
+      - TrainingContracts
       summary: Register a Clean external signed PDF, retaining all previous copies.
       operationId: attachContractSignedCopy
       parameters:
@@ -3423,7 +3423,7 @@ paths:
                 enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
                 studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
                 templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                status: example
+                status: Generated
                 revision: 1
                 replacesContractId: f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9
                 signedCopies:
@@ -3540,7 +3540,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 9e17295b-52b9-5ca5-915a-67b37baa2282
         '422':
           description: Business rule rejected
@@ -3607,7 +3607,7 @@ paths:
   /api/v1/schools/{schoolId}/contracts/{contractId}/cancel:
     post:
       tags:
-      - Documents
+      - TrainingContracts
       summary: Cancel a contract with immutable audit and preserved files.
       operationId: cancelTrainingContract
       parameters:
@@ -3659,7 +3659,7 @@ paths:
                 enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
                 studentId: 0b18ee3c-1103-5a02-8b44-8e50072e4f2b
                 templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                status: example
+                status: Generated
                 revision: 1
                 replacesContractId: f5d248dd-fdb5-5bf7-9ea0-f6320ab5f6c9
                 signedCopies:
@@ -3776,1874 +3776,8 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: a0679970-9661-59ac-983a-9ad0c27b661c
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/enrollments/{enrollmentId}/documents:
-    get:
-      tags:
-      - Documents
-      summary: List documents within one currently authorized enrollment.
-      operationId: listEnrollmentDocuments
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: enrollmentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/DocumentResponse'
-              example:
-              - documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 70fe4c3f-0c37-5c1d-b9f1-d6a8bec0229f
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}:
-    get:
-      tags:
-      - Documents
-      summary: Read visible document versions and the explicit current selection.
-      operationId: getTrainingDocument
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-              example:
-                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: ca52820c-e601-55ba-8a38-395d43db200d
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}/versions/{versionId}/review:
-    post:
-      tags:
-      - Documents
-      summary: Record administrator review of a Prepared version.
-      operationId: reviewTrainingDocument
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: versionId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-            example:
-              expectedRevision: 1
-              expectedVersionRevision: 1
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-              example:
-                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 4607080c-447f-5b16-944e-f3b7c2c92cf9
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}/versions/{versionId}/publish:
-    post:
-      tags:
-      - Documents
-      summary: Publish as explicit Review-only or request a durable Learning Ready decision.
-      operationId: publishTrainingDocument
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: versionId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PublishRequest'
-            example:
-              expectedRevision: 1
-              expectedVersionRevision: 1
-              mode: example
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/PublishRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/PublishRequest'
-        required: true
-      responses:
-        '202':
-          description: Accepted
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-              example:
-                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 50f9d526-18da-5ac8-8e31-2d94ed3f14cd
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}/versions/{versionId}/withdraw:
-    post:
-      tags:
-      - Documents
-      summary: Withdraw a version without deleting historical bytes.
-      operationId: withdrawTrainingDocument
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: versionId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-            example:
-              expectedRevision: 1
-              expectedVersionRevision: 1
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-              example:
-                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: da1b05a3-7e5f-5cd5-88c3-4da01108668d
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}/versions/{versionId}/select:
-    post:
-      tags:
-      - Documents
-      summary: Select an eligible existing publication after current owner checks.
-      operationId: selectTrainingDocument
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: versionId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-            example:
-              expectedRevision: 1
-              expectedVersionRevision: 1
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-              example:
-                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: b64f2055-c377-58c8-997d-317cdc5c2616
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}/versions/{versionId}/clear:
-    post:
-      tags:
-      - Documents
-      summary: Clear an explicit current selection without choosing an older fallback.
-      operationId: clearTrainingDocument
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: versionId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-            example:
-              expectedRevision: 1
-              expectedVersionRevision: 1
-              reason: Agreed with the learner.
-          text/json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-          application/*+json:
-            schema:
-              $ref: '#/components/schemas/VersionCommandRequest'
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-              example:
-                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
-                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
-                kind: example
-                revision: 1
-                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
-                versions:
-                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
-                  versionNo: 1
-                  state: example
-                  revision: 1
-                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
-                  dependencyRevision: 1
-                  evidenceStatus: example
-                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
-                  reviewed: true
-            text/json:
-              schema:
-                $ref: '#/components/schemas/DocumentResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 2bc6757a-895a-59b5-ba08-b0e6f5a2afa0
-        '422':
-          description: Business rule rejected
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '429':
-          description: Rate limit exceeded
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '503':
-          description: Dependency unavailable; retry the same operation
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-      security:
-      - bearerAuth: []
-  /api/v1/documents/{documentId}/history:
-    get:
-      tags:
-      - Documents
-      summary: Read scoped document lifecycle history.
-      operationId: getTrainingDocumentHistory
-      parameters:
-      - name: schoolId
-        in: query
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: documentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/HistoryResponse'
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/HistoryResponse'
-              example:
-              - eventId: b89fca4a-30d7-55fa-b011-0308e4848552
-                action: example
-                sequenceNo: 1
-                fromState: example
-                toState: example
-                actorId: 204dde1c-d19c-5fe9-b7b7-c909fe31706d
-                occurredAt: '2026-12-01T10:00:00Z'
-                reason: Agreed with the learner.
-            text/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/HistoryResponse'
-        '400':
-          description: Invalid input
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '404':
-          description: Resource missing or concealed
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-        '409':
-          description: Revision or idempotency conflict
-          content:
-            application/problem+json:
-              schema:
-                required:
-                - title
-                - status
-                - code
-                - correlationId
-                type: object
-                properties:
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  code:
-                    type: string
-                  correlationId:
-                    type: string
-              example:
-                title: The operation conflicts with the current state.
-                status: 409
-                code: REVISION_CONFLICT
-                correlationId: 0e753ba4-a51f-5cec-88a5-5f9b90305ea0
         '422':
           description: Business rule rejected
           content:
@@ -5709,7 +3843,7 @@ paths:
   /api/v1/schools/{schoolId}/contracts/{contractId}/history:
     get:
       tags:
-      - Documents
+      - TrainingContracts
       summary: Read scoped contract lifecycle history.
       operationId: getTrainingContractHistory
       parameters:
@@ -5856,8 +3990,1874 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: bf019db7-5e27-5c9b-a7bd-5b8837197ba5
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/enrollments/{enrollmentId}/documents:
+    get:
+      tags:
+      - TrainingDocuments
+      summary: List documents within one currently authorized enrollment.
+      operationId: listEnrollmentDocuments
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: enrollmentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentResponse'
+              example:
+              - documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 70fe4c3f-0c37-5c1d-b9f1-d6a8bec0229f
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}:
+    get:
+      tags:
+      - TrainingDocuments
+      summary: Read visible document versions and the explicit current selection.
+      operationId: getTrainingDocument
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+              example:
+                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: ca52820c-e601-55ba-8a38-395d43db200d
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}/versions/{versionId}/review:
+    post:
+      tags:
+      - TrainingDocuments
+      summary: Record administrator review of a Prepared version.
+      operationId: reviewTrainingDocument
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+            example:
+              expectedRevision: 1
+              expectedVersionRevision: 1
+              reason: Agreed with the learner.
+          text/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+              example:
+                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 4607080c-447f-5b16-944e-f3b7c2c92cf9
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}/versions/{versionId}/publish:
+    post:
+      tags:
+      - TrainingDocuments
+      summary: Publish as explicit Review-only or request a durable Learning Ready decision.
+      operationId: publishTrainingDocument
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+            example:
+              expectedRevision: 1
+              expectedVersionRevision: 1
+              mode: example
+              reason: Agreed with the learner.
+          text/json:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+        required: true
+      responses:
+        '202':
+          description: Accepted
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+              example:
+                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 50f9d526-18da-5ac8-8e31-2d94ed3f14cd
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}/versions/{versionId}/withdraw:
+    post:
+      tags:
+      - TrainingDocuments
+      summary: Withdraw a version without deleting historical bytes.
+      operationId: withdrawTrainingDocument
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+            example:
+              expectedRevision: 1
+              expectedVersionRevision: 1
+              reason: Agreed with the learner.
+          text/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+              example:
+                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: da1b05a3-7e5f-5cd5-88c3-4da01108668d
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}/versions/{versionId}/select:
+    post:
+      tags:
+      - TrainingDocuments
+      summary: Select an eligible existing publication after current owner checks.
+      operationId: selectTrainingDocument
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+            example:
+              expectedRevision: 1
+              expectedVersionRevision: 1
+              reason: Agreed with the learner.
+          text/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+              example:
+                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: b64f2055-c377-58c8-997d-317cdc5c2616
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}/versions/{versionId}/clear:
+    post:
+      tags:
+      - TrainingDocuments
+      summary: Clear an explicit current selection without choosing an older fallback.
+      operationId: clearTrainingDocument
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+            example:
+              expectedRevision: 1
+              expectedVersionRevision: 1
+              reason: Agreed with the learner.
+          text/json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/VersionCommandRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+              example:
+                documentId: fb52938e-2e49-5336-a66c-0a635ad14c26
+                enrollmentId: 2cc78201-af41-5d29-baaf-1963161de06a
+                kind: TrainingContract
+                revision: 1
+                currentVersionId: 9d39704d-7ca2-5de8-9b67-1cc9e876fded
+                versions:
+                - documentVersionId: 68070077-3a97-5d93-a3d1-ede3ada8cade
+                  versionNo: 1
+                  state: Prepared
+                  revision: 1
+                  snapshotId: 535bdece-be2d-52df-a66a-af6fc5652c17
+                  dependencyRevision: 1
+                  evidenceStatus: Ready
+                  templateVersionId: 19fde718-be96-52a6-b497-9d29cf91e5f5
+                  reviewed: true
+            text/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 2bc6757a-895a-59b5-ba08-b0e6f5a2afa0
+        '422':
+          description: Business rule rejected
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '503':
+          description: Dependency unavailable; retry the same operation
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+      security:
+      - bearerAuth: []
+  /api/v1/documents/{documentId}/history:
+    get:
+      tags:
+      - TrainingDocuments
+      summary: Read scoped document lifecycle history.
+      operationId: getTrainingDocumentHistory
+      parameters:
+      - name: schoolId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryResponse'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryResponse'
+              example:
+              - eventId: b89fca4a-30d7-55fa-b011-0308e4848552
+                action: example
+                sequenceNo: 1
+                fromState: example
+                toState: example
+                actorId: 204dde1c-d19c-5fe9-b7b7-c909fe31706d
+                occurredAt: '2026-12-01T10:00:00Z'
+                reason: Agreed with the learner.
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '404':
+          description: Resource missing or concealed
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+        '409':
+          description: Revision or idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                required:
+                - title
+                - status
+                - code
+                - correlationId
+                type: object
+                properties:
+                  title:
+                    type: string
+                  status:
+                    type: integer
+                  code:
+                    type: string
+                  correlationId:
+                    type: string
+              example:
+                title: The operation conflicts with the current state.
+                status: 409
+                code: RESOURCE_CONFLICT
+                correlationId: 0e753ba4-a51f-5cec-88a5-5f9b90305ea0
         '422':
           description: Business rule rejected
           content:
@@ -5923,7 +5923,7 @@ paths:
   /api/v1/documents/{documentId}/download:
     get:
       tags:
-      - Documents
+      - DocumentDownloads
       summary: Issue a 60-second authenticated service URL for current or explicitly historical bytes.
       operationId: getDocumentDownload
       parameters:
@@ -6073,7 +6073,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 25a1c5f1-ca80-5ffa-af4c-6a3af5ee68ff
         '422':
           description: Business rule rejected
@@ -6140,7 +6140,7 @@ paths:
   /api/v1/document-downloads/{grantId}:
     get:
       tags:
-      - Documents
+      - DocumentDownloads
       summary: Reauthorize and verify current evidence before delivering private file bytes.
       operationId: downloadDocumentContent
       parameters:
@@ -6265,7 +6265,7 @@ paths:
               example:
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: d7af58a6-ae5d-5b7a-bfcf-18e598799e09
         '422':
           description: Business rule rejected
@@ -6369,6 +6369,7 @@ components:
           format: date-time
         basis:
           type: string
+      description: Attach an already scanned PDF and declare its external signing basis.
     ContractResponse:
       required:
       - contractId
@@ -6394,7 +6395,7 @@ components:
           type: string
           format: uuid
         status:
-          type: string
+          $ref: '#/components/schemas/ContractStatus'
         revision:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
@@ -6410,6 +6411,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SignedCopyResponse'
+      description: Retained immutable contract and current copy metadata.
+    ContractStatus:
+      enum:
+      - Generated
+      - Signed
+      - Cancelled
     CreateTemplateRequest:
       required:
       - kind
@@ -6420,6 +6427,7 @@ components:
           type: string
         name:
           type: string
+      description: Create a school-owned typed template.
     DocumentDownloadResponse:
       required:
       - documentId
@@ -6435,6 +6443,7 @@ components:
         expiresAt:
           type: string
           format: date-time
+      description: Opaque authenticated service URL; private Blob URLs are never exposed.
     DocumentJobResponse:
       required:
       - jobId
@@ -6451,7 +6460,7 @@ components:
           type: string
           format: uuid
         status:
-          type: string
+          $ref: '#/components/schemas/JobStatus'
         documentId:
           type:
           - 'null'
@@ -6466,13 +6475,19 @@ components:
         sourceSnapshotVersion:
           type: string
         documentState:
-          type:
-          - 'null'
-          - string
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/DocumentVersionState'
         errorCode:
           type:
           - 'null'
           - string
+      description: Generation progress independent of document lifecycle and readiness.
+    DocumentKind:
+      enum:
+      - TrainingContract
+      - PracticalJournal
+      - CompletionReport
     DocumentResponse:
       required:
       - documentId
@@ -6490,7 +6505,7 @@ components:
           type: string
           format: uuid
         kind:
-          type: string
+          $ref: '#/components/schemas/DocumentKind'
         revision:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
@@ -6506,6 +6521,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentVersionResponse'
+      description: Document root with immutable version metadata and an explicit selected publication.
     DocumentVersionResponse:
       required:
       - documentVersionId
@@ -6529,7 +6545,7 @@ components:
           - string
           format: int32
         state:
-          type: string
+          $ref: '#/components/schemas/DocumentVersionState'
         revision:
           pattern: ^-?(?:0|[1-9]\d*)$
           type:
@@ -6546,12 +6562,25 @@ components:
           - string
           format: int64
         evidenceStatus:
-          type: string
+          $ref: '#/components/schemas/EvidenceStatus'
         templateVersionId:
           type: string
           format: uuid
         reviewed:
           type: boolean
+      description: Exact published or prepared artifact provenance.
+    DocumentVersionState:
+      enum:
+      - Prepared
+      - Indeterminate
+      - PublishedReady
+      - PublishedReview
+      - Stale
+      - Withdrawn
+    EvidenceStatus:
+      enum:
+      - Ready
+      - Incomplete
     FileResponse:
       required:
       - fileId
@@ -6564,7 +6593,7 @@ components:
           type: string
           format: uuid
         scanStatus:
-          type: string
+          $ref: '#/components/schemas/ScanStatus'
         sha256:
           type: string
         byteLength:
@@ -6573,6 +6602,7 @@ components:
           - integer
           - string
           format: int64
+      description: Clean or pending uploaded file receipt.
     GenerateContractRequest:
       required:
       - enrollmentId
@@ -6590,6 +6620,7 @@ components:
           - 'null'
           - string
           format: uuid
+      description: Asynchronous contract generation using the template's exact active version.
     GenerateTrainingDocumentRequest:
       required:
       - sourceSnapshotVersion
@@ -6602,6 +6633,7 @@ components:
           - 'null'
           - string
           format: uuid
+      description: Asynchronous document generation from an exact owner snapshot; template is explicit when the catalogue is ambiguous.
     HistoryResponse:
       required:
       - eventId
@@ -6639,6 +6671,13 @@ components:
           format: date-time
         reason:
           type: string
+      description: Safe lifecycle history, excluding source basis and private storage keys.
+    JobStatus:
+      enum:
+      - Pending
+      - Generating
+      - Completed
+      - Failed
     PublishRequest:
       required:
       - expectedRevision
@@ -6663,6 +6702,7 @@ components:
           type: string
         reason:
           type: string
+      description: Publish as Ready or explicitly Review-only after recorded review.
     RenameTemplateRequest:
       required:
       - name
@@ -6677,6 +6717,7 @@ components:
           - integer
           - string
           format: int64
+      description: Rename while comparing the current root revision.
     RevisionRequest:
       required:
       - expectedRevision
@@ -6691,6 +6732,12 @@ components:
           format: int64
         reason:
           type: string
+      description: Exact expected root revision and auditable reason.
+    ScanStatus:
+      enum:
+      - Pending
+      - Clean
+      - Rejected
     SignedCopyResponse:
       required:
       - signedCopyId
@@ -6724,6 +6771,7 @@ components:
           format: date-time
         basis:
           type: string
+      description: Externally signed copy registration; no cryptographic signature assurance.
     TemplateResponse:
       required:
       - templateId
@@ -6742,7 +6790,7 @@ components:
           type: string
           format: uuid
         kind:
-          type: string
+          $ref: '#/components/schemas/DocumentKind'
         name:
           type: string
         activeVersionId:
@@ -6760,6 +6808,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TemplateVersionResponse'
+      description: Template catalogue item with immutable child metadata.
     TemplateVersionResponse:
       required:
       - templateVersionId
@@ -6778,10 +6827,16 @@ components:
           - string
           format: int32
         status:
-          type: string
+          $ref: '#/components/schemas/TemplateVersionStatus'
         fileId:
           type: string
           format: uuid
+      description: One immutable template file and its lifecycle.
+    TemplateVersionStatus:
+      enum:
+      - Draft
+      - Active
+      - Archived
     VersionCommandRequest:
       required:
       - expectedRevision
@@ -6803,11 +6858,22 @@ components:
           format: int64
         reason:
           type: string
+      description: Review/publication command compares parent and child independently.
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
 tags:
-- name: Documents
-  description: Document templates, generated journals, completion reports and contracts, their review, publication and download.
+- name: DocumentDownloads
+  description: Short-lived download links and the delivery of the file.
+- name: DocumentFiles
+  description: Upload of a template or a signed copy and the result of its malware scan.
+- name: DocumentGeneration
+  description: Requests to generate a contract, a practical journal or a completion report, and the progress of the job.
+- name: DocumentTemplates
+  description: School-owned document templates and their versions - creation, renaming, activation and archiving.
+- name: TrainingContracts
+  description: Generated training contracts, their signed copies, cancellation and history.
+- name: TrainingDocuments
+  description: Journals and completion reports - their versions, review, publication, selection, withdrawal and history.

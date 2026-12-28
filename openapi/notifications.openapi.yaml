@@ -87,7 +87,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 67f1ffb2-9f68-5fe2-93b5-482eb2ea3421
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -222,7 +222,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 67f1ffb2-9f68-5fe2-93b5-482eb2ea3421
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -320,7 +320,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: f3dd1a4a-f332-54b0-a9b9-c7ddc2991442
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -443,7 +443,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: f3dd1a4a-f332-54b0-a9b9-c7ddc2991442
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -565,7 +565,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 06ab9d65-fc51-5577-aa70-a9f8c79a02ba
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -621,12 +621,12 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/NotificationListItem'
+                  $ref: '#/components/schemas/NotificationListItemResponse'
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/NotificationListItem'
+                  $ref: '#/components/schemas/NotificationListItemResponse'
               example:
               - notificationId: 209acf40-7bb5-52b8-b36b-b55363a56342
                 type: LessonScheduled
@@ -641,7 +641,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/NotificationListItem'
+                  $ref: '#/components/schemas/NotificationListItemResponse'
         '400':
           description: ProblemDetails with stable code and correlationId.
           content:
@@ -676,7 +676,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 3ec9059b-0d12-564b-95fe-c8a7d5b7624a
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -768,7 +768,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 3e065fb4-7673-5b12-8b30-93d613374121
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -884,7 +884,7 @@ paths:
                 type: about:blank
                 title: The operation conflicts with the current state.
                 status: 409
-                code: REVISION_CONFLICT
+                code: RESOURCE_CONFLICT
                 correlationId: 4b9ba954-eb15-5cfc-af5f-5655bae6b488
         '415':
           description: ProblemDetails with stable code and correlationId.
@@ -924,6 +924,7 @@ components:
           - $ref: '#/components/schemas/NotificationStatusResponse'
         replayed:
           type: boolean
+      description: Immutable successful command result; replay returns the original resource.
     CommandResponseOfTemplateResponse:
       required:
       - operationId
@@ -940,6 +941,7 @@ components:
           - $ref: '#/components/schemas/TemplateResponse'
         replayed:
           type: boolean
+      description: Immutable successful command result; replay returns the original resource.
     CreateTemplateRequest:
       required:
       - type
@@ -948,16 +950,21 @@ components:
       type: object
       properties:
         type:
+          description: The kind of notification this template words.
           $ref: '#/components/schemas/NotificationType'
         subjectTemplate:
           type: string
+          description: The subject line, with placeholders.
         bodyTemplate:
           type: string
+          description: The text of the message, with placeholders.
         audience:
           type:
           - 'null'
           - string
-    NotificationListItem:
+          description: 'All (default), Student or Teacher: who receives this wording.'
+      description: Create an active school template. Channel belongs to a prepared notification.
+    NotificationListItemResponse:
       required:
       - notificationId
       - type
@@ -1001,6 +1008,7 @@ components:
         updatedAt:
           type: string
           format: date-time
+      description: A prepared notification as a school administrator sees it (AC-027), without its text and address.
     NotificationStatus:
       enum:
       - Pending
@@ -1027,6 +1035,7 @@ components:
           - integer
           - string
           format: int64
+      description: Delivery state. Sent means provider acceptance. No recipient address or body is returned.
     NotificationType:
       enum:
       - LessonScheduled
@@ -1046,6 +1055,7 @@ components:
           - integer
           - string
           format: int64
+      description: Expected revision for archive or cancellation.
     TemplateResponse:
       required:
       - templateId
@@ -1084,6 +1094,7 @@ components:
         audience:
           type: string
           default: All
+      description: School-owned template and its current revision.
     TemplateStatus:
       enum:
       - Active
@@ -1105,6 +1116,7 @@ components:
           - integer
           - string
           format: int64
+      description: Update content with optimistic concurrency.
   securitySchemes:
     bearerAuth:
       type: http

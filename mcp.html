@@ -38,7 +38,7 @@
 </style>
 </head>
 <body>
-<nav class="site-bar"><strong>Vairas</strong><a href="index.html">REST and event contracts</a><a href="mcp.html" class="current">MCP tools</a><a href="https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/tree/main/Communication">Contracts in the repository</a><span class="note">Tool contracts exported by the MCP Server, main branch at 414c4a6</span></nav>
+<nav class="site-bar"><strong>Vairas</strong><a href="index.html">REST and event contracts</a><a href="mcp.html" class="current">MCP tools</a><a href="https://github.com/MikitaBeliayev-Diploma/Vairas.Docs/tree/main/Communication">Contracts in the repository</a><span class="note">Tool contracts exported by the MCP Server, main branch at 5a5bd61</span></nav>
 <main>
 <h1>MCP Server: tool catalogue</h1>
 <p>The assistant of the platform reaches school data only through the tools of the Vairas MCP Server
@@ -144,7 +144,8 @@ the REST routes behind the tools are in the <a href="index.html">REST API refere
               &quot;string&quot;
             ]
           }
-        }
+        },
+        &quot;description&quot;: &quot;One school-specific enrollment; no learning hours or programme ownership. StudentName is filled only in the school-wide list for a current administrator of the school, and only when User Management answers.&quot;
       }
     }
   },
@@ -295,7 +296,8 @@ the REST routes behind the tools are in the <a href="index.html">REST API refere
             ],
             &quot;description&quot;: &quot;Immutable reason recorded when the practical lesson was scheduled; null when none was given.&quot;
           }
-        }
+        },
+        &quot;description&quot;: &quot;Saved lesson view, independent of EF entities.&quot;
       }
     }
   },
@@ -427,7 +429,8 @@ the REST routes behind the tools are in the <a href="index.html">REST API refere
       ],
       &quot;format&quot;: &quot;int32&quot;
     }
-  }
+  },
+  &quot;description&quot;: &quot;Derived current progress. Percent is null when the configured total is not applicable. ProgramVersionId and ProgramVersion name the requirement version the figures were calculated against (AC-034, AC-056, AC-059).&quot;
 }</pre></details></section><section class="tool" id="find_available_lessons"><h3><code>find_available_lessons</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read provisional slots. Never holds a reservation.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>schoolId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>branchId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>teacherId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>category</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>from</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>to</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>durationMinutes</code></td><td>integer</td><td>yes</td><td></td></tr><tr><td><code>enrollmentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>studentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>vehicleId</code></td><td>string</td><td>no</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;additionalProperties&quot;: false,
@@ -499,10 +502,12 @@ the REST routes behind the tools are in the <a href="index.html">REST API refere
             &quot;type&quot;: &quot;string&quot;,
             &quot;format&quot;: &quot;date-time&quot;
           }
-        }
+        },
+        &quot;description&quot;: &quot;Half-open UTC interval.&quot;
       }
     }
-  }
+  },
+  &quot;description&quot;: &quot;Bounded provisional slots, without reservations.&quot;
 }</pre></details></section><section class="tool" id="get_school_resources"><h3><code>get_school_resources</code></h3><p class="badges"><span class="badge read">Read</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Read the selected school&#x27;s branches, groups, people (names with their studentId and teacherId) and vehicles, so names such as an instructor, a learner, a group or a registration number can be turned into the identifiers other tools need. Parts the caller may not see are listed in &quot;unavailable&quot;.</p><p class="muted">No arguments.</p><details><summary>Input schema (JSON Schema)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;additionalProperties&quot;: false,
@@ -804,7 +809,8 @@ the REST routes behind the tools are in the <a href="index.html">REST API refere
     &quot;arguments&quot;: {},
     &quot;sourceRevisions&quot;: {},
     &quot;display&quot;: {}
-  }
+  },
+  &quot;description&quot;: &quot;Exact advisory owner basis. No lesson, operation, claim or event is written.&quot;
 }</pre></details></section><section class="tool" id="preview_lesson_rescheduling"><h3><code>preview_lesson_rescheduling</code></h3><p class="badges"><span class="badge preview">Preview</span><span class="badge model">Offered to the model</span><span class="badge">Idempotent</span></p><p>Prepare an exact advisory move preview of a practical lesson (enrollmentId) or a theory lesson (groupId). No lesson is moved.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>schoolId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>lessonId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>enrollmentId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>groupId</code></td><td>string</td><td>no</td><td></td></tr><tr><td><code>expectedVersion</code></td><td>integer</td><td>yes</td><td></td></tr><tr><td><code>startsAt</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>endsAt</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>reason</code></td><td>string</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;additionalProperties&quot;: false,
@@ -860,7 +866,8 @@ the REST routes behind the tools are in the <a href="index.html">REST API refere
     &quot;arguments&quot;: {},
     &quot;sourceRevisions&quot;: {},
     &quot;display&quot;: {}
-  }
+  },
+  &quot;description&quot;: &quot;Exact advisory owner basis. No lesson, operation, claim or event is written.&quot;
 }</pre></details></section><h2>Server-only tools</h2><p>These tools are never listed for the model. The Chat Backend calls them itself after the user has confirmed the exact preview, with a token that is bound to that one action, or to find the outcome of an action whose result was lost.</p><p class="muted">Contract <code>confirmed-lesson-actions/1</code>, execution profile <code>ConfirmedLessonActionsV1</code>, source file <a href="mcp/confirmed-lesson-tools.json"><code>confirmed-lesson-tools.json</code></a>.</p><section class="tool" id="create_lesson_booking"><h3><code>create_lesson_booking</code></h3><p class="badges"><span class="badge write">Write</span><span class="badge server">Server only</span><span class="badge">Idempotent</span></p><p>Execute or recover one exact server-persisted human-confirmed lesson action. Never available to the language model.</p><table><thead><tr><th>Argument</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td><code>binding</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>binding.schoolId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.conversationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.previewId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.operationId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.identityId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.userId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.sessionId</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.kind</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.actionDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>binding.commandDigest</code></td><td>string</td><td>yes</td><td></td></tr><tr><td><code>arguments</code></td><td>object</td><td>yes</td><td></td></tr><tr><td><code>sourceRevisions</code></td><td>object</td><td>yes</td><td></td></tr></tbody></table><details><summary>Input schema (JSON Schema)</summary><pre>{
   &quot;type&quot;: &quot;object&quot;,
   &quot;additionalProperties&quot;: false,
